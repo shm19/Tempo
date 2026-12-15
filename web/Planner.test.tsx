@@ -56,7 +56,7 @@ it("schedules new tasks with a selected date and time", () => {
   expect(p.edit).toHaveBeenCalledWith(
     expect.objectContaining({
       date: "2026-12-15",
-      data: { time: "08:00", minutes: 30, done: false, list: "Inbox" },
+      data: { time: "08:00", done: false, list: "Inbox" },
     }),
   );
   click("Month");
@@ -238,4 +238,15 @@ it("keeps the month label compact with details in the accessible name", () => {
   click("Month");
   const block = screen.getByRole("button", { name: /10:30.*45m.*Rehearse/ });
   expect(block.textContent).toBe("10:30Rehearse");
+});
+it("does not invent an estimate when dragging to a timed slot", () => {
+  const p = props();
+  render(<Calendar {...p} items={[{ ...task, data: { list: "Work" } }]} />);
+  fireEvent.dragStart(screen.getByText("Rehearse"), {
+    dataTransfer: { setData: vi.fn() },
+  });
+  fireEvent.drop(screen.getByLabelText("New task 2026-12-15 15:00"));
+  expect(p.put).toHaveBeenCalledWith(
+    expect.objectContaining({ data: { time: "15:00", list: "Work" } }),
+  );
 });

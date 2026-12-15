@@ -23,15 +23,20 @@
 - T15 BUILT · Weekly strip, clean habit rows, right panel with editable monthly history, stats and log as shown in the supplied designs.
 - T52 BUILT · Update the tracked journey review with owner feedback and verified status for the first four journeys.
 
+## Task detail first
+
+- T53 BUILT · Leave estimates unset on task creation and calendar moves. Preserve explicit estimates.
+- T54 QUEUED after T53 · Click a task to replace the overview with a right-hand editor. Keep the title, notes and checklist accessible. Group time, deadline, reminder, repeat and optional duration in the date popover. Show an icon-only priority picker. Protect drafts when switching tasks.
+- T13 QUEUED after T54 · Right-click or tap task actions to reschedule, set priority, move, pin, add checklist items, start focus, duplicate or delete. Match the supplied date actions and flag strip. Include keyboard and phone access.
+
 ## Later journeys
 
-- T44 QUEUED after T52 · In Settings, let me choose the default priority, scheduled date and list for new tasks. Use shared controls. Persist preferences across restarts, resolve relative dates at capture time, and let explicit choices and parsed dates override defaults. Preserve existing tasks and due dates. If the preferred list disappears, fall back to Inbox. Verify quick capture and full creation.
+- T44 QUEUED after T13 · In Settings, let me choose the default priority, scheduled date and list for new tasks. Use shared controls. Persist preferences across restarts, resolve relative dates at capture time, and let explicit choices and parsed dates override defaults. Preserve existing tasks and due dates. If the preferred list disappears, fall back to Inbox. Verify quick capture and full creation.
 - T45 QUEUED after T44 · Choose, change or clear an optional list emoji with a shared keyboard and touch picker. Show it in navigation and list selectors. Preserve the list name and existing task associations across reloads.
 - T46 QUEUED after T45 · Use the same picker for tasks. Show the saved emoji in task rows, editor and Calendar. Support removal and keep titles searchable without the emoji.
 - T12 QUEUED after T46 · Relocate Delete to the editor header overflow menu with a labeled action and confirmation.
 - T20 QUEUED after T12 · One shared date picker for task dates, deadlines, Journal, Activity and Calendar navigation. Reuse it in T13. Support keyboard and touch, clearing optional dates and local dates without timezone shifts.
-- T13 QUEUED after T20 · Right-click or tap task actions to reschedule, set priority, move, pin, add checklist items, start focus, duplicate or delete.
-- T14 QUEUED after T13 · Insights by list and priority, daily activity detail, charts and per-habit eligible days, misses and comparison.
+- T14 QUEUED after T20 · Insights by list and priority, daily activity detail, charts and per-habit eligible days, misses and comparison.
 - T16 QUEUED after T14 · Search titles across notes, tasks, habits and lists with ⌘K or Ctrl+K. Group matches by type, open the selection with Enter and dismiss with Escape.
 - T17 QUEUED after T16 · Add a Notes list view alongside cards. Show title, date and a note preview. Offer the same context actions in both views by right-click or a touch-friendly menu.
 - T18 QUEUED after T17 · Open Notes in a right-hand writing pane alongside the list instead of a modal. Keep long text scrollable, attachments accessible and unsaved edits safe when switching entries.

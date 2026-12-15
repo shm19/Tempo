@@ -98,7 +98,7 @@ export function Calendar({ items, today, edit, put }: Props) {
       data: {
         list: "Inbox",
         done: false,
-        ...(time ? { time, minutes: 30 } : {}),
+        ...(time ? { time } : {}),
       },
     });
   const move = async (date: string, time?: string) => {
@@ -114,7 +114,7 @@ export function Calendar({ items, today, edit, put }: Props) {
           data: {
             ...event.data,
             ...(date !== event.date ? { monthDay: undefined } : {}),
-            ...(time ? { time, minutes: event.data.minutes || 30 } : {}),
+            ...(time ? { time } : {}),
           },
         }),
       );

@@ -60,3 +60,5 @@ See BACKLOG.md for features under development.
 - Calendar · Read compact start times with estimates in the editor. Check tasks in place, open grouped events and see the whole grid without scrolling.
 
 - Habits · Pick a day, check off routines or open the monthly history to correct past dates and inspect eligible days and streaks.
+
+- Estimate · Scheduling or dragging a task no longer creates a 30-minute estimate. Enter a duration only when needed.
