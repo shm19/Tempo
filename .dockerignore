@@ -1,0 +1,12 @@
+*
+!package*.json
+!Cargo.toml
+!Cargo.lock
+!vite.config.ts
+!tsconfig.json
+!web
+!web/**
+web/dist
+web/node_modules
+!src
+!src/**

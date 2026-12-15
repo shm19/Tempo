@@ -1,0 +1,77 @@
+# Tempo
+
+A personal task planner, journal and activity log. One Rust process serves the React client and opens a SQLite database. No account or paid API is required for local use.
+
+## Run on this Mac
+
+Open **Start Tempo.command** and visit [Tempo locally](http://127.0.0.1:4300). Leave the Terminal window open. Control-C stops the service. The packaged executable is for Apple Silicon. If the address is already serving your workspace, just open it.
+
+Your data lives in `data/tempo.sqlite3` by default. Images and recordings live inside SQLite. The SQLite database and backups are unencrypted. Protect the containing disk and backups. Local mode trusts users and programs on this computer. Set a long random TEMPO_TOKEN if you share the computer. The browser stores the token in tab session storage. The active countdown and text recognition preference stay in that browser.
+
+## Plan your day
+
+- Type **Plan QA tomorrow at 3pm for 45m due Friday remind me 10m before**. Press Enter to save or click the preview to adjust. The wand turns English date recognition off. Task duration, start, due date and reminder are separate fields. A relative reminder follows a rescheduled task. Editing a reminder by hand fixes its timestamp.
+- Click a task to pin it, add steps, attach media or start a linked focus timer. Calendar offers day, week and month views. Drag on desktop or open the item to edit on any device.
+- Rate today on the five-point scale. Save an entry with optional writing, photos or voice recordings. Notes can be independent of mood. Attachments are limited to 20 MiB each, up to 32 per record and 160 MiB of pending uploads per server. Microphone input requires localhost or HTTPS and browser permission.
+- Add daily habits and mark completed days. Activity accepts manual entries. Focus saves completed whole minutes after confirmation. Insights compares planned and logged totals for seven days. Overlapping manual and focus sessions add together.
+- The app checks for reminders while open. Settings lets you adjust or disable the 22:00 journal prompt. Use Telegram for delivery while the browser is closed. Keep the server running. Use the same timezone on the server and your devices for predictable results.
+- Records refresh about every 30 seconds while the page is visible and the editor is closed. On a version conflict, copy unsaved writing, close the editor, refresh and reapply changes. No offline write queue.
+
+## Optional Mac attention
+
+From the Tempo folder run `./bin/tempo observe` in a separate terminal. Use Control-C to stop. To check desktop access without saving samples use `TEMPO_DB=:memory: ./bin/tempo observe --probe`.
+
+The collector samples the foreground app every 15 seconds and skips samples after five idle minutes. Activity shows per-day estimates separately from logged time. Only app names, daily seconds and the latest sampling tick are stored. The command requires an active Mac desktop and the same local database. It does not sync samples to a remote Linux server or track your phone.
+
+## CLI for scheduled agents
+
+Run from this directory or set an absolute TEMPO_DB path. A new path creates a new database. Standard output is JSON for data commands.
+
+```sh
+./bin/tempo summary
+./bin/tempo summary 2026-12-15
+./bin/tempo attention 2026-12-15
+./bin/tempo list task
+./bin/tempo add "Review the replay" 2026-12-16 Career
+./bin/tempo done 12
+./bin/tempo backup data/snapshot-01.sqlite3
+```
+
+For a daily agent job use only `summary` by default. It reports dated task counts, focus minutes, activity minutes, habit completion and whether you journaled. A daily summary counts tasks dated that day, while Today also brings forward open tasks. An example prompt is “Compare the last seven daily summaries. Identify one pattern and suggest one experiment. Say when there is too little data.” No AI schedule runs automatically. A process with full CLI access can read all private content. For isolated agents pass only the JSON summary.
+
+`list` accepts task, note, journal, focus, activity, habit or settings. `export` prints item JSON including private text and attachment IDs. It excludes binary media and sampled app totals. Use `backup` for a complete online snapshot. Restore by stopping Tempo and the collector, choosing a fresh path for the snapshot, and setting TEMPO_DB to that path before restarting. Do not overwrite a live database.
+
+## Telegram
+
+Create a dedicated bot with BotFather, send it a private message and get your positive numeric private chat ID. Supply TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID via the server environment. Keep secrets outside the repository. Restart Tempo. Only that private chat and matching sender can add, list and complete tasks. Telegram sees bot conversations and reminder text. The server uses outbound long polling. Run one poller per bot. `tempo serve` starts it automatically when configured.
+
+```text
+/add Review the C2M setup
+/list
+/list Career
+/done 12
+```
+
+Bot capture uses literal text in Inbox for the server's current day. Use web capture for date recognition. No real bot credentials are included.
+
+## Build from source
+
+Use Node 22.12+ and Rust stable with rustfmt and Clippy. Linux builds need a C compiler, make, CMake and Perl. From the project root run the following.
+
+```sh
+npm ci
+npm run ci
+mkdir -p bin
+cp "${CARGO_TARGET_DIR:-target}/release/tempo" bin/tempo
+./bin/tempo serve
+```
+
+The standalone CLI server defaults to 127.0.0.1:3000. The Mac launcher uses 4300. For development use `npm run dev:api` and `npm run dev` in separate terminals. Quality gates run with `npm run typecheck`, `npm run lint`, `npm test` and `npm run build`. See docs/architecture/domain-model.md for request formats.
+
+## Host on your server
+
+The included Compose service builds from source and persists SQLite in the tempo_data volume. It listens only on host loopback port 4300. Provide TEMPO_TOKEN as a secret with at least 32 printable non-space ASCII characters. Set TZ to your local zone, then run `docker compose up -d --build`. The default zone is Europe/Berlin. Keep the same token across restarts. To generate a random value use `openssl rand -hex 32` and store it in a password manager.
+
+Use a private tunnel or an HTTPS reverse proxy to reach it from other devices. Preserve the original Host header including any nonstandard port. Allow at least 20 MiB per upload. Enter the token in the browser. All devices using this endpoint share one workspace. The app has no multi-user isolation. Do not expose unauthenticated HTTP.
+
+Run `docker compose exec -T tempo tempo summary` for agent access on the host. To migrate existing records, take a CLI snapshot and copy it into an empty persistent volume before first start, readable and writable by UID 10001. For a native Linux service set TEMPO_DB and TEMPO_WEB to absolute paths, and use TEMPO_BIND to choose the listener. Keep database files outside the web directory.

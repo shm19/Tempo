@@ -1,0 +1,15 @@
+services:
+  tempo:
+    build: .
+    restart: unless-stopped
+    environment:
+      TEMPO_TOKEN: ${TEMPO_TOKEN:?Set a long random server token}
+      TZ: ${TZ:-Europe/Berlin}
+      TELEGRAM_BOT_TOKEN:
+      TELEGRAM_CHAT_ID:
+    ports:
+      - "127.0.0.1:4300:3000"
+    volumes:
+      - tempo_data:/data
+volumes:
+  tempo_data:
