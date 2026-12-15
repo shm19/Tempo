@@ -98,6 +98,7 @@ it("saves checklist and dates with a task", async () => {
     />,
   );
   expect(screen.queryByRole("dialog")).toBeNull();
+  expect(document.activeElement).not.toBe(screen.getByLabelText("Title"));
   fireEvent.click(screen.getByLabelText("Schedule task"));
   fireEvent.click(screen.getByRole("button", { name: "Due date" }));
   fireEvent.change(screen.getByLabelText("Due date", { selector: "input" }), {

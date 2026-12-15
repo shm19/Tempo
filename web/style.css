@@ -127,7 +127,7 @@ input:not([type="checkbox"]),
 textarea,
 select {
   background: #25282e;
-  border: 1px solid #363a43;
+  border: 1px solid #ffffff12;
   border-radius: 8px;
   padding: 9px 11px;
 }
@@ -396,7 +396,7 @@ main {
 }
 .capture:focus-within,
 .search:focus-within {
-  box-shadow: 0 0 0 1px #6db79e;
+  box-shadow: 0 0 0 1px #79beab55;
 }
 .capture .flex {
   gap: 6px;
@@ -1037,4 +1037,16 @@ fieldset.fields {
   background: #23463e;
   color: var(--mint);
   opacity: 1;
+}
+input:not([type="checkbox"]):focus-visible,
+textarea:focus-visible,
+[role="combobox"]:focus-visible {
+  outline: 1px solid #79beab88;
+  outline-offset: 0;
+}
+.editor .taskTitle:focus-visible,
+.editor .titleInput:focus-visible,
+.taskPane textarea[aria-label="Notes"]:focus-visible {
+  outline: none;
+  box-shadow: 0 1px #86b5ac66;
 }

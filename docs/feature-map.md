@@ -66,3 +66,5 @@ See BACKLOG.md for features under development.
 - Task details · Click to edit beside the list. The date opens scheduling and optional duration. Apply with OK then Save. Use the flag for priority and the overflow button to pin or delete.
 
 - Task rows · Right-click, press Shift+F10 or use the three-dot button for dates, flags, subtasks, pinning, moving, focus, duplication and confirmed deletion.
+
+- Fields · Opening a task focuses its panel. Input focus uses a subtle outline or underline.

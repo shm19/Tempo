@@ -65,6 +65,7 @@ export function Editor({
     [error, fail] = useState(""),
     [step, stepText] = useState("");
   const ref = useRef<HTMLDialogElement>(null);
+  const paneRef = useRef<HTMLElement>(null);
   const [showSteps, show] = useState(!!value.data.steps?.length);
   const [more, actions] = useState(false);
   const actionBox = useRef<HTMLDivElement>(null);
@@ -78,7 +79,10 @@ export function Editor({
   const update = (v: Data) => set(reschedule({ ...x, data: { ...d, ...v } }));
   const busy = saving || recording;
   useEffect(() => {
-    if (!ref.current) return;
+    if (!ref.current) {
+      paneRef.current?.focus({ preventScroll: true });
+      return;
+    }
     const dialog = ref.current;
     dialog.showModal();
     return () => dialog.close();
@@ -258,7 +262,6 @@ export function Editor({
               className="taskTitle"
               rows={1}
               aria-label="Title"
-              autoFocus
               required
               placeholder="Task title"
               value={x.title}
@@ -284,7 +287,6 @@ export function Editor({
           <input
             className="titleInput"
             aria-label="Title"
-            autoFocus
             required={!note}
             placeholder={note ? "Untitled note" : "Title"}
             value={x.title}
@@ -509,7 +511,12 @@ export function Editor({
     </form>
   );
   return task ? (
-    <aside className="editor taskPane" aria-label="Task details">
+    <aside
+      ref={paneRef}
+      tabIndex={-1}
+      className="editor taskPane"
+      aria-label="Task details"
+    >
       {form}
     </aside>
   ) : (
