@@ -34,7 +34,7 @@
 - T55 BUILT · Stop selecting titles on open, soften field borders and retain keyboard focus cues.
 - T56 BUILT · Five date actions including custom date with time and a real clear date. Search lists in a side menu. Remove row ellipses and keep touch and keyboard access.
 - T57 BUILT · Show more habit days on wide screens with no selection.
-- T58 QUEUED after T57 · Put Focus timer on the left with four overview totals and dated session history on the right.
+- T58 BUILT · Put Focus timer on the left with four overview totals and dated session history on the right.
 - T59 QUEUED after T58 · Share a one-third list and two-thirds editor for Notes and Journal. Preserve writing, mood, dates, media and reminders.
 - T60 QUEUED after T59 · Share one calendar toolbar, place simultaneous entries side by side, soften dividers and remove the footer hint.
 - T61 QUEUED after T60 · Habit setup with name, icon, daily count, weekly days and count, custom interval, optional reminder hour. Respect the schedule in check-ins and stats.

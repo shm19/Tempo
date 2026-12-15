@@ -72,3 +72,5 @@ See BACKLOG.md for features under development.
 - Tasks · Five date shortcuts, searchable Move to flyout and keyboard or long-press access. Clear leaves the task unscheduled.
 
 - Habits · Two weeks on wide displays, one week alongside history, with the chosen day retained.
+
+- Focus · Today and lifetime totals, dated session timeline, add and edit a session.

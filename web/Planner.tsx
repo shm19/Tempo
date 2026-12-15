@@ -24,6 +24,7 @@ import {
   type Props,
 } from "./model";
 import "./Planner.css";
+import "./Split.css";
 
 const local = (iso: string) => new Date(iso + "T12:00:00");
 const pretty = (
@@ -511,7 +512,7 @@ export function useFocusClock() {
         ? "Paused"
         : fmtClock(left);
 }
-export function Focus({ items, put, today, focusId }: Props) {
+export function Focus({ items, edit, put, today, focusId }: Props) {
   const { session, left, save } = useTimer();
   const [duration, setDuration] = useState("25");
   const [choice, setChoice] = useState(focusId);
@@ -525,10 +526,23 @@ export function Focus({ items, put, today, focusId }: Props) {
   const minutes = Number(duration);
   const valid = Number.isInteger(minutes) && minutes >= 1 && minutes <= 240;
   const total = session?.duration ?? (valid ? minutes * 60000 : 0);
-  const done = items
-    .filter((x) => x.kind === "focus" && x.date === today)
-    .sort(byTime)
-    .reverse();
+  const history = items
+    .filter((x) => x.kind === "focus")
+    .sort((a, b) => b.date.localeCompare(a.date) || byTime(b, a));
+  const groups = new Map<string, Item[]>();
+  for (const x of history) {
+    if (!groups.has(x.date)) groups.set(x.date, []);
+    groups.get(x.date)!.push(x);
+  }
+  const done = groups.get(today) || [];
+  const durationOf = (records: Item[]) =>
+    mins(records.reduce((n, x) => n + (x.data.minutes || 0), 0));
+  const summary = [
+    ["Today's sessions", done.length],
+    ["Today's focus", durationOf(done)],
+    ["Total sessions", history.length],
+    ["Total focus time", durationOf(history)],
+  ];
   const threshold =
     items.find((x) => x.kind === "settings")?.data.breakMinutes ?? 90;
   const elapsed = session ? total - left : 0;
@@ -567,7 +581,7 @@ export function Focus({ items, put, today, focusId }: Props) {
     }
   };
   return (
-    <div className="pl">
+    <div className="pl workspaceSplit">
       <div className="pl-card pl-focus-box">
         <label>
           Focus on
@@ -706,22 +720,63 @@ export function Focus({ items, put, today, focusId }: Props) {
         {notice && <div role="status">{notice}</div>}
         {error && <div role="alert">{error}</div>}
       </div>
-      <div className="pl-card">
-        <h3>
-          Today · {mins(done.reduce((n, x) => n + (x.data.minutes || 0), 0))}
-        </h3>
-        {done.length ? (
-          done.map((x) => (
-            <div className="pl-row" key={x.id}>
-              <small>{x.data.time}</small>
-              <span>{x.title}</span>
-              <strong>{mins(x.data.minutes || 0)}</strong>
+      <aside className="focusHistory">
+        <h2>Overview</h2>
+        <div className="focusTotals">
+          {summary.map(([label, n]) => (
+            <div key={label}>
+              <small>{label}</small>
+              <strong>{n}</strong>
             </div>
-          ))
-        ) : (
-          <small>Saved focus sessions appear here.</small>
-        )}
-      </div>
+          ))}
+        </div>
+        <div className="pl-tools">
+          <h2>Focus record</h2>
+          <button
+            aria-label="Add focus record"
+            onClick={() =>
+              edit({
+                kind: "focus",
+                title: "Focus session",
+                date: today,
+                data: {
+                  time: new Date().toTimeString().slice(0, 5),
+                  minutes: 25,
+                  list: "Inbox",
+                },
+              })
+            }
+          >
+            <Plus />
+          </button>
+        </div>
+        {!history.length && <small>Saved focus sessions appear here.</small>}
+        {Array.from(groups, ([date, records]) => (
+          <section key={date}>
+            <h3>
+              {date === today
+                ? "Today"
+                : pretty(date, {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+            </h3>
+            {records.map((x) => (
+              <button
+                className="focusRecord"
+                key={x.id}
+                onClick={() => edit(x)}
+              >
+                <Clock3 />
+                <small>{x.data.time}</small>
+                <small>{mins(x.data.minutes || 0)}</small>
+                <strong>{x.title}</strong>
+              </button>
+            ))}
+          </section>
+        ))}
+      </aside>
     </div>
   );
 }

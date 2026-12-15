@@ -250,3 +250,22 @@ it("does not invent an estimate when dragging to a timed slot", () => {
     expect.objectContaining({ data: { time: "15:00", list: "Work" } }),
   );
 });
+it("includes older sessions in history and total time only", () => {
+  const p = props(),
+    old = {
+      ...example[1],
+      date: "2026-12-13",
+      id: 90,
+      title: "Study",
+      data: { minutes: 55, time: "12:15" },
+    };
+  render(<Focus {...p} items={[old, ...example]} />);
+  expect(
+    screen.getByText("Today's focus").parentElement?.textContent,
+  ).toContain("12m");
+  expect(
+    screen.getByText("Total focus time").parentElement?.textContent,
+  ).toContain("1h 7m");
+  fireEvent.click(screen.getByText("Study"));
+  expect(p.edit).toHaveBeenCalledWith(old);
+});
