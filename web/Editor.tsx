@@ -4,6 +4,7 @@ import { useRef, useState, useEffect } from "react";
 import { Plus, Trash2, X, Pin, Play, Check } from "lucide-react";
 import {
   reschedule,
+  dayKey,
   faces,
   moods,
   type Data,
@@ -184,7 +185,13 @@ export function Editor({ value, lists, close, put, remove, start }: Options) {
                   required
                   value={x.date}
                   onChange={(e) =>
-                    set(reschedule({ ...x, date: e.target.value }))
+                    set(
+                      reschedule({
+                        ...x,
+                        date: e.target.value,
+                        data: { ...x.data, monthDay: undefined },
+                      }),
+                    )
                   }
                 />
               </label>
@@ -237,6 +244,64 @@ export function Editor({ value, lists, close, put, remove, start }: Options) {
                       change={(priority) => update({ priority })}
                     />
                   </label>
+                  <label>
+                    Repeat
+                    <Dropdown
+                      label="Repeat"
+                      value={d.repeat || ""}
+                      options={[
+                        { value: "", label: "Never" },
+                        { value: "daily", label: "Daily" },
+                        { value: "weekly", label: "Weekly · choose days" },
+                        { value: "monthly", label: "Monthly" },
+                      ]}
+                      onChange={(v) =>
+                        update({
+                          repeat: v ? (v as Data["repeat"]) : undefined,
+                          weekdays:
+                            v === "weekly"
+                              ? [
+                                  new Date(
+                                    (x.date || dayKey(new Date())) + "T12:00",
+                                  ).getDay(),
+                                ]
+                              : undefined,
+                          monthDay: undefined,
+                        })
+                      }
+                    />
+                  </label>
+                  {d.repeat === "weekly" && (
+                    <div
+                      className="repeatDays flex wrap"
+                      role="group"
+                      aria-label="Repeat days"
+                    >
+                      {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(
+                        (name, index) => {
+                          const days = d.weekdays || [];
+                          const selected = days.includes(index);
+                          return (
+                            <button
+                              key={name}
+                              type="button"
+                              aria-pressed={selected}
+                              disabled={selected && days.length === 1}
+                              onClick={() =>
+                                update({
+                                  weekdays: selected
+                                    ? days.filter((n) => n !== index)
+                                    : [...days, index],
+                                })
+                              }
+                            >
+                              {name}
+                            </button>
+                          );
+                        },
+                      )}
+                    </div>
+                  )}
                   <label>
                     Due date
                     <input

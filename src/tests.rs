@@ -285,3 +285,41 @@ fn historical_habits_exclude_future_starts_but_include_backfills() -> Result<()>
     assert_eq!(store::summary(&db, "2026-12-14")?["habits"], 1);
     Ok(())
 }
+
+#[test]
+fn weekly_completion_creates_one_successor() {
+    let db = database();
+    let mut task = record(
+        "task",
+        json!({"list":"Work","done":false,"repeat":"weekly","weekdays":[1,4],"steps":[{"title":"Test","done":true}],"reminder":"2026-12-13T23:55","due":"2026-12-15"}),
+    );
+    task = store::save(&db, None, task).unwrap();
+    task.data["done"] = true.into();
+    let mut task = store::save(&db, Some(task.id), task).unwrap();
+    task.data["done"] = false.into();
+    store::save(&db, Some(task.id), task.clone()).unwrap();
+    store::done(&db, task.id).unwrap();
+    let all = store::items(&db, None).unwrap();
+    assert_eq!(all.len(), 2);
+    assert_eq!(all[0].date, "2026-12-17");
+    assert_eq!(all[0].data["reminder"], "2026-12-16T23:55");
+    assert_eq!(all[0].data["due"], "2026-12-18");
+    assert_eq!(all[0].data["steps"][0]["done"], false);
+}
+#[test]
+fn month_end_and_weekday_validation() {
+    let db = database();
+    let mut task = record(
+        "task",
+        json!({"list":"Work","done":false,"repeat":"weekly","weekdays":[]}),
+    );
+    assert!(store::save(&db, None, task.clone()).is_err());
+    task.date = "2028-01-31".into();
+    task.data["repeat"] = "monthly".into();
+    let saved = store::save(&db, None, task).unwrap();
+    store::done(&db, saved.id).unwrap();
+    let feb = store::items(&db, None).unwrap().remove(0);
+    assert_eq!(feb.date, "2028-02-29");
+    store::done(&db, feb.id).unwrap();
+    assert_eq!(store::items(&db, None).unwrap()[0].date, "2028-03-31");
+}

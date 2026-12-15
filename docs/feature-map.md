@@ -54,3 +54,5 @@ See BACKLOG.md for features under development.
 - Task filters · Combine list, date, priority and status. Sort within groups and use the list icon to move a task.
 
 - Reminder sound · Opt in under Settings for a chime while Tempo is open. Telegram delivery still uses the configured bot.
+
+- Task editor · Repeat daily, monthly or on selected weekdays. The next occurrence inherits the checklist, deadline and reminder offsets.

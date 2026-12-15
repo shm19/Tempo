@@ -335,3 +335,28 @@ it("lets this browser opt in and out of task reminder sound", () => {
   fireEvent.click(box);
   expect(localStorage.getItem("tempo-chime")).toBe("off");
 });
+
+it("schedules more than one weekday and retains at least one day", () => {
+  render(
+    <Editor
+      {...base}
+      lists={["Work"]}
+      value={taskDraft("Walk", today, "Work")}
+      close={vi.fn()}
+      remove={vi.fn()}
+      start={vi.fn()}
+    />,
+  );
+  fireEvent.click(screen.getByRole("combobox", { name: "Repeat" }));
+  fireEvent.click(screen.getByRole("option", { name: /Weekly/ }));
+  expect(
+    screen.getByRole<HTMLButtonElement>("button", { name: "Mon" }).disabled,
+  ).toBe(true);
+  fireEvent.click(screen.getByText("Fri"));
+  fireEvent.click(screen.getByText("Save"));
+  expect(put).toHaveBeenCalledWith(
+    expect.objectContaining({
+      data: expect.objectContaining({ repeat: "weekly", weekdays: [1, 5] }),
+    }),
+  );
+});

@@ -4,6 +4,7 @@ import { useMemo, useRef, useEffect, useState, type Ref } from "react";
 import {
   Plus,
   X,
+  Repeat,
   CornerDownLeft,
   CalendarClock,
   Pin,
@@ -278,6 +279,9 @@ function TaskGroup({
                     </>
                   )}
                   {!!d.media?.length && <Paperclip />}
+                  {d.repeat && (
+                    <Repeat aria-label={"Repeats " + d.repeat} role="img" />
+                  )}
                   {d.reminder && <Bell />}
                   {d.due && (
                     <span className={d.due < today ? "red" : ""}>

@@ -179,6 +179,8 @@ export function App() {
         (a, b) => b.id - a.id,
       ),
     );
+    if (saved.kind === "task" && saved.data.done && saved.data.repeat)
+      await refresh();
     return saved;
   }
   async function remove(x: Item) {

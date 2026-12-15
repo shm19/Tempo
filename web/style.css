@@ -1068,3 +1068,16 @@ fieldset.fields {
 .sectionTitle {
   flex-wrap: wrap;
 }
+.repeatDays {
+  grid-column: 1/-1;
+  gap: 4px;
+}
+.repeatDays button {
+  padding: 8px;
+  border: 1px solid var(--line);
+}
+.repeatDays button[aria-pressed="true"] {
+  background: #23463e;
+  color: var(--mint);
+  opacity: 1;
+}

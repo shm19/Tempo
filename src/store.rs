@@ -87,6 +87,7 @@ impl Item {
                     d["done"].is_boolean() && nonempty(&d["list"]),
                     "Provide task status and list"
                 );
+                crate::recurring::validate(d)?;
                 if let Some(priority) = d.get("priority") {
                     ensure!(
                         priority.as_u64().is_some_and(|p| p <= 3),
@@ -184,6 +185,7 @@ pub fn open(path: &Path) -> Result<Connection> {
     CREATE UNIQUE INDEX IF NOT EXISTS journal_date ON items(date) WHERE kind='journal';
     CREATE UNIQUE INDEX IF NOT EXISTS singleton_settings ON items(kind) WHERE kind='settings';
     CREATE TABLE IF NOT EXISTS media(id INTEGER PRIMARY KEY AUTOINCREMENT, mime TEXT NOT NULL, content BLOB NOT NULL);
+    CREATE TABLE IF NOT EXISTS spawned(task INTEGER PRIMARY KEY);
     CREATE TABLE IF NOT EXISTS bot(key TEXT PRIMARY KEY, value TEXT NOT NULL);")?;
     crate::attention::initialize(&db)?;
     let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
@@ -303,6 +305,15 @@ pub fn save_in(tx: &Connection, id: Option<i64>, mut item: Item) -> Result<Item>
         ensure!(tx.execute("UPDATE items SET date=?,title=?,data=?,version=version+1 WHERE id=? AND kind=? AND version=?",params![item.date,item.title,data,id,item.kind,item.version])?==1,"Version conflict. Refresh and reapply your changes.");
         item.version += 1;
         item.id = id;
+        if item.kind == "task"
+            && old["done"] == false
+            && item.data["done"] == true
+            && item.data.get("repeat").is_some()
+            && tx.execute("INSERT OR IGNORE INTO spawned(task) VALUES(?)", [id])? == 1
+        {
+            let child = crate::recurring::next(&item)?;
+            save_in(tx, None, child)?;
+        }
         prune(tx, &old)?
     } else {
         tx.execute(
@@ -316,7 +327,36 @@ pub fn save_in(tx: &Connection, id: Option<i64>, mut item: Item) -> Result<Item>
 }
 
 pub fn done(db: &Connection, id: i64) -> Result<Value> {
-    ensure!(db.execute("UPDATE items SET version=version+1,data=json_set(data,'$.done',json('true')) WHERE id=? AND kind='task'",[id])?==1,"Task not found");
+    let tx = if db.is_autocommit() {
+        Some(db.unchecked_transaction()?)
+    } else {
+        None
+    };
+    let mut item = db
+        .query_row(
+            "SELECT version,date,title,data FROM items WHERE kind='task' AND id=?",
+            [id],
+            |r| {
+                Ok(Item {
+                    id,
+                    version: r.get(0)?,
+                    kind: "task".into(),
+                    date: r.get(1)?,
+                    title: r.get(2)?,
+                    data: r.get::<_, String>(3)?.into(),
+                })
+            },
+        )
+        .optional()?
+        .ok_or_else(|| anyhow!("Task not found"))?;
+    item.data = serde_json::from_str(item.data.as_str().unwrap_or_default())?;
+    if item.data["done"] != true {
+        item.data["done"] = true.into();
+        save_in(db, Some(id), item)?;
+    }
+    if let Some(tx) = tx {
+        tx.commit()?
+    }
     Ok(json!({"id":id,"done":true}))
 }
 

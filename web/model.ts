@@ -2,6 +2,9 @@ export type Kind =
   "task" | "journal" | "note" | "habit" | "focus" | "activity" | "settings";
 export type Data = {
   priority?: number;
+  repeat?: "daily" | "weekly" | "monthly";
+  weekdays?: number[];
+  monthDay?: number;
   lead?: number;
   due?: string;
   reminder?: string;

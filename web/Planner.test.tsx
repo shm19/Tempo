@@ -200,3 +200,21 @@ it("tracks planned versus recorded minutes and counts only active habit days", (
   click("Earlier week");
   expect(screen.getByText("0 / 0")).toBeTruthy();
 });
+it("resets the monthly anchor when moving to another day", () => {
+  const p = props();
+  const item: Item = {
+    ...task,
+    data: { ...task.data, repeat: "monthly", monthDay: 31 },
+  };
+  render(<Calendar {...p} items={[item]} />);
+  click("Month");
+  fireEvent.dragStart(screen.getByText("Rehearse"), {
+    dataTransfer: { setData: vi.fn() },
+  });
+  fireEvent.drop(screen.getByLabelText("Open 2026-12-17"));
+  expect(p.put).toHaveBeenCalledWith({
+    ...item,
+    date: "2026-12-17",
+    data: { ...item.data, monthDay: undefined },
+  });
+});
