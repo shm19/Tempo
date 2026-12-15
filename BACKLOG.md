@@ -9,7 +9,4 @@
 - T7 BUILT · Package an Apple Silicon launch command and self-hostable build with database backup instructions.
 - T8 BUILT · Reject stale deletes and preserve newer recordings across devices.
 - T9 BUILT · Collapse the left sidebar into a desktop icon rail, remember preference and preserve the phone drawer.
-- T10 QUEUED after T9 · Shared dropdown for all pickers with consistent styling, keyboard control and accessible labels.
-- T11 QUEUED after T10 · Task priority on capture, edit, task lists and calendar. Persist and validate values and sort within groups.
-- T12 QUEUED after T11 · Relocate Delete to the editor header overflow menu with a labeled action and confirmation.
-- T13 QUEUED after T12 · Right-click or tap task actions to reschedule, set priority, move, pin, add checklist items, start focus, duplicate or delete.
+- T10 BUILT · Shared dropdown for all pickers with consistent styling, keyboard control and accessible labels.

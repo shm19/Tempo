@@ -1,3 +1,4 @@
+import { Dropdown } from "./Dropdown";
 import { useEffect, useState } from "react";
 import {
   Check,
@@ -450,22 +451,24 @@ export function Focus({ items, put, today, focusId }: Props) {
       <div className="pl-card pl-focus-box">
         <label>
           Focus on
-          <select
-            value={task?.id ?? ""}
+          <Dropdown
+            label="Focus on"
+            value={String(task?.id ?? "")}
             disabled={!!session}
-            onChange={(e) => setChoice(Number(e.target.value) || undefined)}
-          >
-            <option value="">Open focus</option>
-            {items
-              .filter(
-                (x) => x.kind === "task" && (!x.data.done || x.id === selected),
-              )
-              .map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.data.list} · {t.title}
-                </option>
-              ))}
-          </select>
+            onChange={(value) => setChoice(Number(value) || undefined)}
+            options={[
+              { label: "Open focus", value: "" },
+              ...items
+                .filter(
+                  (x) =>
+                    x.kind === "task" && (!x.data.done || x.id === selected),
+                )
+                .map((t) => ({
+                  value: String(t.id),
+                  label: t.data.list + " · " + t.title,
+                })),
+            ]}
+          />
         </label>
         <div
           className="pl-ring"

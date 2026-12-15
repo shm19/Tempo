@@ -1,3 +1,4 @@
+import { Dropdown } from "./Dropdown";
 import { useMemo, useState } from "react";
 import {
   Plus,
@@ -102,15 +103,18 @@ export function Capture({ today, items, list, edit, put, help }: TaskProps) {
         >
           <WandSparkles />
         </button>
-        <select
-          aria-label="Task list"
+        <Dropdown
+          compact
+          label="Task list"
           value={selected}
-          onChange={(e) => choose(e.target.value)}
-        >
-          {getLists(items).map((l) => (
-            <option key={l}>{l}</option>
-          ))}
-        </select>
+          disabled={saving}
+          onChange={choose}
+          options={getLists(items).map((l, index) => ({
+            value: l,
+            label: l,
+            icon: <ListIcon index={index} />,
+          }))}
+        />
         <button aria-label="Add task" disabled={saving || !title.trim()}>
           <CornerDownLeft />
         </button>

@@ -1,3 +1,4 @@
+import { Dropdown } from "./Dropdown";
 import { useRef, useState, useEffect } from "react";
 import { Plus, Trash2, X, Pin, Play, Check } from "lucide-react";
 import {
@@ -189,14 +190,12 @@ export function Editor({ value, lists, close, put, remove, start }: Options) {
                 <>
                   <label>
                     List
-                    <select
+                    <Dropdown
+                      label="List"
                       value={d.list || "Inbox"}
-                      onChange={(e) => update({ list: e.target.value })}
-                    >
-                      {lists.map((l) => (
-                        <option key={l}>{l}</option>
-                      ))}
-                    </select>
+                      onChange={(list) => update({ list })}
+                      options={lists.map((l) => ({ label: l, value: l }))}
+                    />
                   </label>
                   <label>
                     Start time

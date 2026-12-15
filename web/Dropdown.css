@@ -1,0 +1,121 @@
+.picker {
+  display: block;
+  min-width: 0;
+  color: var(--text);
+  text-align: left;
+}
+.picker .pickerTrigger {
+  width: 100%;
+  background: #25282e;
+  border: 1px solid #363a43;
+  border-radius: 8px;
+  padding: 9px 11px;
+  justify-content: flex-start;
+  font-weight: 400;
+  text-align: left;
+}
+.picker .pickerTrigger:hover:not(:disabled) {
+  background: #30343b;
+}
+.picker .pickerTrigger[aria-expanded="true"] {
+  border-color: #6db79e;
+}
+.pickerValue {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  flex: 1;
+}
+.pickerArrow {
+  width: 15px;
+  height: 15px;
+  color: var(--muted);
+}
+.pickerTrigger[aria-expanded="true"] .pickerArrow {
+  transform: rotate(180deg);
+}
+.pickerSmall {
+  max-width: 120px;
+}
+.pickerSmall .pickerTrigger {
+  background: #2a2d34;
+  border: none;
+  padding: 7px 8px;
+  font-size: 12px;
+  gap: 6px;
+}
+.pickerIcon .pickerTrigger {
+  padding: 8px;
+  background: transparent;
+  border: 0;
+}
+.pickerIcon .pickerValue {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.pickerMenu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 5px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  z-index: 20;
+  background: #24272e;
+  color: var(--text);
+  border: 1px solid #3b4049;
+  border-radius: 12px;
+  box-shadow: 0 10px 32px #0007;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+}
+.pickerMenu [role="option"] {
+  display: flex;
+  align-items: center;
+  padding: 9px 10px;
+  gap: 9px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  border-radius: 7px;
+}
+.pickerMenu [role="option"] > span {
+  min-width: 0;
+  flex: 1;
+}
+.pickerMenu .pickerActive {
+  background: #363a42;
+}
+.pickerMenu [aria-selected="true"] {
+  color: var(--mint);
+}
+.pickerMenu .pickerActive[aria-selected="true"] {
+  background: #284038;
+}
+.pickerCheck {
+  width: 15px;
+  height: 15px;
+}
+@media (max-width: 520px) {
+  .pickerSmall {
+    max-width: 84px;
+  }
+  .pickerSmall .pickerTrigger {
+    padding: 7px 5px;
+    gap: 3px;
+  }
+  .pickerSmall .pickerTrigger > svg:not(.pickerArrow) {
+    display: none;
+  }
+  .pickerSmall.pickerIcon .pickerTrigger > svg {
+    display: inline;
+  }
+}
+@media (pointer: coarse) {
+  .pickerMenu [role="option"] {
+    min-height: 44px;
+  }
+}
