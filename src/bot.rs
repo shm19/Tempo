@@ -44,7 +44,11 @@ fn handle(db: &Connection, text: &str) -> Result<String> {
                 let line = format!(
                     "#{} · {} · {} · {}\n",
                     item.id,
-                    item.date,
+                    if item.date.is_empty() {
+                        "No date"
+                    } else {
+                        &item.date
+                    },
                     item.data["list"].as_str().unwrap_or_default(),
                     item.title
                 );

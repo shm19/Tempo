@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { it, expect, vi } from "vitest";
 import { Tasks } from "./Tasks";
 import { taskDraft, type Item, type Draft } from "./model";
@@ -61,7 +61,19 @@ it("handles keyboard, touch, dismissal, subtask and focus", () => {
   fireEvent.keyDown(screen.getByText("Plan"), { key: "F10", shiftKey: true });
   fireEvent.keyDown(screen.getByText("Pin"), { key: "Escape" });
   expect(screen.queryByText("Pin")).toBeNull();
-  fireEvent.click(screen.getByLabelText("Task actions for Plan"));
+  expect(screen.queryByLabelText("Task actions for Plan")).toBeNull();
+  vi.useFakeTimers();
+  try {
+    const title = screen.getByText("Plan");
+    const touch = new Event("pointerdown", { bubbles: true });
+    Object.assign(touch, { pointerType: "touch", clientX: 50, clientY: 80 });
+    fireEvent(title, touch);
+    act(() => vi.advanceTimersByTime(510));
+    fireEvent.click(title, { detail: 1 });
+    expect(screen.getByText("Pin")).toBeTruthy();
+  } finally {
+    vi.useRealTimers();
+  }
   fireEvent.click(screen.getByText("Add subtask"));
   fireEvent.change(screen.getByLabelText("Checklist item"), {
     target: { value: "Read" },
@@ -91,15 +103,51 @@ it("requires confirmation before deleting and leaves the source unchanged on dup
     vi.unstubAllGlobals();
   }
 });
-it("arrows past the closed list picker and still lets Enter open it", () => {
+it("arrows past the closed list picker and opens the flyout with the right arrow", () => {
   setup();
   const group = menu();
-  const picker = group.getByRole("combobox", { name: "Move to" });
+  const picker = group.getByRole("button", { name: "Move to" });
   picker.focus();
   fireEvent.keyDown(picker, { key: "ArrowDown" });
   expect(document.activeElement).toBe(group.getByText("Start focus"));
   fireEvent.keyDown(group.getByText("Start focus"), { key: "ArrowUp" });
   expect(document.activeElement).toBe(picker);
-  fireEvent.keyDown(picker, { key: "Enter" });
-  expect(group.getByRole("listbox")).toBeTruthy();
+  fireEvent.keyDown(picker, { key: "ArrowRight" });
+  const input = group.getByRole("searchbox", { name: "Search lists" });
+  expect(document.activeElement).toBe(input);
+  fireEvent.keyDown(input, { key: "Escape" });
+  expect(document.activeElement).toBe(picker);
+  expect(group.queryByRole("searchbox")).toBeNull();
+});
+
+it("searches destinations by list name and moves the same task", () => {
+  const { put, t } = setup();
+  const group = menu();
+  fireEvent.click(group.getByText("Move to"));
+  expect(
+    group.getByRole("button", { name: "Work" }).getAttribute("aria-pressed"),
+  ).toBe("true");
+  const query = group.getByLabelText("Search lists");
+  fireEvent.change(query, { target: { value: "caRe" } });
+  expect(group.queryByRole("button", { name: "Work" })).toBeNull();
+  fireEvent.keyDown(query, { key: "Enter" });
+  expect(put).toHaveBeenCalledWith({
+    ...t,
+    data: { ...t.data, list: "Career" },
+  });
+});
+it("offers five date actions including clear", () => {
+  const { put } = setup();
+  const group = menu();
+  for (const name of [
+    "Today",
+    "Tomorrow",
+    "Next week",
+    "Schedule task",
+    "Clear date",
+  ])
+    expect(group.getByRole("button", { name })).toBeTruthy();
+  fireEvent.click(group.getByLabelText("Clear date"));
+  expect(put.mock.calls[0][0].data.reminder).toBeUndefined();
+  expect(put.mock.calls[0][0].data.time).toBeUndefined();
 });

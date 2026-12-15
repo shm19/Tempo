@@ -1,13 +1,7 @@
-.taskRow button.rowActions {
-  flex: none;
-  justify-content: center;
-  padding: 8px;
-  color: var(--muted);
-}
 .taskRow {
   gap: 8px;
 }
-.taskRow > button:not(.rowActions) {
+.taskRow > button {
   min-width: 0;
 }
 .taskRow > .picker {
@@ -15,11 +9,6 @@
 }
 .taskRow > button .meta {
   min-width: 0;
-}
-@media (hover: hover) and (pointer: fine) {
-  .taskRow:not(:hover, :focus-within) .rowActions {
-    opacity: 0;
-  }
 }
 .taskActionMenu {
   position: fixed;
@@ -77,19 +66,6 @@
   border-top: 1px solid #3a3e46;
   margin: 4px;
 }
-.taskActionMenu .moveTask {
-  padding-block: 4px;
-}
-.moveTask > span:first-of-type {
-  white-space: nowrap;
-}
-.moveTask .picker {
-  margin-left: auto;
-  min-width: 0;
-}
-.moveTask .pickerTrigger {
-  background: #30353d;
-}
 .taskActionMenu form input {
   min-width: 0;
 }
@@ -105,4 +81,74 @@
     height: 40px;
     width: 44px;
   }
+}
+.taskRow .taskName {
+  -webkit-touch-callout: none;
+  user-select: none;
+  touch-action: pan-y;
+}
+.taskActionMenu .moveTask[aria-expanded="true"] {
+  background: #ffffff0c;
+}
+.moveTask svg:last-child {
+  margin-left: auto;
+  width: 14px;
+}
+.moveFlyout {
+  position: fixed;
+  width: min(224px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border: 1px solid #ffffff12;
+  background: #23252b;
+  border-radius: 12px;
+  box-shadow:
+    0 12px 36px #0004,
+    0 2px 4px #0003;
+}
+.moveFlyout label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 8px;
+  color: var(--muted);
+  border-bottom: 1px solid #ffffff12;
+  margin-bottom: 4px;
+}
+.moveFlyout input[type="search"] {
+  padding: 4px 0;
+  min-width: 0;
+  outline: none;
+  background: none;
+  border: none;
+  font-size: 14px;
+}
+.moveFlyout label:focus-within {
+  border-bottom-color: #79beab88;
+}
+.moveFlyout > div {
+  overflow: auto;
+  max-height: min(320px, calc(100dvh - 76px));
+  overscroll-behavior: contain;
+}
+.moveFlyout button {
+  display: flex;
+  width: 100%;
+  justify-content: start;
+  gap: 8px;
+  text-align: left;
+}
+.moveFlyout button span {
+  flex: 1;
+  min-width: 0;
+}
+.moveFlyout button[aria-pressed="true"] {
+  color: var(--mint);
+}
+.moveFlyout svg {
+  flex: none;
+  width: 16px;
 }

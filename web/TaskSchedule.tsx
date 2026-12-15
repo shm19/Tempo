@@ -1,3 +1,4 @@
+import { clearTaskDate } from "./model";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import {
   AlarmClock,
@@ -53,7 +54,7 @@ export function DateShortcuts({ today, onPick }: Dates) {
   );
 }
 function Calendar({ date, today, onPick }: Dates & { date: string }) {
-  const [month, browse] = useState(monthOf(date));
+  const [month, browse] = useState(monthOf(date || today));
   const start = shift(month, -weekday(month));
   function choose(d: string) {
     browse(monthOf(d));
@@ -129,7 +130,10 @@ function RepeatControl({
           if (v !== (data.repeat || ""))
             patch({
               repeat: (v || undefined) as Data["repeat"],
-              weekdays: v === "weekly" ? [weekday(date)] : undefined,
+              weekdays:
+                v === "weekly"
+                  ? [weekday(date || dayKey(new Date()))]
+                  : undefined,
               monthDay: undefined,
             });
         }}
@@ -243,13 +247,22 @@ export function TaskSchedule({ value, onChange, disabled = false }: Props) {
   }, [expanded, duration, draft?.data.repeat]);
   const current = value.data;
   const overdue =
+    !!value.date &&
     !current.done &&
     (value.date < today || (!!current.due && current.due < today));
   const dateLabel = taskDate(value.date, today);
   const data = draft?.data ?? current;
   function patch(update: Data, date = draft?.date) {
-    if (draft && date)
-      set(reschedule({ ...draft, date, data: { ...draft.data, ...update } }));
+    if (!draft) return;
+    const needsDate =
+      update.time || update.repeat || update.reminder || update.due;
+    set(
+      reschedule({
+        ...draft,
+        date: date || (needsDate ? today : ""),
+        data: { ...draft.data, ...update },
+      }),
+    );
   }
   function close() {
     set(null);
@@ -282,7 +295,7 @@ export function TaskSchedule({ value, onChange, disabled = false }: Props) {
         ref={trigger}
         aria-label="Schedule task"
         title={[
-          displayDate(value.date),
+          value.date ? displayDate(value.date) : "No date",
           current.time,
           current.due && "Due " + current.due,
           current.reminder && "Remind " + current.reminder.replace("T", " "),
@@ -466,21 +479,9 @@ export function TaskSchedule({ value, onChange, disabled = false }: Props) {
             <button
               type="button"
               className="secondary"
-              title="Reset to today and remove schedule details"
+              title="Clear date, time, reminder, repeat and deadline"
               onClick={() => {
-                patch(
-                  {
-                    time: undefined,
-                    lead: undefined,
-                    reminder: undefined,
-                    due: undefined,
-                    minutes: undefined,
-                    repeat: undefined,
-                    weekdays: undefined,
-                    monthDay: undefined,
-                  },
-                  today,
-                );
+                set(clearTaskDate(draft));
                 expand("");
                 resetCalendar((k) => k + 1);
                 showDuration(false);

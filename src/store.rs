@@ -45,7 +45,18 @@ impl Item {
     }
 
     fn validate(&self) -> Result<()> {
-        ensure!(date_ok(&self.date), "Use a valid YYYY-MM-DD date");
+        ensure!(
+            date_ok(&self.date) || (self.kind == "task" && self.date.is_empty()),
+            "Use a valid YYYY-MM-DD date"
+        );
+        if self.kind == "task" && self.date.is_empty() {
+            ensure!(
+                ["time", "repeat", "reminder", "due", "lead"]
+                    .iter()
+                    .all(|k| self.data.get(*k).is_none_or(|v| v == "")),
+                "Choose a date before scheduling a task"
+            );
+        }
         ensure!(
             self.title.len() <= 8192
                 && (matches!(self.kind.as_str(), "journal" | "settings" | "note")

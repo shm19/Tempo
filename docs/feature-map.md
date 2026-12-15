@@ -68,3 +68,5 @@ See BACKLOG.md for features under development.
 - Task rows · Right-click, press Shift+F10 or use the three-dot button for dates, flags, subtasks, pinning, moving, focus, duplication and confirmed deletion.
 
 - Fields · Opening a task focuses its panel. Input focus uses a subtle outline or underline.
+
+- Tasks · Five date shortcuts, searchable Move to flyout and keyboard or long-press access. Clear leaves the task unscheduled.

@@ -60,11 +60,11 @@ it("discards changes on Escape and outside clicks, and clears only schedule fiel
   click("Schedule task");
   click("Next month");
   click("Clear");
-  expect(button(dayKey(new Date())).getAttribute("aria-pressed")).toBe("true");
+  expect(button(dayKey(new Date())).getAttribute("aria-pressed")).toBe("false");
   click("OK");
   expect(save).toHaveBeenCalledWith(
     expect.objectContaining({
-      date: dayKey(new Date()),
+      date: "",
       data: expect.objectContaining({
         list: "Work",
         priority: 2,

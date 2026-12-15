@@ -323,3 +323,18 @@ fn month_end_and_weekday_validation() {
     store::done(&db, feb.id).unwrap();
     assert_eq!(store::items(&db, None).unwrap()[0].date, "2028-03-31");
 }
+
+#[test]
+fn only_unscheduled_tasks_allow_an_empty_date() {
+    let db = database();
+    let mut t = store::Item::task("Unscheduled", "", "Work");
+    t.data["minutes"] = 35.into();
+    let saved = store::save(&db, None, t.clone()).unwrap();
+    assert_eq!(saved.date, "");
+    assert_eq!(saved.data["minutes"], 35);
+    t.data["repeat"] = "daily".into();
+    assert!(store::save(&db, None, t.clone()).is_err());
+    t.kind = "note".into();
+    t.data = json!({"body":"Draft"});
+    assert!(store::save(&db, None, t).is_err());
+}

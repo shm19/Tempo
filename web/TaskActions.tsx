@@ -7,11 +7,20 @@ import {
   Trash2,
   FolderInput,
   Check,
+  CalendarX,
+  ChevronRight,
+  Search,
 } from "lucide-react";
 import { DateShortcuts, TaskSchedule } from "./TaskSchedule";
-import { Dropdown } from "./Dropdown";
+
 import { levels, priorityNames, PriorityFlag } from "./Priority";
-import { reschedule, getLists, type Item, type Props } from "./model";
+import {
+  clearTaskDate,
+  reschedule,
+  getLists,
+  type Item,
+  type Props,
+} from "./model";
 import "./TaskActions.css";
 
 export type Target = {
@@ -29,16 +38,66 @@ export type Controls = {
 };
 export function TaskActions({
   target,
+  ListIcon,
   close,
   options,
 }: {
   target: Target;
+  ListIcon: React.ComponentType<{ index: number }>;
   close: () => void;
   options: Props & Controls;
 }) {
   const { item: t, left, top, trigger } = target,
     d = t.data;
+  const [moving, move] = useState(false);
+  const [query, search] = useState("");
   const root = useRef<HTMLDivElement>(null);
+  const moveButton = useRef<HTMLButtonElement>(null);
+  const flyout = useRef<HTMLDivElement>(null);
+  const destinations = getLists(options.items)
+    .map((name, index) => ({ name, index }))
+    .filter((o) => o.name.toLowerCase().includes(query.trim().toLowerCase()));
+  function dismissMove() {
+    move(false);
+    search("");
+  }
+  function showMove() {
+    move(true);
+  }
+  useLayoutEffect(() => {
+    if (!moving) return;
+    const panel = flyout.current!,
+      button = moveButton.current!,
+      menu = root.current!;
+    function place() {
+      const rect = menu.getBoundingClientRect();
+      const x =
+        rect.right + panel.offsetWidth + 8 <= window.innerWidth
+          ? rect.right
+          : rect.left - panel.offsetWidth >= 8
+            ? rect.left - panel.offsetWidth
+            : Math.min(rect.left, window.innerWidth - panel.offsetWidth - 8);
+      panel.style.left = Math.max(8, x) + "px";
+      panel.style.top =
+        Math.max(
+          8,
+          Math.min(
+            button.getBoundingClientRect().top,
+            window.innerHeight - panel.offsetHeight - 8,
+          ),
+        ) + "px";
+    }
+    place();
+    const observer = window.ResizeObserver ? new ResizeObserver(place) : null;
+    observer?.observe(panel);
+    window.addEventListener("resize", place);
+    menu.addEventListener("scroll", place);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", place);
+      menu.removeEventListener("scroll", place);
+    };
+  }, [moving]);
   const [adding, add] = useState(false);
   const [step, type] = useState("");
   const { put, help, today, remove, start, activeId, leave } = options;
@@ -97,8 +156,62 @@ export function TaskActions({
       role="group"
       aria-label={"Actions for " + t.title}
       className="taskActionMenu"
+      onPointerMove={(e) => {
+        if (
+          moving &&
+          e.pointerType === "mouse" &&
+          e.target !== e.currentTarget &&
+          e.target instanceof Element &&
+          !e.target.closest(".moveTask,.moveFlyout")
+        )
+          dismissMove();
+      }}
+      onPointerDown={(e) => {
+        if (
+          moving &&
+          e.target instanceof Element &&
+          !e.target.closest(".moveTask,.moveFlyout")
+        )
+          dismissMove();
+      }}
       onContextMenu={(e) => e.preventDefault()}
       onKeyDownCapture={(e) => {
+        if (
+          moving &&
+          e.target instanceof Element &&
+          e.target.closest(".moveFlyout,.moveTask")
+        ) {
+          if (
+            e.key === "Escape" ||
+            (e.key === "ArrowLeft" && !(e.target instanceof HTMLInputElement))
+          ) {
+            e.preventDefault();
+            e.stopPropagation();
+            dismissMove();
+            moveButton.current?.focus();
+            return;
+          }
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            e.stopPropagation();
+            const nodes = Array.from(
+              flyout.current!.querySelectorAll<HTMLElement>("input,button"),
+            );
+            const i = nodes.indexOf(document.activeElement as HTMLElement);
+            nodes[
+              (Math.max(0, i) +
+                (e.key === "ArrowDown" ? 1 : -1) +
+                nodes.length) %
+                nodes.length
+            ]?.focus();
+          }
+          return;
+        }
+        if (e.key === "ArrowRight" && e.target === moveButton.current) {
+          e.preventDefault();
+          showMove();
+          return;
+        }
         if (
           e.target instanceof Element &&
           e.target.closest('.tsPopup,[role="combobox"][aria-expanded="true"]')
@@ -118,7 +231,7 @@ export function TaskActions({
           e.stopPropagation();
           const nodes = Array.from(
             e.currentTarget.querySelectorAll<HTMLButtonElement>(
-              "button:not(:disabled)",
+              "button:not(.moveFlyout button):not(:disabled)",
             ),
           );
           const i = nodes.indexOf(document.activeElement as HTMLButtonElement);
@@ -154,6 +267,14 @@ export function TaskActions({
           value={t}
           onChange={(x) => save({ ...t, date: x.date, data: x.data })}
         />
+        <button
+          type="button"
+          aria-label="Clear date"
+          title="Clear date"
+          onClick={() => save(clearTaskDate(t))}
+        >
+          <CalendarX />
+        </button>
       </div>
       <small>Priority</small>
       <div className="actionStrip">
@@ -206,20 +327,68 @@ export function TaskActions({
         <Pin />
         {d.pinned ? "Unpin" : "Pin"}
       </button>
-      <div className="moveTask">
+      <button
+        ref={moveButton}
+        className="moveTask"
+        aria-expanded={moving}
+        onPointerEnter={(e) => {
+          if (e.pointerType === "mouse") showMove();
+        }}
+        onClick={() => {
+          showMove();
+          flyout.current?.querySelector("input")?.focus();
+        }}
+      >
         <FolderInput />
-        <span>Move to</span>
-        <Dropdown
-          compact
-          label="Move to"
-          value={d.list || "Inbox"}
-          options={getLists(options.items).map((label) => ({
-            value: label,
-            label,
-          }))}
-          onChange={(list) => change({ list })}
-        />
-      </div>
+        Move to
+        <ChevronRight />
+      </button>
+      {moving && (
+        <div
+          role="group"
+          aria-label="Choose destination"
+          className="moveFlyout"
+          ref={flyout}
+        >
+          <label>
+            <Search />
+            <input
+              type="search"
+              autoFocus
+              aria-label="Search lists"
+              placeholder="Search"
+              value={query}
+              onChange={(e) => search(e.target.value)}
+              onKeyDown={(e) => {
+                if (
+                  e.key === "Enter" &&
+                  !e.nativeEvent.isComposing &&
+                  destinations.length
+                ) {
+                  e.preventDefault();
+                  flyout.current?.querySelector("button")?.click();
+                }
+              }}
+            />
+          </label>
+          <div>
+            {destinations.map(({ name, index }) => (
+              <button
+                key={name}
+                aria-pressed={name === d.list}
+                onClick={() =>
+                  name === d.list ? finish() : change({ list: name })
+                }
+              >
+                <ListIcon index={index} />
+                <span>{name}</span>
+                {name === d.list && <Check />}
+              </button>
+            ))}
+            {!destinations.length && <small>No matching lists</small>}
+          </div>
+        </div>
+      )}
       {start && (
         <button
           onClick={() => {

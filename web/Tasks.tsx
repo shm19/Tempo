@@ -1,5 +1,5 @@
 import { TaskActions, type Target, type Controls } from "./TaskActions";
-import { Ellipsis } from "lucide-react";
+
 import { Dropdown } from "./Dropdown";
 import { priorityOptions, Priority, PriorityFlag } from "./Priority";
 import { useMemo, useRef, useEffect, useState, type Ref } from "react";
@@ -238,6 +238,13 @@ function TaskGroup({
       })),
     [options.items],
   );
+  const press = useRef<number | undefined>(undefined);
+  const held = useRef(false);
+  const cancelPress = () => {
+    window.clearTimeout(press.current);
+    press.current = undefined;
+  };
+  useEffect(() => cancelPress, []);
   const [closed, collapse] = useState(idx === -2 && !expandDone);
   if (!rows.length) return null;
   return (
@@ -276,9 +283,10 @@ function TaskGroup({
               className="taskRow"
               onContextMenu={(e) => {
                 e.preventDefault();
+                cancelPress();
                 const trigger =
                   e.currentTarget.querySelector<HTMLButtonElement>(
-                    ".rowActions",
+                    ".taskName",
                   )!;
                 if (!e.clientX && !e.clientY) openAt(trigger);
                 else openAt(trigger, e.clientX, e.clientY);
@@ -311,7 +319,32 @@ function TaskGroup({
                   );
                 }}
               />
-              <button onClick={() => edit(t)}>
+              <button
+                className="taskName"
+                aria-keyshortcuts="Shift+F10"
+                onPointerDown={(e) => {
+                  held.current = false;
+                  cancelPress();
+                  if (e.pointerType !== "touch") return;
+                  const button = e.currentTarget,
+                    x = e.clientX,
+                    y = e.clientY;
+                  press.current = window.setTimeout(() => {
+                    held.current = true;
+                    openAt(button, x, y);
+                  }, 500);
+                }}
+                onPointerUp={cancelPress}
+                onPointerCancel={cancelPress}
+                onPointerLeave={cancelPress}
+                onClick={(e) => {
+                  if (held.current && e.detail > 0) {
+                    held.current = false;
+                    return;
+                  }
+                  edit(t);
+                }}
+              >
                 <span className={d.done ? "completed" : ""}>{t.title}</span>
                 <span className="meta">
                   {!!d.priority && <PriorityFlag level={d.priority} />}
@@ -332,8 +365,10 @@ function TaskGroup({
                     </span>
                   )}
                   {t.date !== today && t.date !== d.due && (
-                    <span className={t.date < today ? "red" : ""}>
-                      {t.date < today && !d.done ? "Scheduled " : ""}
+                    <span className={!!t.date && t.date < today ? "red" : ""}>
+                      {!!t.date && t.date < today && !d.done
+                        ? "Scheduled "
+                        : ""}
                       {taskDate(t.date, today)}
                     </span>
                   )}
@@ -364,14 +399,6 @@ function TaskGroup({
                       .catch((e) => help(String(e)));
                 }}
               />
-              <button
-                className="rowActions"
-                aria-label={"Task actions for " + t.title}
-                title="Task actions"
-                onClick={(e) => openAt(e.currentTarget)}
-              >
-                <Ellipsis />
-              </button>
             </div>
           );
         })}
@@ -417,16 +444,19 @@ export function Tasks(props: TaskProps) {
         (!priority || String(x.data.priority ?? 0) === priority) &&
         (!status || !!x.data.done === (status === "Done")) &&
         (!when ||
-          (when === "Overdue"
-            ? !x.data.done &&
-              (x.date < today || (!!x.data.due && x.data.due < today))
-            : when === "Today"
-              ? x.date === today
-              : when === "Upcoming"
-                ? x.date > today
-                : when === "Has reminder"
-                  ? !!x.data.reminder
-                  : !!x.data.due)) &&
+          (when === "No date"
+            ? !x.date
+            : when === "Overdue"
+              ? !x.data.done &&
+                ((!!x.date && x.date < today) ||
+                  (!!x.data.due && x.data.due < today))
+              : when === "Today"
+                ? x.date === today
+                : when === "Upcoming"
+                  ? x.date > today
+                  : when === "Has reminder"
+                    ? !!x.data.reminder
+                    : !!x.data.due)) &&
         [x.title, x.data.body, x.data.list]
           .join(" ")
           .toLowerCase()
@@ -435,7 +465,7 @@ export function Tasks(props: TaskProps) {
     .sort((a, b) => {
       const sign = reverse ? -1 : 1;
       const byDate =
-        a.date.localeCompare(b.date) ||
+        (a.date || "z").localeCompare(b.date || "z") ||
         (a.data.time || "z").localeCompare(b.data.time || "z");
       const cmp =
         order === "Priority"
@@ -456,6 +486,7 @@ export function Tasks(props: TaskProps) {
       {target && (
         <TaskActions
           key={target.item.id}
+          ListIcon={ListIcon}
           options={props}
           target={target}
           close={() => openActions(undefined)}
@@ -519,7 +550,7 @@ export function Tasks(props: TaskProps) {
               ...choices([
                 "Overdue",
                 "Today",
-                ...(page === "Today" ? [] : ["Upcoming"]),
+                ...(page === "Today" ? [] : ["Upcoming", "No date"]),
                 "Has deadline",
                 "Has reminder",
               ]),

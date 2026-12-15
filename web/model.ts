@@ -105,12 +105,14 @@ export function reschedule<T extends Draft>(item: T): T {
 export function onToday(t: Item, today: string) {
   return (
     t.kind === "task" &&
+    !!t.date &&
     (t.date === today ||
       (!t.data.done &&
         (t.date < today || (!!t.data.due && t.data.due <= today))))
   );
 }
 export function taskDate(date: string, today: string) {
+  if (!date) return "No date";
   return date === shift(today, -1)
     ? "Yesterday"
     : date === today
@@ -120,4 +122,21 @@ export function taskDate(date: string, today: string) {
           day: "numeric",
           year: date.slice(0, 4) !== today.slice(0, 4) ? "numeric" : undefined,
         });
+}
+
+export function clearTaskDate<T extends Draft>(item: T): T {
+  return {
+    ...item,
+    date: "",
+    data: {
+      ...item.data,
+      time: undefined,
+      due: undefined,
+      reminder: undefined,
+      lead: undefined,
+      repeat: undefined,
+      monthDay: undefined,
+      weekdays: undefined,
+    },
+  };
 }
