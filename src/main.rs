@@ -1,0 +1,99 @@
+mod bot;
+mod server;
+mod store;
+
+use anyhow::{anyhow, bail, ensure, Result};
+use bot::Bot;
+use chrono::Local;
+use rusqlite::{Connection, MAIN_DB};
+use std::{env, fs::OpenOptions, net::SocketAddr, path::PathBuf, thread};
+
+fn today() -> String {
+    Local::now().format("%Y-%m-%d").to_string()
+}
+
+const USAGE:&str="tempo serve | list [kind] | add TITLE [YYYY-MM-DD] [LIST] | done ID | summary [YYYY-MM-DD] | export | backup DEST | telegram";
+
+fn backup(db: &Connection, dest: &str) -> Result<()> {
+    let mut options = OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    options.open(dest)?;
+    db.backup(MAIN_DB, dest, None)?;
+    Ok(())
+}
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    let args: Vec<_> = env::args().skip(1).collect();
+    let command = args.first().map(String::as_str).unwrap_or("serve");
+    if matches!(command, "-h" | "--help" | "help") {
+        println!("{USAGE}");
+        return Ok(());
+    }
+    let path = env::var_os("TEMPO_DB")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| "data/tempo.sqlite3".into());
+    let db = store::open(&path)?;
+    let arg = |i| {
+        args.get(i)
+            .map(String::as_str)
+            .ok_or_else(|| anyhow!(USAGE))
+    };
+    match command {
+        "serve" => {
+            let addr: SocketAddr = env::var("TEMPO_BIND")
+                .unwrap_or_else(|_| "127.0.0.1:3000".into())
+                .parse()?;
+            let token = env::var("TEMPO_TOKEN").ok().filter(|t| !t.is_empty());
+            server::verify(addr, token.as_deref())?;
+            let listener = tokio::net::TcpListener::bind(addr).await?;
+            let bot = Bot::config()?;
+            let app = server::router(db, bot.is_some(), token);
+            if let Some(bot) = bot {
+                let db = store::open(&path)?;
+                thread::spawn(move || bot.run(db));
+            }
+            eprintln!("Tempo listening on http://{}", listener.local_addr()?);
+            axum::serve(listener, app).await?;
+        }
+        "telegram" => Bot::config()?
+            .ok_or_else(|| anyhow!("Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID"))?
+            .run(db),
+        "list" => {
+            let kind = arg(1).unwrap_or("task");
+            ensure!(
+                matches!(
+                    kind,
+                    "task" | "activity" | "focus" | "habit" | "journal" | "note" | "settings"
+                ),
+                "Unknown item kind"
+            );
+            println!(
+                "{}",
+                serde_json::to_string(&store::items(&db, Some(kind))?)?
+            );
+        }
+        "export" => println!("{}", serde_json::to_string(&store::items(&db, None)?)?),
+        "backup" => backup(&db, arg(1)?)?,
+        "add" => {
+            let item = store::Item::task(
+                arg(1)?,
+                arg(2).unwrap_or(&today()),
+                arg(3).unwrap_or("Inbox"),
+            );
+            println!("{}", serde_json::to_string(&store::save(&db, None, item)?)?);
+        }
+        "done" => println!("{}", store::done(&db, arg(1)?.parse()?)?),
+        "summary" => println!("{}", store::summary(&db, arg(1).unwrap_or(&today()))?),
+        _ => bail!(USAGE),
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests;

@@ -1,0 +1,335 @@
+use anyhow::{anyhow, bail, ensure, Result};
+use chrono::{NaiveDate, NaiveTime};
+use rusqlite::{params, Connection, OptionalExtension};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::{collections::HashSet, path::Path, time::Duration};
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct Item {
+    #[serde(default)]
+    pub id: i64,
+    #[serde(default)]
+    pub version: i64,
+    pub kind: String,
+    pub date: String,
+    pub title: String,
+    pub data: Value,
+}
+
+pub fn date_ok(day: &str) -> bool {
+    day.len() == 10
+        && NaiveDate::parse_from_str(day, "%Y-%m-%d").is_ok_and(|d| d.to_string() == day)
+}
+
+fn time_ok(time: &str) -> bool {
+    time.len() == 5
+        && NaiveTime::parse_from_str(time, "%H:%M")
+            .is_ok_and(|t| t.format("%H:%M").to_string() == time)
+}
+
+fn nonempty(v: &Value) -> bool {
+    v.as_str().is_some_and(|s| !s.trim().is_empty())
+}
+
+impl Item {
+    pub fn task(title: &str, day: &str, list: &str) -> Self {
+        Self {
+            id: 0,
+            version: 0,
+            kind: "task".into(),
+            date: day.into(),
+            title: title.trim().into(),
+            data: json!({"done":false,"list":list}),
+        }
+    }
+
+    fn validate(&self) -> Result<()> {
+        ensure!(date_ok(&self.date), "Use a valid YYYY-MM-DD date");
+        ensure!(
+            self.title.len() <= 8192
+                && (matches!(self.kind.as_str(), "journal" | "settings" | "note")
+                    || !self.title.trim().is_empty()),
+            "Enter a title of at most 8192 bytes"
+        );
+        let d = &self.data;
+        ensure!(d.is_object(), "Invalid data");
+        if let Some(t) = d.get("time") {
+            ensure!(
+                t.as_str()
+                    .is_some_and(|s| time_ok(s) || (self.kind == "task" && s.is_empty())),
+                "Use HH:mm for time"
+            );
+        }
+        if let Some(m) = d.get("minutes") {
+            ensure!(
+                m.as_u64().is_some_and(|v| (1..=1440).contains(&v)),
+                "Use 1 to 1440 whole minutes"
+            );
+        }
+        if let Some(v) = d.get("list") {
+            ensure!(nonempty(v), "Enter a list name")
+        }
+        if let Some(v) = d.get("body") {
+            ensure!(v.is_string(), "Invalid body")
+        }
+        if let Some(v) = d.get("media") {
+            ensure!(
+                v.as_array().is_some_and(
+                    |a| a.len() <= 32 && a.iter().all(|v| v.as_i64().is_some_and(|x| x > 0))
+                ),
+                "Invalid attachment IDs or more than 32 attachments"
+            );
+        }
+        match self.kind.as_str() {
+            "task" => {
+                ensure!(
+                    d["done"].is_boolean() && nonempty(&d["list"]),
+                    "Provide task status and list"
+                );
+                if let Some(t) = d.get("due") {
+                    ensure!(
+                        t.as_str().is_some_and(|s| s.is_empty() || date_ok(s)),
+                        "Use YYYY-MM-DD for due date"
+                    )
+                }
+                if let Some(t) = d.get("reminder") {
+                    ensure!(
+                        t.as_str().is_some_and(|s| s.is_empty()
+                            || s.split_once('T')
+                                .is_some_and(|(d, t)| date_ok(d) && time_ok(t))),
+                        "Use YYYY-MM-DDTHH:mm for reminder"
+                    )
+                }
+                if let Some(p) = d.get("pinned") {
+                    ensure!(p.is_boolean(), "Invalid pin")
+                }
+                if let Some(steps) = d.get("steps") {
+                    ensure!(
+                        steps.as_array().is_some_and(|xs| xs
+                            .iter()
+                            .all(|x| x["title"].is_string() && x["done"].is_boolean())),
+                        "Invalid checklist"
+                    );
+                }
+            }
+            "journal" => ensure!(
+                d["mood"].as_u64().is_some_and(|n| (1..=5).contains(&n)) && d["body"].is_string(),
+                "Provide mood 1 to 5 and a journal body"
+            ),
+            "note" => ensure!(d["body"].is_string(), "Provide a note body"),
+            "habit" => {
+                let mut unique = HashSet::new();
+                ensure!(
+                    d["days"].as_array().is_some_and(|days| days
+                        .iter()
+                        .all(|d| d.as_str().is_some_and(|s| date_ok(s) && unique.insert(s)))),
+                    "Provide unique valid habit dates"
+                );
+            }
+            "focus" | "activity" => {
+                ensure!(
+                    d["minutes"].is_number() && d["time"].is_string(),
+                    "Provide start time and duration"
+                );
+                if let Some(t) = d.get("taskId") {
+                    ensure!(t.is_i64(), "Invalid task ID")
+                }
+            }
+            "settings" => {
+                ensure!(
+                    d["reminder"]
+                        .as_str()
+                        .is_some_and(|s| s.is_empty() || time_ok(s)),
+                    "Provide reminder time or empty string"
+                );
+                if let Some(l) = d.get("lists") {
+                    ensure!(
+                        l.as_array().is_some_and(|a| a.iter().all(nonempty)),
+                        "Invalid lists"
+                    )
+                }
+                if let Some(b) = d.get("breakMinutes") {
+                    ensure!(b.is_u64(), "Invalid break interval")
+                }
+            }
+            _ => bail!("Unknown kind"),
+        }
+        Ok(())
+    }
+}
+
+pub fn open(path: &Path) -> Result<Connection> {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)?
+    }
+    let mut db = Connection::open(path)?;
+    #[cfg(unix)]
+    if path != Path::new(":memory:") {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))?;
+    }
+    db.busy_timeout(Duration::from_secs(5))?;
+    db.execute_batch("PRAGMA journal_mode=WAL;
+    PRAGMA temp_store=MEMORY;
+    CREATE TEMP TABLE staging(id INTEGER PRIMARY KEY, mime TEXT NOT NULL, content BLOB NOT NULL, created INTEGER DEFAULT(unixepoch()));
+    CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTOINCREMENT, version INTEGER NOT NULL DEFAULT 1, kind TEXT NOT NULL, date TEXT NOT NULL, title TEXT NOT NULL, data TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS by_kind_date ON items(kind,date);
+    CREATE UNIQUE INDEX IF NOT EXISTS journal_date ON items(date) WHERE kind='journal';
+    CREATE UNIQUE INDEX IF NOT EXISTS singleton_settings ON items(kind) WHERE kind='settings';
+    CREATE TABLE IF NOT EXISTS media(id INTEGER PRIMARY KEY AUTOINCREMENT, mime TEXT NOT NULL, content BLOB NOT NULL);
+    CREATE TABLE IF NOT EXISTS bot(key TEXT PRIMARY KEY, value TEXT NOT NULL);")?;
+    let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    if !tx
+        .prepare("SELECT 1 FROM pragma_table_info('items') WHERE name='version'")?
+        .exists([])?
+    {
+        tx.execute(
+            "ALTER TABLE items ADD COLUMN version INTEGER NOT NULL DEFAULT 1",
+            [],
+        )?;
+    }
+    tx.commit()?;
+    Ok(db)
+}
+
+pub fn stage(db: &Connection, mime: &str, content: &[u8]) -> Result<i64> {
+    db.execute("DELETE FROM staging WHERE created<=unixepoch()-3600", [])?;
+    let total: i64 = db.query_row(
+        "SELECT coalesce(sum(length(content)),0) FROM staging",
+        [],
+        |row| row.get(0),
+    )?;
+    ensure!(
+        total + content.len() as i64 <= 160 * 1024 * 1024,
+        "Pending attachments exceed 160 MiB"
+    );
+    let id = db.query_row("SELECT abs(random()%4503599627370495)+1", [], |r| {
+        r.get::<_, i64>(0)
+    })?;
+    ensure!(
+        !db.prepare("SELECT 1 FROM media WHERE id=?")?.exists([id])?,
+        "Upload unavailable, try again"
+    );
+    db.execute(
+        "INSERT INTO staging(id,mime,content) VALUES(?,?,?)",
+        params![id, mime, content],
+    )?;
+    Ok(id)
+}
+
+pub fn items(db: &Connection, kind: Option<&str>) -> Result<Vec<Item>> {
+    let mut query=db.prepare("SELECT id,kind,date,title,data,version FROM items WHERE ?1 IS NULL OR kind=?1 ORDER BY id DESC")?;
+    let mut rows = query.query([kind])?;
+    let mut out = Vec::new();
+    while let Some(r) = rows.next()? {
+        out.push(Item {
+            id: r.get(0)?,
+            version: r.get(5)?,
+            kind: r.get(1)?,
+            date: r.get(2)?,
+            title: r.get(3)?,
+            data: serde_json::from_str(&r.get::<_, String>(4)?)?,
+        })
+    }
+    Ok(out)
+}
+
+fn media_ids(data: &Value) -> impl Iterator<Item = i64> + '_ {
+    data["media"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_i64)
+}
+
+fn prune(db: &Connection, previous: &Value) -> Result<()> {
+    for id in media_ids(previous) {
+        db.execute("DELETE FROM media WHERE id=?1 AND NOT EXISTS(SELECT 1 FROM items i,json_each(i.data,'$.media') m WHERE m.value=?1)",[id])?;
+    }
+    Ok(())
+}
+
+fn previous(db: &Connection, id: i64) -> Result<Value> {
+    let text: String = db
+        .query_row("SELECT data FROM items WHERE id=?", [id], |r| r.get(0))
+        .optional()?
+        .ok_or_else(|| anyhow!("Item not found"))?;
+    Ok(serde_json::from_str(&text)?)
+}
+
+pub fn remove(db: &mut Connection, id: i64) -> Result<Value> {
+    let tx = db.transaction()?;
+    let data = previous(&tx, id)?;
+    tx.execute("DELETE FROM items WHERE id=?", [id])?;
+    prune(&tx, &data)?;
+    tx.commit()?;
+    Ok(json!({"id":id}))
+}
+
+pub fn save(db: &Connection, id: Option<i64>, item: Item) -> Result<Item> {
+    let tx = db.unchecked_transaction()?;
+    let item = save_in(&tx, id, item)?;
+    tx.commit()?;
+    Ok(item)
+}
+
+pub fn save_in(tx: &Connection, id: Option<i64>, mut item: Item) -> Result<Item> {
+    item.validate()?;
+    for m in media_ids(&item.data) {
+        let promoted=tx.execute("INSERT INTO media(id,mime,content) SELECT id,mime,content FROM staging WHERE id=? AND created>unixepoch()-3600",[m])?;
+        if promoted > 0 {
+            tx.execute("DELETE FROM staging WHERE id=?", [m])?;
+        } else {
+            ensure!(
+                tx.prepare("SELECT 1 FROM media WHERE id=?")?.exists([m])?,
+                "Attachment not found"
+            )
+        }
+    }
+    let data = item.data.to_string();
+    if let Some(id) = id {
+        let old = previous(tx, id)?;
+        ensure!(tx.execute("UPDATE items SET date=?,title=?,data=?,version=version+1 WHERE id=? AND kind=? AND version=?",params![item.date,item.title,data,id,item.kind,item.version])?==1,"Version conflict. Refresh and reapply your changes.");
+        item.version += 1;
+        item.id = id;
+        prune(tx, &old)?
+    } else {
+        tx.execute(
+            "INSERT INTO items(kind,date,title,data) VALUES (?,?,?,?)",
+            params![item.kind, item.date, item.title, data],
+        )?;
+        item.version = 1;
+        item.id = tx.last_insert_rowid()
+    }
+    Ok(item)
+}
+
+pub fn done(db: &Connection, id: i64) -> Result<Value> {
+    ensure!(db.execute("UPDATE items SET version=version+1,data=json_set(data,'$.done',json('true')) WHERE id=? AND kind='task'",[id])?==1,"Task not found");
+    Ok(json!({"id":id,"done":true}))
+}
+
+pub fn summary(db: &Connection, date: &str) -> Result<Value> {
+    ensure!(date_ok(date), "Use YYYY-MM-DD");
+    let mut stmt=db.prepare("SELECT kind,count(*),sum(CASE WHEN kind='task' THEN json_extract(data,'$.done') ELSE 0 END),sum(CASE WHEN kind IN ('focus','activity') THEN json_extract(data,'$.minutes') ELSE 0 END),sum(CASE WHEN kind='habit' AND EXISTS (SELECT 1 FROM json_each(data,'$.days') WHERE value=?1) THEN 1 ELSE 0 END) FROM items WHERE date=?1 OR (kind='habit' AND (date<=?1 OR EXISTS(SELECT 1 FROM json_each(data,'$.days') WHERE value=?1))) GROUP BY kind")?;
+    let mut rows = stmt.query([date])?;
+    let mut output = json!({"date":date,"tasks":0,"done":0,"focusMinutes":0,"activityMinutes":0,"habits":0,"habitsDone":0,"journaled":false});
+    while let Some(r) = rows.next()? {
+        match r.get::<_, String>(0)?.as_str() {
+            "task" => {
+                output["tasks"] = r.get::<_, i64>(1)?.into();
+                output["done"] = r.get::<_, i64>(2)?.into()
+            }
+            "habit" => {
+                output["habits"] = r.get::<_, i64>(1)?.into();
+                output["habitsDone"] = r.get::<_, i64>(4)?.into()
+            }
+            "focus" => output["focusMinutes"] = r.get::<_, i64>(3)?.into(),
+            "activity" => output["activityMinutes"] = r.get::<_, i64>(3)?.into(),
+            "journal" => output["journaled"] = true.into(),
+            _ => (),
+        }
+    }
+    Ok(output)
+}

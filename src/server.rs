@@ -1,0 +1,243 @@
+use crate::store::{self, Item};
+use anyhow::{ensure, Result};
+use axum::{
+    body::Bytes,
+    extract::{DefaultBodyLimit, Path, Query, Request, State},
+    http::{header, HeaderMap, StatusCode},
+    middleware::{self, Next},
+    response::{IntoResponse, Response},
+    routing::{get, post},
+    Json, Router,
+};
+use rusqlite::{Connection, OptionalExtension};
+use serde::Deserialize;
+use serde_json::{json, Value};
+use std::{
+    net::SocketAddr,
+    sync::{Arc, Mutex},
+};
+use tower_http::services::ServeDir;
+
+#[derive(Clone)]
+struct App {
+    db: Arc<Mutex<Connection>>,
+    telegram: bool,
+    token: Option<String>,
+}
+
+fn error(code: StatusCode, message: &str) -> Response {
+    (code, Json(json!({"error":message}))).into_response()
+}
+
+fn failure(err: anyhow::Error) -> Response {
+    if let Some(db) = err.downcast_ref::<rusqlite::Error>() {
+        if db.sqlite_error_code() == Some(rusqlite::ErrorCode::ConstraintViolation) {
+            return error(
+                StatusCode::CONFLICT,
+                "This record already exists. Refresh and edit it instead.",
+            );
+        }
+        eprintln!("Database error: {db}");
+        return error(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "Database operation failed",
+        );
+    }
+    let msg = err.to_string();
+    let status = if msg.starts_with("Version conflict") {
+        StatusCode::CONFLICT
+    } else if msg.ends_with("not found") {
+        StatusCode::NOT_FOUND
+    } else {
+        StatusCode::BAD_REQUEST
+    };
+    error(status, &msg)
+}
+
+impl App {
+    async fn run<T: IntoResponse + Send + 'static>(
+        &self,
+        f: impl FnOnce(&mut Connection) -> Result<T> + Send + 'static,
+    ) -> Response {
+        let db = self.db.clone();
+        match tokio::task::spawn_blocking(move || f(&mut db.lock().expect("db lock"))).await {
+            Ok(Ok(v)) => v.into_response(),
+            Ok(Err(e)) => failure(e),
+            Err(_) => error(StatusCode::INTERNAL_SERVER_ERROR, "Server unavailable"),
+        }
+    }
+}
+
+fn field<'a>(h: &'a HeaderMap, name: &str) -> &'a str {
+    h.get(name)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or_default()
+}
+
+fn local_host(host: &str) -> bool {
+    host.parse::<axum::http::uri::Authority>()
+        .is_ok_and(|v| matches!(v.host(), "localhost" | "127.0.0.1" | "[::1]"))
+}
+
+async fn protect(State(app): State<App>, req: Request, next: Next) -> Response {
+    let h = req.headers();
+    let host = field(h, "host");
+    if app.token.is_none() && !local_host(host) {
+        return error(
+            StatusCode::FORBIDDEN,
+            "Use localhost or configure a server token",
+        );
+    }
+    if h.contains_key(header::ORIGIN) {
+        let origin = field(h, "origin");
+        if !(origin
+            .strip_prefix("https://")
+            .or_else(|| origin.strip_prefix("http://"))
+            .is_some_and(|v| !v.is_empty() && v.eq_ignore_ascii_case(host)))
+        {
+            return error(StatusCode::FORBIDDEN, "Cross-origin access denied");
+        }
+    }
+    if field(h, "x-tempo") != "1" {
+        return error(StatusCode::FORBIDDEN, "Missing X-Tempo: 1 header");
+    }
+    if let Some(token) = app.token {
+        if field(h, "authorization").strip_prefix("Bearer ") != Some(&token) {
+            return error(StatusCode::UNAUTHORIZED, "Authentication required");
+        }
+    }
+    let mut response = next.run(req).await;
+    response
+        .headers_mut()
+        .insert(header::CACHE_CONTROL, "no-store".parse().unwrap());
+    response
+        .headers_mut()
+        .insert(header::X_CONTENT_TYPE_OPTIONS, "nosniff".parse().unwrap());
+    response
+}
+
+async fn list(State(app): State<App>) -> Response {
+    app.run(|db| Ok(Json(store::items(db, None)?))).await
+}
+
+async fn write(app: App, id: Option<i64>, bytes: Bytes) -> Response {
+    app.run(move |db| {
+        let item: Item = serde_json::from_slice(&bytes)?;
+        Ok(Json(store::save(db, id, item)?))
+    })
+    .await
+}
+
+async fn create(State(app): State<App>, bytes: Bytes) -> Response {
+    write(app, None, bytes).await
+}
+async fn update(State(app): State<App>, Path(id): Path<i64>, bytes: Bytes) -> Response {
+    write(app, Some(id), bytes).await
+}
+
+async fn remove(State(app): State<App>, Path(id): Path<i64>) -> Response {
+    app.run(move |db| Ok(Json(store::remove(db, id)?))).await
+}
+
+#[derive(Deserialize)]
+struct Summary {
+    date: Option<String>,
+}
+
+async fn summary(State(app): State<App>, Query(q): Query<Summary>) -> Response {
+    app.run(move |db| {
+        Ok(Json(store::summary(
+            db,
+            &q.date.unwrap_or_else(crate::today),
+        )?))
+    })
+    .await
+}
+
+async fn status(State(app): State<App>) -> Json<Value> {
+    Json(json!({"telegram":app.telegram}))
+}
+
+async fn upload(State(app): State<App>, h: HeaderMap, body: Bytes) -> Response {
+    let mime = field(&h, "content-type")
+        .split(';')
+        .next()
+        .unwrap_or_default()
+        .trim()
+        .to_ascii_lowercase();
+    if !matches!(
+        mime.as_str(),
+        "image/png"
+            | "image/jpeg"
+            | "image/webp"
+            | "image/gif"
+            | "image/avif"
+            | "image/heic"
+            | "audio/webm"
+            | "audio/mp4"
+            | "audio/mpeg"
+            | "audio/wav"
+            | "audio/x-wav"
+            | "audio/ogg"
+            | "audio/aac"
+            | "audio/x-m4a"
+    ) || body.is_empty()
+    {
+        return error(
+            StatusCode::UNSUPPORTED_MEDIA_TYPE,
+            "Use a supported image or audio file",
+        );
+    }
+    app.run(move |db| {
+        let id = store::stage(db, &mime, &body)?;
+        Ok(Json(json!({"id":id})))
+    })
+    .await
+}
+
+async fn download(State(app): State<App>, Path(id): Path<i64>) -> Response {
+    app.run(move |db| {
+        let (mime, body): (String, Vec<u8>) = db
+            .query_row("SELECT mime,content FROM media WHERE id=?", [id], |row| {
+                Ok((row.get(0)?, row.get(1)?))
+            })
+            .optional()?
+            .ok_or_else(|| anyhow::anyhow!("Attachment not found"))?;
+        Ok(([(header::CONTENT_TYPE, mime)], body))
+    })
+    .await
+}
+
+pub fn router(db: Connection, telegram: bool, token: Option<String>) -> Router {
+    let state = App {
+        db: Arc::new(Mutex::new(db)),
+        telegram,
+        token,
+    };
+    let api = Router::new()
+        .route("/items", get(list).post(create))
+        .route("/items/{id}", axum::routing::put(update).delete(remove))
+        .route(
+            "/media",
+            post(upload).layer(DefaultBodyLimit::max(20 * 1024 * 1024)),
+        )
+        .route("/media/{id}", get(download))
+        .route("/summary", get(summary))
+        .route("/status", get(status))
+        .layer(middleware::from_fn_with_state(state.clone(), protect))
+        .with_state(state);
+    Router::new()
+        .nest("/api", api)
+        .fallback_service(ServeDir::new(
+            std::env::var("TEMPO_WEB").unwrap_or_else(|_| "web/dist".into()),
+        ))
+}
+
+pub fn verify(address: SocketAddr, token: Option<&str>) -> Result<()> {
+    ensure!(
+        token.is_some_and(|s| s.len() >= 32 && s.bytes().all(|c| c.is_ascii_graphic()))
+            || (token.is_none() && address.ip().is_loopback()),
+        "Set TEMPO_TOKEN to at least 32 printable ASCII characters without spaces for remote use"
+    );
+    Ok(())
+}

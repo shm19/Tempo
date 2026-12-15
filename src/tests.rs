@@ -1,0 +1,253 @@
+use super::*;
+use axum::{
+    body::{to_bytes, Body},
+    http::{Request, StatusCode},
+    Router,
+};
+use serde_json::{json, Value};
+use tower::ServiceExt;
+
+fn database() -> Connection {
+    store::open(":memory:".as_ref()).unwrap()
+}
+
+fn record(kind: &str, data: Value) -> store::Item {
+    store::Item {
+        id: 0,
+        version: 0,
+        kind: kind.into(),
+        title: "Private".into(),
+        date: "2026-12-14".into(),
+        data,
+    }
+}
+
+#[test]
+fn unique_journal_and_private_summary() -> Result<()> {
+    let db = database();
+    let journal = record("journal", json!({"mood":4,"body":"My writing"}));
+    store::save(&db, None, journal.clone())?;
+    assert!(store::save(&db, None, journal).is_err());
+    for item in [
+        store::Item::task("Review", "2026-12-14", "Work"),
+        record("habit", json!({"days":["2026-12-14"]})),
+        record("activity", json!({"time":"09:01","minutes":35})),
+        record("focus", json!({"time":"12:00","minutes":25})),
+        record("note", json!({"body":"Secret"})),
+    ] {
+        store::save(&db, None, item)?;
+    }
+    store::done(&db, 2)?;
+    assert_eq!(
+        store::summary(&db, "2026-12-14")?,
+        json!({"date":"2026-12-14","tasks":1,"done":1,"focusMinutes":25,"activityMinutes":35,"habits":1,"habitsDone":1,"journaled":true})
+    );
+    assert_eq!(store::summary(&db, "2026-12-15")?["habitsDone"], 0);
+    Ok(())
+}
+
+#[test]
+fn rejects_invalid_inputs() {
+    let db = database();
+    for item in [
+        store::Item::task("Test", "2025-02-29", "Inbox"),
+        record(
+            "task",
+            json!({"list":"Work","done":false,"reminder":"2026-12-14T24:00"}),
+        ),
+        record(
+            "task",
+            json!({"list":"Work","done":false,"due":"2026-02-29"}),
+        ),
+        record("focus", json!({"time":"25:00","minutes":90})),
+        record("journal", json!({"mood":6,"body":"example"})),
+        record("habit", json!({"days":["2026-01-01","2026-01-01"]})),
+        record("note", json!({"body":"text","media":[8]})),
+        record("settings", json!({"reminder":"24:00"})),
+    ] {
+        assert!(store::save(&db, None, item).is_err())
+    }
+}
+
+#[test]
+fn authentication_for_exposed_listener() {
+    let remote = "0.0.0.0:3000".parse().unwrap();
+    assert!(server::verify(remote, None).is_err());
+    assert!(server::verify(remote, Some("abc")).is_err());
+    assert!(server::verify(remote, Some(&"a".repeat(32))).is_ok());
+    assert!(server::verify("127.0.0.1:3000".parse().unwrap(), None).is_ok());
+}
+
+async fn request(
+    app: &Router,
+    method: &str,
+    path: &str,
+    mime: &str,
+    data: impl Into<Body>,
+) -> (StatusCode, Vec<u8>) {
+    let req = Request::builder()
+        .method(method)
+        .uri(path)
+        .header("host", "localhost:3000")
+        .header("x-tempo", "1")
+        .header("content-type", mime)
+        .body(data.into())
+        .unwrap();
+    let resp = app.clone().oneshot(req).await.unwrap();
+    (
+        resp.status(),
+        to_bytes(resp.into_body(), 1024 * 1024)
+            .await
+            .unwrap()
+            .to_vec(),
+    )
+}
+
+#[tokio::test]
+async fn api_requires_authorization_and_local_host() -> Result<()> {
+    let remote = server::router(database(), false, Some("a".repeat(32)));
+    assert_eq!(request(&remote, "GET", "/api/items", "", "").await.0, 401);
+    let local = server::router(database(), false, None);
+    let hostile = Request::builder()
+        .uri("/api/items")
+        .header("host", "untrusted.test")
+        .header("x-tempo", "1")
+        .body(Body::empty())?;
+    assert_eq!(local.clone().oneshot(hostile).await?.status(), 403);
+    let forged = Request::builder()
+        .method("POST")
+        .uri("/api/items")
+        .header("host", "localhost:3000")
+        .header("x-tempo", "1")
+        .header("origin", "https://hostile.test")
+        .body(Body::empty())?;
+    assert_eq!(local.clone().oneshot(forged).await?.status(), 403);
+    let internal = Request::builder()
+        .uri("/api/items")
+        .header("host", "localhost:5173")
+        .header("x-tempo", "1")
+        .header("origin", "http://localhost:5173")
+        .body(Body::empty())?;
+    assert_eq!(local.clone().oneshot(internal).await?.status(), 200);
+    let no_header = Request::builder()
+        .uri("/api/items")
+        .header("host", "localhost")
+        .body(Body::empty())?;
+    assert_eq!(local.oneshot(no_header).await?.status(), 403);
+    Ok(())
+}
+
+#[tokio::test]
+async fn snapshots_include_media_and_cannot_overwrite() -> Result<()> {
+    let db = database();
+    db.execute(
+        "INSERT INTO media(mime,content) VALUES('audio/webm',x'0102')",
+        [],
+    )?;
+    let path = env::temp_dir().join(format!(
+        "tempo-test-{}-{}.sqlite3",
+        std::process::id(),
+        Local::now().timestamp_micros()
+    ));
+    let dest = path.to_str().unwrap();
+    backup(&db, dest)?;
+    assert!(backup(&db, dest).is_err());
+    let snapshot = Connection::open(&path)?;
+    let bytes: Vec<u8> = snapshot.query_row("SELECT content FROM media", [], |r| r.get(0))?;
+    assert_eq!(bytes, vec![1, 2]);
+    drop(snapshot);
+    std::fs::remove_file(path)?;
+    Ok(())
+}
+
+#[tokio::test]
+async fn api_attachments_pruned_only_after_last_reference() -> Result<()> {
+    let app = server::router(database(), false, None);
+    let media = "/api/media";
+
+    let items = "/api/items";
+    assert_eq!(
+        request(&app, "POST", media, "text/html", "bad").await.0,
+        415
+    );
+    let (status, body) = request(&app, "POST", media, "audio/webm;codecs=opus", "sound").await;
+    assert_eq!(status, 200);
+    let id = serde_json::from_slice::<Value>(&body)?["id"]
+        .as_i64()
+        .unwrap();
+    let path = format!("/api/media/{id}");
+    let path = path.as_str();
+    assert_eq!(request(&app, "GET", path, "", "").await.0, 404);
+    let note =
+        json!({"kind":"note","date":"2026-12-14","title":"Voice","data":{"body":"","media":[id]}});
+    for _ in 0..2 {
+        assert_eq!(
+            request(&app, "POST", items, "application/json", note.to_string())
+                .await
+                .0,
+            200
+        );
+    }
+    assert_eq!(request(&app, "DELETE", "/api/items/1", "", "").await.0, 200);
+    assert_eq!(request(&app, "GET", path, "", "").await.1, b"sound");
+    let mut changed = note;
+    assert_eq!(
+        request(
+            &app,
+            "PUT",
+            "/api/items/2",
+            "application/json",
+            changed.to_string()
+        )
+        .await
+        .0,
+        409
+    );
+    changed["version"] = 1.into();
+    changed["data"]["media"] = json!([]);
+    assert_eq!(
+        request(
+            &app,
+            "PUT",
+            "/api/items/2",
+            "application/json",
+            changed.to_string()
+        )
+        .await
+        .0,
+        200
+    );
+    assert_eq!(request(&app, "GET", path, "", "").await.0, 404);
+    Ok(())
+}
+
+#[test]
+fn stale_put_does_not_overwrite_completion_or_attachment() -> Result<()> {
+    let db = database();
+    let mut task = store::save(&db, None, store::Item::task("Title", "2026-12-14", "Work"))?;
+    store::done(&db, task.id)?;
+    let attachment = store::stage(&db, "audio/webm", b"sample")?;
+    task.data["media"] = json!([attachment]);
+    assert!(store::save(&db, Some(task.id), task.clone()).is_err());
+    assert!(!db.prepare("SELECT 1 FROM media")?.exists([])?);
+    let mut current = store::items(&db, None)?.remove(0);
+    assert_eq!(current.data["done"], true);
+    assert_eq!(current.version, 2);
+    current.data["media"] = task.data["media"].clone();
+    assert_eq!(store::save(&db, Some(current.id), current)?.version, 3);
+    assert!(db
+        .prepare("SELECT 1 FROM media WHERE id=?")?
+        .exists([attachment])?);
+    assert!(!db.prepare("SELECT 1 FROM staging")?.exists([])?);
+    Ok(())
+}
+
+#[test]
+fn historical_habits_exclude_future_starts_but_include_backfills() -> Result<()> {
+    let db = database();
+    store::save(&db, None, record("habit", json!({"days":["2026-12-13"]})))?;
+    assert_eq!(store::summary(&db, "2026-12-12")?["habits"], 0);
+    assert_eq!(store::summary(&db, "2026-12-13")?["habitsDone"], 1);
+    assert_eq!(store::summary(&db, "2026-12-14")?["habits"], 1);
+    Ok(())
+}
