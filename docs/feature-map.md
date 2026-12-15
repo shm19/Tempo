@@ -9,3 +9,10 @@ See BACKLOG.md for features under development.
 ## Text scheduling
 - Quick capture · Toggle the wand to detect dates, time, task estimate, due date and reminders.
 - Parsed schedule · Open the preview to edit the time fields or type a literal title with the wand disabled.
+
+## Personal workspace
+- Today · Check mood, open a list, search, pin, complete tasks and add checklist items.
+- Tasks · Filter all tasks by list, set a date and store notes and media.
+- Journal · Select a day, rate it and write one entry with optional attachments.
+- Notes · Capture an idea as text, a picture, recorded voice or audio file.
+- Habits · Add a daily habit, check off eligible dates and review seven days at a time.
