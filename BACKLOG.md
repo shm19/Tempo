@@ -17,7 +17,7 @@
 - T48 BUILT · Keep unfinished past scheduled tasks and past deadlines on Today with Yesterday or dated overdue labels, including after reload. Preserve original dates and hide completed carryovers.
 - T11 BUILT · Task priority on capture, edit, task lists and calendar. Persist and validate values and sort within groups.
 - T49 BUILT · Filter Today, Tasks and individual lists by list, priority, status and date. Sort by date, priority, estimate or title and move a task directly between lists.
-- T50 QUEUED after T49 · Optional in-app sound for task reminders. Preserve Telegram reminder delivery, avoid repeated chimes and respect mute.
+- T50 BUILT · Optional in-app sound for task reminders. Preserve Telegram reminder delivery, avoid repeated chimes and respect mute.
 - T51 QUEUED after T50 · Repeat tasks daily, weekly on selected weekdays or monthly. Completing an occurrence creates exactly one next task, preserving history and shifting scheduling fields. Keep this independent of habit tracking.
 - T22 QUEUED after T51 · Calendar should fit the viewport without horizontal or vertical scrolling. Keep navigation and the entire grid visible on desktop and mobile. Use a “+N more” action for crowded days and verify six-week months and short screens. Follow the supplied calendar reference with list-colored rows, checkboxes and times, muted completions and a clear today marker.
 - T15 QUEUED after T22 · Weekly strip, clean habit rows, right panel with editable monthly history, stats and log as shown in the supplied designs.

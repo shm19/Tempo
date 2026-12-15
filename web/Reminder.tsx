@@ -9,16 +9,42 @@ export function Reminder({ items, today, edit }: Props) {
     return () => clearInterval(t);
   }, []);
   const at = items.find((x) => x.kind === "settings")?.data.reminder ?? "22:00";
-  const task = items.find(
-    (x) =>
-      x.kind === "task" &&
-      !x.data.done &&
-      x.data.reminder &&
-      x.data.reminder.startsWith(today + "T") &&
-      x.data.reminder <= today + "T" + clock &&
-      !dismissed.includes(x.id + "/" + x.data.reminder),
-  );
+  const task = items
+    .filter(
+      (x) =>
+        x.kind === "task" &&
+        !x.data.done &&
+        x.data.reminder &&
+        x.data.reminder.startsWith(today + "T") &&
+        x.data.reminder <= today + "T" + clock &&
+        !dismissed.includes(x.id + "/" + x.data.reminder),
+    )
+    .sort((a, b) =>
+      (b.data.reminder || "").localeCompare(a.data.reminder || ""),
+    )[0];
   const key = task ? task.id + "/" + task.data.reminder : today + "/" + at;
+  useEffect(() => {
+    let live = true;
+    const play = () => {
+      if (localStorage.getItem("tempo-chime") !== "on") return;
+      const pending = () =>
+        live &&
+        !!task &&
+        localStorage.getItem("tempo-chime") === "on" &&
+        !sessionStorage.getItem("chime:" + key);
+      if (pending())
+        void chime(pending, () => sessionStorage.setItem("chime:" + key, "1"));
+      else if (!audio || audio.state !== "running") void armAudio();
+    };
+    if (task) play();
+    window.addEventListener("pointerdown", play);
+    window.addEventListener("keydown", play);
+    return () => {
+      live = false;
+      window.removeEventListener("pointerdown", play);
+      window.removeEventListener("keydown", play);
+    };
+  }, [key, task]);
   if (
     !task &&
     (!at ||
@@ -43,4 +69,36 @@ export function Reminder({ items, today, edit }: Props) {
       </button>
     </div>
   );
+}
+
+let audio: AudioContext | undefined;
+async function armAudio() {
+  try {
+    if (!window.AudioContext) return false;
+    audio ??= new AudioContext();
+    if (audio.state !== "running") await audio.resume();
+    return audio.state === "running";
+  } catch {
+    return false;
+  }
+}
+export async function chime(ready = () => true, played = () => {}) {
+  try {
+    if (audio?.state !== "running" && !(await armAudio())) return false;
+    if (!ready() || !audio) return false;
+    const tone = audio.createOscillator(),
+      gain = audio.createGain(),
+      now = audio.currentTime;
+    tone.frequency.value = 660;
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.09, now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+    tone.connect(gain).connect(audio.destination);
+    tone.start(now);
+    tone.stop(now + 0.6);
+    played();
+    return true;
+  } catch {
+    return false;
+  }
 }

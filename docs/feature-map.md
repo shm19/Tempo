@@ -52,3 +52,5 @@ See BACKLOG.md for features under development.
 - Task priority · Set a flag during capture or editing. Lists put higher priority first within groups and Calendar shows the flag.
 
 - Task filters · Combine list, date, priority and status. Sort within groups and use the list icon to move a task.
+
+- Reminder sound · Opt in under Settings for a chime while Tempo is open. Telegram delivery still uses the configured bot.

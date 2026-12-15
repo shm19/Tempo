@@ -326,3 +326,12 @@ it("keeps upcoming filters on the full tasks page", () => {
   fireEvent.click(screen.getByRole("combobox", { name: "Filter date" }));
   expect(screen.queryByRole("option", { name: "Upcoming" })).toBeNull();
 });
+
+it("lets this browser opt in and out of task reminder sound", () => {
+  render(<Settings {...base} />);
+  const box = screen.getByRole("checkbox", { name: /Task reminder sound/ });
+  fireEvent.click(box);
+  expect(localStorage.getItem("tempo-chime")).toBe("on");
+  fireEvent.click(box);
+  expect(localStorage.getItem("tempo-chime")).toBe("off");
+});

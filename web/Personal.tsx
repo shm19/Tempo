@@ -1,3 +1,4 @@
+import { chime } from "./Reminder";
 import { Attention } from "./Attention";
 import { useState } from "react";
 import {
@@ -345,6 +346,9 @@ export function ActivityLog({ items, today, edit }: DailyProps) {
 }
 export function Settings({ today, items, telegram, put, help }: DailyProps) {
   const base = preference(items, today);
+  const [sound, setSound] = useState(
+    localStorage.getItem("tempo-chime") === "on",
+  );
   const [reminder, remind] = useState(base.data.reminder || ""),
     [breaks, interval] = useState(String(base.data.breakMinutes ?? 90));
   return (
@@ -369,6 +373,28 @@ export function Settings({ today, items, telegram, put, help }: DailyProps) {
           <Settings2 />
           Daily rhythm
         </h2>
+        <label>
+          <span className="flex">
+            <input
+              type="checkbox"
+              checked={sound}
+              onChange={(e) => {
+                const on = e.target.checked;
+                setSound(on);
+                localStorage.setItem("tempo-chime", on ? "on" : "off");
+                if (on)
+                  void chime().then((ok) => {
+                    if (!ok) help("Audio is unavailable in this browser");
+                  });
+              }}
+            />
+            Task reminder sound on this device
+          </span>
+          <small>
+            Plays a preview when enabled. Keep Tempo open for alerts. Connected
+            Telegram also receives task reminders.
+          </small>
+        </label>
         <label>
           Journal reminder · app and connected Telegram
           <input
