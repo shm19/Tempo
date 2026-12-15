@@ -1,0 +1,257 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { Editor } from "./Editor";
+import {
+  preference,
+  Habits,
+  Daily,
+  Writing,
+  Settings,
+  ActivityLog,
+} from "./Personal";
+import { Tasks } from "./Tasks";
+import { taskDraft, changeDay, shift, type Draft, type Item } from "./model";
+
+const today = "2026-12-14";
+const put = vi.fn(async (x: Draft) => ({ ...x, id: 12 }));
+const edit = vi.fn();
+const base = {
+  today,
+  put,
+  edit,
+  items: [],
+  help: vi.fn(),
+  query: "",
+  telegram: false,
+  go: vi.fn(),
+};
+const habit: Item = {
+  kind: "habit",
+  date: "2026-12-12",
+  title: "Play guitar",
+  data: { days: [] },
+  id: 20,
+};
+beforeEach(() => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
+  localStorage.clear();
+});
+afterEach(() => {
+  vi.clearAllMocks();
+});
+it("keeps notes separate from mood entries", () => {
+  render(<Daily {...base} />);
+  fireEvent.click(screen.getByLabelText("Great"));
+  expect(edit).toHaveBeenCalledWith(
+    expect.objectContaining({
+      kind: "journal",
+      date: today,
+      data: { mood: 5, body: "" },
+    }),
+  );
+  fireEvent.click(screen.getByText("Note"));
+  expect(edit).toHaveBeenLastCalledWith(
+    expect.objectContaining({ kind: "note" }),
+  );
+});
+it("opens the existing journal and edits the selected day instead of inserting a duplicate", () => {
+  const item: Item = {
+    kind: "journal",
+    id: 27,
+    title: "Journal",
+    data: { body: "Walk", mood: 3 },
+    date: today,
+  };
+  render(<Writing {...base} items={[item]} journal />);
+  fireEvent.click(screen.getByLabelText("Good"));
+  expect(edit).toHaveBeenCalledWith({
+    ...item,
+    data: { body: "Walk", mood: 4 },
+  });
+});
+it("tracks days independently and prevents checking before creation", () => {
+  render(<Habits {...base} items={[habit]} />);
+  expect(
+    screen.getByLabelText("Play guitar 2026-12-11").hasAttribute("disabled"),
+  ).toBe(true);
+  fireEvent.click(screen.getByLabelText("Play guitar 2026-12-13"));
+  const changed = changeDay(habit, "2026-12-13");
+  expect(put).toHaveBeenCalledWith(changed);
+  expect(changeDay(changed, "2026-12-13")).toEqual(habit);
+  expect(shift("2026-01-01", -1)).toBe("2025-12-31");
+});
+it("saves checklist and dates with a task", async () => {
+  render(
+    <Editor
+      value={taskDraft("Set up", today, "Work")}
+      lists={["Work"]}
+      put={put}
+      remove={vi.fn()}
+      close={vi.fn()}
+      start={vi.fn()}
+    />,
+  );
+  fireEvent.change(screen.getByLabelText("Due date"), {
+    target: { value: "2026-12-16" },
+  });
+  fireEvent.change(screen.getByPlaceholderText("Add checklist item"), {
+    target: { value: "Read notes" },
+  });
+  fireEvent.click(screen.getByText("Save"));
+  await waitFor(() =>
+    expect(put).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          due: "2026-12-16",
+          steps: [{ title: "Read notes", done: false }],
+        }),
+      }),
+    ),
+  );
+});
+it("can disable parsing and leave times in the original task title", async () => {
+  render(<Tasks {...base} page="Today" />);
+  fireEvent.click(screen.getByLabelText("Recognize dates and times"));
+  fireEvent.change(screen.getByLabelText("Quick task"), {
+    target: { value: "Read tomorrow at 3pm" },
+  });
+  fireEvent.click(screen.getByLabelText("Add task"));
+  await waitFor(() =>
+    expect(put).toHaveBeenCalledWith(
+      taskDraft("Read tomorrow at 3pm", today, "Inbox"),
+    ),
+  );
+});
+it("keeps manual sessions separate from planned tasks", () => {
+  render(
+    <ActivityLog
+      {...base}
+      items={[{ ...taskDraft("Planning", today, "Work"), id: 2 }]}
+    />,
+  );
+  expect(screen.queryByText("Planning")).toBeNull();
+  fireEvent.click(screen.getByText("Log activity"));
+  expect(edit).toHaveBeenCalledWith(
+    expect.objectContaining({ kind: "activity" }),
+  );
+});
+it("keeps list names when turning off reminders", async () => {
+  render(
+    <Settings
+      {...base}
+      items={[
+        {
+          id: 9,
+          kind: "settings",
+          date: today,
+          title: "Config",
+          data: { reminder: "20:00", lists: ["Music"] },
+        },
+      ]}
+    />,
+  );
+  fireEvent.click(screen.getByText("Turn off"));
+  fireEvent.click(screen.getByText("Save preferences"));
+  await waitFor(() =>
+    expect(put).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 9,
+        data: expect.objectContaining({ reminder: "", lists: ["Music"] }),
+      }),
+    ),
+  );
+});
+it("blocks repeated microphone requests while permission is pending and stops a late stream", async () => {
+  const stop = vi.fn();
+  let allow!: (x: unknown) => void;
+  const getUserMedia = vi.fn(
+    () =>
+      new Promise((resolve) => {
+        allow = resolve;
+      }),
+  );
+  Object.defineProperty(navigator, "mediaDevices", {
+    configurable: true,
+    value: { getUserMedia },
+  });
+  const { unmount } = render(
+    <Editor
+      value={{ kind: "note", title: "Memo", date: today, data: { body: "" } }}
+      lists={[]}
+      put={put}
+      remove={vi.fn()}
+      close={vi.fn()}
+      start={vi.fn()}
+    />,
+  );
+  const mic = screen.getByText("Record voice");
+  fireEvent.click(mic);
+  fireEvent.click(mic);
+  expect(getUserMedia).toHaveBeenCalledTimes(1);
+  expect(screen.getByText("Save").hasAttribute("disabled")).toBe(true);
+  unmount();
+  allow({ getTracks: () => [{ stop }] });
+  await waitFor(() => expect(stop).toHaveBeenCalledTimes(1));
+});
+it("locks editing until the save finishes and retains text on error", async () => {
+  let reject!: (e: Error) => void;
+  const deferred = () =>
+    new Promise<Item>((_, no) => {
+      reject = no;
+    });
+  render(
+    <Editor
+      value={{
+        kind: "note",
+        title: "Memo",
+        date: today,
+        data: { body: "Draft" },
+      }}
+      lists={[]}
+      put={deferred}
+      remove={vi.fn()}
+      close={vi.fn()}
+      start={vi.fn()}
+    />,
+  );
+  fireEvent.click(screen.getByText("Save"));
+  expect(screen.getByLabelText("Notes").matches(":disabled")).toBe(true);
+  reject(new Error("Conflict"));
+  expect(await screen.findByRole("alert")).toBeTruthy();
+  expect(screen.getByDisplayValue("Draft")).toBeTruthy();
+});
+it("uses the same default when creating a list and preserves an explicit opt-out", () => {
+  const initial = preference([], today);
+  expect(initial.data.reminder).toBe("22:00");
+  expect(
+    preference(
+      [
+        {
+          ...initial,
+          id: 1,
+          data: { ...initial.data, lists: ["Lab"], reminder: "" },
+        },
+      ],
+      today,
+    ).data.reminder,
+  ).toBe("");
+});
+import { Reminder } from "./Reminder";
+it("only shows an outstanding reminder for today and allows dismissal", () => {
+  const task = { ...taskDraft("Play guitar", today, "Hobbies"), id: 13 };
+  task.data.reminder = today + "T00:00";
+  const items = [
+    task,
+    { ...preference([], today), data: { reminder: "" }, id: 4 },
+  ];
+  render(<Reminder {...base} items={items} />);
+  fireEvent.click(screen.getByText("00:00 · Play guitar"));
+  expect(edit).toHaveBeenCalledWith(task);
+  fireEvent.click(screen.getByLabelText("Dismiss reminder"));
+  expect(screen.queryByText("00:00 · Play guitar")).toBeNull();
+});

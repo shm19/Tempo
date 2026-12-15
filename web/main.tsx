@@ -1,0 +1,407 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Reminder } from "./Reminder";
+import { createRoot } from "react-dom/client";
+import {
+  AudioLines,
+  CalendarDays,
+  CalendarRange,
+  BookHeart,
+  NotebookPen,
+  Target,
+  Activity,
+  ChartNoAxesCombined,
+  ListChecks,
+  Timer,
+  Settings2,
+  Menu,
+  Search,
+  Plus,
+  X,
+  RefreshCw,
+  LockKeyhole,
+  Check,
+} from "lucide-react";
+import "./style.css";
+import { Calendar, Focus, Insights, useFocusClock } from "./Planner";
+import { dayKey, displayDate, getLists, type Draft, type Item } from "./model";
+import {
+  Daily,
+  Writing,
+  Habits,
+  ActivityLog,
+  Sidebar,
+  Settings,
+  preference,
+} from "./Personal";
+import { Tasks, ListIcon } from "./Tasks";
+import { Editor } from "./Editor";
+import { list, request, token, write } from "./api";
+const views = [
+  ["Today", CalendarDays],
+  ["Tasks", ListChecks],
+  ["Calendar", CalendarRange],
+  ["Journal", BookHeart],
+  ["Notes", NotebookPen],
+  ["Habits", Target],
+  ["Focus", Timer],
+  ["Activity", Activity],
+  ["Insights", ChartNoAxesCombined],
+] as const;
+function App() {
+  const [items, setItems] = useState<Item[]>([]),
+    [today, day] = useState(dayKey(new Date())),
+    [page, setPage] = useState("Today"),
+    [selected, select] = useState<string>(),
+    [editor, edit] = useState<Draft | Item>(),
+    [menu, open] = useState(false),
+    [telegram, configured] = useState(false),
+    [query, search] = useState(""),
+    [focusId, choose] = useState<number>(),
+    [locked, lock] = useState(false),
+    [ready, loaded] = useState(false),
+    [error, fail] = useState(""),
+    [message, help] = useState(""),
+    [listName, rename] = useState(""),
+    [creating, create] = useState(false);
+  const version = useRef(0),
+    clock = useFocusClock();
+  const refresh = useCallback(async () => {
+    const id = ++version.current;
+    try {
+      const [data, status] = await Promise.all([
+        list(),
+        request("status").then((r) => r.json()),
+      ]);
+      if (id !== version.current) return;
+      setItems(data);
+      configured(status.telegram);
+      lock(false);
+      loaded(true);
+      fail("");
+    } catch (e) {
+      if (id === version.current) fail(String(e));
+    }
+  }, []);
+  useEffect(() => {
+    function reset() {
+      lock(true);
+      setItems([]);
+      edit(undefined);
+      loaded(false);
+      sessionStorage.removeItem("tempo-access");
+    }
+    function reload() {
+      if (document.visibilityState === "visible" && !editor && !locked)
+        void refresh();
+    }
+    const t = setInterval(() => {
+      day(dayKey(new Date()));
+      reload();
+    }, 30000);
+    window.addEventListener("locked", reset);
+    window.addEventListener("focus", reload);
+    if (!ready && !locked) void refresh();
+    return () => {
+      window.removeEventListener("locked", reset);
+      window.removeEventListener("focus", reload);
+      clearInterval(t);
+    };
+  }, [refresh, ready, editor, locked]);
+  useEffect(() => {
+    document.title = (selected || page) + " · Tempo";
+  }, [page, selected]);
+  useEffect(() => {
+    if (message) {
+      const t = setTimeout(() => help(""), 4000);
+      return () => clearTimeout(t);
+    }
+  }, [message]);
+  function go(target: string, filter?: string) {
+    setPage(target);
+    select(filter);
+    open(false);
+    search("");
+    choose(undefined);
+    window.scrollTo(0, 0);
+  }
+  async function put(x: Draft | Item) {
+    const saved = await write(x);
+    version.current++;
+    setItems((prev) =>
+      [saved, ...prev.filter((t) => t.id !== saved.id)].sort(
+        (a, b) => b.id - a.id,
+      ),
+    );
+    return saved;
+  }
+  async function remove(x: Item) {
+    await request("items/" + x.id, { method: "DELETE" });
+    version.current++;
+    setItems((prev) => prev.filter((t) => t.id !== x.id));
+  }
+  const lists = getLists(items),
+    taskPage = page === "Today" || page === "Tasks",
+    canSearch = taskPage || ["Journal", "Notes"].includes(page);
+  const props = { today, items, go, edit, put, help, telegram, query, focusId };
+  if (locked || !ready)
+    return (
+      <div className="gate">
+        <form
+          className="box"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (locked)
+              sessionStorage.setItem(
+                "tempo-access",
+                String(new FormData(e.currentTarget).get("token")),
+              );
+            void refresh();
+          }}
+        >
+          <h2>
+            <AudioLines />
+            Tempo
+          </h2>
+          {locked ? (
+            <>
+              <label>
+                Server access token
+                <input
+                  type="password"
+                  name="token"
+                  required
+                  autoComplete="current-password"
+                />
+              </label>
+              <button className="primary">
+                <LockKeyhole />
+                Unlock
+              </button>
+            </>
+          ) : error ? (
+            <button className="secondary">Retry connection</button>
+          ) : (
+            <p>Opening your workspace…</p>
+          )}
+          {error && <p role="alert">{error}</p>}
+        </form>
+      </div>
+    );
+  return (
+    <div
+      className={
+        "shell " + (taskPage ? "withReview " : "") + (menu ? "menuOpen" : "")
+      }
+    >
+      {menu && (
+        <button
+          aria-label="Close drawer"
+          className="scrim"
+          onClick={() => open(false)}
+        />
+      )}
+      <nav aria-label="Workspace">
+        <div className="brand">
+          <AudioLines />
+          Tempo
+          <span className="grow" />
+          <button
+            className="mobile"
+            aria-label="Close menu"
+            onClick={() => open(false)}
+          >
+            <X />
+          </button>
+        </div>
+        {views.map(([v, Icon]) => (
+          <button
+            key={v}
+            className={!selected && page === v ? "current" : ""}
+            onClick={() => go(v)}
+          >
+            <Icon />
+            {v}
+            <span className="grow" />
+            {v === "Focus" && <small>{clock}</small>}
+            {v === "Today" && (
+              <small>
+                {
+                  items.filter(
+                    (x) => x.kind === "task" && !x.data.done && x.date <= today,
+                  ).length
+                }
+              </small>
+            )}
+          </button>
+        ))}
+        <div className="navLabel flex">
+          Lists
+          <span className="grow" />
+          <button aria-label="Create a list" onClick={() => create(!creating)}>
+            <Plus />
+          </button>
+        </div>
+        {creating && (
+          <form
+            className="flex"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const l = listName.trim();
+              if (!l) return;
+              const s = preference(items, today);
+              try {
+                await put({
+                  ...s,
+                  data: {
+                    ...s.data,
+                    lists: [...new Set([...(s.data.lists || []), l])],
+                  },
+                });
+                rename("");
+                create(false);
+                go("Tasks", l);
+              } catch (e) {
+                help(String(e));
+              }
+            }}
+          >
+            <input
+              className="grow"
+              autoFocus
+              placeholder="List name"
+              aria-label="List name"
+              maxLength={60}
+              value={listName}
+              onChange={(e) => rename(e.target.value)}
+            />
+            <button aria-label="Save list">
+              <Check />
+            </button>
+          </form>
+        )}
+        {lists.map((l, i) => (
+          <button
+            key={l}
+            className={selected === l ? "current" : ""}
+            onClick={() => go("Tasks", l)}
+          >
+            <ListIcon index={i} />
+            <span className="grow ellipsis">{l}</span>
+            <small>
+              {
+                items.filter(
+                  (x) => x.kind === "task" && !x.data.done && x.data.list === l,
+                ).length
+              }
+            </small>
+          </button>
+        ))}
+        <div className="grow" />
+        <button
+          className={"settingsLink " + (page === "Settings" ? "current" : "")}
+          onClick={() => go("Settings")}
+        >
+          <Settings2 />
+          Settings
+        </button>
+        <div className="connection">
+          <span className={error ? "offline" : ""} />
+          {error
+            ? "Disconnected"
+            : location.hostname === "127.0.0.1" ||
+                location.hostname === "localhost"
+              ? "Local workspace"
+              : "Self-hosted"}
+          {token() && (
+            <button
+              aria-label="Lock"
+              onClick={() => {
+                window.dispatchEvent(new Event("locked"));
+                location.reload();
+              }}
+            >
+              <LockKeyhole />
+            </button>
+          )}
+        </div>
+      </nav>
+      <main>
+        <div className="top flex wrap">
+          <button
+            className="mobile"
+            aria-label="Open menu"
+            onClick={() => open(true)}
+          >
+            <Menu />
+          </button>
+          <h1>{selected || page}</h1>
+          {page === "Today" && <small>{displayDate(today)}</small>}
+          <span className="grow" />
+          {canSearch && (
+            <label className="search flex">
+              <Search />
+              <input
+                type="search"
+                placeholder="Search"
+                aria-label={"Search " + page}
+                value={query}
+                onChange={(e) => search(e.target.value)}
+              />
+            </label>
+          )}
+          <button onClick={() => refresh()} aria-label="Refresh workspace">
+            <RefreshCw />
+          </button>
+        </div>
+        {error && <p role="alert">{error}</p>}
+        {page !== "Focus" && <Reminder {...props} />}
+        {page === "Today" && <Daily {...props} />}
+        {taskPage && (
+          <Tasks
+            key={selected || page}
+            {...props}
+            page={page}
+            list={selected}
+          />
+        )}
+        {page === "Calendar" && <Calendar {...props} />}
+        {page === "Focus" && <Focus {...props} />}
+        {page === "Insights" && <Insights {...props} />}
+        {page === "Habits" && <Habits {...props} />}
+        {page === "Activity" && <ActivityLog {...props} />}
+        {page === "Settings" && <Settings {...props} />}
+        {(page === "Journal" || page === "Notes") && (
+          <Writing key={page} {...props} journal={page === "Journal"} />
+        )}
+      </main>
+      {taskPage && (
+        <Sidebar
+          {...props}
+          start={(id) => {
+            go("Focus");
+            choose(id);
+          }}
+        />
+      )}
+      {editor && (
+        <Editor
+          value={editor}
+          lists={lists}
+          put={put}
+          remove={remove}
+          close={() => edit(undefined)}
+          start={(id) => {
+            go("Focus");
+            choose(id);
+          }}
+        />
+      )}
+      {message && (
+        <div className="toast" role="status">
+          {message}
+        </div>
+      )}
+    </div>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);

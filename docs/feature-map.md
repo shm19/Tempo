@@ -21,3 +21,9 @@ See BACKLOG.md for features under development.
 - Calendar · Day, week and month views with task dragging, direct editing and recorded sessions.
 - Focus · Choose a task, run a preset or custom timer, pause, resume and explicitly save minutes.
 - Insights · Compare estimates with recorded time and inspect daily moods, habits and task completion.
+
+## Day overview and settings
+- Activity · Add or edit manual entries and review recorded time by day.
+- Day overview · Compare plan, focus and manual totals. Open a suggested focus task.
+- Settings · Change break thresholds and journal prompts, check Telegram configuration and CLI commands.
+- Reminders · Open tasks or journal from the in-app banner, or dismiss for the session.
