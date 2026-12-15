@@ -16,3 +16,8 @@ See BACKLOG.md for features under development.
 - Journal · Select a day, rate it and write one entry with optional attachments.
 - Notes · Capture an idea as text, a picture, recorded voice or audio file.
 - Habits · Add a daily habit, check off eligible dates and review seven days at a time.
+
+## Planning and feedback
+- Calendar · Day, week and month views with task dragging, direct editing and recorded sessions.
+- Focus · Choose a task, run a preset or custom timer, pause, resume and explicitly save minutes.
+- Insights · Compare estimates with recorded time and inspect daily moods, habits and task completion.

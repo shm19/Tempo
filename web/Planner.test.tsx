@@ -1,0 +1,202 @@
+import { afterEach, expect, it, vi } from "vitest";
+import {
+  render,
+  screen,
+  act,
+  fireEvent,
+  cleanup,
+  within,
+} from "@testing-library/react";
+import { Calendar, Focus, Insights, summarize } from "./Planner";
+import type { Item, Props } from "./model";
+const today = "2026-12-14";
+const task: Item = {
+  date: today,
+  title: "Rehearse",
+  id: 7,
+  kind: "task",
+  data: { list: "Hobbies", minutes: 25 },
+};
+const example: Item[] = [
+  task,
+  {
+    ...task,
+    kind: "focus",
+    id: 8,
+    title: "Practice",
+    data: { minutes: 12, time: "10:45" },
+  },
+  {
+    ...task,
+    kind: "activity",
+    id: 9,
+    title: "Walk",
+    data: { minutes: 30, time: "09:00" },
+  },
+  { ...task, kind: "habit", id: 10, data: { days: [today] } },
+  { ...task, kind: "journal", id: 11, data: { mood: 3 } },
+];
+const props = (): Props => ({
+  today,
+  items: example,
+  put: vi.fn(async (x) => ({ ...x, id: 99 })),
+  edit: vi.fn(),
+});
+const click = (name: string) =>
+  fireEvent.click(screen.getByRole("button", { name }));
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  vi.useRealTimers();
+});
+it("schedules new tasks with a selected date and time", () => {
+  const p = props();
+  render(<Calendar {...p} />);
+  click("New task 2026-12-15 08:00");
+  expect(p.edit).toHaveBeenCalledWith(
+    expect.objectContaining({
+      date: "2026-12-15",
+      data: { time: "08:00", minutes: 30, done: false, list: "Inbox" },
+    }),
+  );
+  click("Month");
+  click("Open 2026-12-14");
+  expect(screen.getByText("Practice")).toBeTruthy();
+  click("Next period");
+  expect(screen.queryByText("Practice")).toBeNull();
+});
+it("preserves task fields when dragging unscheduled tasks into a time slot", () => {
+  const p = props();
+  render(<Calendar {...p} />);
+  fireEvent.dragStart(screen.getByText("Rehearse"), {
+    dataTransfer: { setData: vi.fn() },
+  });
+  fireEvent.drop(screen.getByLabelText("New task 2026-12-15 15:00"));
+  expect(p.put).toHaveBeenCalledWith({
+    ...task,
+    date: "2026-12-15",
+    data: { ...task.data, time: "15:00" },
+  });
+});
+it("moves a relative reminder across midnight while preserving the task version and deadline", () => {
+  const p = props();
+  const early = {
+    ...task,
+    version: 4,
+    data: {
+      ...task.data,
+      time: "00:10",
+      lead: 20,
+      reminder: "2026-12-13T23:50",
+      due: "2026-12-19",
+    },
+  };
+  render(<Calendar {...p} items={[early]} />);
+  click("Month");
+  fireEvent.dragStart(screen.getByText("Rehearse"), {
+    dataTransfer: { setData: vi.fn() },
+  });
+  fireEvent.drop(screen.getByLabelText("Open 2026-12-17"));
+  expect(p.put).toHaveBeenCalledWith({
+    ...early,
+    date: "2026-12-17",
+    data: { ...early.data, reminder: "2026-12-16T23:50" },
+  });
+});
+it("leaves a fixed reminder alone when changing the time", () => {
+  const p = props();
+  const fixed = {
+    ...task,
+    version: 9,
+    data: { ...task.data, time: "09:00", reminder: "2026-12-13T21:00" },
+  };
+  render(<Calendar {...p} items={[fixed]} />);
+  click("Day");
+  fireEvent.dragStart(screen.getByText("Rehearse"), {
+    dataTransfer: { setData: vi.fn() },
+  });
+  fireEvent.drop(screen.getByLabelText("New task 2026-12-14 10:00"));
+  expect(p.put).toHaveBeenCalledWith({
+    ...fixed,
+    data: { ...fixed.data, time: "10:00" },
+  });
+});
+it("navigates month boundaries without skipping a short month", () => {
+  render(<Calendar {...props()} today="2028-01-31" />);
+  click("Month");
+  click("Next period");
+  expect(screen.getByText("February 2028")).toBeTruthy();
+  click("Open 2028-02-29");
+  expect(screen.getByText("Tuesday, Feb 29, 2028")).toBeTruthy();
+});
+it("resumes from storage, excludes pauses and saves actual whole minutes once", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(2026, 11, 14, 12, 0));
+  const p = props();
+  const view = render(<Focus {...p} focusId={7} />);
+  click("Start focus");
+  act(() => vi.advanceTimersByTime(30000));
+  click("Pause");
+  view.unmount();
+  act(() => vi.advanceTimersByTime(420000));
+  render(<Focus {...p} />);
+  expect(screen.getByRole("timer").textContent).toBe("24:30");
+  click("Resume");
+  act(() => vi.advanceTimersByTime(36000));
+  await act(async () => {
+    click("Finish & save");
+  });
+  expect(p.put).toHaveBeenCalledTimes(1);
+  expect(p.put).toHaveBeenCalledWith({
+    title: "Rehearse",
+    date: today,
+    kind: "focus",
+    data: { minutes: 1, list: "Hobbies", taskId: 7, time: "12:00" },
+  });
+  expect(localStorage.length).toBe(0);
+});
+it("keeps completed timer data when the request fails", async () => {
+  vi.useFakeTimers();
+  const p = props();
+  p.put = vi.fn().mockRejectedValue(new Error("Offline"));
+  render(<Focus {...p} />);
+  fireEvent.change(screen.getByLabelText("Custom minutes"), {
+    target: { value: "1" },
+  });
+  click("Start focus");
+  act(() => vi.advanceTimersByTime(100000));
+  await act(async () => {
+    click("Save session");
+  });
+  expect(screen.getByRole("alert").textContent).toContain("paused");
+  expect(localStorage.length).toBe(1);
+  expect(p.put).toHaveBeenCalledWith(
+    expect.objectContaining({ data: expect.objectContaining({ minutes: 1 }) }),
+  );
+});
+it("tracks planned versus recorded minutes and counts only active habit days", () => {
+  const report = summarize(
+    [...example, { ...task, id: 20, date: "2026-12-07" }],
+    today,
+  );
+  expect(report).toMatchObject({
+    tasks: 1,
+    done: 0,
+    focus: 12,
+    rate: 100,
+    total: 1,
+  });
+  expect(report.days.at(-1)).toMatchObject({
+    mood: 3,
+    actual: 42,
+    planned: 25,
+  });
+  const { container } = render(<Insights {...props()} />);
+  expect(
+    within(container).getByRole("button", {
+      name: "Dec 14 · 25m planned · 42m recorded",
+    }),
+  ).toBeTruthy();
+  click("Earlier week");
+  expect(screen.getByText("0 / 0")).toBeTruthy();
+});
