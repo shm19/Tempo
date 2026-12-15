@@ -21,7 +21,7 @@
 - T51 BUILT · Repeat tasks daily, weekly on selected weekdays or monthly. Completing an occurrence creates exactly one next task, preserving history and shifting scheduling fields. Keep this independent of habit tracking.
 - T22 BUILT · Calendar should fit the viewport without horizontal or vertical scrolling. Keep navigation and the entire grid visible on desktop and mobile. Use a “+N more” action for crowded days and verify six-week months and short screens. Follow the supplied calendar reference with list-colored rows, checkboxes and times, muted completions and a clear today marker.
 - T15 BUILT · Weekly strip, clean habit rows, right panel with editable monthly history, stats and log as shown in the supplied designs.
-- T52 QUEUED after T15 · Update the tracked journey review with owner feedback and verified status for the first four journeys.
+- T52 BUILT · Update the tracked journey review with owner feedback and verified status for the first four journeys.
 
 ## Later journeys
 
