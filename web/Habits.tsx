@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Check,
   ChevronLeft,
@@ -77,7 +77,19 @@ export function Habits({
     [month, setMonth] = useState(monthStart(today));
   const selected = habits.find((h) => h.id === id);
   const summary = selected && stats(selected, month, today);
-  const week = dates(shift(end, -6), 7);
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia?.("(min-width: 1040px)");
+    if (!mq) return;
+    const sync = () => setWide(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  const size = wide && !selected ? 14 : 7;
+  const span = size === 14 ? "fourteen days" : "seven days";
+  const last = chosen < shift(end, 1 - size) ? shift(chosen, size - 1) : end;
+  const week = dates(shift(last, 1 - size), size);
   const toggle = (h: Item, d: string) =>
     d >= h.date &&
     d <= today &&
@@ -99,16 +111,16 @@ export function Habits({
       <section>
         <div className="flex">
           <button
-            aria-label="Previous seven days"
-            onClick={() => move(shift(end, -7))}
+            aria-label={"Previous " + span}
+            onClick={() => move(shift(last, -size))}
           >
             <ChevronLeft />
           </button>
           <button onClick={() => move(today)}>Today</button>
           <button
-            aria-label="Next seven days"
-            disabled={end >= today}
-            onClick={() => move(shift(end, 7))}
+            aria-label={"Next " + span}
+            disabled={last >= today}
+            onClick={() => move(shift(last, size))}
           >
             <ChevronRight />
           </button>
@@ -117,7 +129,10 @@ export function Habits({
             <Plus /> New habit
           </button>
         </div>
-        <div className="hbWeek">
+        <div
+          className="hbWeek"
+          style={{ gridTemplateColumns: "repeat(" + size + ", minmax(0,1fr))" }}
+        >
           {week.map((d) => {
             const eligible = habits.filter((h) => h.date <= d);
             const done = eligible.filter((h) => count(h, d)).length;

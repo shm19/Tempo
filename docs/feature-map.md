@@ -70,3 +70,5 @@ See BACKLOG.md for features under development.
 - Fields · Opening a task focuses its panel. Input focus uses a subtle outline or underline.
 
 - Tasks · Five date shortcuts, searchable Move to flyout and keyboard or long-press access. Clear leaves the task unscheduled.
+
+- Habits · Two weeks on wide displays, one week alongside history, with the chosen day retained.

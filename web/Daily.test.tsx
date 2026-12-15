@@ -400,3 +400,22 @@ it("clamps the next week after midnight to the new day", () => {
       .disabled,
   ).toBe(true);
 });
+it("keeps the chosen day visible when two weeks collapse into habit details", () => {
+  vi.stubGlobal("matchMedia", () => ({
+    matches: true,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+  try {
+    const v = render(<Habits {...base} items={[habit]} />);
+    const days = () => v.container.querySelectorAll(".hbWeek button");
+    expect(days()).toHaveLength(14);
+    const first = days()[0];
+    fireEvent.click(first);
+    fireEvent.click(screen.getByText("Play guitar"));
+    expect(days()).toHaveLength(7);
+    expect(days()[0].getAttribute("aria-pressed")).toBe("true");
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
