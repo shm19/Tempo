@@ -43,6 +43,8 @@ export function ListIcon({ index }: { index: number }) {
 type TaskProps = Props & {
   quickInput?: Ref<HTMLInputElement>;
   page: string;
+  activeId?: number;
+  leave?: () => boolean;
   list?: string;
   query: string;
   help: (x: string) => void;
@@ -79,8 +81,9 @@ export function QuickDialog({
           if (dialog.current?.open) close();
         }}
         edit={(draft) => {
+          if (props.edit(draft) === false) return false;
           close();
-          props.edit(draft);
+          return true;
         }}
       />
       <small>Enter to save · Esc to cancel</small>
@@ -195,7 +198,7 @@ export function Capture({
           className="parsed flex wrap"
           disabled={saving}
           onClick={() => {
-            edit(parsed);
+            if (edit(parsed) === false) return;
             setPriority(0);
             type("");
           }}
@@ -257,16 +260,27 @@ function TaskGroup({
         rows.map((t) => {
           const d = t.data;
           return (
-            <div key={t.id} className="taskRow" data-level={d.priority || 0}>
+            <div
+              key={t.id}
+              className="taskRow"
+              data-selected={options.activeId === t.id}
+              data-level={d.priority || 0}
+            >
               <input
                 type="checkbox"
                 aria-label={"Complete " + t.title}
                 checked={!!d.done}
-                onChange={() =>
-                  put({ ...t, data: { ...d, done: !d.done } }).catch((e) =>
-                    help(String(e)),
+                onChange={() => {
+                  if (
+                    options.activeId === t.id &&
+                    options.leave &&
+                    !options.leave()
                   )
-                }
+                    return;
+                  void put({ ...t, data: { ...d, done: !d.done } }).catch((e) =>
+                    help(String(e)),
+                  );
+                }}
               />
               <button onClick={() => edit(t)}>
                 <span className={d.done ? "completed" : ""}>{t.title}</span>
@@ -310,7 +324,12 @@ function TaskGroup({
                 value={d.list || "Inbox"}
                 options={destinations}
                 onChange={(list) => {
-                  if (list !== d.list)
+                  if (
+                    list !== d.list &&
+                    (options.activeId !== t.id ||
+                      !options.leave ||
+                      options.leave())
+                  )
                     void put({ ...t, data: { ...d, list } })
                       .then(() => help("Moved to " + list))
                       .catch((e) => help(String(e)));

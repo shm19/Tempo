@@ -97,9 +97,14 @@ it("saves checklist and dates with a task", async () => {
       start={vi.fn()}
     />,
   );
-  fireEvent.change(screen.getByLabelText("Due date"), {
+  expect(screen.queryByRole("dialog")).toBeNull();
+  fireEvent.click(screen.getByLabelText("Schedule task"));
+  fireEvent.click(screen.getByRole("button", { name: "Due date" }));
+  fireEvent.change(screen.getByLabelText("Due date", { selector: "input" }), {
     target: { value: "2026-12-16" },
   });
+  fireEvent.click(screen.getByText("OK"));
+  fireEvent.click(screen.getByLabelText("Checklist"));
   fireEvent.change(screen.getByPlaceholderText("Add checklist item"), {
     target: { value: "Read notes" },
   });
@@ -348,12 +353,15 @@ it("schedules more than one weekday and retains at least one day", () => {
       start={vi.fn()}
     />,
   );
+  fireEvent.click(screen.getByLabelText("Schedule task"));
+  fireEvent.click(screen.getByRole("button", { name: "Repeat" }));
   fireEvent.click(screen.getByRole("combobox", { name: "Repeat" }));
   fireEvent.click(screen.getByRole("option", { name: /Weekly/ }));
   expect(
     screen.getByRole<HTMLButtonElement>("button", { name: "Mon" }).disabled,
   ).toBe(true);
   fireEvent.click(screen.getByText("Fri"));
+  fireEvent.click(screen.getByText("OK"));
   fireEvent.click(screen.getByText("Save"));
   expect(put).toHaveBeenCalledWith(
     expect.objectContaining({

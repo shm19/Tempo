@@ -62,3 +62,5 @@ See BACKLOG.md for features under development.
 - Habits · Pick a day, check off routines or open the monthly history to correct past dates and inspect eligible days and streaks.
 
 - Estimate · Scheduling or dragging a task no longer creates a 30-minute estimate. Enter a duration only when needed.
+
+- Task details · Click to edit beside the list. The date opens scheduling and optional duration. Apply with OK then Save. Use the flag for priority and the overflow button to pin or delete.

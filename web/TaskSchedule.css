@@ -1,0 +1,214 @@
+.tsTrigger {
+  color: var(--muted);
+  min-width: 0;
+  gap: 6px;
+  padding: 6px 8px;
+  font-size: 13px;
+}
+.tsTrigger.red {
+  color: #ff928d;
+}
+.tsTrigger span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tsTrigger svg {
+  width: 15px;
+  height: 15px;
+}
+.tsTrigger[aria-expanded="true"] {
+  background: #ffffff0d;
+}
+.tsPopup {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #3b3e45;
+  border-radius: 16px;
+  width: min(300px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  z-index: 30;
+  color: var(--text);
+  background: #212329;
+  box-shadow:
+    0 24px 48px -12px #0009,
+    0 2px 4px #0003,
+    inset 0 1px 0 #ffffff06;
+  font-size: 13px;
+  outline: none;
+  text-align: left;
+}
+.tsPopup:popover-open,
+.tsPopup:not([popover]) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tsBody {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+.tsTabs,
+.tsActions,
+.tsQuick,
+.tsMonth {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.tsTabs {
+  padding: 3px;
+  background: #191b20;
+  border-radius: 10px;
+}
+.tsTabs button,
+.tsActions button,
+.tsQuick button {
+  flex: 1;
+  padding: 5px 8px;
+  font-size: 13px;
+}
+.tsTabs button {
+  color: var(--muted);
+  border-radius: 7px;
+}
+.tsTabs button[aria-pressed="true"] {
+  color: var(--text);
+  background: #31343b;
+}
+.tsQuick {
+  color: var(--muted);
+  margin: 4px 0;
+}
+.tsQuick button {
+  min-height: 36px;
+}
+.tsQuick svg {
+  width: 19px;
+  height: 19px;
+}
+.tsQuick button:hover {
+  color: var(--mint);
+}
+.tsMonth {
+  margin: 4px 0;
+}
+.tsMonth b {
+  font-weight: 550;
+  flex: 1;
+  padding-left: 8px;
+}
+.tsMonth button {
+  padding: 6px;
+  color: var(--muted);
+}
+.tsGrid,
+.tsWeekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+  gap: 2px;
+}
+.tsGrid {
+  padding-bottom: 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.tsGrid > span {
+  font-size: 11px;
+  color: var(--muted);
+  padding: 2px;
+}
+.tsGrid button {
+  height: 28px;
+  width: 28px;
+  border-radius: 50%;
+  padding: 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.tsGrid button.tsMuted {
+  color: #81858e;
+}
+.tsGrid button[aria-current="date"] {
+  color: var(--mint);
+  box-shadow: inset 0 0 0 1px #87e2c05c;
+}
+.tsGrid button[aria-pressed="true"],
+.tsGrid button[aria-pressed="true"]:hover {
+  background: var(--mint);
+  color: #142c24;
+  font-weight: 650;
+}
+.tsLine {
+  width: 100%;
+  padding: 8px;
+  gap: 8px;
+  white-space: nowrap;
+}
+.tsLine span {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: right;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tsLine svg {
+  color: var(--muted);
+  height: 16px;
+  width: 16px;
+}
+.tsLine[aria-expanded="true"] svg:last-child {
+  transform: rotate(90deg);
+}
+.tsField,
+.tsDuration {
+  padding: 4px;
+}
+.tsField input:not([type="checkbox"]),
+.tsDuration input:not([type="checkbox"]) {
+  font-size: 14px;
+  min-height: 36px;
+  max-width: 100%;
+  padding: 6px 8px;
+}
+.tsWeekdays {
+  margin: 8px 0 0;
+}
+.tsWeekdays button {
+  font-size: 11px;
+  width: 100%;
+  padding: 8px 0;
+}
+.tsWeekdays button[aria-pressed="true"],
+.tsQuick button[aria-pressed="true"] {
+  background: #23463e;
+  color: var(--mint);
+  opacity: 1;
+}
+.tsDuration label {
+  display: grid;
+  gap: 8px;
+}
+.tsActions {
+  gap: 8px;
+  padding-top: 4px;
+}
+.tsActions button {
+  min-height: 32px;
+}
+@media (pointer: coarse) {
+  .tsGrid button {
+    height: 32px;
+    width: 32px;
+  }
+  .tsLine,
+  .tsTabs button,
+  .tsActions button {
+    min-height: 40px;
+  }
+}

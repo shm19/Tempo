@@ -26,7 +26,7 @@
 ## Task detail first
 
 - T53 BUILT · Leave estimates unset on task creation and calendar moves. Preserve explicit estimates.
-- T54 QUEUED after T53 · Click a task to replace the overview with a right-hand editor. Keep the title, notes and checklist accessible. Group time, deadline, reminder, repeat and optional duration in the date popover. Show an icon-only priority picker. Protect drafts when switching tasks.
+- T54 BUILT · Click a task to replace the overview with a right-hand editor. Keep the title, notes and checklist accessible. Group time, deadline, reminder, repeat and optional duration in the date popover. Show an icon-only priority picker. Protect drafts when switching tasks.
 - T13 QUEUED after T54 · Right-click or tap task actions to reschedule, set priority, move, pin, add checklist items, start focus, duplicate or delete. Match the supplied date actions and flag strip. Include keyboard and phone access.
 
 ## Later journeys

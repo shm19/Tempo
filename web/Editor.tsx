@@ -1,3 +1,6 @@
+import { TaskSchedule } from "./TaskSchedule";
+import "./TaskPane.css";
+import { Ellipsis, ListChecks } from "lucide-react";
 import { Dropdown } from "./Dropdown";
 import { Priority } from "./Priority";
 import { useRef, useState, useEffect } from "react";
@@ -14,6 +17,7 @@ import {
 import { upload } from "./api";
 import { Media, type AttachmentValue } from "./Media";
 type Options = {
+  guard?: React.RefObject<(() => boolean) | null>;
   value: Draft | Item;
   lists: string[];
   close: () => void;
@@ -45,7 +49,15 @@ export function Mood({
     </div>
   );
 }
-export function Editor({ value, lists, close, put, remove, start }: Options) {
+export function Editor({
+  value,
+  lists,
+  close,
+  put,
+  remove,
+  start,
+  guard,
+}: Options) {
   const [x, set] = useState(value),
     [media, attach] = useState<AttachmentValue[]>(value.data.media || []),
     [recording, record] = useState(false),
@@ -53,6 +65,10 @@ export function Editor({ value, lists, close, put, remove, start }: Options) {
     [error, fail] = useState(""),
     [step, stepText] = useState("");
   const ref = useRef<HTMLDialogElement>(null);
+  const [showSteps, show] = useState(!!value.data.steps?.length);
+  const [more, actions] = useState(false);
+  const actionBox = useRef<HTMLDivElement>(null);
+  const stepInput = useRef<HTMLInputElement>(null);
   const d = x.data,
     task = x.kind === "task",
     log = ["focus", "activity"].includes(x.kind),
@@ -62,21 +78,51 @@ export function Editor({ value, lists, close, put, remove, start }: Options) {
   const update = (v: Data) => set(reschedule({ ...x, data: { ...d, ...v } }));
   const busy = saving || recording;
   useEffect(() => {
-    const dialog = ref.current!;
+    if (!ref.current) return;
+    const dialog = ref.current;
     dialog.showModal();
     return () => dialog.close();
   }, []);
+  const canLeave = () =>
+    !busy &&
+    ((x === value &&
+      media.every((v) => typeof v === "number") &&
+      media.length === (value.data.media || []).length &&
+      !step) ||
+      confirm("Discard unsaved changes?"));
   const dismiss = () => {
-    if (
-      !busy &&
-      ((x === value &&
-        media.every((v) => typeof v === "number") &&
-        media.length === (value.data.media || []).length &&
-        !step) ||
-        confirm("Discard unsaved changes?"))
-    )
-      close();
+    if (canLeave()) close();
   };
+  useEffect(() => {
+    if (!task) return;
+    if (guard) guard.current = canLeave;
+    function escape(e: KeyboardEvent) {
+      if (
+        e.key !== "Escape" ||
+        e.defaultPrevented ||
+        document.querySelector(".quickDialog[open]")
+      )
+        return;
+      if (more) actions(false);
+      else if (
+        !document.querySelector(
+          ".taskPane [aria-expanded=true]:not(.checklistToggle)",
+        )
+      )
+        dismiss();
+    }
+    function outside(e: PointerEvent) {
+      if (e.target instanceof Node && !actionBox.current?.contains(e.target))
+        actions(false);
+    }
+    window.addEventListener("keydown", escape);
+    document.addEventListener("pointerdown", outside);
+    return () => {
+      if (guard) guard.current = null;
+      window.removeEventListener("keydown", escape);
+      document.removeEventListener("pointerdown", outside);
+    };
+  });
   async function store(begin = false) {
     if (busy) return;
     if (journal && !d.mood) {
@@ -116,7 +162,357 @@ export function Editor({ value, lists, close, put, remove, start }: Options) {
       stepText("");
     }
   }
-  return (
+  const form = (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        void store();
+      }}
+    >
+      <header className="flex">
+        {task ? (
+          <>
+            <input
+              type="checkbox"
+              aria-label="Task completed"
+              checked={!!d.done}
+              disabled={busy}
+              onChange={() => update({ done: !d.done })}
+            />
+            <TaskSchedule value={x} onChange={set} disabled={busy} />
+            <span className="grow" />
+            <Priority
+              small
+              disabled={busy}
+              value={d.priority}
+              change={(priority) => update({ priority })}
+            />
+            <div ref={actionBox} className="taskMore">
+              <button
+                type="button"
+                aria-label="More task actions"
+                aria-expanded={more}
+                disabled={busy}
+                onClick={() => actions(!more)}
+              >
+                <Ellipsis />
+              </button>
+              {more && (
+                <div className="taskMorePanel">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      update({ pinned: !d.pinned });
+                      actions(false);
+                    }}
+                  >
+                    <Pin />
+                    {d.pinned ? "Unpin task" : "Pin task"}
+                  </button>
+                  {"id" in x && (
+                    <button
+                      type="button"
+                      className="red"
+                      onClick={async () => {
+                        actions(false);
+                        if (!confirm("Delete this task?")) return;
+                        save(true);
+                        try {
+                          await remove(x);
+                          close();
+                        } catch (e) {
+                          fail(String(e));
+                          save(false);
+                        }
+                      }}
+                    >
+                      <Trash2 />
+                      Delete task
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          </>
+        ) : (
+          <>
+            <small id="editorTitle">
+              {"id" in x ? "Edit" : "New"} {journal ? "journal entry" : x.kind}
+            </small>
+            <span className="grow" />
+          </>
+        )}
+        <button
+          type="button"
+          aria-label="Close editor"
+          disabled={busy}
+          onClick={dismiss}
+        >
+          <X />
+        </button>
+      </header>
+      <fieldset disabled={saving} className="fields">
+        {task && (
+          <div className="taskHeading">
+            <textarea
+              className="taskTitle"
+              rows={1}
+              aria-label="Title"
+              autoFocus
+              required
+              placeholder="Task title"
+              value={x.title}
+              onChange={(e) => set({ ...x, title: e.target.value })}
+            />
+            <button
+              className="checklistToggle"
+              type="button"
+              title="Checklist"
+              aria-label="Checklist"
+              aria-expanded={showSteps}
+              onClick={() => {
+                show(!showSteps);
+                if (!showSteps)
+                  requestAnimationFrame(() => stepInput.current?.focus());
+              }}
+            >
+              <ListChecks />
+            </button>
+          </div>
+        )}
+        {!task && !journal && (
+          <input
+            className="titleInput"
+            aria-label="Title"
+            autoFocus
+            required={!note}
+            placeholder={note ? "Untitled note" : "Title"}
+            value={x.title}
+            onChange={(e) => set({ ...x, title: e.target.value })}
+          />
+        )}
+        {journal && (
+          <>
+            <h2>How did you feel?</h2>
+            <Mood value={d.mood} onChange={(mood) => update({ mood })} />
+          </>
+        )}
+        {x.kind === "habit" && (
+          <label>
+            Start date
+            <input
+              type="date"
+              required
+              max={[dayKey(new Date()), ...(d.days || [])].sort()[0]}
+              value={x.date}
+              onChange={(e) => set({ ...x, date: e.target.value })}
+            />
+          </label>
+        )}
+        {!task && x.kind !== "habit" && (
+          <div className="formGrid">
+            <label>
+              Date
+              <input
+                type="date"
+                required
+                value={x.date}
+                onChange={(e) =>
+                  set(
+                    reschedule({
+                      ...x,
+                      date: e.target.value,
+                      data: { ...x.data, monthDay: undefined },
+                    }),
+                  )
+                }
+              />
+            </label>
+            {log && (
+              <>
+                <label>
+                  List
+                  <Dropdown
+                    label="List"
+                    value={d.list || "Inbox"}
+                    onChange={(list) => update({ list })}
+                    options={lists.map((l) => ({ label: l, value: l }))}
+                  />
+                </label>
+                <label>
+                  Start time
+                  <input
+                    type="time"
+                    required={log}
+                    value={d.time || ""}
+                    onChange={(e) => update({ time: e.target.value })}
+                  />
+                </label>
+                <label>
+                  Duration (min)
+                  <input
+                    type="number"
+                    required={log}
+                    min="1"
+                    max="1440"
+                    placeholder="Optional"
+                    value={d.minutes ?? ""}
+                    onChange={(e) =>
+                      update({
+                        minutes: e.target.value
+                          ? Number(e.target.value)
+                          : undefined,
+                      })
+                    }
+                  />
+                </label>
+              </>
+            )}
+          </div>
+        )}
+        {task && showSteps && (
+          <>
+            <div className="flex">
+              <h3>Checklist</h3>
+              <small>
+                {steps.filter((s) => s.done).length} / {steps.length}
+              </small>
+            </div>
+            {steps.map((s, i) => (
+              <div className="flex" key={i}>
+                <input
+                  type="checkbox"
+                  aria-label={"Complete " + s.title}
+                  checked={s.done}
+                  onChange={() =>
+                    update({
+                      steps: steps.map((a, j) =>
+                        i === j ? { ...a, done: !a.done } : a,
+                      ),
+                    })
+                  }
+                />
+                <input
+                  aria-label={"Step " + (i + 1)}
+                  className="grow"
+                  value={s.title}
+                  onChange={(e) =>
+                    update({
+                      steps: steps.map((a, j) =>
+                        i === j ? { ...a, title: e.target.value } : a,
+                      ),
+                    })
+                  }
+                />
+                <button
+                  type="button"
+                  aria-label={"Remove step " + (i + 1)}
+                  onClick={() =>
+                    update({ steps: steps.filter((_, j) => i !== j) })
+                  }
+                >
+                  <X />
+                </button>
+              </div>
+            ))}
+            <div className="flex">
+              <input
+                ref={stepInput}
+                aria-label="Add checklist item"
+                className="grow"
+                placeholder="Add checklist item"
+                value={step}
+                onChange={(e) => stepText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addStep();
+                  }
+                }}
+              />
+              <button type="button" aria-label="Add step" onClick={addStep}>
+                <Plus />
+              </button>
+            </div>
+          </>
+        )}
+        {(task || journal || note) && (
+          <>
+            <textarea
+              aria-label="Notes"
+              rows={task ? 6 : 9}
+              placeholder={
+                journal
+                  ? "What shaped your day?"
+                  : note
+                    ? "Write a note…"
+                    : "Add notes…"
+              }
+              value={d.body || ""}
+              onChange={(e) => update({ body: e.target.value })}
+            />
+            <Media values={media} change={attach} busy={record} />
+          </>
+        )}
+        {error && <p role="alert">{error}</p>}
+      </fieldset>
+      <footer className="flex">
+        {task && (
+          <Dropdown
+            compact
+            label="List"
+            value={d.list || "Inbox"}
+            onChange={(list) => update({ list })}
+            disabled={busy}
+            options={lists.map((label) => ({ value: label, label }))}
+          />
+        )}
+        {!task && "id" in x && (
+          <button
+            type="button"
+            disabled={busy}
+            className="red"
+            aria-label="Delete"
+            onClick={async () => {
+              if (confirm("Delete this " + x.kind + "?")) {
+                try {
+                  await remove(x);
+                  close();
+                } catch (e) {
+                  fail(String(e));
+                }
+              }
+            }}
+          >
+            <Trash2 />
+          </button>
+        )}
+        <span className="grow" />
+        {task && (
+          <button
+            disabled={busy}
+            type="button"
+            className="secondary"
+            onClick={(e) => {
+              if (e.currentTarget.form?.reportValidity()) void store(true);
+            }}
+          >
+            <Play />
+            Focus
+          </button>
+        )}
+        <button className="primary" disabled={busy}>
+          <Check />
+          {saving ? "Saving…" : journal ? "Save entry" : "Save"}
+        </button>
+      </footer>
+    </form>
+  );
+  return task ? (
+    <aside className="editor taskPane" aria-label="Task details">
+      {form}
+    </aside>
+  ) : (
     <dialog
       aria-labelledby="editorTitle"
       className="editor"
@@ -126,347 +522,7 @@ export function Editor({ value, lists, close, put, remove, start }: Options) {
         dismiss();
       }}
     >
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void store();
-        }}
-      >
-        <header className="flex">
-          <small id="editorTitle">
-            {"id" in x ? "Edit" : "New"} {journal ? "journal entry" : x.kind}
-          </small>
-          <span className="grow" />
-
-          {task && (
-            <button
-              type="button"
-              disabled={saving}
-              aria-label="Pin task"
-              aria-pressed={!!d.pinned}
-              onClick={() => update({ pinned: !d.pinned })}
-            >
-              <Pin />
-            </button>
-          )}
-          <button
-            type="button"
-            aria-label="Close editor"
-            disabled={busy}
-            onClick={dismiss}
-          >
-            <X />
-          </button>
-        </header>
-        <fieldset disabled={saving} className="fields">
-          {!journal && (
-            <input
-              className="titleInput"
-              aria-label="Title"
-              autoFocus
-              required={!note}
-              placeholder={note ? "Untitled note" : "Title"}
-              value={x.title}
-              onChange={(e) => set({ ...x, title: e.target.value })}
-            />
-          )}
-          {journal && (
-            <>
-              <h2>How did you feel?</h2>
-              <Mood value={d.mood} onChange={(mood) => update({ mood })} />
-            </>
-          )}
-          {x.kind === "habit" && (
-            <label>
-              Start date
-              <input
-                type="date"
-                required
-                max={[dayKey(new Date()), ...(d.days || [])].sort()[0]}
-                value={x.date}
-                onChange={(e) => set({ ...x, date: e.target.value })}
-              />
-            </label>
-          )}
-          {x.kind !== "habit" && (
-            <div className="formGrid">
-              <label>
-                Date
-                <input
-                  type="date"
-                  required
-                  value={x.date}
-                  onChange={(e) =>
-                    set(
-                      reschedule({
-                        ...x,
-                        date: e.target.value,
-                        data: { ...x.data, monthDay: undefined },
-                      }),
-                    )
-                  }
-                />
-              </label>
-              {(task || log) && (
-                <>
-                  <label>
-                    List
-                    <Dropdown
-                      label="List"
-                      value={d.list || "Inbox"}
-                      onChange={(list) => update({ list })}
-                      options={lists.map((l) => ({ label: l, value: l }))}
-                    />
-                  </label>
-                  <label>
-                    Start time
-                    <input
-                      type="time"
-                      required={log}
-                      value={d.time || ""}
-                      onChange={(e) => update({ time: e.target.value })}
-                    />
-                  </label>
-                  <label>
-                    {log ? "Duration" : "Estimate"} (min)
-                    <input
-                      type="number"
-                      required={log}
-                      min="1"
-                      max="1440"
-                      placeholder="Optional"
-                      value={d.minutes ?? ""}
-                      onChange={(e) =>
-                        update({
-                          minutes: e.target.value
-                            ? Number(e.target.value)
-                            : undefined,
-                        })
-                      }
-                    />
-                  </label>
-                </>
-              )}
-              {task && (
-                <>
-                  <label>
-                    Priority
-                    <Priority
-                      value={d.priority}
-                      change={(priority) => update({ priority })}
-                    />
-                  </label>
-                  <label>
-                    Repeat
-                    <Dropdown
-                      label="Repeat"
-                      value={d.repeat || ""}
-                      options={[
-                        { value: "", label: "Never" },
-                        { value: "daily", label: "Daily" },
-                        { value: "weekly", label: "Weekly · choose days" },
-                        { value: "monthly", label: "Monthly" },
-                      ]}
-                      onChange={(v) =>
-                        update({
-                          repeat: v ? (v as Data["repeat"]) : undefined,
-                          weekdays:
-                            v === "weekly"
-                              ? [
-                                  new Date(
-                                    (x.date || dayKey(new Date())) + "T12:00",
-                                  ).getDay(),
-                                ]
-                              : undefined,
-                          monthDay: undefined,
-                        })
-                      }
-                    />
-                  </label>
-                  {d.repeat === "weekly" && (
-                    <div
-                      className="repeatDays flex wrap"
-                      role="group"
-                      aria-label="Repeat days"
-                    >
-                      {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(
-                        (name, index) => {
-                          const days = d.weekdays || [];
-                          const selected = days.includes(index);
-                          return (
-                            <button
-                              key={name}
-                              type="button"
-                              aria-pressed={selected}
-                              disabled={selected && days.length === 1}
-                              onClick={() =>
-                                update({
-                                  weekdays: selected
-                                    ? days.filter((n) => n !== index)
-                                    : [...days, index],
-                                })
-                              }
-                            >
-                              {name}
-                            </button>
-                          );
-                        },
-                      )}
-                    </div>
-                  )}
-                  <label>
-                    Due date
-                    <input
-                      type="date"
-                      value={d.due || ""}
-                      onChange={(e) =>
-                        update({ due: e.target.value || undefined })
-                      }
-                    />
-                  </label>
-                  <label>
-                    Reminder
-                    <input
-                      type="datetime-local"
-                      value={d.reminder || ""}
-                      onChange={(e) =>
-                        update({
-                          reminder: e.target.value || undefined,
-                          lead: undefined,
-                        })
-                      }
-                    />
-                  </label>
-                </>
-              )}
-            </div>
-          )}
-          {task && (
-            <>
-              <div className="flex">
-                <h3>Checklist</h3>
-                <small>
-                  {steps.filter((s) => s.done).length} / {steps.length}
-                </small>
-              </div>
-              {steps.map((s, i) => (
-                <div className="flex" key={i}>
-                  <input
-                    type="checkbox"
-                    aria-label={"Complete " + s.title}
-                    checked={s.done}
-                    onChange={() =>
-                      update({
-                        steps: steps.map((a, j) =>
-                          i === j ? { ...a, done: !a.done } : a,
-                        ),
-                      })
-                    }
-                  />
-                  <input
-                    aria-label={"Step " + (i + 1)}
-                    className="grow"
-                    value={s.title}
-                    onChange={(e) =>
-                      update({
-                        steps: steps.map((a, j) =>
-                          i === j ? { ...a, title: e.target.value } : a,
-                        ),
-                      })
-                    }
-                  />
-                  <button
-                    type="button"
-                    aria-label={"Remove step " + (i + 1)}
-                    onClick={() =>
-                      update({ steps: steps.filter((_, j) => i !== j) })
-                    }
-                  >
-                    <X />
-                  </button>
-                </div>
-              ))}
-              <div className="flex">
-                <input
-                  aria-label="Add checklist item"
-                  className="grow"
-                  placeholder="Add checklist item"
-                  value={step}
-                  onChange={(e) => stepText(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      addStep();
-                    }
-                  }}
-                />
-                <button type="button" aria-label="Add step" onClick={addStep}>
-                  <Plus />
-                </button>
-              </div>
-            </>
-          )}
-          {(task || journal || note) && (
-            <>
-              <textarea
-                aria-label="Notes"
-                rows={task ? 3 : 9}
-                placeholder={
-                  journal
-                    ? "What shaped your day?"
-                    : note
-                      ? "Write a note…"
-                      : "Add notes…"
-                }
-                value={d.body || ""}
-                onChange={(e) => update({ body: e.target.value })}
-              />
-              <Media values={media} change={attach} busy={record} />
-            </>
-          )}
-          {error && <p role="alert">{error}</p>}
-        </fieldset>
-        <footer className="flex">
-          {"id" in x && (
-            <button
-              type="button"
-              disabled={busy}
-              className="red"
-              aria-label="Delete"
-              onClick={async () => {
-                if (confirm("Delete this " + x.kind + "?")) {
-                  try {
-                    await remove(x);
-                    close();
-                  } catch (e) {
-                    fail(String(e));
-                  }
-                }
-              }}
-            >
-              <Trash2 />
-            </button>
-          )}
-          <span className="grow" />
-          {task && (
-            <button
-              disabled={busy}
-              type="button"
-              className="secondary"
-              onClick={(e) => {
-                if (e.currentTarget.form?.reportValidity()) void store(true);
-              }}
-            >
-              <Play />
-              Focus
-            </button>
-          )}
-          <button className="primary" disabled={busy}>
-            <Check />
-            {saving ? "Saving…" : journal ? "Save entry" : "Save"}
-          </button>
-        </footer>
-      </form>
+      {form}
     </dialog>
   );
 }

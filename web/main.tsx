@@ -163,7 +163,25 @@ export function App() {
       return () => clearTimeout(t);
     }
   }, [message]);
+  const [editorKey, nextEditor] = useState(0);
+  const guard = useRef<(() => boolean) | null>(null);
+  const pane = editor?.kind === "task";
+  const activeId = pane && "id" in editor ? editor.id : undefined;
+  function leave() {
+    if (guard.current && !guard.current()) return false;
+    guard.current = null;
+    edit(undefined);
+    return true;
+  }
+  function inspect(item: Item | Draft) {
+    if (item === editor) return true;
+    if (!leave()) return false;
+    nextEditor((i) => i + 1);
+    edit(item);
+    return true;
+  }
   function go(target: string, filter?: string) {
+    if (pane && !leave()) return;
     setPage(target);
     select(filter);
     open(false);
@@ -193,7 +211,17 @@ export function App() {
   const lists = getLists(items),
     taskPage = page === "Today" || page === "Tasks",
     canSearch = taskPage || ["Journal", "Notes"].includes(page);
-  const props = { today, items, go, edit, put, help, telegram, query, focusId };
+  const props = {
+    today,
+    items,
+    go,
+    edit: inspect,
+    put,
+    help,
+    telegram,
+    query,
+    focusId,
+  };
   if (locked || !ready)
     return (
       <div className="gate">
@@ -243,7 +271,7 @@ export function App() {
       className={
         "shell " +
         (collapsed ? "compactNav " : "") +
-        (taskPage ? "withReview " : "") +
+        (pane ? "withTask " : taskPage ? "withReview " : "") +
         (menu ? "menuOpen" : "")
       }
     >
@@ -459,6 +487,8 @@ export function App() {
             page={page}
             quickInput={quickInput}
             list={selected}
+            activeId={activeId}
+            leave={leave}
           />
         )}
         {page === "Calendar" && <Calendar {...props} />}
@@ -471,7 +501,7 @@ export function App() {
           <Writing key={page} {...props} journal={page === "Journal"} />
         )}
       </main>
-      {taskPage && (
+      {taskPage && !pane && (
         <Sidebar
           {...props}
           start={(id) => {
@@ -485,11 +515,16 @@ export function App() {
       )}
       {editor && (
         <Editor
+          key={editorKey}
+          guard={guard}
           value={editor}
           lists={lists}
           put={put}
           remove={remove}
-          close={() => edit(undefined)}
+          close={() => {
+            guard.current = null;
+            edit(undefined);
+          }}
           start={(id) => {
             go("Focus");
             choose(id);

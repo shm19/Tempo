@@ -105,3 +105,26 @@ it("does not let a delayed save dismiss a new draft or open a duplicate editor",
   await screen.findByText(/Scheduled for/);
   expect(screen.getByDisplayValue("Play guitar")).toBe(second);
 });
+it("preserves both drafts when declining a quick preview and replaces only on approval", () => {
+  vi.stubGlobal(
+    "confirm",
+    vi.fn(() => false),
+  );
+  fireEvent.click(screen.getByLabelText("Detailed task"));
+  fireEvent.change(screen.getByLabelText("Title"), {
+    target: { value: "Current draft" },
+  });
+  fireEvent.change(screen.getByLabelText("Quick task"), {
+    target: { value: "Interview tomorrow at 9am" },
+  });
+  fireEvent.click(screen.getByText("Edit"));
+  expect(screen.getByDisplayValue("Current draft")).toBeTruthy();
+  expect(screen.getByDisplayValue("Interview tomorrow at 9am")).toBeTruthy();
+  vi.stubGlobal(
+    "confirm",
+    vi.fn(() => true),
+  );
+  fireEvent.click(screen.getByText("Edit"));
+  expect(screen.getByDisplayValue("Interview")).toBeTruthy();
+  expect(screen.queryByDisplayValue("Current draft")).toBeNull();
+});

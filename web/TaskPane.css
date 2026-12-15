@@ -1,0 +1,178 @@
+.shell.withTask {
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr) clamp(
+      380px,
+      36vw,
+      680px
+    );
+}
+.withTask main {
+  padding-inline: clamp(16px, 2vw, 36px);
+}
+.taskPane.editor {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  min-width: 0;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  background: #1a1c20;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.taskPane form {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.taskPane.editor header,
+.taskPane.editor footer {
+  background: #1a1c20;
+  padding: 12px 16px;
+  gap: 4px;
+}
+.taskPane.editor header > input {
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+.taskPane header .picker {
+  flex-shrink: 0;
+}
+.taskPane .fields {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 24px;
+  min-width: 0;
+  border: none;
+}
+.taskPane .taskHeading {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.taskPane .taskTitle,
+.taskPane textarea[aria-label="Notes"],
+.taskPane .fields input:not([type="checkbox"], [type="file"]) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  resize: none;
+  padding: 4px 0;
+}
+.taskPane textarea.taskTitle {
+  font-size: 20px;
+  line-height: 1.35;
+  font-weight: 640;
+  letter-spacing: -0.4px;
+  field-sizing: content;
+  max-height: 32dvh;
+}
+.taskPane textarea[aria-label="Notes"] {
+  flex: 1;
+  line-height: 1.7;
+  field-sizing: content;
+  min-height: 160px;
+}
+.taskPane .fields h3 {
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 4px 0;
+}
+.taskPane .fields .flex:not(.wrap) {
+  gap: 8px;
+}
+.taskPane .media .secondary {
+  background: transparent;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 6px;
+  gap: 4px;
+}
+.taskPane .media .secondary:hover {
+  background: var(--line);
+}
+.taskPane .media .flex {
+  gap: 4px;
+}
+.taskPane footer .picker {
+  max-width: 44%;
+}
+.taskPane footer .pickerTrigger {
+  font-size: 14px;
+  background: transparent;
+}
+.taskPane .checklistToggle,
+.taskPane .taskMore > button,
+.taskPane header > button:last-child {
+  color: var(--muted);
+}
+.taskMore {
+  position: relative;
+}
+.taskMorePanel,
+.taskActionMenu {
+  background: #23252b;
+  border: 1px solid #393c43;
+  border-radius: 12px;
+  box-shadow:
+    0 18px 44px #0005,
+    0 2px 6px #0004;
+  padding: 6px;
+  color: var(--text);
+}
+.taskMorePanel {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  width: 176px;
+}
+.taskMorePanel button {
+  width: 100%;
+  justify-content: start;
+}
+.taskRow[data-selected="true"] {
+  background: #282e32;
+  box-shadow: inset 2px 0 var(--mint);
+  border-radius: 6px;
+}
+@media (max-width: 1020px) {
+  .shell.withTask {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  }
+  .taskPane.editor {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 6;
+    width: min(100%, 420px);
+    box-shadow: -12px 0 32px #0003;
+  }
+}
+@media (max-width: 780px) {
+  .shell.withTask {
+    display: block;
+  }
+  .taskPane.editor {
+    width: 100%;
+  }
+  .withTask > nav,
+  .withTask > main {
+    visibility: hidden;
+    height: 0;
+    overflow: hidden;
+    padding: 0;
+  }
+  .taskPane .fields {
+    padding: 16px;
+  }
+  .taskPane.editor header,
+  .taskPane.editor footer {
+    padding: 12px;
+  }
+}
