@@ -1,0 +1,14 @@
+# Domain and API
+Item = {id:number, kind:string, date:string, title:string, data:object}. ISO local YYYY-MM-DD civil dates. IDs assigned by SQLite. GET /api/items returns Item[]. POST /api/items takes item without id and returns Item. PUT /api/items/{id} replaces, DELETE removes. Header X-Tempo: 1 and optional Authorization: Bearer TOKEN. POST /api/media raw image or audio body with Content-Type returns {id:number}. GET /api/media/{id} returns bytes with same auth. JSON errors {error:string}.
+Kinds and data fields
+- task {list:string,done:boolean,time?:string,minutes?:number,pinned?:boolean,steps?:{title:string,done:boolean}[],body?:string,media?:number[]}
+- journal {mood:number from 1 to 5,body:string,media?:number[]} one per date
+- note {body:string,media?:number[]}
+- habit {days:string[]} unique completed dates
+- focus or activity {time:string HH:mm,minutes:number,list?:string,taskId?:number}
+- settings {reminder:string HH:mm or empty,breakMinutes?:number,lists?:string[]} singleton with date of last edit
+Task due is an optional YYYY-MM-DD deadline. Task reminder is optional YYYY-MM-DDTHH:mm in the server's local time. Minutes doubles as the estimate. Web quick capture parses English locally.
+
+The client echoes version on each PUT. A stale edit returns 409. New uploads stay in the connection's in-memory staging table for up to one hour of eligibility. A successful save promotes the bytes in the same transaction as the item. The aggregate staging limit is 160 MiB. Each attachment is capped at 20 MiB.
+
+A parsed relative reminder retains its lead in minutes. Moving a scheduled task recomputes the reminder. A reminder set by hand stays fixed. Clearing the start time also clears any relative reminder.

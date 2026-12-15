@@ -1,0 +1,36 @@
+{
+  "name": "tempo-private",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "dev:api": "cargo run -- serve",
+    "typecheck": "tsc --noEmit && cargo check",
+    "lint": "node scripts/check.mjs && cargo fmt --check && cargo clippy --all-targets -- -D warnings",
+    "test": "vitest run && cargo test",
+    "build": "vite build && cargo build --release",
+    "ci": "npm run typecheck && npm run lint && npm test && npm run build",
+    "prepare": "simple-git-hooks"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "npm run typecheck && npm run lint && npm test",
+    "pre-push": "npm run build"
+  },
+  "dependencies": {
+    "chrono-node": "^2.10.3",
+    "lucide-react": "^0.545.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "jsdom": "^26.1.0",
+    "prettier": "^3.6.0",
+    "simple-git-hooks": "^2.13.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.0",
+    "vitest": "^3.2.4"
+  }
+}

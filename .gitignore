@@ -1,0 +1,8 @@
+node_modules/
+target/
+data/
+web/dist/
+*.sqlite*
+.env*
+.DS_Store
+bin/
