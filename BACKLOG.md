@@ -34,3 +34,28 @@ Apply this to every row now. Check for an existing component first. Extract a sh
 - T13 · Quick dates include today, tomorrow, next week and a date picker. Keep ordinary click for editing. Confirm deletion.
 - T14 · Select a day to see completed task titles, focus sessions and logged activities. Show time by list and clearly label which charts respond to filters. Explain habit percentages with check-ins out of eligible days, missed dates and the previous week.
 - T15 · Seven selectable days with completion rings. Each habit row has an icon, total days, streak and separate check-in circle. Select the name to open the right pane. Show monthly count and rate, lifetime count, current streak and a log. Navigate to previous months and add or undo check-ins. Exclude future dates and days before tracking started.
+
+## Final design pass
+
+- T24 BUILT · Record the 13 interaction rules and five visual rules below. Start implementation only after all preceding feature rows, through T22, are verified.
+
+Work in order through shared components. Each row gives the behavior to check in the running app. Respect reduced motion throughout and keep controls usable by keyboard and touch.
+
+- T25 QUEUED after T22 · Concentric corners. Set the inner radius to max(0, outer radius − padding). Verify 24px around 16px padding produces 8px inside.
+- T26 QUEUED after T25 · Use shared spacing tokens in multiples of 4px for margins, gaps and padding.
+- T27 QUEUED after T26 · Give raised surfaces a soft ambient shadow, tight contact shadow and subtle top edge. Example shadow geometry is 0 24px 48px -12px, 0 2px 4px and inset 0 1px 0 with low-opacity white.
+- T28 QUEUED after T27 · Lighten dark surfaces as elevation rises. Reference colors are base #090909, primary #181818, elevated #27272A and overlay #3F3F46. Check text contrast on each.
+- T29 QUEUED after T28 · Aim for 60% background, 30% cards and structure, 10% accent for actions and selected states. Keep priority and status cues distinguishable.
+- T30 QUEUED after T29 · Make motion interruptible from the outset. Reversing or retargeting midway must continue immediately from the visible state without jumping or queuing. Repeat this check on every subsequent interaction.
+- T31 QUEUED after T30 · Buttons scale from 1 to 0.96 on press and spring back on release or cancellation.
+- T32 QUEUED after T31 · Slide the active tab highlight while animating its width. Test rapid switches between short and long labels.
+- T33 QUEUED after T32 · Count from the displayed number to the new value on changes, including decreases. Verify the exact final value after rapid updates.
+- T34 QUEUED after T33 · Expand cards in place from their current bounds. Preserve the user's position on collapse.
+- T35 QUEUED after T34 · On desktop with a mouse, let magnetic buttons lean toward the pointer by at most 10px. Return to rest on exit and keep the hit area stable.
+- T36 QUEUED after T35 · Center the spotlight precisely under the cursor, including after scrolling. Clear it on pointer exit.
+- T37 QUEUED after T36 · Morph icons between states. Use a ±45° rotation over 300ms where appropriate and verify reversal.
+- T38 QUEUED after T37 · Reveal expanding button labels on hover and :focus-visible. Keep accessible names available throughout and provide a touch equivalent.
+- T39 QUEUED after T38 · Forward navigation enters from the right and backward navigation from the left. Check both directions in Calendar and habit history.
+- T40 QUEUED after T39 · Animate sorted rows from their old positions to their new ones. Track rows by identity and preserve keyboard focus.
+- T41 QUEUED after T40 · Move neighboring items aside during dragging, before drop. Restore the original order on cancellation.
+- T42 QUEUED after T41 · Animate deleted items out. Undo must restore the actual item and animate it back into its original position. Verify the restored data survives reload.
