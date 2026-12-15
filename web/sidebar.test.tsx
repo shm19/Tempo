@@ -1,0 +1,62 @@
+import { render, fireEvent, screen, within } from "@testing-library/react";
+import { it, expect, vi, beforeEach, afterEach } from "vitest";
+import { App } from "./main";
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(
+      async (path: string) =>
+        new Response(
+          JSON.stringify(path.endsWith("items") ? [] : { telegram: false }),
+        ),
+    ),
+  );
+  vi.stubGlobal("scrollTo", vi.fn());
+});
+afterEach(() => {
+  localStorage.clear();
+  vi.unstubAllGlobals();
+});
+it("starts expanded, remembers the compact rail and restores the full sidebar", async () => {
+  const first = render(<App />);
+  const toggle = await screen.findByRole("button", {
+    name: "Collapse sidebar",
+  });
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  first.unmount();
+  const next = render(<App />);
+  const expand = await screen.findByRole("button", { name: "Expand sidebar" });
+  const nav = within(screen.getByRole("navigation"));
+  expect(nav.getByTitle("Calendar").getAttribute("aria-label")).toBe(
+    "Calendar",
+  );
+  fireEvent.click(nav.getByTitle("Career"));
+  expect(screen.getByRole("heading", { name: "Career" })).toBeTruthy();
+  expect(next.container.querySelector(".compactNav")).toBeTruthy();
+  expect(nav.getByTitle("Career").getAttribute("aria-current")).toBe("page");
+  expect(nav.getByTitle("Today").getAttribute("aria-describedby")).toBe(
+    "nav-Today",
+  );
+  expect(document.getElementById("nav-Today")?.textContent).toBe("0");
+  fireEvent.click(expand);
+  expect(next.container.querySelector(".compactNav")).toBeNull();
+});
+it("temporarily expands the rail for list creation and keeps the draft on collapse", async () => {
+  const { container } = render(<App />);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Collapse sidebar" }),
+  );
+  fireEvent.click(screen.getByLabelText("Create a list"));
+  expect(container.querySelector(".compactNav")).toBeNull();
+  fireEvent.change(screen.getByLabelText("List name"), {
+    target: { value: "Music" },
+  });
+  fireEvent.click(screen.getByLabelText("Collapse sidebar"));
+  expect(container.querySelector(".compactNav")).toBeTruthy();
+  fireEvent.click(screen.getByLabelText("Create a list"));
+  expect(screen.getByDisplayValue("Music")).toBeTruthy();
+});

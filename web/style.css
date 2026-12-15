@@ -194,11 +194,12 @@ input[type="checkbox"]:checked:after {
 }
 .shell {
   display: grid;
-  grid-template-columns: clamp(194px, 17vw, 255px) minmax(0, 1fr);
+  --sidebar-width: clamp(194px, 17vw, 255px);
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   min-height: 100dvh;
 }
 .withReview {
-  grid-template-columns: clamp(194px, 17vw, 255px) minmax(0, 1fr) clamp(
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr) clamp(
       290px,
       26vw,
       390px
@@ -771,7 +772,8 @@ main {
 }
 @media (max-width: 1050px) {
   .withReview {
-    grid-template-columns: 192px minmax(0, 1fr);
+    --sidebar-width: 192px;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   }
   .review {
     grid-column: 2;
@@ -788,7 +790,58 @@ main {
     grid-row: 1/3;
   }
 }
+.toggleSidebar {
+  color: var(--muted);
+  margin-right: -8px;
+}
+.toggleSidebar:hover {
+  color: var(--text);
+}
+@media (width > 780px) {
+  .shell.compactNav {
+    --sidebar-width: 64px;
+  }
+  .compactNav nav {
+    padding-inline: 9px;
+    scrollbar-width: thin;
+  }
+  .compactNav .brand > :not(.toggleSidebar),
+  .compactNav nav > button > :not(svg),
+  .compactNav .navLabel span,
+  .compactNav .connection div {
+    display: none;
+  }
+  .compactNav nav > button {
+    padding: 11px 0;
+    justify-content: center;
+  }
+  .compactNav .brand,
+  .compactNav .navLabel,
+  .compactNav .connection {
+    margin-inline: 0;
+    justify-content: center;
+  }
+  .compactNav .toggleSidebar {
+    margin: 0;
+    width: 100%;
+  }
+  .compactNav .navLabel {
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+  }
+  .compactNav .connection {
+    flex-direction: column;
+  }
+  .compactNav nav > button svg,
+  .toggleSidebar svg {
+    width: 18px;
+    height: 18px;
+  }
+}
 @media (max-width: 780px) {
+  .toggleSidebar {
+    display: none;
+  }
   .shell,
   .withReview {
     display: block;

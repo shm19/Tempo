@@ -14,6 +14,8 @@ import {
   Timer,
   Settings2,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
   Plus,
   X,
@@ -47,7 +49,16 @@ const views = [
   ["Activity", Activity],
   ["Insights", ChartNoAxesCombined],
 ] as const;
-function App() {
+const sidebarKey = "tempo.sidebar.compact";
+export function App() {
+  const [compact, setCompact] = useState(
+    () => localStorage.getItem(sidebarKey) === "yes",
+  );
+  function changeSidebar(value: boolean) {
+    setCompact(value);
+    localStorage.setItem(sidebarKey, value ? "yes" : "no");
+  }
+
   const [items, setItems] = useState<Item[]>([]),
     [today, day] = useState(dayKey(new Date())),
     [page, setPage] = useState("Today"),
@@ -63,6 +74,8 @@ function App() {
     [message, help] = useState(""),
     [listName, rename] = useState(""),
     [creating, create] = useState(false);
+  const collapsed = compact && !creating;
+  const toggleLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
   const version = useRef(0),
     clock = useFocusClock();
   const refresh = useCallback(async () => {
@@ -192,7 +205,10 @@ function App() {
   return (
     <div
       className={
-        "shell " + (taskPage ? "withReview " : "") + (menu ? "menuOpen" : "")
+        "shell " +
+        (collapsed ? "compactNav " : "") +
+        (taskPage ? "withReview " : "") +
+        (menu ? "menuOpen" : "")
       }
     >
       {menu && (
@@ -202,11 +218,24 @@ function App() {
           onClick={() => open(false)}
         />
       )}
-      <nav aria-label="Workspace">
+      <nav aria-label="Workspace" id="workspaceNav">
         <div className="brand">
           <AudioLines />
-          Tempo
+          <span>Tempo</span>
           <span className="grow" />
+          <button
+            className="toggleSidebar"
+            title={toggleLabel}
+            aria-label={toggleLabel}
+            aria-expanded={!collapsed}
+            aria-controls="workspaceNav"
+            onClick={() => {
+              create(false);
+              changeSidebar(!collapsed);
+            }}
+          >
+            {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+          </button>
           <button
             className="mobile"
             aria-label="Close menu"
@@ -218,15 +247,21 @@ function App() {
         {views.map(([v, Icon]) => (
           <button
             key={v}
+            title={v}
+            aria-label={v}
+            aria-current={!selected && page === v ? "page" : undefined}
+            aria-describedby={
+              v === "Today" || v === "Focus" ? "nav-" + v : undefined
+            }
             className={!selected && page === v ? "current" : ""}
             onClick={() => go(v)}
           >
             <Icon />
-            {v}
+            <span>{v}</span>
             <span className="grow" />
-            {v === "Focus" && <small>{clock}</small>}
+            {v === "Focus" && <small id="nav-Focus">{clock}</small>}
             {v === "Today" && (
-              <small>
+              <small id="nav-Today">
                 {
                   items.filter(
                     (x) => x.kind === "task" && !x.data.done && x.date <= today,
@@ -237,9 +272,13 @@ function App() {
           </button>
         ))}
         <div className="navLabel flex">
-          Lists
+          <span>Lists</span>
           <span className="grow" />
-          <button aria-label="Create a list" onClick={() => create(!creating)}>
+          <button
+            aria-label="Create a list"
+            title="Create a list"
+            onClick={() => create(!creating)}
+          >
             <Plus />
           </button>
         </div>
@@ -284,12 +323,16 @@ function App() {
         {lists.map((l, i) => (
           <button
             key={l}
+            title={l}
+            aria-label={l}
+            aria-current={selected === l ? "page" : undefined}
+            aria-describedby={"nav-list-" + i}
             className={selected === l ? "current" : ""}
             onClick={() => go("Tasks", l)}
           >
             <ListIcon index={i} />
             <span className="grow ellipsis">{l}</span>
-            <small>
+            <small id={"nav-list-" + i}>
               {
                 items.filter(
                   (x) => x.kind === "task" && !x.data.done && x.data.list === l,
@@ -301,19 +344,24 @@ function App() {
         <div className="grow" />
         <button
           className={"settingsLink " + (page === "Settings" ? "current" : "")}
+          title="Settings"
+          aria-label="Settings"
+          aria-current={page === "Settings" ? "page" : undefined}
           onClick={() => go("Settings")}
         >
           <Settings2 />
-          Settings
+          <span>Settings</span>
         </button>
         <div className="connection">
           <span className={error ? "offline" : ""} />
-          {error
-            ? "Disconnected"
-            : location.hostname === "127.0.0.1" ||
-                location.hostname === "localhost"
-              ? "Local workspace"
-              : "Self-hosted"}
+          <div>
+            {error
+              ? "Disconnected"
+              : location.hostname === "127.0.0.1" ||
+                  location.hostname === "localhost"
+                ? "Local workspace"
+                : "Self-hosted"}
+          </div>
           {token() && (
             <button
               aria-label="Lock"
@@ -406,4 +454,5 @@ function App() {
     </div>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+const root = document.getElementById("root");
+if (root) createRoot(root).render(<App />);
