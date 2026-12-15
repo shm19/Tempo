@@ -1,0 +1,103 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, it, expect, vi } from "vitest";
+import { App } from "./main";
+
+const api = vi.fn(async (url: string, init: RequestInit) => {
+  if (init.method === "POST")
+    return Response.json({ ...JSON.parse(String(init.body)), id: 1 });
+  return Response.json(url.endsWith("items") ? [] : { telegram: false });
+});
+beforeEach(async () => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
+  vi.stubGlobal("fetch", api);
+  vi.stubGlobal("scrollTo", vi.fn());
+  render(<App />);
+  await screen.findByLabelText("Quick task");
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+});
+function shortcut(mac = false) {
+  return fireEvent.keyDown(window, {
+    key: "Enter",
+    shiftKey: true,
+    metaKey: mac,
+    ctrlKey: !mac,
+  });
+}
+it("focuses the existing draft and leaves editor shortcuts alone", () => {
+  const input = screen.getByLabelText("Quick task");
+  fireEvent.change(input, { target: { value: "Plan a walk" } });
+  expect(shortcut(true)).toBe(false);
+  expect(document.activeElement).toBe(input);
+  expect(screen.getByDisplayValue("Plan a walk")).toBe(input);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  fireEvent.click(screen.getByLabelText("Detailed task"));
+  expect(shortcut()).toBe(true);
+  expect(document.activeElement).not.toBe(input);
+});
+it("cancels a native dialog without losing the page or its search", () => {
+  fireEvent.click(screen.getByTitle("Notes"));
+  const search = screen.getByLabelText("Search Notes");
+  fireEvent.change(search, { target: { value: "Music" } });
+  shortcut();
+  expect(document.activeElement).toBe(screen.getByLabelText("Quick task"));
+  fireEvent(
+    screen.getByRole("dialog"),
+    new Event("cancel", { cancelable: true }),
+  );
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByDisplayValue("Music")).toBe(search);
+  expect(api.mock.calls.some(([, init]) => init.method === "POST")).toBe(false);
+});
+it("stays open on save errors and returns to the calendar after successful submission", async () => {
+  fireEvent.click(screen.getByTitle("Calendar"));
+  shortcut(true);
+  const input = screen.getByLabelText<HTMLInputElement>("Quick task");
+  fireEvent.change(input, { target: { value: "Plan a walk" } });
+  api.mockResolvedValueOnce(
+    Response.json({ error: "Try again" }, { status: 500 }),
+  );
+  fireEvent.submit(input.form!);
+  expect((await screen.findByRole("alert")).textContent).toContain("Try again");
+  expect(input.value).toBe("Plan a walk");
+  fireEvent.submit(input.form!);
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(screen.getByRole("heading", { name: "Calendar" })).toBeTruthy();
+});
+it("disables the shortcut when locked", () => {
+  fireEvent(window, new Event("locked"));
+  expect(shortcut()).toBe(true);
+  expect(screen.queryByLabelText("Quick task")).toBeNull();
+});
+it("does not let a delayed save dismiss a new draft or open a duplicate editor", async () => {
+  fireEvent.click(screen.getByTitle("Notes"));
+  shortcut();
+  let resolve!: (response: Response) => void;
+  api.mockImplementationOnce(
+    () =>
+      new Promise<Response>((done) => {
+        resolve = done;
+      }),
+  );
+  const first = screen.getByLabelText<HTMLInputElement>("Quick task");
+  fireEvent.change(first, { target: { value: "Read tomorrow at 3pm" } });
+  fireEvent.submit(first.form!);
+  expect(
+    screen.getByRole<HTMLButtonElement>("button", { name: /Edit/ }).disabled,
+  ).toBe(true);
+  fireEvent.click(screen.getByLabelText("Close quick capture"));
+  shortcut();
+  const second = screen.getByLabelText("Quick task");
+  fireEvent.change(second, { target: { value: "Play guitar" } });
+  const request = api.mock.calls.find(([, init]) => init.method === "POST")![1];
+  resolve(Response.json({ ...JSON.parse(String(request.body)), id: 1 }));
+  await screen.findByText(/Scheduled for/);
+  expect(screen.getByDisplayValue("Play guitar")).toBe(second);
+});

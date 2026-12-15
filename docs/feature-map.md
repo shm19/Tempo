@@ -44,3 +44,5 @@ See BACKLOG.md for features under development.
 - Dropdown · Quick capture, editor list selection and focus use the same keyboard and touch picker.
 
 - [Journey review](journeys/review.html) · Rate 18 journeys locally, filter by availability and export priorities to CSV.
+
+- Quick capture · Press ⌘/Ctrl+Shift+Enter to capture without leaving the current page.

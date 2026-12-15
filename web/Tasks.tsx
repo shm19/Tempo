@@ -1,7 +1,8 @@
 import { Dropdown } from "./Dropdown";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useEffect, useState, type Ref } from "react";
 import {
   Plus,
+  X,
   CornerDownLeft,
   CalendarClock,
   Pin,
@@ -36,12 +37,63 @@ export function ListIcon({ index }: { index: number }) {
   return <Icon className={"listColor c" + (index % 5)} />;
 }
 type TaskProps = Props & {
+  quickInput?: Ref<HTMLInputElement>;
   page: string;
   list?: string;
   query: string;
   help: (x: string) => void;
 };
-export function Capture({ today, items, list, edit, put, help }: TaskProps) {
+export function QuickDialog({
+  close,
+  ...props
+}: TaskProps & { close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const element = dialog.current!;
+    element.showModal();
+    input.current?.focus();
+    return () => element.close();
+  }, []);
+  return (
+    <dialog
+      className="quickDialog"
+      ref={dialog}
+      aria-label="Quick capture"
+      onCancel={close}
+    >
+      <div className="flex">
+        <h2 className="grow">Quick capture</h2>
+        <button aria-label="Close quick capture" onClick={close}>
+          <X />
+        </button>
+      </div>
+      <Capture
+        {...props}
+        quickInput={input}
+        onSaved={() => {
+          if (dialog.current?.open) close();
+        }}
+        edit={(draft) => {
+          close();
+          props.edit(draft);
+        }}
+      />
+      <small>Enter to save · Esc to cancel</small>
+    </dialog>
+  );
+}
+export function Capture({
+  today,
+  items,
+  list,
+  edit,
+  put,
+  help,
+  quickInput,
+  onSaved,
+}: TaskProps & { onSaved?: () => void }) {
+  const [error, fail] = useState("");
   const [title, type] = useState(""),
     [selected, choose] = useState(list || "Inbox"),
     [smart, toggle] = useState(localStorage.getItem("tempo-parse") !== "off"),
@@ -69,14 +121,16 @@ export function Capture({ today, items, list, edit, put, help }: TaskProps) {
         onSubmit={async (e) => {
           e.preventDefault();
           if (!title.trim() || saving) return;
+          fail("");
           save(true);
           try {
             await put(parsed);
             type("");
+            onSaved?.();
             if (parsed.date > today)
               help("Scheduled for " + displayDate(parsed.date));
           } catch (e) {
-            help(String(e));
+            fail(String(e));
           } finally {
             save(false);
           }
@@ -87,9 +141,10 @@ export function Capture({ today, items, list, edit, put, help }: TaskProps) {
           className="grow"
           value={title}
           onChange={(e) => type(e.target.value)}
+          ref={quickInput}
           aria-label="Quick task"
           placeholder={smart ? "Add a task…" : "Add a task"}
-          disabled={saving}
+          readOnly={saving}
         />
         <button
           type="button"
@@ -119,9 +174,11 @@ export function Capture({ today, items, list, edit, put, help }: TaskProps) {
           <CornerDownLeft />
         </button>
       </form>
+      {error && <p role="alert">{error}</p>}
       {changed && (
         <button
           className="parsed flex wrap"
+          disabled={saving}
           onClick={() => {
             edit(parsed);
             type("");

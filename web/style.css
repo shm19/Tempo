@@ -675,6 +675,20 @@ main {
 .gate form {
   width: min(93vw, 400px);
 }
+.quickShortcut {
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 6px 8px;
+}
+.quickShortcut kbd {
+  font: 12px system-ui;
+}
+@media (max-width: 1100px) {
+  .quickShortcut kbd {
+    display: none;
+  }
+}
+.quickDialog,
 .editor {
   padding: 0;
   background: #1c1e23;
@@ -685,6 +699,13 @@ main {
   max-height: 93dvh;
   box-shadow: 0 20px 90px #0007;
 }
+.quickDialog {
+  padding: 16px;
+}
+.quickDialog .capture {
+  margin: 12px 0;
+}
+.quickDialog::backdrop,
 .editor::backdrop {
   background: #070809a8;
   backdrop-filter: blur(3px);

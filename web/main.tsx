@@ -35,7 +35,7 @@ import {
   Settings,
   preference,
 } from "./Personal";
-import { Tasks, ListIcon } from "./Tasks";
+import { Tasks, ListIcon, QuickDialog } from "./Tasks";
 import { Editor } from "./Editor";
 import { list, request, token, write } from "./api";
 const views = [
@@ -64,6 +64,7 @@ export function App() {
     [page, setPage] = useState("Today"),
     [selected, select] = useState<string>(),
     [editor, edit] = useState<Draft | Item>(),
+    [quick, setQuick] = useState(false),
     [menu, open] = useState(false),
     [telegram, configured] = useState(false),
     [query, search] = useState(""),
@@ -78,6 +79,31 @@ export function App() {
   const toggleLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
   const version = useRef(0),
     clock = useFocusClock();
+  const quickInput = useRef<HTMLInputElement>(null);
+  const capture = useCallback(() => {
+    open(false);
+    if (quickInput.current) quickInput.current.focus();
+    else setQuick(true);
+  }, []);
+  useEffect(() => {
+    if (locked || !ready || editor || quick) return;
+    function shortcut(event: KeyboardEvent) {
+      if (
+        event.key !== "Enter" ||
+        !event.shiftKey ||
+        !(event.metaKey || event.ctrlKey) ||
+        event.altKey ||
+        event.isComposing ||
+        event.defaultPrevented ||
+        document.querySelector("dialog[open]")
+      )
+        return;
+      event.preventDefault();
+      if (!event.repeat) capture();
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, [locked, ready, editor, quick, capture]);
   const refresh = useCallback(async () => {
     const id = ++version.current;
     try {
@@ -98,6 +124,7 @@ export function App() {
   useEffect(() => {
     function reset() {
       lock(true);
+      setQuick(false);
       setItems([]);
       edit(undefined);
       loaded(false);
@@ -387,6 +414,20 @@ export function App() {
           <h1>{selected || page}</h1>
           {page === "Today" && <small>{displayDate(today)}</small>}
           <span className="grow" />
+          <button
+            className="quickShortcut"
+            aria-label="Quick capture"
+            aria-keyshortcuts="Meta+Shift+Enter Control+Shift+Enter"
+            title="Quick capture (⌘/Ctrl + Shift + Enter)"
+            onClick={capture}
+          >
+            <Plus />
+            <kbd>
+              {/Mac|iPhone|iPad/.test(navigator.platform)
+                ? "⌘ ⇧ ↵"
+                : "Ctrl Shift ↵"}
+            </kbd>
+          </button>
           {canSearch && (
             <label className="search flex">
               <Search />
@@ -411,6 +452,7 @@ export function App() {
             key={selected || page}
             {...props}
             page={page}
+            quickInput={quickInput}
             list={selected}
           />
         )}
@@ -432,6 +474,9 @@ export function App() {
             choose(id);
           }}
         />
+      )}
+      {quick && (
+        <QuickDialog {...props} page={page} close={() => setQuick(false)} />
       )}
       {editor && (
         <Editor

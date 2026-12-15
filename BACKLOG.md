@@ -10,21 +10,33 @@
 - T8 BUILT · Reject stale deletes and preserve newer recordings across devices.
 - T9 BUILT · Collapse the left sidebar into a desktop icon rail, remember preference and preserve the phone drawer.
 - T10 BUILT · Shared dropdown for all pickers with consistent styling, keyboard control and accessible labels.
-- T11 QUEUED after T10 · Task priority on capture, edit, task lists and calendar. Persist and validate values and sort within groups.
-- T44 QUEUED after T11 · In Settings, let me choose the default priority, scheduled date and list for new tasks. Use shared controls. Persist preferences across restarts, resolve relative dates at capture time, and let explicit choices and parsed dates override defaults. Preserve existing tasks and due dates. If the preferred list disappears, fall back to Inbox. Verify quick capture and full creation.
+
+## First four journeys
+
+- T47 BUILT · Fast capture anywhere in Tempo with ⌘/Ctrl+Shift+Enter. Focus Quick task or open it in place. Enter saves, Escape cancels without losing the underlying screen.
+- T48 QUEUED after T47 · Keep unfinished past scheduled tasks and past deadlines on Today with Yesterday or dated overdue labels, including after reload. Preserve original dates and hide completed carryovers.
+- T11 QUEUED after T48 · Task priority on capture, edit, task lists and calendar. Persist and validate values and sort within groups.
+- T49 QUEUED after T11 · Filter Today, Tasks and individual lists by list, priority, status and date. Sort by date, priority, estimate or title and move a task directly between lists.
+- T50 QUEUED after T49 · Optional in-app sound for task reminders. Preserve Telegram reminder delivery, avoid repeated chimes and respect mute.
+- T51 QUEUED after T50 · Repeat tasks daily, weekly on selected weekdays or monthly. Completing an occurrence creates exactly one next task, preserving history and shifting scheduling fields. Keep this independent of habit tracking.
+- T22 QUEUED after T51 · Calendar should fit the viewport without horizontal or vertical scrolling. Keep navigation and the entire grid visible on desktop and mobile. Use a “+N more” action for crowded days and verify six-week months and short screens. Follow the supplied calendar reference with list-colored rows, checkboxes and times, muted completions and a clear today marker.
+- T15 QUEUED after T22 · Weekly strip, clean habit rows, right panel with editable monthly history, stats and log as shown in the supplied designs.
+- T52 QUEUED after T15 · Update the tracked journey review with owner feedback and verified status for the first four journeys.
+
+## Later journeys
+
+- T44 QUEUED after T52 · In Settings, let me choose the default priority, scheduled date and list for new tasks. Use shared controls. Persist preferences across restarts, resolve relative dates at capture time, and let explicit choices and parsed dates override defaults. Preserve existing tasks and due dates. If the preferred list disappears, fall back to Inbox. Verify quick capture and full creation.
 - T45 QUEUED after T44 · Choose, change or clear an optional list emoji with a shared keyboard and touch picker. Show it in navigation and list selectors. Preserve the list name and existing task associations across reloads.
 - T46 QUEUED after T45 · Use the same picker for tasks. Show the saved emoji in task rows, editor and Calendar. Support removal and keep titles searchable without the emoji.
 - T12 QUEUED after T46 · Relocate Delete to the editor header overflow menu with a labeled action and confirmation.
 - T20 QUEUED after T12 · One shared date picker for task dates, deadlines, Journal, Activity and Calendar navigation. Reuse it in T13. Support keyboard and touch, clearing optional dates and local dates without timezone shifts.
 - T13 QUEUED after T20 · Right-click or tap task actions to reschedule, set priority, move, pin, add checklist items, start focus, duplicate or delete.
 - T14 QUEUED after T13 · Insights by list and priority, daily activity detail, charts and per-habit eligible days, misses and comparison.
-- T15 QUEUED after T14 · Weekly strip, clean habit rows, right panel with editable monthly history, stats and log as shown in the supplied designs.
-- T16 QUEUED after T15 · Search titles across notes, tasks, habits and lists with ⌘K or Ctrl+K. Group matches by type, open the selection with Enter and dismiss with Escape.
+- T16 QUEUED after T14 · Search titles across notes, tasks, habits and lists with ⌘K or Ctrl+K. Group matches by type, open the selection with Enter and dismiss with Escape.
 - T17 QUEUED after T16 · Add a Notes list view alongside cards. Show title, date and a note preview. Offer the same context actions in both views by right-click or a touch-friendly menu.
 - T18 QUEUED after T17 · Open Notes in a right-hand writing pane alongside the list instead of a modal. Keep long text scrollable, attachments accessible and unsaved edits safe when switching entries.
 - T19 QUEUED after T18 · Give Journal the same list and card views, date and text previews, right-click and touch actions, and side editor as Notes. Keep the entry date, mood, media and reminder workflow intact.
 - T21 QUEUED after T19 · Audit existing screens for repeated UI and consolidate remaining duplicates. Check appearance, keyboard use and mobile behavior across callers.
-- T22 QUEUED after T21 · Calendar should fit the viewport without horizontal or vertical scrolling. Keep navigation and the entire grid visible on desktop and mobile. Use a “+N more” action for crowded days and verify six-week months and short screens.
 - T23 BUILT · Record the outstanding requests and shared design rule. Work through queued rows one at a time in file order, verifying each before marking it built.
 
 - T43 BUILT · [Offline HTML review of 18 journeys](docs/journeys/review.html) with suggested priorities, editable ratings, flows, availability and export. Verified on desktop and mobile.
@@ -46,7 +58,7 @@ Apply this to every row now. Check for an existing component first. Extract a sh
 
 Work in order through shared components. Each row gives the behavior to check in the running app. Respect reduced motion throughout and keep controls usable by keyboard and touch.
 
-- T25 QUEUED after T22 · Concentric corners. Set the inner radius to max(0, outer radius − padding). Verify 24px around 16px padding produces 8px inside.
+- T25 QUEUED after T21 · Concentric corners. Set the inner radius to max(0, outer radius − padding). Verify 24px around 16px padding produces 8px inside.
 - T26 QUEUED after T25 · Use shared spacing tokens in multiples of 4px for margins, gaps and padding.
 - T27 QUEUED after T26 · Give raised surfaces a soft ambient shadow, tight contact shadow and subtle top edge. Example shadow geometry is 0 24px 48px -12px, 0 2px 4px and inset 0 1px 0 with low-opacity white.
 - T28 QUEUED after T27 · Lighten dark surfaces as elevation rises. Reference colors are base #090909, primary #181818, elevated #27272A and overlay #3F3F46. Check text contrast on each.
