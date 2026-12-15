@@ -5,3 +5,7 @@ See BACKLOG.md for features under development.
 - Rust service · Store records and attachments in SQLite and require a token for non-loopback listeners.
 - CLI · List and complete tasks, get private daily totals, export metadata and take full snapshots.
 - Telegram · Private chat commands for capture, lists and completion. Automated bot tests passed. Live delivery requires credentials.
+
+## Text scheduling
+- Quick capture · Toggle the wand to detect dates, time, task estimate, due date and reminders.
+- Parsed schedule · Open the preview to edit the time fields or type a literal title with the wand disabled.

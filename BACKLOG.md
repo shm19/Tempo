@@ -5,5 +5,5 @@
 - T4 IN PROGRESS main · Manual activity, rules, reminders and device setup
 - T5 IN PROGRESS main · Optional foreground app minutes, visible separately from manually recorded time. Off by default.
 - Later · Offline sync and external calendar feeds
-- T6 IN PROGRESS main · Optional task text parsing with preview and editable dates, time, reminder, deadline and duration. Preserve literal text when disabled.
+- T6 BUILT · Optional task text parsing with preview and editable dates, time, reminder, deadline and duration. Preserve literal text when disabled.
 - T7 IN PROGRESS main · Package an Apple Silicon launch command and self-hostable build with database backup instructions.
