@@ -24,6 +24,8 @@ import {
 } from "lucide-react";
 import {
   displayDate,
+  onToday,
+  taskDate,
   getLists,
   minutes,
   taskDraft,
@@ -254,13 +256,13 @@ function TaskGroup({
                   {d.reminder && <Bell />}
                   {d.due && (
                     <span className={d.due < today ? "red" : ""}>
-                      Due{" "}
-                      {displayDate(d.due, { month: "short", day: "numeric" })}
+                      Due {taskDate(d.due, today)}
                     </span>
                   )}
-                  {t.date !== today && (
+                  {t.date !== today && t.date !== d.due && (
                     <span className={t.date < today ? "red" : ""}>
-                      {displayDate(t.date, { month: "short", day: "numeric" })}
+                      {t.date < today && !d.done ? "Scheduled " : ""}
+                      {taskDate(t.date, today)}
                     </span>
                   )}
                   {d.time && <span>{d.time}</span>}
@@ -288,7 +290,7 @@ export function Tasks(props: TaskProps) {
         (list
           ? x.data.list === list
           : page === "Today"
-            ? x.date === today || (!x.data.done && x.date < today)
+            ? onToday(x, today)
             : true) &&
         [x.title, x.data.body, x.data.list]
           .join(" ")

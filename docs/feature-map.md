@@ -46,3 +46,5 @@ See BACKLOG.md for features under development.
 - [Journey review](journeys/review.html) · Rate 18 journeys locally, filter by availability and export priorities to CSV.
 
 - Quick capture · Press ⌘/Ctrl+Shift+Enter to capture without leaving the current page.
+
+- Today · Unfinished past dates and deadlines stay visible with relative labels and matching counts.

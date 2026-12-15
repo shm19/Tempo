@@ -14,7 +14,7 @@
 ## First four journeys
 
 - T47 BUILT · Fast capture anywhere in Tempo with ⌘/Ctrl+Shift+Enter. Focus Quick task or open it in place. Enter saves, Escape cancels without losing the underlying screen.
-- T48 QUEUED after T47 · Keep unfinished past scheduled tasks and past deadlines on Today with Yesterday or dated overdue labels, including after reload. Preserve original dates and hide completed carryovers.
+- T48 BUILT · Keep unfinished past scheduled tasks and past deadlines on Today with Yesterday or dated overdue labels, including after reload. Preserve original dates and hide completed carryovers.
 - T11 QUEUED after T48 · Task priority on capture, edit, task lists and calendar. Persist and validate values and sort within groups.
 - T49 QUEUED after T11 · Filter Today, Tasks and individual lists by list, priority, status and date. Sort by date, priority, estimate or title and move a task directly between lists.
 - T50 QUEUED after T49 · Optional in-app sound for task reminders. Preserve Telegram reminder delivery, avoid repeated chimes and respect mute.

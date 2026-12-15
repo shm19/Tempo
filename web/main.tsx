@@ -25,7 +25,14 @@ import {
 } from "lucide-react";
 import "./style.css";
 import { Calendar, Focus, Insights, useFocusClock } from "./Planner";
-import { dayKey, displayDate, getLists, type Draft, type Item } from "./model";
+import {
+  onToday,
+  dayKey,
+  displayDate,
+  getLists,
+  type Draft,
+  type Item,
+} from "./model";
 import {
   Daily,
   Writing,
@@ -289,11 +296,7 @@ export function App() {
             {v === "Focus" && <small id="nav-Focus">{clock}</small>}
             {v === "Today" && (
               <small id="nav-Today">
-                {
-                  items.filter(
-                    (x) => x.kind === "task" && !x.data.done && x.date <= today,
-                  ).length
-                }
+                {items.filter((x) => !x.data.done && onToday(x, today)).length}
               </small>
             )}
           </button>

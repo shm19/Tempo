@@ -255,3 +255,18 @@ it("only shows an outstanding reminder for today and allows dismissal", () => {
   fireEvent.click(screen.getByLabelText("Dismiss reminder"));
   expect(screen.queryByText("00:00 · Play guitar")).toBeNull();
 });
+
+it("retains open schedules and deadlines on Today without moving them", () => {
+  const items = [-1, -3, 2, 4].map((n, id) => ({
+    ...taskDraft("Task " + id, shift(today, n), "Work"),
+    id,
+  }));
+  items[1].data.done = true;
+  items[2].data.due = shift(today, -1);
+  render(<Tasks {...base} page="Today" items={items} />);
+  expect(screen.getByText("Scheduled Yesterday")).toBeTruthy();
+  expect(screen.getByText("Due Yesterday")).toBeTruthy();
+  expect(screen.queryByText("Task 1")).toBeNull();
+  expect(screen.queryByText("Task 3")).toBeNull();
+  expect(items[0].date).toBe(shift(today, -1));
+});

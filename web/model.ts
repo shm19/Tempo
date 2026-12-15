@@ -97,3 +97,23 @@ export function reschedule<T extends Draft>(item: T): T {
     },
   };
 }
+
+export function onToday(t: Item, today: string) {
+  return (
+    t.kind === "task" &&
+    (t.date === today ||
+      (!t.data.done &&
+        (t.date < today || (!!t.data.due && t.data.due <= today))))
+  );
+}
+export function taskDate(date: string, today: string) {
+  return date === shift(today, -1)
+    ? "Yesterday"
+    : date === today
+      ? "Today"
+      : displayDate(date, {
+          month: "short",
+          day: "numeric",
+          year: date.slice(0, 4) !== today.slice(0, 4) ? "numeric" : undefined,
+        });
+}
