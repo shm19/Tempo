@@ -567,10 +567,6 @@ main {
 .writing .secondary {
   justify-self: start;
 }
-.writing input[type="date"],
-.settings input[type="time"] {
-  width: auto;
-}
 .log {
   display: grid;
   grid-template-columns: 24px 60px 1fr auto auto;
@@ -915,9 +911,6 @@ main {
   }
   .toast {
     width: 90%;
-  }
-  .writing input[type="date"] {
-    max-width: 100%;
   }
   .editor {
     max-width: 96vw;

@@ -22,6 +22,13 @@ for (const f of files) {
   if (!/\.tsx?$/.test(f)) continue;
   const file = ts.createSourceFile(f, source, ts.ScriptTarget.Latest);
   function visit(n) {
+    if (
+      ts.isJsxAttribute(n) &&
+      n.name.getText(file) === "type" &&
+      n.initializer &&
+      /["'](?:date|time|datetime-local)["']/.test(n.initializer.getText(file))
+    )
+      throw Error(f + " Use DateTimePicker for dates, times and reminders.");
     if (n.kind === ts.SyntaxKind.AnyKeyword)
       throw Error(f + " Use a precise type instead of any.");
     if (ts.isImportDeclaration(n) && ts.isStringLiteral(n.moduleSpecifier)) {

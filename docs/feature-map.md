@@ -80,3 +80,5 @@ See BACKLOG.md for features under development.
 - Calendar · One toolbar, lighter grid, two simultaneous entries side by side, larger groups expand.
 
 - Habits · Choose an icon, daily or weekly schedule or custom interval, check-ins per scheduled day and optional in-app reminder. Partial progress persists.
+
+- Date and time · Shared calendar, keyboard arrows, hour and minute menus, quarter-hour shortcuts and clearing for optional fields.

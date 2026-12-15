@@ -1,3 +1,4 @@
+import { DateTimePicker } from "./DateTimePicker";
 import { HabitFields } from "./HabitFields";
 import { TaskSchedule } from "./TaskSchedule";
 import "./TaskPane.css";
@@ -303,23 +304,15 @@ export function Editor({
         {x.kind === "habit" && <HabitFields value={x} onChange={set} />}
         {!task && x.kind !== "habit" && (
           <div className="formGrid">
-            <label>
+            <div className="dtField">
               Date
-              <input
-                type="date"
-                required
+              <DateTimePicker
+                kind="date"
+                label="Date"
                 value={x.date}
-                onChange={(e) =>
-                  set(
-                    reschedule({
-                      ...x,
-                      date: e.target.value,
-                      data: { ...x.data, monthDay: undefined },
-                    }),
-                  )
-                }
+                onChange={(date) => set({ ...x, date })}
               />
-            </label>
+            </div>
             {log && (
               <>
                 <label>
@@ -331,15 +324,15 @@ export function Editor({
                     options={lists.map((l) => ({ label: l, value: l }))}
                   />
                 </label>
-                <label>
+                <div className="dtField">
                   Start time
-                  <input
-                    type="time"
-                    required={log}
+                  <DateTimePicker
+                    kind="time"
+                    label="Start time"
                     value={d.time || ""}
-                    onChange={(e) => update({ time: e.target.value })}
+                    onChange={(time) => update({ time })}
                   />
-                </label>
+                </div>
                 <label>
                   Duration (min)
                   <input

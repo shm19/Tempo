@@ -11,7 +11,8 @@ import {
   ChevronRight,
   Search,
 } from "lucide-react";
-import { DateShortcuts, TaskSchedule } from "./TaskSchedule";
+import { DateShortcuts } from "./DateTimePicker";
+import { TaskSchedule } from "./TaskSchedule";
 
 import { levels, priorityNames, PriorityFlag } from "./Priority";
 import {

@@ -1,0 +1,71 @@
+.dtTrigger {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #25282e;
+  border: 1px solid #ffffff12;
+  color: var(--text);
+  border-radius: 8px;
+  padding: 8px 12px;
+  min-height: 40px;
+  font-size: 14px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+.dtTrigger span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dtTrigger svg {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  flex: none;
+}
+.dtTrigger[aria-expanded="true"] {
+  border-color: #87e2c06b;
+}
+.dtField {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  font-size: 13px;
+  color: #b4bac6;
+}
+.tsField .dtTrigger {
+  width: 100%;
+}
+.dtClock {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 4px;
+}
+.dtClock > span:not(.picker) {
+  color: var(--muted);
+  font-size: 12px;
+}
+.dtClock .picker .pickerTrigger {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.dtPopup .tsGrid {
+  border: 0;
+  padding-bottom: 0;
+}
+.dtPopup .tsGrid button:disabled {
+  opacity: 0.3;
+}
+.dtPopup .tsGrid button {
+  width: 32px;
+  height: 32px;
+}
+.dtPopup .tsQuick button {
+  padding: 4px;
+}
+.dtPopup .tsGrid button:focus-visible {
+  outline: 2px solid var(--mint);
+}

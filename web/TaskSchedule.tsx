@@ -1,3 +1,4 @@
+import { Calendar, DateTimePicker, weekday, usePicker } from "./DateTimePicker";
 import { Weekdays } from "./Weekdays";
 import { clearTaskDate } from "./model";
 import { useId, useLayoutEffect, useRef, useState } from "react";
@@ -5,13 +6,9 @@ import {
   AlarmClock,
   CalendarClock,
   CalendarDays,
-  CalendarPlus,
-  ChevronLeft,
   ChevronRight,
   Clock3,
   Repeat,
-  Sun,
-  Sunrise,
   X,
 } from "lucide-react";
 import { Dropdown } from "./Dropdown";
@@ -20,90 +17,12 @@ import {
   displayDate,
   minutes,
   reschedule,
-  shift,
   taskDate,
   type Data,
   type Draft,
   type Item,
 } from "./model";
 import "./TaskSchedule.css";
-
-const monthOf = (day: string) => day.slice(0, 7) + "-01";
-const weekday = (day: string) => new Date(day + "T12:00").getDay();
-const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const shortcuts = [
-  { days: 0, label: "Today", Icon: Sun },
-  { days: 1, label: "Tomorrow", Icon: Sunrise },
-  { days: 7, label: "Next week", Icon: CalendarPlus },
-];
-type Dates = { today: string; onPick: (date: string) => void };
-export function DateShortcuts({ today, onPick }: Dates) {
-  return (
-    <>
-      {shortcuts.map(({ days, label, Icon }) => (
-        <button
-          key={label}
-          type="button"
-          aria-label={label}
-          title={label}
-          onClick={() => onPick(shift(today, days))}
-        >
-          <Icon />
-        </button>
-      ))}
-    </>
-  );
-}
-function Calendar({ date, today, onPick }: Dates & { date: string }) {
-  const [month, browse] = useState(monthOf(date || today));
-  const start = shift(month, -weekday(month));
-  function choose(d: string) {
-    browse(monthOf(d));
-    onPick(d);
-  }
-  return (
-    <>
-      <div className="tsQuick">
-        <DateShortcuts today={today} onPick={choose} />
-      </div>
-      <div className="tsMonth">
-        <b>{displayDate(month, { month: "long", year: "numeric" })}</b>
-        <button
-          type="button"
-          aria-label="Previous month"
-          onClick={() => browse(monthOf(shift(month, -1)))}
-        >
-          <ChevronLeft />
-        </button>
-        <button
-          type="button"
-          aria-label="Next month"
-          onClick={() => browse(monthOf(shift(month, 32)))}
-        >
-          <ChevronRight />
-        </button>
-      </div>
-      <div className="tsGrid">
-        {weekdays.map((name) => (
-          <span key={name}>{name[0]}</span>
-        ))}
-        {Array.from({ length: 42 }, (_, i) => shift(start, i)).map((d) => (
-          <button
-            key={d}
-            type="button"
-            aria-pressed={d === date}
-            aria-label={d}
-            aria-current={d === today ? "date" : undefined}
-            className={monthOf(d) !== month ? "tsMuted" : ""}
-            onClick={() => choose(d)}
-          >
-            {Number(d.slice(-2))}
-          </button>
-        ))}
-      </div>
-    </>
-  );
-}
 
 const repeats = [
   { value: "", label: "Never" },
@@ -168,57 +87,7 @@ export function TaskSchedule({ value, onChange, disabled = false }: Props) {
   const trigger = useRef<HTMLButtonElement>(null),
     box = useRef<HTMLDivElement>(null);
   const open = !!draft && !disabled;
-  useLayoutEffect(() => {
-    if (!open) {
-      set(null);
-      return;
-    }
-    const popup = box.current!,
-      button = trigger.current!;
-    popup.showPopover?.();
-    function place() {
-      const rect = button.getBoundingClientRect();
-      const vp = window.visualViewport;
-      const width = vp?.width ?? window.innerWidth,
-        height = vp?.height ?? window.innerHeight;
-      const x = vp?.offsetLeft ?? 0,
-        y = vp?.offsetTop ?? 0;
-      popup.style.maxHeight = Math.max(0, height - 16) + "px";
-      popup.style.left =
-        Math.max(
-          x + 8,
-          Math.min(rect.left, x + width - popup.offsetWidth - 8),
-        ) + "px";
-      popup.style.top =
-        Math.max(
-          y + 8,
-          Math.min(rect.bottom + 6, y + height - popup.offsetHeight - 8),
-        ) + "px";
-    }
-    function outside(e: Event) {
-      if (
-        e.target instanceof Node &&
-        !popup.contains(e.target) &&
-        !button.contains(e.target)
-      )
-        set(null);
-    }
-    place();
-    popup.focus({ preventScroll: true });
-    const observer = window.ResizeObserver ? new ResizeObserver(place) : null;
-    observer?.observe(popup);
-    window.addEventListener("resize", place);
-    window.visualViewport?.addEventListener("resize", place);
-    document.addEventListener("pointerdown", outside, true);
-    document.addEventListener("focusin", outside, true);
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener("resize", place);
-      window.visualViewport?.removeEventListener("resize", place);
-      document.removeEventListener("pointerdown", outside, true);
-      document.removeEventListener("focusin", outside, true);
-    };
-  }, [open]);
+  usePicker(open, trigger, box, () => set(null));
   useLayoutEffect(() => {
     if (expanded && !duration)
       box.current
@@ -427,19 +296,28 @@ export function TaskSchedule({ value, onChange, disabled = false }: Props) {
                               patch={patch}
                             />
                           ) : (
-                            <input
-                              type={
+                            <DateTimePicker
+                              kind={
                                 key === "time"
                                   ? "time"
                                   : key === "due"
                                     ? "date"
-                                    : "datetime-local"
+                                    : "datetime"
                               }
-                              aria-label={key === "time" ? "Start time" : label}
+                              label={
+                                key === "time"
+                                  ? "Start time"
+                                  : key === "due"
+                                    ? "Choose deadline"
+                                    : "Choose reminder"
+                              }
+                              baseDate={draft.date || today}
+                              baseTime={data.time}
                               value={data[key] ?? ""}
-                              onChange={(e) =>
+                              clearable
+                              onChange={(v) =>
                                 patch({
-                                  [key]: e.target.value || undefined,
+                                  [key]: v || undefined,
                                   ...(key === "reminder"
                                     ? { lead: undefined }
                                     : {}),

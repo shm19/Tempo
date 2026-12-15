@@ -88,3 +88,24 @@ it("rejects fractional estimates and lets the user remove an estimate", () => {
   click("OK");
   expect(save.mock.calls[0][0].data.minutes).toBeUndefined();
 });
+it("keeps a staged schedule open when dismissing a nested picker and saves an exact reminder", () => {
+  const save = setup();
+  click("Reminder");
+  click("Choose reminder");
+  const popup = screen.getByRole("dialog", { name: "Choose reminder" });
+  fireEvent.keyDown(popup, { key: "Escape" });
+  expect(screen.getByRole("dialog", { name: "Task schedule" })).toBeTruthy();
+  click("Choose reminder");
+  const day = screen
+    .getByRole("dialog", { name: "Choose reminder" })
+    .querySelector('button[aria-label="2028-01-30"]')!;
+  fireEvent.keyDown(day, { key: "ArrowRight" });
+  expect(document.activeElement?.getAttribute("aria-label")).toBe("2028-01-31");
+  fireEvent.click(document.activeElement!);
+  fireEvent.click(screen.getByRole("combobox", { name: "Minute" }));
+  fireEvent.click(screen.getByRole("option", { name: "23" }));
+  click("Set reminder");
+  expect(save).not.toHaveBeenCalled();
+  click("OK");
+  expect(save.mock.calls[0][0].data.reminder).toBe("2028-01-31T23:23");
+});

@@ -101,9 +101,12 @@ it("saves checklist and dates with a task", async () => {
   expect(document.activeElement).not.toBe(screen.getByLabelText("Title"));
   fireEvent.click(screen.getByLabelText("Schedule task"));
   fireEvent.click(screen.getByRole("button", { name: "Due date" }));
-  fireEvent.change(screen.getByLabelText("Due date", { selector: "input" }), {
-    target: { value: "2026-12-16" },
-  });
+  fireEvent.click(screen.getByLabelText("Choose deadline"));
+  fireEvent.click(
+    screen
+      .getByRole("dialog", { name: "Choose deadline" })
+      .querySelector('button[aria-label="2026-12-16"]')!,
+  );
   fireEvent.click(screen.getByText("OK"));
   fireEvent.click(screen.getByLabelText("Checklist"));
   fireEvent.change(screen.getByPlaceholderText("Add checklist item"), {

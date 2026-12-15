@@ -47,12 +47,19 @@ it("edits a habit without selecting the title or overwriting check-ins", () => {
   expect(document.activeElement).not.toBe(screen.getByLabelText("Title"));
   fill("Title", "Read fiction");
   pick("Habit icon", "Read");
-  expect(fill("Start date", "2024-01-04")).toBe(false);
-  expect(fill("Start date", "2024-01-02")).toBe(true);
+  fireEvent.click(screen.getByLabelText("Start date"));
+  expect(screen.getByLabelText<HTMLButtonElement>("2024-01-04").disabled).toBe(
+    true,
+  );
+  fireEvent.click(screen.getByLabelText("2024-01-02"));
   expect(fill("Check-ins per day", "")).toBe(false);
   expect(fill("Check-ins per day", "100")).toBe(false);
   expect(fill("Check-ins per day", "3")).toBe(true);
-  fill("In-app reminder (optional)", "09:30");
+  fireEvent.click(
+    screen.getByLabelText("In-app reminder (optional)", { selector: "button" }),
+  );
+  fireEvent.click(screen.getByText(":30"));
+  fireEvent.click(screen.getByText("Set time"));
   expect(current()).toMatchObject({
     date: "2024-01-02",
     title: "Read fiction",
@@ -64,7 +71,10 @@ it("edits a habit without selecting the title or overwriting check-ins", () => {
       progress: { "2024-01-03": 1 },
     },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Clear reminder" }));
+  fireEvent.click(
+    screen.getByLabelText("In-app reminder (optional)", { selector: "button" }),
+  );
+  fireEvent.click(screen.getByText("Clear"));
   expect(current().data.habitReminder).toBeUndefined();
 });
 it("starts weekly on the start weekday and keeps at least one day selected", () => {

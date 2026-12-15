@@ -34,15 +34,6 @@
   background: #23463e;
 }
 .habitReminder {
-  position: relative;
   align-self: end;
-}
-.habitSetup .habitReminder:has(button) input {
-  padding-right: 40px;
-}
-.habitReminder button {
-  position: absolute;
-  bottom: 4px;
-  right: 4px;
-  color: var(--muted);
+  min-width: 0;
 }

@@ -1,3 +1,4 @@
+import { DateTimePicker } from "./DateTimePicker";
 import { chime } from "./Reminder";
 import { Attention } from "./Attention";
 import { useState, type ReactNode } from "react";
@@ -179,15 +180,12 @@ export function Writing({
           (journal ? (
             <div className="daily writing">
               <div className="flex wrap">
-                <input
-                  aria-label="Journal date"
-                  type="date"
+                <DateTimePicker
+                  kind="date"
+                  label="Journal date"
                   value={date}
+                  onChange={set}
                   max={today}
-                  onChange={(e) => {
-                    if (e.target.value && e.target.value <= today)
-                      set(e.target.value);
-                  }}
                 />
                 <button onClick={() => go("Settings")}>
                   <Clock3 />
@@ -227,11 +225,11 @@ export function ActivityLog({ items, today, edit }: DailyProps) {
   return (
     <>
       <div className="flex wrap">
-        <input
-          aria-label="Activity date"
-          type="date"
+        <DateTimePicker
+          kind="date"
+          label="Activity date"
           value={date}
-          onChange={(e) => select(e.target.value || today)}
+          onChange={select}
         />
         <span className="grow" />
         <button
@@ -323,14 +321,16 @@ export function Settings({ today, items, telegram, put, help }: DailyProps) {
             Telegram also receives task reminders.
           </small>
         </label>
-        <label>
+        <div className="dtField">
           Journal reminder · app and connected Telegram
-          <input
-            type="time"
+          <DateTimePicker
+            kind="time"
+            label="Journal reminder"
             value={reminder}
-            onChange={(e) => remind(e.target.value)}
+            onChange={remind}
+            clearable
           />
-        </label>
+        </div>
         <div className="flex">
           <button
             type="button"

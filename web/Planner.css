@@ -377,10 +377,6 @@
   .pl .pl-line {
     gap: 5px;
   }
-  .pl .pl-tools input[type="date"] {
-    max-width: 133px;
-    padding: 8px 4px;
-  }
   .pl .pl-month {
     min-width: 0;
   }
@@ -688,15 +684,6 @@ main:has(.calendarGrid) .top {
   }
 }
 @container (max-width:940px) {
-  .calTools input[type="date"] {
-    width: 32px;
-    min-width: 0;
-    padding: 4px;
-    color: transparent;
-  }
-  .calTools input[type="date"]::-webkit-calendar-picker-indicator {
-    margin-left: -20px;
-  }
   .calendarGrid .calTools button {
     padding: 8px;
   }
@@ -715,9 +702,6 @@ main:has(.calendarGrid) .top {
   .calendarGrid .calTools button {
     padding: 6px;
     font-size: 12px;
-  }
-  .calendarGrid .calTools input[type="date"] {
-    display: none;
   }
 }
 @container (max-width:480px) {
@@ -740,4 +724,29 @@ main:has(.calendarGrid) .top {
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+@container (max-width:1000px) {
+  .calTools .dtTrigger span {
+    display: none;
+  }
+  .calTools .dtTrigger {
+    padding: 8px;
+    min-height: 32px;
+  }
+}
+@container (max-width:440px) {
+  .calTools .dtTrigger {
+    padding: 4px;
+  }
+  .calendarGrid .calTools button {
+    padding: 5px;
+  }
+}
+.calendarGrid .calTools .pl-tabs button {
+  white-space: nowrap;
+  flex: 1 0 auto;
+}
+.calendarGrid .dtPopup .tsGrid button[aria-pressed="true"] {
+  background: var(--mint);
+  color: var(--bg);
 }

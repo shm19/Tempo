@@ -1,3 +1,4 @@
+import { DateTimePicker } from "./DateTimePicker";
 import { Dropdown } from "./Dropdown";
 import { PriorityFlag, priorityNames } from "./Priority";
 import { useEffect, useState, useRef } from "react";
@@ -258,13 +259,11 @@ export function Calendar({
           >
             <ChevronRight size={16} />
           </button>
-          <input
-            type="date"
-            aria-label="Go to date"
+          <DateTimePicker
+            kind="date"
+            label="Go to date"
             value={cursor}
-            onChange={(e) => {
-              if (e.target.value) setCursor(e.target.value);
-            }}
+            onChange={setCursor}
           />
         </div>
         <div className="pl-tabs">

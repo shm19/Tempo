@@ -1,4 +1,5 @@
-import { Target, X } from "lucide-react";
+import { DateTimePicker } from "./DateTimePicker";
+import { Target } from "lucide-react";
 import { Dropdown } from "./Dropdown";
 import { Weekdays } from "./Weekdays";
 import { dayKey, type Data, type Draft } from "./model";
@@ -95,16 +96,16 @@ export function HabitFields({
         />
       </div>
       <div className="formGrid habitSetup">
-        <label>
+        <div className="dtField">
           Start date
-          <input
-            type="date"
-            required
-            max={latestStart}
+          <DateTimePicker
+            kind="date"
+            label="Start date"
             value={value.date}
-            onChange={(e) => onChange({ ...value, date: e.target.value })}
+            onChange={(date) => onChange({ ...value, date })}
+            max={latestStart}
           />
-        </label>
+        </div>
         <label>
           Frequency
           <Dropdown
@@ -149,26 +150,16 @@ export function HabitFields({
           />
         </label>
         <div className="habitReminder">
-          <label>
+          <div className="dtField">
             In-app reminder (optional)
-            <input
-              type="time"
+            <DateTimePicker
+              kind="time"
+              label="In-app reminder (optional)"
               value={data.habitReminder ?? ""}
-              onChange={(e) =>
-                update({ habitReminder: e.target.value || undefined })
-              }
+              onChange={(v) => update({ habitReminder: v || undefined })}
+              clearable
             />
-          </label>
-          {data.habitReminder && (
-            <button
-              type="button"
-              aria-label="Clear reminder"
-              title="Clear reminder"
-              onClick={() => update({ habitReminder: undefined })}
-            >
-              <X />
-            </button>
-          )}
+          </div>
         </div>
         {frequency === "weekly" && (
           <small className="weeklyPlan" aria-live="polite">
