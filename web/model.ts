@@ -18,6 +18,12 @@ export type Data = {
   media?: number[];
   mood?: number;
   days?: string[];
+  icon?: string;
+  frequency?: "daily" | "weekly" | "interval";
+  goal?: number;
+  interval?: number;
+  habitReminder?: string;
+  progress?: Record<string, number>;
   taskId?: number;
   breakMinutes?: number;
   lists?: string[];
@@ -65,14 +71,51 @@ export const getLists = (items: Item[]) =>
       ...items.flatMap((x) => (x.data.list ? [x.data.list] : [])),
     ]),
   );
-export function changeDay(h: Item, d: string) {
-  const days = h.data.days ?? [];
+export function habitDue(h: Item, date: string) {
+  if (h.data.days?.includes(date)) return true;
+  if (date < h.date) return false;
+  if (h.data.frequency === "weekly")
+    return !!h.data.weekdays?.includes(new Date(date + "T12:00").getDay());
+  if (h.data.frequency === "interval")
+    return (
+      ((Date.parse(date) - Date.parse(h.date)) / 86400000) %
+        (h.data.interval || 1) ===
+      0
+    );
+  return true;
+}
+export function habitCount(h: Item, d: string) {
+  return h.data.days?.includes(d)
+    ? h.data.goal || 1
+    : h.data.progress?.[d] || 0;
+}
+export function changeDay(h: Item, d: string, delta = 1): Item {
+  if (!habitDue(h, d)) return h;
+  const goal = h.data.goal || 1;
+  const current = habitCount(h, d);
+  const next = current === goal && delta > 0 ? 0 : Math.max(0, current + delta);
+  const days = (h.data.days || []).filter((x) => x !== d);
+  const progress = { ...h.data.progress };
+  delete progress[d];
+  if (next >= goal) days.push(d);
+  else if (next) progress[d] = next;
+  const data = { ...h.data, days };
+  if (Object.keys(progress).length) data.progress = progress;
+  else delete data.progress;
+  return { ...h, data };
+}
+export function normalizeGoal(data: Data) {
+  const progress = { ...data.progress };
+  const days = [...(data.days || [])];
+  for (const [d, n] of Object.entries(progress))
+    if (n >= (data.goal || 1)) {
+      days.push(d);
+      delete progress[d];
+    }
   return {
-    ...h,
-    data: {
-      ...h.data,
-      days: days.includes(d) ? days.filter((x) => x !== d) : [...days, d],
-    },
+    ...data,
+    days,
+    progress: Object.keys(progress).length ? progress : undefined,
   };
 }
 export function taskDraft(title: string, date: string, list: string): Draft {

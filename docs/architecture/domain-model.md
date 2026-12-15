@@ -4,7 +4,7 @@ Kinds and data fields
 - task {list:string,done:boolean,time?:string,minutes?:number,pinned?:boolean,steps?:{title:string,done:boolean}[],body?:string,media?:number[]}
 - journal {mood:number from 1 to 5,body:string,media?:number[]} one per date
 - note {body:string,media?:number[]}
-- habit {days:string[]} unique completed dates
+- Habit days contains unique completed dates. Optional progress maps dates to partial counts below goal (1–99 per scheduled day). Frequency defaults to daily. Weekly uses weekdays (0–6 starting Sunday). Interval uses a day count (1–365) anchored to the start date. Optional icon and habitReminder (local HH:mm) control display and in-app alerts. Changing the schedule recalculates eligible days while retaining completed dates.
 - focus or activity {time:string HH:mm,minutes:number,list?:string,taskId?:number}
 - settings {reminder:string HH:mm or empty,breakMinutes?:number,lists?:string[]} singleton with date of last edit
 Task due is an optional YYYY-MM-DD deadline. Task reminder is optional YYYY-MM-DDTHH:mm in the server's local time. Minutes doubles as the estimate. Web quick capture parses English locally.

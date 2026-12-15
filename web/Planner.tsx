@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import {
   dayKey,
+  habitDue,
   getLists,
   shift,
   faces,
@@ -804,9 +805,7 @@ export function summarize(items: Item[], end: string) {
       actual: sum(daily.filter(recorded)),
       mood: daily.find((x) => x.kind === "journal")?.data.mood,
       checks: habits.filter((x) => x.data.days?.includes(date)).length,
-      possible: habits.filter(
-        (x) => x.date <= date || x.data.days?.includes(date),
-      ).length,
+      possible: habits.filter((x) => habitDue(x, date)).length,
     };
   });
   const total = days.reduce((n, d) => n + d.possible, 0);

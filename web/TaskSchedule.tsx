@@ -1,3 +1,4 @@
+import { Weekdays } from "./Weekdays";
 import { clearTaskDate } from "./model";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -139,28 +140,7 @@ function RepeatControl({
         }}
       />
       {data.repeat === "weekly" && (
-        <div className="tsWeekdays" role="group" aria-label="Repeat days">
-          {weekdays.map((name, i) => {
-            const checked = days.includes(i);
-            return (
-              <button
-                type="button"
-                key={i}
-                aria-pressed={checked}
-                disabled={checked && days.length === 1}
-                onClick={() =>
-                  patch({
-                    weekdays: checked
-                      ? days.filter((d) => d !== i)
-                      : [...days, i],
-                  })
-                }
-              >
-                {name}
-              </button>
-            );
-          })}
-        </div>
+        <Weekdays value={days} onChange={(weekdays) => patch({ weekdays })} />
       )}
     </>
   );

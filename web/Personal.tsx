@@ -22,6 +22,8 @@ import { Mood } from "./Editor";
 import {
   byDate,
   changeDay,
+  habitCount,
+  habitDue,
   displayDate,
   faces,
   minutes,
@@ -65,7 +67,7 @@ export function Daily({ items, today, edit, go }: DailyProps) {
   const journal =
     items.find((x) => x.kind === "journal" && x.date === today) ||
     newJournal(today);
-  const habits = items.filter((x) => x.kind === "habit");
+  const habits = items.filter((x) => x.kind === "habit" && habitDue(x, today));
   return (
     <div className="daily">
       <div className="flex wrap">
@@ -409,7 +411,7 @@ export function Sidebar({
     focus = total("focus"),
     manual = total("activity"),
     plan = tasks.reduce((n, x) => n + (x.data.minutes || 0), 0);
-  const habits = items.filter((x) => x.kind === "habit"),
+  const habits = items.filter((x) => x.kind === "habit" && habitDue(x, today)),
     planned = tasks
       .filter((t) => !t.data.done && t.data.time && t.data.time >= timeNow())
       .sort((a, b) => a.data.time!.localeCompare(b.data.time!));
@@ -481,13 +483,18 @@ export function Sidebar({
                 put(changeDay(x, today)).catch((e) => help(String(e)))
               }
             />
-            {x.title}
+            {x.data.icon} {x.title}{" "}
+            {(x.data.goal || 1) > 1 && (
+              <small>
+                {habitCount(x, today)}/{x.data.goal}
+              </small>
+            )}
           </label>
         ))}
         {!habits.length && (
           <button onClick={() => edit(blank("habit", today))}>
             <Plus />
-            Add a daily habit
+            Add a habit
           </button>
         )}
       </div>

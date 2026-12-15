@@ -15,7 +15,7 @@ See BACKLOG.md for features under development.
 - Tasks · Filter all tasks by list, set a date and store notes and media.
 - Journal · Select a day, rate it and write one entry with optional attachments.
 - Notes · Capture an idea as text, a picture, recorded voice or audio file.
-- Habits · Add a daily habit, check off eligible dates and review seven days at a time.
+- Habits · Create a routine and review one or two weeks of eligible dates.
 
 ## Planning and feedback
 - Calendar · Day, week and month views with task dragging, direct editing and recorded sessions.
@@ -78,3 +78,5 @@ See BACKLOG.md for features under development.
 - Notes and Journal · Entry previews and full writing pane with mood, media and unsaved-change protection.
 
 - Calendar · One toolbar, lighter grid, two simultaneous entries side by side, larger groups expand.
+
+- Habits · Choose an icon, daily or weekly schedule or custom interval, check-ins per scheduled day and optional in-app reminder. Partial progress persists.

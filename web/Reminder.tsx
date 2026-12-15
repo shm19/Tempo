@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
 import { Bell, X } from "lucide-react";
-import { newJournal, timeNow, type Props } from "./model";
-export function Reminder({ items, today, edit }: Props) {
+import { habitDue, newJournal, timeNow, type Props } from "./model";
+export function Reminder({
+  items,
+  today,
+  edit,
+  go,
+}: Props & { go?: (page: string) => void }) {
   const [clock, update] = useState(timeNow);
   const [dismissed, hide] = useState<string[]>([]);
   useEffect(() => {
@@ -22,21 +27,35 @@ export function Reminder({ items, today, edit }: Props) {
     .sort((a, b) =>
       (b.data.reminder || "").localeCompare(a.data.reminder || ""),
     )[0];
-  const key = task ? task.id + "/" + task.data.reminder : today + "/" + at;
+  const habit = items.find(
+    (x) =>
+      x.kind === "habit" &&
+      x.data.habitReminder &&
+      x.data.habitReminder <= clock &&
+      habitDue(x, today) &&
+      !x.data.days?.includes(today) &&
+      !dismissed.includes(x.id + "/" + today + "/" + x.data.habitReminder),
+  );
+  const alert = task || habit;
+  const key = task
+    ? task.id + "/" + task.data.reminder
+    : habit
+      ? habit.id + "/" + today + "/" + habit.data.habitReminder
+      : today + "/" + at;
   useEffect(() => {
     let live = true;
     const play = () => {
       if (localStorage.getItem("tempo-chime") !== "on") return;
       const pending = () =>
         live &&
-        !!task &&
+        !!alert &&
         localStorage.getItem("tempo-chime") === "on" &&
         !sessionStorage.getItem("chime:" + key);
       if (pending())
         void chime(pending, () => sessionStorage.setItem("chime:" + key, "1"));
       else if (!audio || audio.state !== "running") void armAudio();
     };
-    if (task) play();
+    if (alert) play();
     window.addEventListener("pointerdown", play);
     window.addEventListener("keydown", play);
     return () => {
@@ -44,9 +63,9 @@ export function Reminder({ items, today, edit }: Props) {
       window.removeEventListener("pointerdown", play);
       window.removeEventListener("keydown", play);
     };
-  }, [key, task]);
+  }, [key, alert]);
   if (
-    !task &&
+    !alert &&
     (!at ||
       at > clock ||
       dismissed.includes(key) ||
@@ -56,10 +75,17 @@ export function Reminder({ items, today, edit }: Props) {
   return (
     <div className="flex reminder" role="status">
       <Bell />
-      <button className="grow" onClick={() => edit(task || newJournal(today))}>
+      <button
+        className="grow"
+        onClick={() =>
+          !task && habit && go ? go("Habits") : edit(alert || newJournal(today))
+        }
+      >
         {task
           ? task.data.reminder?.slice(-5) + " · " + task.title
-          : "How was your day? Write a journal entry."}
+          : habit
+            ? habit.data.habitReminder + " · " + habit.title + " · Check in"
+            : "How was your day? Write a journal entry."}
       </button>
       <button
         aria-label="Dismiss reminder"

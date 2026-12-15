@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Flame,
+  Minus,
   Plus,
   Pencil,
   X,
@@ -15,7 +16,15 @@ import {
   Footprints,
   Target,
 } from "lucide-react";
-import { shift, changeDay, displayDate, type Item, type Props } from "./model";
+import {
+  habitDue,
+  habitCount,
+  shift,
+  changeDay,
+  displayDate,
+  type Item,
+  type Props,
+} from "./model";
 import "./Habits.css";
 const monthStart = (date: string) => date.slice(0, 7) + "-01";
 const after = (start: string) => monthStart(shift(start, 32));
@@ -28,13 +37,17 @@ export function stats(h: Item, start: string, today: string) {
     (h.data.days || []).filter((d) => d >= h.date && d <= today),
   );
   const month = dates(start, 31).filter((d) => d < end);
-  const eligible = month.filter((d) => d >= h.date && d <= today);
+  const eligible = month.filter((d) => habitDue(h, d) && d <= today);
   const checked = eligible.filter((d) => logs.has(d));
-  let day = logs.has(today) ? today : shift(today, -1),
-    streak = 0;
-  while (logs.has(day)) {
-    streak++;
-    day = shift(day, -1);
+  let streak = 0;
+  for (
+    let day = today;
+    day >= h.date && streak < logs.size;
+    day = shift(day, -1)
+  ) {
+    if (!habitDue(h, day)) continue;
+    if (logs.has(day)) streak++;
+    else if (day !== today) break;
   }
   return {
     checked,
@@ -58,9 +71,7 @@ function Badge({ habit: h }: { habit: Item }) {
             : Target;
   const Icon = icon;
   return (
-    <span className={"hbIcon hb" + (h.id % 5)}>
-      <Icon />
-    </span>
+    <span className={"hbIcon hb" + (h.id % 5)}>{h.data.icon || <Icon />}</span>
   );
 }
 export function Habits({
@@ -90,10 +101,10 @@ export function Habits({
   const span = size === 14 ? "fourteen days" : "seven days";
   const last = chosen < shift(end, 1 - size) ? shift(chosen, size - 1) : end;
   const week = dates(shift(last, 1 - size), size);
-  const toggle = (h: Item, d: string) =>
-    d >= h.date &&
+  const toggle = (h: Item, d: string, delta = 1) =>
+    habitDue(h, d) &&
     d <= today &&
-    put(changeDay(h, d)).catch((e) => help(String(e)));
+    put(changeDay(h, d, delta)).catch((e) => help(String(e)));
   function pick(d: string) {
     choose(d);
     setMonth(monthStart(d));
@@ -134,7 +145,7 @@ export function Habits({
           style={{ gridTemplateColumns: "repeat(" + size + ", minmax(0,1fr))" }}
         >
           {week.map((d) => {
-            const eligible = habits.filter((h) => h.date <= d);
+            const eligible = habits.filter((h) => habitDue(h, d));
             const done = eligible.filter((h) => count(h, d)).length;
             return (
               <button
@@ -161,8 +172,8 @@ export function Habits({
         </div>
         <div className="hbDate">
           {displayDate(chosen)} ·{" "}
-          {habits.filter((h) => h.date <= chosen && count(h, chosen)).length} of{" "}
-          {habits.filter((h) => h.date <= chosen).length} checked
+          {habits.filter((h) => habitDue(h, chosen) && count(h, chosen)).length}{" "}
+          of {habits.filter((h) => habitDue(h, chosen)).length} checked
         </div>
         {habits.map((h) => {
           const s = stats(h, month, today);
@@ -189,14 +200,37 @@ export function Habits({
                   </small>
                 </span>
               </button>
+              {!habitDue(h, chosen) ? (
+                <small>Off day</small>
+              ) : (
+                (h.data.goal || 1) > 1 && (
+                  <>
+                    {habitCount(h, chosen) > 0 && (
+                      <button
+                        aria-label={"Remove one check-in for " + h.title}
+                        onClick={() => toggle(h, chosen, -1)}
+                      >
+                        <Minus />
+                      </button>
+                    )}
+                    <small>
+                      {habitCount(h, chosen)}/{h.data.goal}
+                    </small>
+                  </>
+                )
+              )}
               <button
                 className="hbCheck"
                 aria-label={h.title + " " + chosen}
-                disabled={chosen < h.date || chosen > today}
+                disabled={!habitDue(h, chosen) || chosen > today}
                 aria-pressed={count(h, chosen)}
                 onClick={() => toggle(h, chosen)}
               >
-                {count(h, chosen) && <Check />}
+                {count(h, chosen) ? (
+                  <Check />
+                ) : habitDue(h, chosen) && (h.data.goal || 1) > 1 ? (
+                  <Plus />
+                ) : null}
               </button>
             </div>
           );
@@ -224,6 +258,21 @@ export function Habits({
               <X />
             </button>
           </div>
+          <small>
+            {selected.data.frequency === "weekly"
+              ? selected.data.weekdays
+                  ?.map(
+                    (i) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][i],
+                  )
+                  .join(", ")
+              : selected.data.frequency === "interval"
+                ? "Every " + selected.data.interval + " days"
+                : "Daily"}{" "}
+            · {selected.data.goal || 1}×
+            {selected.data.habitReminder
+              ? " · " + selected.data.habitReminder
+              : ""}
+          </small>
           <div className="hbStats">
             <div>
               Monthly check-ins
@@ -286,13 +335,21 @@ export function Habits({
                         }
                       : undefined
                   }
+                  title={
+                    habitCount(selected, d) + " of " + (selected.data.goal || 1)
+                  }
                   aria-current={d === today ? "date" : undefined}
                   aria-pressed={count(selected, d)}
-                  disabled={d > today || d < selected.date}
+                  disabled={d > today || !habitDue(selected, d)}
                   onClick={() => toggle(selected, d)}
                 >
                   {count(selected, d) && <Check />}
                   {Number(d.slice(-2))}
+                  {!!selected.data.progress?.[d] && (
+                    <small>
+                      {habitCount(selected, d)}/{selected.data.goal}
+                    </small>
+                  )}
                 </button>
               ))}
             </div>

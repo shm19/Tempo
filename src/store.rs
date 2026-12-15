@@ -137,7 +137,53 @@ impl Item {
             ),
             "note" => ensure!(d["body"].is_string(), "Provide a note body"),
             "habit" => {
+                let goal = d
+                    .get("goal")
+                    .map_or(Some(1), Value::as_u64)
+                    .filter(|n| (1..=99).contains(n))
+                    .ok_or_else(|| anyhow!("Check-ins per day must be 1 to 99"))?;
+                match d.get("frequency").map_or(Some("daily"), Value::as_str) {
+                    Some("daily") => (),
+                    Some("weekly") => {
+                        let mut weekdays = HashSet::new();
+                        ensure!(
+                            d["weekdays"].as_array().is_some_and(|a| !a.is_empty()
+                                && a.iter().all(|v| v
+                                    .as_u64()
+                                    .is_some_and(|n| n < 7 && weekdays.insert(n)))),
+                            "Choose one or more unique weekdays"
+                        );
+                    }
+                    Some("interval") => ensure!(
+                        d["interval"]
+                            .as_u64()
+                            .is_some_and(|n| (1..=365).contains(&n)),
+                        "Choose an interval from 1 to 365 days"
+                    ),
+                    _ => bail!("Invalid habit frequency"),
+                }
+                if let Some(v) = d.get("habitReminder") {
+                    ensure!(
+                        v.as_str().is_some_and(time_ok),
+                        "Use HH:mm for habit reminders"
+                    );
+                }
+                if let Some(v) = d.get("icon") {
+                    ensure!(
+                        v.as_str().is_some_and(|s| s.chars().count() <= 16),
+                        "Invalid habit icon"
+                    );
+                }
                 let mut unique = HashSet::new();
+                if let Some(v) = d.get("progress") {
+                    ensure!(
+                        v.as_object()
+                            .is_some_and(|m| m.iter().all(|(key, val)| date_ok(key)
+                                && unique.insert(key.as_str())
+                                && val.as_u64().is_some_and(|n| n > 0 && n < goal))),
+                        "Invalid partial check-ins"
+                    );
+                }
                 ensure!(
                     d["days"].as_array().is_some_and(|days| days
                         .iter()
@@ -373,7 +419,16 @@ pub fn done(db: &Connection, id: i64) -> Result<Value> {
 
 pub fn summary(db: &Connection, date: &str) -> Result<Value> {
     ensure!(date_ok(date), "Use YYYY-MM-DD");
-    let mut stmt=db.prepare("SELECT kind,count(*),sum(CASE WHEN kind='task' THEN json_extract(data,'$.done') ELSE 0 END),sum(CASE WHEN kind IN ('focus','activity') THEN json_extract(data,'$.minutes') ELSE 0 END),sum(CASE WHEN kind='habit' AND EXISTS (SELECT 1 FROM json_each(data,'$.days') WHERE value=?1) THEN 1 ELSE 0 END) FROM items WHERE date=?1 OR (kind='habit' AND (date<=?1 OR EXISTS(SELECT 1 FROM json_each(data,'$.days') WHERE value=?1))) GROUP BY kind")?;
+    let mut stmt=db.prepare("WITH records AS (
+      SELECT kind,date,data,EXISTS(SELECT 1 FROM json_each(data,'$.days') WHERE value=?1) AS checked
+      FROM items WHERE date=?1 OR kind='habit'
+    )
+    SELECT kind,count(*),sum(json_extract(data,'$.done')),sum(json_extract(data,'$.minutes')),sum(checked)
+    FROM records WHERE kind!='habit' OR checked OR (date<=?1 AND CASE json_extract(data,'$.frequency')
+        WHEN 'weekly' THEN EXISTS(SELECT 1 FROM json_each(data,'$.weekdays') WHERE value=CAST(strftime('%w',?1) AS INTEGER))
+        WHEN 'interval' THEN (julianday(?1)-julianday(date)) % json_extract(data,'$.interval')=0
+        ELSE 1 END)
+    GROUP BY kind")?;
     let mut rows = stmt.query([date])?;
     let mut output = json!({"date":date,"tasks":0,"done":0,"focusMinutes":0,"activityMinutes":0,"habits":0,"habitsDone":0,"journaled":false});
     while let Some(r) = rows.next()? {

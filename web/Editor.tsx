@@ -1,3 +1,4 @@
+import { HabitFields } from "./HabitFields";
 import { TaskSchedule } from "./TaskSchedule";
 import "./TaskPane.css";
 import { Ellipsis, ListChecks } from "lucide-react";
@@ -7,7 +8,7 @@ import { useRef, useState, useEffect } from "react";
 import { Plus, Trash2, X, Pin, Play, Check } from "lucide-react";
 import {
   reschedule,
-  dayKey,
+  normalizeGoal,
   faces,
   moods,
   type Data,
@@ -151,7 +152,7 @@ export function Editor({
       const saved = await put({
         ...x,
         title: x.title.trim() || (journal ? "Journal" : "Untitled note"),
-        data,
+        data: x.kind === "habit" ? normalizeGoal(data) : data,
       });
       close();
       if (begin) start(saved.id);
@@ -283,7 +284,7 @@ export function Editor({
             </button>
           </div>
         )}
-        {!task && !journal && (
+        {!task && !journal && x.kind !== "habit" && (
           <input
             className="titleInput"
             aria-label="Title"
@@ -299,18 +300,7 @@ export function Editor({
             <Mood value={d.mood} onChange={(mood) => update({ mood })} />
           </>
         )}
-        {x.kind === "habit" && (
-          <label>
-            Start date
-            <input
-              type="date"
-              required
-              max={[dayKey(new Date()), ...(d.days || [])].sort()[0]}
-              value={x.date}
-              onChange={(e) => set({ ...x, date: e.target.value })}
-            />
-          </label>
-        )}
+        {x.kind === "habit" && <HabitFields value={x} onChange={set} />}
         {!task && x.kind !== "habit" && (
           <div className="formGrid">
             <label>

@@ -338,3 +338,44 @@ fn only_unscheduled_tasks_allow_an_empty_date() {
     t.data = json!({"body":"Draft"});
     assert!(store::save(&db, None, t).is_err());
 }
+
+#[test]
+fn scheduled_habit_totals_and_validation() -> Result<()> {
+    let db = database();
+    for data in [
+        json!({"frequency":"weekly","weekdays":[]}),
+        json!({"frequency":"interval","interval":0}),
+        json!({"goal":2,"progress":{"2026-12-14":2}}),
+        json!({"habitReminder":"25:00"}),
+    ] {
+        let mut habit = record("habit", data);
+        habit.data["days"] = json!([]);
+        assert!(store::save(&db, None, habit).is_err());
+    }
+    store::save(
+        &db,
+        None,
+        record(
+            "habit",
+            json!({"days":[],"goal":2,"progress":{"2026-12-14":1},"frequency":"weekly","weekdays":[1,4],"habitReminder":"12:30"}),
+        ),
+    )?;
+    store::save(
+        &db,
+        None,
+        record(
+            "habit",
+            json!({"days":["2026-12-14"],"frequency":"interval","interval":2}),
+        ),
+    )?;
+    for (date, n) in [
+        ("2026-12-14", 2),
+        ("2026-12-15", 0),
+        ("2026-12-16", 1),
+        ("2026-12-17", 1),
+    ] {
+        assert_eq!(store::summary(&db, date)?["habits"], n);
+    }
+    assert_eq!(store::summary(&db, "2026-12-14")?["habitsDone"], 1);
+    Ok(())
+}
