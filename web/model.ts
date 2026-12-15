@@ -1,6 +1,7 @@
 export type Kind =
   "task" | "journal" | "note" | "habit" | "focus" | "activity" | "settings";
 export type Data = {
+  priority?: number;
   lead?: number;
   due?: string;
   reminder?: string;

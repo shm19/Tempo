@@ -1,4 +1,5 @@
 import { Dropdown } from "./Dropdown";
+import { PriorityFlag, priorityNames } from "./Priority";
 import { useEffect, useState } from "react";
 import {
   Check,
@@ -125,6 +126,7 @@ export function Calendar({ items, today, edit, put }: Props) {
       time,
       minutes ? mins(minutes) : "",
       list,
+      t.data.priority ? priorityNames[t.data.priority] + " priority" : "",
       t.title,
     ]
       .filter(Boolean)
@@ -152,6 +154,7 @@ export function Calendar({ items, today, edit, put }: Props) {
         )}
         <span>
           {done && <Check size={12} />}
+          {!!t.data.priority && <PriorityFlag level={t.data.priority} />}
           {t.title}
         </span>
       </button>

@@ -90,6 +90,10 @@ it("does not let a delayed save dismiss a new draft or open a duplicate editor",
   fireEvent.change(first, { target: { value: "Read tomorrow at 3pm" } });
   fireEvent.submit(first.form!);
   expect(
+    screen.getByRole<HTMLButtonElement>("combobox", { name: "Priority" })
+      .disabled,
+  ).toBe(true);
+  expect(
     screen.getByRole<HTMLButtonElement>("button", { name: /Edit/ }).disabled,
   ).toBe(true);
   fireEvent.click(screen.getByLabelText("Close quick capture"));

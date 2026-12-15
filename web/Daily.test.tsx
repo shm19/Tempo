@@ -270,3 +270,30 @@ it("retains open schedules and deadlines on Today without moving them", () => {
   expect(screen.queryByText("Task 3")).toBeNull();
   expect(items[0].date).toBe(shift(today, -1));
 });
+
+it("sorts high first and persists priority from quick capture", async () => {
+  const items = [0, 1, 3].map((priority, id) => ({
+    ...taskDraft("Rank " + priority, today, "Work"),
+    id,
+    data: { list: "Work", priority },
+  }));
+  render(<Tasks {...base} page="Today" items={items} />);
+  expect(screen.getAllByText(/^Rank /).map((x) => x.textContent)).toEqual([
+    "Rank 3",
+    "Rank 1",
+    "Rank 0",
+  ]);
+  fireEvent.click(screen.getByRole("combobox", { name: "Priority" }));
+  fireEvent.click(screen.getByRole("option", { name: "High" }));
+  fireEvent.change(screen.getByLabelText("Quick task"), {
+    target: { value: "Urgent" },
+  });
+  fireEvent.click(screen.getByLabelText("Add task"));
+  await waitFor(() =>
+    expect(put).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ priority: 3 }),
+      }),
+    ),
+  );
+});

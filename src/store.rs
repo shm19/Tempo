@@ -87,6 +87,12 @@ impl Item {
                     d["done"].is_boolean() && nonempty(&d["list"]),
                     "Provide task status and list"
                 );
+                if let Some(priority) = d.get("priority") {
+                    ensure!(
+                        priority.as_u64().is_some_and(|p| p <= 3),
+                        "Use priority 0 to 3"
+                    );
+                }
                 if let Some(t) = d.get("due") {
                     ensure!(
                         t.as_str().is_some_and(|s| s.is_empty() || date_ok(s)),

@@ -1,4 +1,5 @@
 import { Dropdown } from "./Dropdown";
+import { Priority, PriorityFlag } from "./Priority";
 import { useMemo, useRef, useEffect, useState, type Ref } from "react";
 import {
   Plus,
@@ -96,17 +97,21 @@ export function Capture({
   onSaved,
 }: TaskProps & { onSaved?: () => void }) {
   const [error, fail] = useState("");
-  const [title, type] = useState(""),
+  const [priority, setPriority] = useState(0),
+    [title, type] = useState(""),
     [selected, choose] = useState(list || "Inbox"),
     [smart, toggle] = useState(localStorage.getItem("tempo-parse") !== "off"),
     [saving, save] = useState(false);
-  const parsed = useMemo(
+  const base = useMemo(
     () =>
       smart
         ? recognize(title, selected)
         : taskDraft(title.trim(), today, selected),
     [smart, title, selected, today],
   );
+  const parsed = priority
+    ? { ...base, data: { ...base.data, priority } }
+    : base;
   const d = parsed.data;
   const changed =
     title.trim() &&
@@ -127,6 +132,7 @@ export function Capture({
           save(true);
           try {
             await put(parsed);
+            setPriority(0);
             type("");
             onSaved?.();
             if (parsed.date > today)
@@ -160,6 +166,12 @@ export function Capture({
         >
           <WandSparkles />
         </button>
+        <Priority
+          small
+          disabled={saving}
+          value={priority}
+          change={setPriority}
+        />
         <Dropdown
           compact
           label="Task list"
@@ -183,6 +195,7 @@ export function Capture({
           disabled={saving}
           onClick={() => {
             edit(parsed);
+            setPriority(0);
             type("");
           }}
         >
@@ -232,7 +245,7 @@ function TaskGroup({
         rows.map((t) => {
           const d = t.data;
           return (
-            <div key={t.id} className="taskRow">
+            <div key={t.id} className="taskRow" data-level={d.priority || 0}>
               <input
                 type="checkbox"
                 aria-label={"Complete " + t.title}
@@ -246,6 +259,7 @@ function TaskGroup({
               <button onClick={() => edit(t)}>
                 <span className={d.done ? "completed" : ""}>{t.title}</span>
                 <span className="meta">
+                  {!!d.priority && <PriorityFlag level={d.priority} />}
                   {!!d.steps?.length && (
                     <>
                       <ListChecks />
@@ -299,6 +313,7 @@ export function Tasks(props: TaskProps) {
     )
     .sort(
       (a, b) =>
+        (b.data.priority || 0) - (a.data.priority || 0) ||
         a.date.localeCompare(b.date) ||
         (a.data.time || "z").localeCompare(b.data.time || "z"),
     );

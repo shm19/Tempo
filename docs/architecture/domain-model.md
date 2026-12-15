@@ -13,3 +13,4 @@ The client echoes version on each PUT. A stale edit returns 409. New uploads sta
 
 A parsed relative reminder retains its lead in minutes. Moving a scheduled task recomputes the reminder. A reminder set by hand stays fixed. Clearing the start time also clears any relative reminder.
 DELETE /api/items/{id}?version={version} requires the current version. A stale delete returns 409 before media cleanup.
+Task priority is optional. Values 0 through 3 represent None, Low, Medium and High. Missing means None.

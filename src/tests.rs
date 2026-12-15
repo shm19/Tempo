@@ -59,6 +59,8 @@ fn rejects_invalid_inputs() {
             "task",
             json!({"list":"Work","done":false,"due":"2026-02-29"}),
         ),
+        record("task", json!({"list":"Work","done":false,"priority":4})),
+        record("task", json!({"list":"Work","done":false,"priority":-1})),
         record("focus", json!({"time":"25:00","minutes":90})),
         record("journal", json!({"mood":6,"body":"example"})),
         record("habit", json!({"days":["2026-01-01","2026-01-01"]})),

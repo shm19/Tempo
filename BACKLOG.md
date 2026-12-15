@@ -15,7 +15,7 @@
 
 - T47 BUILT · Fast capture anywhere in Tempo with ⌘/Ctrl+Shift+Enter. Focus Quick task or open it in place. Enter saves, Escape cancels without losing the underlying screen.
 - T48 BUILT · Keep unfinished past scheduled tasks and past deadlines on Today with Yesterday or dated overdue labels, including after reload. Preserve original dates and hide completed carryovers.
-- T11 QUEUED after T48 · Task priority on capture, edit, task lists and calendar. Persist and validate values and sort within groups.
+- T11 BUILT · Task priority on capture, edit, task lists and calendar. Persist and validate values and sort within groups.
 - T49 QUEUED after T11 · Filter Today, Tasks and individual lists by list, priority, status and date. Sort by date, priority, estimate or title and move a task directly between lists.
 - T50 QUEUED after T49 · Optional in-app sound for task reminders. Preserve Telegram reminder delivery, avoid repeated chimes and respect mute.
 - T51 QUEUED after T50 · Repeat tasks daily, weekly on selected weekdays or monthly. Completing an occurrence creates exactly one next task, preserving history and shifting scheduling fields. Keep this independent of habit tracking.
@@ -47,7 +47,7 @@ Apply this to every row now. Check for an existing component first. Extract a sh
 
 ## Acceptance details for the queue
 
-- T11 · High, medium, low and none with distinct flags. Existing tasks default to none. Keep pinned tasks first.
+- T11 BUILT · High, medium, low and none with distinct flags. Existing tasks default to none. Keep pinned tasks first.
 - T13 · Quick dates include today, tomorrow, next week and a date picker. Keep ordinary click for editing. Confirm deletion.
 - T14 · Select a day to see completed task titles, focus sessions and logged activities. Show time by list and clearly label which charts respond to filters. Explain habit percentages with check-ins out of eligible days, missed dates and the previous week.
 - T15 · Seven selectable days with completion rings. Each habit row has an icon, total days, streak and separate check-in circle. Select the name to open the right pane. Show monthly count and rate, lifetime count, current streak and a log. Navigate to previous months and add or undo check-ins. Exclude future dates and days before tracking started.

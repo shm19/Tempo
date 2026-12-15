@@ -1018,3 +1018,31 @@ fieldset.fields {
 .attention .caption {
   margin: 0;
 }
+
+.priorityFlag.level3 {
+  color: #ff807b;
+}
+.priorityFlag.level2 {
+  color: #f7b954;
+}
+.priorityFlag.level1 {
+  color: #84aaff;
+}
+.priorityFlag.level0 {
+  color: var(--muted);
+}
+.taskRow[data-level="3"] input:not(:checked) {
+  border-color: #ff807b;
+}
+.taskRow[data-level="2"] input:not(:checked) {
+  border-color: #f7b954;
+}
+.taskRow[data-level="1"] input:not(:checked) {
+  border-color: #84aaff;
+}
+.pl-event .priorityFlag {
+  width: 12px;
+  height: 12px;
+  vertical-align: middle;
+  margin-right: 4px;
+}

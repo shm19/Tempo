@@ -1,4 +1,5 @@
 import { Dropdown } from "./Dropdown";
+import { Priority } from "./Priority";
 import { useRef, useState, useEffect } from "react";
 import { Plus, Trash2, X, Pin, Play, Check } from "lucide-react";
 import {
@@ -135,6 +136,7 @@ export function Editor({ value, lists, close, put, remove, start }: Options) {
             {"id" in x ? "Edit" : "New"} {journal ? "journal entry" : x.kind}
           </small>
           <span className="grow" />
+
           {task && (
             <button
               type="button"
@@ -228,6 +230,13 @@ export function Editor({ value, lists, close, put, remove, start }: Options) {
               )}
               {task && (
                 <>
+                  <label>
+                    Priority
+                    <Priority
+                      value={d.priority}
+                      change={(priority) => update({ priority })}
+                    />
+                  </label>
                   <label>
                     Due date
                     <input
