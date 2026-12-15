@@ -37,10 +37,8 @@ See BACKLOG.md for features under development.
 
 ## Hosting
 - Start Tempo.command · Run the packaged Apple Silicon build locally on port 4300.
-- Compose · Self-host the single-user app with a persistent data volume. Configuration validated, Linux container runtime unverified.
+- Compose · Self-host the single-user app with a persistent data volume. Verified authentication, CLI writes and persistence across container replacement on Docker Desktop.
 
 - Desktop sidebar · Toggle icon-only navigation at the wordmark. The browser remembers the preference. Phones keep a full-width drawer.
-
-- Dropdown · Quick capture, editor list selection and focus use the same keyboard and touch picker.
 
 - Dropdown · Quick capture, editor list selection and focus use the same keyboard and touch picker.
