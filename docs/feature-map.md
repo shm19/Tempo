@@ -42,3 +42,5 @@ See BACKLOG.md for features under development.
 - Desktop sidebar · Toggle icon-only navigation at the wordmark. The browser remembers the preference. Phones keep a full-width drawer.
 
 - Dropdown · Quick capture, editor list selection and focus use the same keyboard and touch picker.
+
+- [Journey review](journeys/review.html) · Rate 18 journeys locally, filter by availability and export priorities to CSV.

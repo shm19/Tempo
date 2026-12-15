@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tempo · Journey review</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #101112;
+      color: #f6f6f6;
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+      color-scheme: dark;
+    }
+    main {
+      max-width: 1080px;
+      margin: auto;
+      padding: 32px 28px 96px;
+    }
+    header,
+    nav,
+    .row,
+    summary,
+    .tools {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding-bottom: 24px;
+      border-bottom: 1px solid #303132;
+    }
+    strong {
+      font-size: 20px;
+      letter-spacing: -0.7px;
+    }
+    small,
+    p,
+    #status {
+      color: #aaaeb4;
+    }
+    small,
+    #status {
+      font-size: 13px;
+    }
+    header button:first-of-type,
+    .push {
+      margin-left: auto;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      letter-spacing: -0.05em;
+      margin: 40px 0 4px;
+      line-height: 1.15;
+    }
+    p {
+      margin: 8px 0 24px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      font-size: 14px;
+      color: inherit;
+      background: #1c1d20;
+      border: 1px solid #36373a;
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+    input {
+      cursor: text;
+      min-width: 0;
+    }
+    button:hover,
+    select:hover,
+    summary:hover {
+      background: #28292b;
+    }
+    button:active {
+      transform: scale(0.96);
+    }
+    :focus-visible {
+      outline: 2px solid #94ebd2;
+      outline-offset: 2px;
+    }
+    #export {
+      background: #92e3c9;
+      color: #101812;
+      font-weight: 650;
+    }
+    nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    nav button {
+      text-align: left;
+      padding: 16px 20px;
+      position: relative;
+    }
+    nav b {
+      font-size: 28px;
+      display: block;
+      letter-spacing: -1px;
+    }
+    nav button[aria-pressed="true"] {
+      border-color: var(--c);
+      background: color-mix(in srgb, var(--c) 7%, #181818);
+    }
+    i {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--c);
+      margin-right: 8px;
+    }
+    #bar {
+      display: flex;
+      height: 6px;
+      gap: 4px;
+      margin: 16px 0 32px;
+    }
+    #bar span {
+      border-radius: 4px;
+    }
+    .tools {
+      margin-bottom: 16px;
+    }
+    .tools input {
+      flex: 1;
+    }
+    .row {
+      background: #191a1c;
+      border: 1px solid #303134;
+      border-radius: 16px;
+      margin: 10px 0;
+      padding-right: 16px;
+      flex-wrap: nowrap;
+    }
+    .row:has(details[open]) {
+      border-color: #505456;
+      align-items: flex-start;
+    }
+    .row:has(details[open]) select {
+      margin-top: 24px;
+    }
+    .row select {
+      color: var(--c);
+      font-weight: 600;
+      width: 136px;
+      flex-shrink: 0;
+    }
+    details {
+      flex: 1;
+      min-width: 0;
+    }
+    summary {
+      padding: 20px;
+      cursor: pointer;
+      list-style: none;
+      border-radius: 16px;
+      flex-wrap: nowrap;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    summary:before {
+      content: "›";
+      color: #999;
+      font-size: 24px;
+    }
+    details[open] summary:before {
+      transform: rotate(90deg);
+    }
+    summary b {
+      font-size: 17px;
+      letter-spacing: -0.3px;
+      display: block;
+    }
+    summary small {
+      display: block;
+      margin-top: 4px;
+    }
+    .badge {
+      font-size: 12px;
+      white-space: nowrap;
+      border-radius: 20px;
+      background: #28292d;
+      padding: 4px 10px;
+      color: #c1c5ce;
+    }
+    .flow {
+      padding: 0 0 20px 40px;
+    }
+    ol {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      list-style: none;
+      padding: 0;
+      margin: 0 0 16px;
+    }
+    li {
+      font-size: 14px;
+      background: #25282a;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+    li:not(:last-child):after {
+      content: " →";
+      color: #92e3c9;
+    }
+    .flow p {
+      margin: 6px 0 12px;
+      color: #c8c9cd;
+    }
+    .flow small {
+      color: #92e3c9;
+    }
+    #results {
+      font-size: 13px;
+      color: #bfc1c7;
+    }
+    #status {
+      margin: 16px 0;
+    }
+    svg {
+      color: #92e3c9;
+    }
+    option {
+      color: white;
+      background: #242424;
+    }
+    @media (max-width: 680px) {
+      main {
+        padding: 20px 16px;
+      }
+      nav {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      nav button {
+        padding: 12px;
+      }
+      header small {
+        display: none;
+      }
+      .tools input {
+        flex-basis: 100%;
+      }
+      .row {
+        display: block;
+        padding: 0 0 16px;
+      }
+      .row select,
+      .row:has(details[open]) select {
+        margin: 0 0 0 16px;
+        width: calc(100% - 32px);
+      }
+      summary {
+        padding: 16px;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      summary:before {
+        display: none;
+      }
+      .badge {
+        margin: 8px 0 0;
+      }
+      .flow {
+        padding: 0 16px 16px;
+      }
+      ol {
+        align-items: stretch;
+        flex-direction: column;
+      }
+      li:not(:last-child):after {
+        content: " ↓";
+      }
+      header {
+        gap: 8px;
+      }
+      button,
+      select,
+      input {
+        padding: 10px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <svg
+        width="32"
+        height="32"
+        viewBox="0 0 32 32"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="3"
+        stroke-linecap="round"
+      >
+        <path d="M3 17h6l4-12 5 22 5-14 3 4h3" /></svg
+      ><strong>Tempo</strong><small> / &nbsp; Product review</small
+      ><button id="reset">Reset</button
+      ><button id="export">Export CSV ↓</button>
+    </header>
+    <h1>What matters most?</h1>
+    <p>
+      Open a journey to see the steps and the trade-offs. Change its suggested
+      priority to match your routine.
+    </p>
+    <nav aria-label="Filter by priority"></nav>
+    <div id="bar"></div>
+    <div class="tools">
+      <input
+        type="search"
+        aria-label="Search journeys"
+        placeholder="Search journeys, steps or features"
+      /><select id="availability" aria-label="Availability">
+        <option>All stages</option>
+        <option>Available</option>
+        <option>Partial</option>
+        <option>Planned</option></select
+      ><button id="clear">Clear filters</button>
+    </div>
+    <div id="results" aria-live="polite"></div>
+    <section></section>
+    <div id="status" role="status"></div>
+  </main>
+  <script>
+    const data = [
+      [
+        0,
+        "Capture a task before I forget",
+        "Several times a day",
+        "Partial",
+        "Today|Type “QA review tomorrow at 10am”|Check the detected date|Save",
+        "Fast capture matters every time you switch contexts. Try entering just a title and count the extra choices you need.",
+        "Text scheduling works. Priority and saved defaults are queued under T11 and T44.",
+      ],
+      [
+        0,
+        "Choose what to work on next",
+        "Every morning",
+        "Partial",
+        "Today|Review Work and Career|Pin a task|Open its checklist",
+        "A clear first task keeps the morning review short. Can you pick one without scanning every list?",
+        "Pinning and checklists work. Priority flags and quick actions are queued under T11 and T13.",
+      ],
+      [
+        0,
+        "Reschedule a busy day",
+        "Daily",
+        "Partial",
+        "Calendar|Compare the week|Drag a task to another day|Check the new date",
+        "When plans change, moving work should take less effort than rebuilding the plan.",
+        "Calendar dragging is available. The shared picker and no-scroll layout are queued under T20 and T22.",
+      ],
+      [
+        0,
+        "Check off a routine and correct yesterday",
+        "Daily",
+        "Partial",
+        "Habits|Choose Morning routine|Check today|Review the previous month",
+        "Backfilling missed check-ins keeps the history useful. Decide whether you need monthly corrections or a week is enough.",
+        "Weekly tracking works. The monthly side panel, streaks and log are queued under T15.",
+      ],
+      [
+        0,
+        "Find something I wrote",
+        "Several times a day",
+        "Planned",
+        "Press ⌘K or Ctrl+K|Type “trading”|Choose a task, note, habit or list|Open it",
+        "A single search saves you from remembering where you filed something. Would it replace browsing lists?",
+        "T16 covers global title search. Today already has a narrower search.",
+      ],
+      [
+        0,
+        "Close the day with a mood and a journal entry",
+        "Every evening",
+        "Partial",
+        "Open the reminder|Choose a mood|Write a reflection|Save the entry",
+        "A short daily check-in should stay easy even on a low-energy day. Try a longer entry too.",
+        "Mood, reminders and media work. The Journal list and side editor are queued under T19.",
+      ],
+      [
+        1,
+        "Set my task defaults once",
+        "Setup, then every capture",
+        "Planned",
+        "Settings|Choose priority, date and list|Save|Add a task with only a title",
+        "Repeated choices compound. Check whether tomorrow in a typed task should override your usual date.",
+        "T44 follows priority support. Explicit choices and detected dates will take precedence over defaults.",
+      ],
+      [
+        1,
+        "Change a task without opening its editor",
+        "Daily",
+        "Planned",
+        "Right-click a task or tap its menu|Pick a date or flag|Move it to Work|Resume planning",
+        "This saves steps when sorting multiple tasks. Which actions deserve the first row of the menu?",
+        "T12 and T13 cover safer deletion and quick actions.",
+      ],
+      [
+        1,
+        "Write and revisit a long note",
+        "Daily",
+        "Partial",
+        "Notes|Capture text, voice or a photo|Browse titles and dates|Continue writing alongside the list",
+        "Compare quick capture with sustained writing. Would keeping the list visible help you move between ideas?",
+        "Media capture works. T17 and T18 add the list, context menu and writing pane.",
+      ],
+      [
+        1,
+        "Finish a focus session",
+        "Workdays",
+        "Available",
+        "Focus|Choose Trading plan|Start a timer|Save actual minutes|Review Insights",
+        "A timer earns its place if you trust the saved time. Check whether you remember the final save.",
+        "Pause, resume and explicit saving are available.",
+      ],
+      [
+        1,
+        "See where my day went",
+        "Evening",
+        "Partial",
+        "Activity|Add an offline walk|Check focus minutes|Review the day in Insights",
+        "Try explaining a busy day using the records alone. Can you tell planned time from actual time?",
+        "Manual logs and daily totals work. T14 adds daily detail and filters by list and priority.",
+      ],
+      [
+        1,
+        "Review my week and change one habit",
+        "Weekly",
+        "Partial",
+        "Insights|Compare estimates with time spent|Inspect missed habit dates|Choose one change",
+        "The useful outcome is a decision for next week. A percentage alone cannot tell you which routine slipped.",
+        "Weekly comparisons exist. T14 adds eligible days, misses and prior-week context.",
+      ],
+      [
+        1,
+        "Capture work from my phone via Telegram",
+        "Away from my desk",
+        "Available",
+        "Configure the bot|Send a task privately|List tasks|Mark one complete",
+        "Test whether chat capture saves time when you are away from your Mac.",
+        "Requires a running service and your bot credentials. Live delivery still needs verification.",
+      ],
+      [
+        2,
+        "Compare Mac attention with intentional focus",
+        "Weekly",
+        "Available",
+        "Start observation from the CLI|Work as usual|Open Activity|Compare app totals with focus",
+        "App time can overlap with focus. Keep the measures separate when deciding whether tracking helps.",
+        "Optional Mac observation is off by default. Manual entries cover offline activity.",
+      ],
+      [
+        2,
+        "Ask an agent for a weekly review",
+        "Weekly",
+        "Partial",
+        "Read CLI summaries|Compare daily patterns|Request one suggestion|Review it privately",
+        "Decide whether a recurring suggestion changes a decision you would otherwise miss.",
+        "The CLI provides structured data. Scheduled feedback requires an external agent and schedule.",
+      ],
+      [
+        1,
+        "Protect my journal and recordings",
+        "Before moving servers",
+        "Available",
+        "Create a backup|Restore a separate copy|Check entries and attachments",
+        "Rare does not mean unimportant. Losing private history is harder to recover from than missing a shortcut.",
+        "SQLite snapshots and private hosting are available. Test restoration before switching databases.",
+      ],
+      [
+        2,
+        "Spot a task or list by emoji",
+        "When organizing",
+        "Planned",
+        "Edit a list|Choose 💻 for Career|Choose 🎧 for Listen to podcast|Scan Today and the sidebar",
+        "Do familiar icons help you find the right item faster? Try a busy list and decide whether both levels need icons.",
+        "T45 and T46 share an emoji picker. Change or remove the icon independently of the title.",
+      ],
+      [
+        3,
+        "Polish repeated interactions",
+        "After core flows work",
+        "Planned",
+        "Switch tabs|Sort tasks|Drag a row|Delete and undo",
+        "Judge whether movement helps you follow the change. Essential safeguards such as undo may deserve higher priority than decoration.",
+        "The full design pass is queued under T25–T42.",
+      ],
+    ];
+    const names = ["Essential", "Important", "Useful", "Later"],
+      colors = ["#90e3ca", "#aac6ff", "#f3c480", "#bebdc7"];
+    const q = (s) => document.querySelector(s),
+      key = "tempo-journey-review-v1";
+    let ratings = {},
+      filter = -1;
+    function status(ok) {
+      q("#status").textContent = ok
+        ? "Ratings stay in this browser. Export all journeys to keep a copy. Changes here do not edit Tempo or reorder the backlog."
+        : "Local storage is unavailable. Export your ratings before closing this page.";
+    }
+    function save() {
+      try {
+        localStorage.setItem(key, JSON.stringify(ratings));
+        status(true);
+      } catch {
+        status(false);
+      }
+    }
+    try {
+      ratings = JSON.parse(localStorage.getItem(key)) || {};
+      save();
+    } catch {
+      status(false);
+    }
+    const rating = (d) => (names[ratings[d[1]]] ? ratings[d[1]] : d[0]);
+    function counts() {
+      let totals = names.map(
+        (n, i) => data.filter((d) => rating(d) === i).length,
+      );
+      q("nav").innerHTML = names
+        .map(
+          (n, i) =>
+            '<button style="--c:' +
+            colors[i] +
+            '" aria-pressed="' +
+            (filter === i) +
+            '"><i></i>' +
+            n +
+            "<b>" +
+            totals[i] +
+            "</b></button>",
+        )
+        .join("");
+      q("#bar").innerHTML = totals
+        .map((t, i) =>
+          t
+            ? '<span style="background:' +
+              colors[i] +
+              ";flex:" +
+              t +
+              '"></span>'
+            : "",
+        )
+        .join("");
+      q("nav")
+        .querySelectorAll("button")
+        .forEach(
+          (b, i) =>
+            (b.onclick = () => {
+              filter = filter === i ? -1 : i;
+              render();
+              q("nav").children[i].focus();
+            }),
+        );
+    }
+    function render() {
+      counts();
+      const term = q("input").value.trim().toLowerCase(),
+        stage = q("#availability").value;
+      let rows = data.filter(
+        (d) =>
+          (filter < 0 || rating(d) === filter) &&
+          (stage === "All stages" || stage === d[3]) &&
+          d.join(" ").toLowerCase().includes(term),
+      );
+      q("#results").textContent =
+        rows.length +
+        " of " +
+        data.length +
+        " journeys · " +
+        (names[filter] || "All priorities") +
+        " · " +
+        data.filter((d) => rating(d) !== d[0]).length +
+        " ratings changed";
+      const section = q("section"),
+        opened = [...section.querySelectorAll("details[open]")].map(
+          (e) => e.id,
+        );
+      section.innerHTML = rows.length
+        ? ""
+        : "<p>No matching journeys. Try clearing the filters.</p>";
+      rows.forEach((d) => {
+        const [base, title, freq, state, steps, why, scope] = d,
+          id = "j" + data.indexOf(d),
+          row = document.createElement("article");
+        row.className = "row";
+        row.style.setProperty("--c", colors[rating(d)]);
+        row.innerHTML =
+          '<details id="' +
+          id +
+          '" ' +
+          (opened.includes(id) ? "open" : "") +
+          "><summary><div><b>" +
+          title +
+          "</b><small>" +
+          freq +
+          " · " +
+          steps.split("|").length +
+          ' steps</small></div><span class="badge push">' +
+          state +
+          '</span></summary><div class="flow"><ol>' +
+          steps
+            .split("|")
+            .map((s) => "<li>" + s + "</li>")
+            .join("") +
+          "</ol><small>Suggested · " +
+          names[base] +
+          "</small><p>" +
+          why +
+          "</p>" +
+          scope +
+          '</div></details><select aria-label="Priority for ' +
+          title +
+          '">' +
+          names
+            .map(
+              (n, i) =>
+                '<option value="' +
+                i +
+                '" ' +
+                (rating(d) === i ? "selected" : "") +
+                ">" +
+                n +
+                "</option>",
+            )
+            .join("") +
+          "</select>";
+        section.append(row);
+        row.querySelector("select").onchange = (e) => {
+          ratings[title] = Number(e.target.value);
+          save();
+          render();
+          (q("#" + id + " + select") || q("#clear")).focus({
+            preventScroll: true,
+          });
+        };
+      });
+    }
+    q("input").oninput = render;
+    q("#availability").onchange = render;
+    q("#clear").onclick = () => {
+      filter = -1;
+      q("input").value = "";
+      q("#availability").selectedIndex = 0;
+      render();
+    };
+    q("#reset").onclick = () => {
+      if (confirm("Restore all suggested priorities?")) {
+        ratings = {};
+        save();
+        q("#clear").click();
+      }
+    };
+    q("#export").onclick = () => {
+      const rows = [
+        [
+          "Journey",
+          "Suggested",
+          "Your priority",
+          "Frequency",
+          "Stage",
+          "Steps",
+          "Why",
+          "Availability",
+        ],
+        ...data
+          .slice()
+          .sort((a, b) => rating(a) - rating(b))
+          .map((d) => [
+            d[1],
+            names[d[0]],
+            names[rating(d)],
+            d[2],
+            d[3],
+            d[4].replaceAll("|", " → "),
+            d[5],
+            d[6],
+          ]),
+      ];
+      const csv = rows
+        .map((r) => r.map((c) => '"' + c.replaceAll('"', '""') + '"').join(","))
+        .join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" }),
+      );
+      a.download = "Tempo-priorities.csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    render();
+  </script>
+</html>

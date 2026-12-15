@@ -11,7 +11,10 @@
 - T9 BUILT · Collapse the left sidebar into a desktop icon rail, remember preference and preserve the phone drawer.
 - T10 BUILT · Shared dropdown for all pickers with consistent styling, keyboard control and accessible labels.
 - T11 QUEUED after T10 · Task priority on capture, edit, task lists and calendar. Persist and validate values and sort within groups.
-- T12 QUEUED after T11 · Relocate Delete to the editor header overflow menu with a labeled action and confirmation.
+- T44 QUEUED after T11 · In Settings, let me choose the default priority, scheduled date and list for new tasks. Use shared controls. Persist preferences across restarts, resolve relative dates at capture time, and let explicit choices and parsed dates override defaults. Preserve existing tasks and due dates. If the preferred list disappears, fall back to Inbox. Verify quick capture and full creation.
+- T45 QUEUED after T44 · Choose, change or clear an optional list emoji with a shared keyboard and touch picker. Show it in navigation and list selectors. Preserve the list name and existing task associations across reloads.
+- T46 QUEUED after T45 · Use the same picker for tasks. Show the saved emoji in task rows, editor and Calendar. Support removal and keep titles searchable without the emoji.
+- T12 QUEUED after T46 · Relocate Delete to the editor header overflow menu with a labeled action and confirmation.
 - T20 QUEUED after T12 · One shared date picker for task dates, deadlines, Journal, Activity and Calendar navigation. Reuse it in T13. Support keyboard and touch, clearing optional dates and local dates without timezone shifts.
 - T13 QUEUED after T20 · Right-click or tap task actions to reschedule, set priority, move, pin, add checklist items, start focus, duplicate or delete.
 - T14 QUEUED after T13 · Insights by list and priority, daily activity detail, charts and per-habit eligible days, misses and comparison.
@@ -23,6 +26,8 @@
 - T21 QUEUED after T19 · Audit existing screens for repeated UI and consolidate remaining duplicates. Check appearance, keyboard use and mobile behavior across callers.
 - T22 QUEUED after T21 · Calendar should fit the viewport without horizontal or vertical scrolling. Keep navigation and the entire grid visible on desktop and mobile. Use a “+N more” action for crowded days and verify six-week months and short screens.
 - T23 BUILT · Record the outstanding requests and shared design rule. Work through queued rows one at a time in file order, verifying each before marking it built.
+
+- T43 BUILT · [Offline HTML review of 18 journeys](docs/journeys/review.html) with suggested priorities, editable ratings, flows, availability and export. Verified on desktop and mobile.
 
 ## Shared UI rule
 
