@@ -477,11 +477,11 @@ main:has(.calendarGrid) .top {
   --tint: #204039;
   --ink: #a4ebcc;
 }
-.calEntry.tint3 {
+.calEntry.tint4 {
   --tint: #463824;
   --ink: #fad695;
 }
-.calEntry.tint4 {
+.calEntry.tint3 {
   --tint: #273b58;
   --ink: #bad7ff;
 }
@@ -649,4 +649,7 @@ main:has(.calendarGrid) .top {
   .calendarGrid .moreAt span {
     display: none;
   }
+}
+.calendarGrid .pl-key span:first-child:before {
+  background: linear-gradient(90deg, #a4ebcc 33%, #bad7ff 33% 66%, #fad695 66%);
 }

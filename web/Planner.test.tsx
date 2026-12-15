@@ -229,3 +229,13 @@ it("checks a task directly on the calendar and keeps its identity", () => {
     data: { ...task.data, done: true },
   });
 });
+it("keeps the month label compact with details in the accessible name", () => {
+  const scheduled = {
+    ...task,
+    data: { ...task.data, time: "10:30", minutes: 45 },
+  };
+  render(<Calendar {...props()} items={[scheduled]} />);
+  click("Month");
+  const block = screen.getByRole("button", { name: /10:30.*45m.*Rehearse/ });
+  expect(block.textContent).toBe("10:30Rehearse");
+});

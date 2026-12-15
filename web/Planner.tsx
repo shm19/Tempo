@@ -2,7 +2,6 @@ import { Dropdown } from "./Dropdown";
 import { PriorityFlag, priorityNames } from "./Priority";
 import { useEffect, useState, useRef } from "react";
 import {
-  Check,
   ChevronLeft,
   ChevronRight,
   CircleCheck,
@@ -186,14 +185,13 @@ export function Calendar({ items, today, edit, put }: Props) {
           }}
           onDragEnd={() => setDrag(undefined)}
         >
-          {(time || !day) && (
+          {(time || week) && (
             <small>
               {time || pretty(t.date, { weekday: "short" })}
-              {time && minutes ? " · " + mins(minutes) : ""}
+              {day && time && minutes ? " · " + mins(minutes) : ""}
             </small>
           )}
           <span>
-            {done && <Check size={12} />}
             {!!t.data.priority && <PriorityFlag level={t.data.priority} />}
             {t.title}
           </span>
@@ -295,7 +293,7 @@ export function Calendar({ items, today, edit, put }: Props) {
         </div>
       )}
       <div className="pl-key">
-        <span>Task</span>
+        <span>Tasks by list</span>
         <span>Focus</span>
         <span>Activity</span>
       </div>
