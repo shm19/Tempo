@@ -1,3 +1,4 @@
+import { Attention } from "./Attention";
 import { useState } from "react";
 import {
   Activity,
@@ -338,6 +339,7 @@ export function ActivityLog({ items, today, edit }: DailyProps) {
         Manual and focus sessions are added together. Overlapping times count
         separately.
       </p>
+      <Attention date={date} />
     </>
   );
 }

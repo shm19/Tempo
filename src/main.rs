@@ -1,3 +1,4 @@
+mod attention;
 mod bot;
 mod server;
 mod store;
@@ -12,7 +13,7 @@ fn today() -> String {
     Local::now().format("%Y-%m-%d").to_string()
 }
 
-const USAGE:&str="tempo serve | list [kind] | add TITLE [YYYY-MM-DD] [LIST] | done ID | summary [YYYY-MM-DD] | export | backup DEST | telegram";
+const USAGE:&str="tempo serve | list [kind] | add TITLE [YYYY-MM-DD] [LIST] | done ID | summary [YYYY-MM-DD] | export | backup DEST | telegram | observe [--probe] | attention [YYYY-MM-DD]";
 
 fn backup(db: &Connection, dest: &str) -> Result<()> {
     let mut options = OpenOptions::new();
@@ -78,6 +79,14 @@ async fn main() -> Result<()> {
                 serde_json::to_string(&store::items(&db, Some(kind))?)?
             );
         }
+        "observe" => {
+            ensure!(
+                args.len() == 1 || (args.len() == 2 && arg(1)? == "--probe"),
+                "Use observe or observe --probe"
+            );
+            attention::observe(&db, args.len() == 2)?
+        }
+        "attention" => println!("{}", attention::report(&db, arg(1).unwrap_or(&today()))?),
         "export" => println!("{}", serde_json::to_string(&store::items(&db, None)?)?),
         "backup" => backup(&db, arg(1)?)?,
         "add" => {

@@ -154,6 +154,16 @@ async fn summary(State(app): State<App>, Query(q): Query<Summary>) -> Response {
     .await
 }
 
+async fn attention(State(app): State<App>, Query(q): Query<Summary>) -> Response {
+    app.run(move |db| {
+        Ok(Json(crate::attention::report(
+            db,
+            &q.date.unwrap_or_else(crate::today),
+        )?))
+    })
+    .await
+}
+
 async fn status(State(app): State<App>) -> Json<Value> {
     Json(json!({"telegram":app.telegram}))
 }
@@ -223,6 +233,7 @@ pub fn router(db: Connection, telegram: bool, token: Option<String>) -> Router {
         )
         .route("/media/{id}", get(download))
         .route("/summary", get(summary))
+        .route("/attention", get(attention))
         .route("/status", get(status))
         .layer(middleware::from_fn_with_state(state.clone(), protect))
         .with_state(state);

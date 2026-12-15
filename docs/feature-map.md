@@ -27,3 +27,7 @@ See BACKLOG.md for features under development.
 - Day overview · Compare plan, focus and manual totals. Open a suggested focus task.
 - Settings · Change break thresholds and journal prompts, check Telegram configuration and CLI commands.
 - Reminders · Open tasks or journal from the in-app banner, or dismiss for the session.
+
+## Attention
+- Activity · Read daily Mac app totals from the local database separately from manual entries.
+- CLI · Run observe explicitly to sample app names, or attention to read aggregates. No background installation.
