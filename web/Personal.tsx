@@ -6,9 +6,6 @@ import {
   ArrowUpRight,
   BookHeart,
   CalendarDays,
-  Check,
-  ChevronLeft,
-  ChevronRight,
   Clock3,
   HeartPulse,
   NotebookPen,
@@ -30,7 +27,6 @@ import {
   minutes,
   moods,
   newJournal,
-  shift,
   timeNow,
   type Draft,
   type Item,
@@ -107,91 +103,7 @@ export function Daily({ items, today, edit, go }: DailyProps) {
     </div>
   );
 }
-export function Habits({ items, today, edit, put, help }: DailyProps) {
-  const habits = items.filter((x) => x.kind === "habit");
-  const [end, change] = useState(today);
-  const days = Array.from({ length: 7 }, (_, i) => shift(end, i - 6));
-  return (
-    <>
-      <div className="flex wrap">
-        <button
-          aria-label="Previous seven days"
-          onClick={() => change(shift(end, -7))}
-        >
-          <ChevronLeft />
-        </button>
-        <button onClick={() => change(today)}>
-          {displayDate(days[0], { month: "short", day: "numeric" })} –{" "}
-          {displayDate(end, { month: "short", day: "numeric" })}
-        </button>
-        <button
-          aria-label="Next seven days"
-          disabled={end >= today}
-          onClick={() => change(shift(end, 7))}
-        >
-          <ChevronRight />
-        </button>
-        <span className="grow" />
-        <button className="primary" onClick={() => edit(blank("habit", today))}>
-          <Plus />
-          New habit
-        </button>
-      </div>
-      <div className="habitGrid">
-        <small>Daily</small>
-        {days.map((date) => (
-          <small key={date} className={date === today ? "mint" : ""}>
-            {displayDate(date, { weekday: "narrow" })}
-            <br />
-            {date.slice(-2)}
-          </small>
-        ))}
-        {habits.map((h) => (
-          <div className="habitLine" key={h.id}>
-            <button onClick={() => edit(h)}>
-              {h.title}
-              <small>
-                {days.filter((d) => h.data.days?.includes(d)).length} / 7
-              </small>
-            </button>
-            {days.map((d) => (
-              <button
-                key={d}
-                disabled={d < h.date}
-                aria-label={h.title + " " + d}
-                aria-pressed={!!h.data.days?.includes(d)}
-                onClick={() =>
-                  put(changeDay(h, d)).catch((e) => help(String(e)))
-                }
-              >
-                {h.data.days?.includes(d) ? <Check /> : "·"}
-              </button>
-            ))}
-          </div>
-        ))}
-      </div>
-      {!habits.length && (
-        <div className="empty">
-          <Target />
-          <h3>What would you like to repeat?</h3>
-          <p>Choose a starting point or create your own habit.</p>
-          <div className="flex wrap">
-            {["Play guitar", "Take a walk", "Study trading"].map((title) => (
-              <button
-                key={title}
-                className="secondary"
-                onClick={() => edit({ ...blank("habit", today), title })}
-              >
-                <Plus />
-                {title}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-    </>
-  );
-}
+export { Habits } from "./Habits";
 export function Writing({
   items,
   today,

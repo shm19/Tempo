@@ -58,3 +58,5 @@ See BACKLOG.md for features under development.
 - Task editor · Repeat daily, monthly or on selected weekdays. The next occurrence inherits the checklist, deadline and reminder offsets.
 
 - Calendar · Check tasks in place, open grouped events and see the whole grid without scrolling.
+
+- Habits · Pick a day, check off routines or open the monthly history to correct past dates and inspect eligible days and streaks.

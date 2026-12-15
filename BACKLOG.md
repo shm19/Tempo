@@ -20,7 +20,7 @@
 - T50 BUILT · Optional in-app sound for task reminders. Preserve Telegram reminder delivery, avoid repeated chimes and respect mute.
 - T51 BUILT · Repeat tasks daily, weekly on selected weekdays or monthly. Completing an occurrence creates exactly one next task, preserving history and shifting scheduling fields. Keep this independent of habit tracking.
 - T22 BUILT · Calendar should fit the viewport without horizontal or vertical scrolling. Keep navigation and the entire grid visible on desktop and mobile. Use a “+N more” action for crowded days and verify six-week months and short screens. Follow the supplied calendar reference with list-colored rows, checkboxes and times, muted completions and a clear today marker.
-- T15 QUEUED after T22 · Weekly strip, clean habit rows, right panel with editable monthly history, stats and log as shown in the supplied designs.
+- T15 BUILT · Weekly strip, clean habit rows, right panel with editable monthly history, stats and log as shown in the supplied designs.
 - T52 QUEUED after T15 · Update the tracked journey review with owner feedback and verified status for the first four journeys.
 
 ## Later journeys
@@ -50,7 +50,7 @@ Apply this to every row now. Check for an existing component first. Extract a sh
 - T11 BUILT · High, medium, low and none with distinct flags. Existing tasks default to none. Keep pinned tasks first.
 - T13 · Quick dates include today, tomorrow, next week and a date picker. Keep ordinary click for editing. Confirm deletion.
 - T14 · Select a day to see completed task titles, focus sessions and logged activities. Show time by list and clearly label which charts respond to filters. Explain habit percentages with check-ins out of eligible days, missed dates and the previous week.
-- T15 · Seven selectable days with completion rings. Each habit row has an icon, total days, streak and separate check-in circle. Select the name to open the right pane. Show monthly count and rate, lifetime count, current streak and a log. Navigate to previous months and add or undo check-ins. Exclude future dates and days before tracking started.
+- T15 BUILT · Seven selectable days with completion rings. Each habit row has an icon, total days, streak and separate check-in circle. Select the name to open the right pane. Show monthly count and rate, lifetime count, current streak and a log. Navigate to previous months and add or undo check-ins. Exclude future dates and days before tracking started.
 
 ## Final design pass
 

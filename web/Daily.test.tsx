@@ -76,10 +76,11 @@ it("opens the existing journal and edits the selected day instead of inserting a
 });
 it("tracks days independently and prevents checking before creation", () => {
   render(<Habits {...base} items={[habit]} />);
+  fireEvent.click(screen.getByText("Play guitar"));
   expect(
-    screen.getByLabelText("Play guitar 2026-12-11").hasAttribute("disabled"),
+    screen.getByLabelText("Check-in 2026-12-11").hasAttribute("disabled"),
   ).toBe(true);
-  fireEvent.click(screen.getByLabelText("Play guitar 2026-12-13"));
+  fireEvent.click(screen.getByLabelText("Check-in 2026-12-13"));
   const changed = changeDay(habit, "2026-12-13");
   expect(put).toHaveBeenCalledWith(changed);
   expect(changeDay(changed, "2026-12-13")).toEqual(habit);
@@ -359,4 +360,34 @@ it("schedules more than one weekday and retains at least one day", () => {
       data: expect.objectContaining({ repeat: "weekly", weekdays: [1, 5] }),
     }),
   );
+});
+
+it("counts only eligible days and edits the previous month", () => {
+  const old = {
+    ...habit,
+    date: "2026-11-29",
+    data: { days: ["2026-11-30", "2026-12-13"] },
+  };
+  render(<Habits {...base} items={[old]} />);
+  fireEvent.click(screen.getByText("Play guitar"));
+  expect(screen.getByText("1 of 14 days")).toBeTruthy();
+  expect(
+    screen.getByRole<HTMLButtonElement>("button", {
+      name: "Check-in 2026-12-15",
+    }).disabled,
+  ).toBe(true);
+  fireEvent.click(screen.getByLabelText("Previous month"));
+  expect(screen.getByText("50%")).toBeTruthy();
+  fireEvent.click(screen.getByLabelText("Check-in 2026-11-30"));
+  expect(put).toHaveBeenCalledWith(changeDay(old, "2026-11-30"));
+});
+it("clamps the next week after midnight to the new day", () => {
+  const v = render(<Habits {...base} items={[habit]} />);
+  v.rerender(<Habits {...base} today="2026-12-15" items={[habit]} />);
+  fireEvent.click(screen.getByLabelText("Next seven days"));
+  expect(screen.getByLabelText("Play guitar 2026-12-15")).toBeTruthy();
+  expect(
+    screen.getByRole<HTMLButtonElement>("button", { name: "Next seven days" })
+      .disabled,
+  ).toBe(true);
 });

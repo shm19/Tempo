@@ -176,6 +176,18 @@ export function Editor({ value, lists, close, put, remove, start }: Options) {
               <Mood value={d.mood} onChange={(mood) => update({ mood })} />
             </>
           )}
+          {x.kind === "habit" && (
+            <label>
+              Start date
+              <input
+                type="date"
+                required
+                max={[dayKey(new Date()), ...(d.days || [])].sort()[0]}
+                value={x.date}
+                onChange={(e) => set({ ...x, date: e.target.value })}
+              />
+            </label>
+          )}
           {x.kind !== "habit" && (
             <div className="formGrid">
               <label>

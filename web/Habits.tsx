@@ -1,0 +1,306 @@
+import { useState } from "react";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Flame,
+  Plus,
+  Pencil,
+  X,
+  Zap,
+  Heart,
+  BookOpen,
+  Sun,
+  Guitar,
+  Footprints,
+  Target,
+} from "lucide-react";
+import { shift, changeDay, displayDate, type Item, type Props } from "./model";
+import "./Habits.css";
+const monthStart = (date: string) => date.slice(0, 7) + "-01";
+const after = (start: string) => monthStart(shift(start, 32));
+const count = (h: Item, date: string) => !!h.data.days?.includes(date);
+const dates = (start: string, n: number) =>
+  Array.from({ length: n }, (_, i) => shift(start, i));
+export function stats(h: Item, start: string, today: string) {
+  const end = after(start);
+  const logs = new Set(
+    (h.data.days || []).filter((d) => d >= h.date && d <= today),
+  );
+  const month = dates(start, 31).filter((d) => d < end);
+  const eligible = month.filter((d) => d >= h.date && d <= today);
+  const checked = eligible.filter((d) => logs.has(d));
+  let day = logs.has(today) ? today : shift(today, -1),
+    streak = 0;
+  while (logs.has(day)) {
+    streak++;
+    day = shift(day, -1);
+  }
+  return {
+    checked,
+    month,
+    total: logs.size,
+    streak,
+    eligible: eligible.length,
+  };
+}
+function Badge({ habit: h }: { habit: Item }) {
+  const icon = /read|study|trad/i.test(h.title)
+    ? BookOpen
+    : /walk|run/i.test(h.title)
+      ? Footprints
+      : /morning|wake/i.test(h.title)
+        ? Sun
+        : /guitar/i.test(h.title)
+          ? Guitar
+          : /journal|feel/i.test(h.title)
+            ? Heart
+            : Target;
+  const Icon = icon;
+  return (
+    <span className={"hbIcon hb" + (h.id % 5)}>
+      <Icon />
+    </span>
+  );
+}
+export function Habits({
+  items,
+  today,
+  edit,
+  put,
+  help,
+}: Props & { help: (s: string) => void }) {
+  const habits = items.filter((h) => h.kind === "habit");
+  const [chosen, choose] = useState(today),
+    [end, setEnd] = useState(today),
+    [id, select] = useState<number>(),
+    [month, setMonth] = useState(monthStart(today));
+  const selected = habits.find((h) => h.id === id);
+  const summary = selected && stats(selected, month, today);
+  const week = dates(shift(end, -6), 7);
+  const toggle = (h: Item, d: string) =>
+    d >= h.date &&
+    d <= today &&
+    put(changeDay(h, d)).catch((e) => help(String(e)));
+  function pick(d: string) {
+    choose(d);
+    setMonth(monthStart(d));
+  }
+  function move(d: string) {
+    if (d > today) d = today;
+    setEnd(d);
+    pick(d);
+  }
+  function create(title = "") {
+    edit({ kind: "habit", title, date: today, data: { days: [] } });
+  }
+  return (
+    <div className={"hb " + (selected ? "hasHabit" : "")}>
+      <section>
+        <div className="flex">
+          <button
+            aria-label="Previous seven days"
+            onClick={() => move(shift(end, -7))}
+          >
+            <ChevronLeft />
+          </button>
+          <button onClick={() => move(today)}>Today</button>
+          <button
+            aria-label="Next seven days"
+            disabled={end >= today}
+            onClick={() => move(shift(end, 7))}
+          >
+            <ChevronRight />
+          </button>
+          <span className="grow" />
+          <button className="primary" onClick={() => create()}>
+            <Plus /> New habit
+          </button>
+        </div>
+        <div className="hbWeek">
+          {week.map((d) => {
+            const eligible = habits.filter((h) => h.date <= d);
+            const done = eligible.filter((h) => count(h, d)).length;
+            return (
+              <button
+                key={d}
+                aria-label={
+                  d + ", " + done + " of " + eligible.length + " habits"
+                }
+                aria-pressed={chosen === d}
+                onClick={() => pick(d)}
+              >
+                <small>{displayDate(d, { weekday: "short" })}</small>
+                <b>{Number(d.slice(-2))}</b>
+                <i
+                  style={{
+                    background:
+                      "conic-gradient(var(--mint) " +
+                      (done * 100) / (eligible.length || 1) +
+                      "%,var(--line) 0)",
+                  }}
+                />
+              </button>
+            );
+          })}
+        </div>
+        <div className="hbDate">
+          {displayDate(chosen)} ·{" "}
+          {habits.filter((h) => h.date <= chosen && count(h, chosen)).length} of{" "}
+          {habits.filter((h) => h.date <= chosen).length} checked
+        </div>
+        {habits.map((h) => {
+          const s = stats(h, month, today);
+          return (
+            <div
+              key={h.id}
+              className={"hbRow " + (id === h.id ? "hbActive" : "")}
+            >
+              <button
+                className="hbName"
+                aria-expanded={id === h.id}
+                onClick={() => {
+                  select(id === h.id ? undefined : h.id);
+                  setMonth(monthStart(chosen));
+                }}
+              >
+                <Badge habit={h} />
+                <span>
+                  {h.title}
+                  <small>
+                    <Zap />
+                    {s.total} total <Flame />
+                    {s.streak} day streak
+                  </small>
+                </span>
+              </button>
+              <button
+                className="hbCheck"
+                aria-label={h.title + " " + chosen}
+                disabled={chosen < h.date || chosen > today}
+                aria-pressed={count(h, chosen)}
+                onClick={() => toggle(h, chosen)}
+              >
+                {count(h, chosen) && <Check />}
+              </button>
+            </div>
+          );
+        })}
+        {!habits.length && (
+          <div className="empty">
+            <h3>What would you like to repeat?</h3>
+            {["Play guitar", "Take a walk", "Study trading"].map((t) => (
+              <button key={t} onClick={() => create(t)}>
+                {t}
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+      {selected && summary && (
+        <aside className="hbDetails" aria-label="Habit details">
+          <div className="flex">
+            <Badge habit={selected} />
+            <h2 className="grow">{selected.title}</h2>
+            <button aria-label="Edit habit" onClick={() => edit(selected)}>
+              <Pencil />
+            </button>
+            <button aria-label="Close habit" onClick={() => select(undefined)}>
+              <X />
+            </button>
+          </div>
+          <div className="hbStats">
+            <div>
+              Monthly check-ins
+              <b>
+                {summary.checked.length} of {summary.eligible} days
+              </b>
+            </div>
+            <div>
+              All-time check-ins<b>{summary.total}</b>
+            </div>
+            <div>
+              Monthly rate
+              <b>
+                {summary.eligible
+                  ? Math.round(
+                      (summary.checked.length * 100) / summary.eligible,
+                    ) + "%"
+                  : "—"}
+              </b>
+            </div>
+            <div>
+              Current streak
+              <b>
+                {summary.streak} {summary.streak === 1 ? "day" : "days"}
+              </b>
+            </div>
+          </div>
+          <div className="hbHistory">
+            <div className="flex">
+              <button
+                aria-label="Previous month"
+                onClick={() => setMonth(monthStart(shift(month, -1)))}
+              >
+                <ChevronLeft />
+              </button>
+              <b className="grow">
+                {displayDate(month, { month: "long", year: "numeric" })}
+              </b>
+              <button
+                aria-label="Next month"
+                disabled={month >= monthStart(today)}
+                onClick={() => setMonth(after(month))}
+              >
+                <ChevronRight />
+              </button>
+            </div>
+            <div className="hbGrid">
+              {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => (
+                <small key={d}>{d}</small>
+              ))}
+              {summary.month.map((d, i) => (
+                <button
+                  key={d}
+                  aria-label={"Check-in " + d}
+                  style={
+                    !i
+                      ? {
+                          gridColumnStart:
+                            1 + ((new Date(d + "T12:00").getDay() + 6) % 7),
+                        }
+                      : undefined
+                  }
+                  aria-current={d === today ? "date" : undefined}
+                  aria-pressed={count(selected, d)}
+                  disabled={d > today || d < selected.date}
+                  onClick={() => toggle(selected, d)}
+                >
+                  {count(selected, d) && <Check />}
+                  {Number(d.slice(-2))}
+                </button>
+              ))}
+            </div>
+            <small>
+              {month < monthStart(selected.date)
+                ? "Tracking started " + displayDate(selected.date)
+                : "Select a date to add or undo a check-in."}
+            </small>
+          </div>
+          <div className="hbLog">
+            <b>Habit log</b>
+            <p>
+              {summary.checked.length
+                ? summary.checked
+                    .map((d) =>
+                      displayDate(d, { month: "short", day: "numeric" }),
+                    )
+                    .join(" · ")
+                : "No check-ins this month."}
+            </p>
+          </div>
+        </aside>
+      )}
+    </div>
+  );
+}

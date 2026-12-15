@@ -592,39 +592,6 @@ main {
   overflow: hidden;
   white-space: pre-wrap;
 }
-.habitGrid {
-  display: grid;
-  grid-template-columns: minmax(100px, 1fr) repeat(7, minmax(0, 8%));
-  gap: 13px 7px;
-  margin: 24px 0;
-  align-items: center;
-  max-width: 950px;
-}
-.habitLine {
-  display: contents;
-}
-.habitGrid small {
-  text-align: center;
-}
-.habitGrid > small:first-child {
-  text-align: left;
-}
-.habitLine button:first-child {
-  display: grid;
-  justify-items: start;
-  justify-content: start;
-  gap: 0;
-  text-align: left;
-}
-.habitLine button:not(:first-child) {
-  background: #262930;
-  min-height: 42px;
-  color: #808795;
-}
-.habitLine button[aria-pressed="true"] {
-  background: #25483f;
-  color: #92f0d0;
-}
 .log {
   display: grid;
   grid-template-columns: 24px 60px 1fr auto auto;
@@ -915,9 +882,6 @@ main {
   .moods button {
     min-height: 42px;
   }
-  .habitGrid {
-    gap: 12px 3px;
-  }
   .log {
     grid-template-columns: 18px 45px 1fr auto;
   }
@@ -966,13 +930,6 @@ main {
   }
   .top h1 {
     font-size: 23px;
-  }
-  .habitGrid {
-    grid-template-columns: minmax(82px, 1fr) repeat(7, minmax(0, 9%));
-  }
-  .habitLine button {
-    font-size: 13px;
-    padding: 5px;
   }
   .daily .moods button {
     padding: 6px;
