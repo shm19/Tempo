@@ -135,8 +135,17 @@ async fn update(State(app): State<App>, Path(id): Path<i64>, bytes: Bytes) -> Re
     write(app, Some(id), bytes).await
 }
 
-async fn remove(State(app): State<App>, Path(id): Path<i64>) -> Response {
-    app.run(move |db| Ok(Json(store::remove(db, id)?))).await
+#[derive(Deserialize)]
+struct Expected {
+    version: i64,
+}
+async fn remove(
+    State(app): State<App>,
+    Path(id): Path<i64>,
+    Query(expected): Query<Expected>,
+) -> Response {
+    app.run(move |db| Ok(Json(store::remove(db, id, expected.version)?)))
+        .await
 }
 
 #[derive(Deserialize)]

@@ -7,3 +7,4 @@
 - Later · Offline sync and external calendar feeds
 - T6 BUILT · Optional task text parsing with preview and editable dates, time, reminder, deadline and duration. Preserve literal text when disabled.
 - T7 IN PROGRESS main · Package an Apple Silicon launch command and self-hostable build with database backup instructions.
+- T8 BUILT · Reject stale deletes and preserve newer recordings across devices.

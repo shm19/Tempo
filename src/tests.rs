@@ -188,8 +188,40 @@ async fn api_attachments_pruned_only_after_last_reference() -> Result<()> {
             200
         );
     }
-    assert_eq!(request(&app, "DELETE", "/api/items/1", "", "").await.0, 200);
+    assert_eq!(
+        request(&app, "DELETE", "/api/items/1?version=1", "", "")
+            .await
+            .0,
+        200
+    );
     assert_eq!(request(&app, "GET", path, "", "").await.1, b"sound");
+    let mut newer = note.clone();
+    newer["version"] = 1.into();
+    newer["title"] = "New recording".into();
+    assert_eq!(
+        request(
+            &app,
+            "PUT",
+            "/api/items/2",
+            "application/json",
+            newer.to_string()
+        )
+        .await
+        .0,
+        200
+    );
+    assert_eq!(
+        request(&app, "DELETE", "/api/items/2?version=1", "", "")
+            .await
+            .0,
+        409
+    );
+    assert_eq!(request(&app, "GET", path, "", "").await.1, b"sound");
+    let (_, body) = request(&app, "GET", items, "", "").await;
+    assert_eq!(
+        serde_json::from_slice::<Value>(&body)?[0]["title"],
+        "New recording"
+    );
     let mut changed = note;
     assert_eq!(
         request(
@@ -203,7 +235,7 @@ async fn api_attachments_pruned_only_after_last_reference() -> Result<()> {
         .0,
         409
     );
-    changed["version"] = 1.into();
+    changed["version"] = 2.into();
     changed["data"]["media"] = json!([]);
     assert_eq!(
         request(

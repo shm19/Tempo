@@ -31,3 +31,6 @@ See BACKLOG.md for features under development.
 ## Attention
 - Activity · Read daily Mac app totals from the local database separately from manual entries.
 - CLI · Run observe explicitly to sample app names, or attention to read aggregates. No background installation.
+
+## Conflicts
+- Editor · A stale save or delete returns a conflict. The newer record and its attachments survive.

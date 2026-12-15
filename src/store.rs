@@ -259,10 +259,13 @@ fn previous(db: &Connection, id: i64) -> Result<Value> {
     Ok(serde_json::from_str(&text)?)
 }
 
-pub fn remove(db: &mut Connection, id: i64) -> Result<Value> {
+pub fn remove(db: &mut Connection, id: i64, version: i64) -> Result<Value> {
     let tx = db.transaction()?;
     let data = previous(&tx, id)?;
-    tx.execute("DELETE FROM items WHERE id=?", [id])?;
+    ensure!(
+        tx.execute("DELETE FROM items WHERE id=? AND version=?", [id, version])? == 1,
+        "Version conflict. Refresh before deleting."
+    );
     prune(&tx, &data)?;
     tx.commit()?;
     Ok(json!({"id":id}))

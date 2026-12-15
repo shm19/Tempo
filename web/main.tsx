@@ -135,7 +135,9 @@ function App() {
     return saved;
   }
   async function remove(x: Item) {
-    await request("items/" + x.id, { method: "DELETE" });
+    await request("items/" + x.id + "?version=" + x.version, {
+      method: "DELETE",
+    });
     version.current++;
     setItems((prev) => prev.filter((t) => t.id !== x.id));
   }

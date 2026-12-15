@@ -12,3 +12,4 @@ Task due is an optional YYYY-MM-DD deadline. Task reminder is optional YYYY-MM-D
 The client echoes version on each PUT. A stale edit returns 409. New uploads stay in the connection's in-memory staging table for up to one hour of eligibility. A successful save promotes the bytes in the same transaction as the item. The aggregate staging limit is 160 MiB. Each attachment is capped at 20 MiB.
 
 A parsed relative reminder retains its lead in minutes. Moving a scheduled task recomputes the reminder. A reminder set by hand stays fixed. Clearing the start time also clears any relative reminder.
+DELETE /api/items/{id}?version={version} requires the current version. A stale delete returns 409 before media cleanup.
