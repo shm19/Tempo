@@ -34,7 +34,7 @@ export type Props = {
   items: Item[];
   today: string;
   put: (x: Draft | Item) => Promise<Item>;
-  edit: (x: Item | Draft) => void | boolean;
+  edit: (x: Item | Draft, opened?: () => void) => void;
   focusId?: number;
 };
 export function dayKey(date: Date) {

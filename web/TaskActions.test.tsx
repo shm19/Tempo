@@ -1,3 +1,4 @@
+import { Confirmations } from "./Feedback";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { it, expect, vi } from "vitest";
 import { Tasks } from "./Tasks";
@@ -21,17 +22,19 @@ function setup() {
     remove = vi.fn(async () => {}),
     start = vi.fn();
   render(
-    <Tasks
-      page="Today"
-      items={[t]}
-      today={today}
-      put={put}
-      edit={edit}
-      query=""
-      help={vi.fn()}
-      remove={remove}
-      start={start}
-    />,
+    <Confirmations>
+      <Tasks
+        page="Today"
+        items={[t]}
+        today={today}
+        put={put}
+        edit={edit}
+        query=""
+        help={vi.fn()}
+        remove={remove}
+        start={start}
+      />
+    </Confirmations>,
   );
   return { put, edit, remove, start, t };
 }
@@ -88,20 +91,23 @@ it("handles keyboard, touch, dismissal, subtask and focus", () => {
 });
 it("requires confirmation before deleting and leaves the source unchanged on duplicate", () => {
   const { put, t, remove } = setup();
-  vi.stubGlobal(
-    "confirm",
-    vi.fn(() => false),
-  );
-  try {
-    fireEvent.click(menu().getByText("Delete task"));
-    expect(remove).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByText("Duplicate"));
-    expect(put.mock.calls[0][0]).not.toHaveProperty("id");
-    expect(put.mock.calls[0][0].data.reminder).toBeUndefined();
-    expect(t.data.reminder).toBeTruthy();
-  } finally {
-    vi.unstubAllGlobals();
-  }
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
+  fireEvent.click(menu().getByText("Delete task"));
+  expect(remove).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("Cancel"));
+  expect(remove).not.toHaveBeenCalled();
+  fireEvent.click(menu().getByText("Duplicate"));
+  expect(put.mock.calls[0][0]).not.toHaveProperty("id");
+  expect(put.mock.calls[0][0].data.reminder).toBeUndefined();
+  expect(t.data.reminder).toBeTruthy();
+  fireEvent.click(menu().getByText("Delete task"));
+  fireEvent.click(screen.getByText("Delete"));
+  expect(remove).toHaveBeenCalledExactlyOnceWith(t);
 });
 it("arrows past the closed list picker and opens the flyout with the right arrow", () => {
   setup();

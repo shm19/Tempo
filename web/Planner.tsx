@@ -1,3 +1,5 @@
+import { useConfirm } from "./Feedback";
+import { Alert } from "./Feedback";
 import { DateTimePicker } from "./DateTimePicker";
 import { Dropdown } from "./Dropdown";
 import { PriorityFlag, priorityNames } from "./Priority";
@@ -286,7 +288,7 @@ export function Calendar({
           <Plus size={16} /> <span>Task</span>
         </button>
       </div>
-      {error && <p role="alert">{error}</p>}
+      {error && <Alert error>{error}</Alert>}
       {(day || week) && (
         <div className="pl-shelf">
           <strong>Unscheduled · {anytime.length}</strong>
@@ -521,6 +523,7 @@ export function useFocusClock() {
         : fmtClock(left);
 }
 export function Focus({ items, edit, put, today, focusId }: Props) {
+  const ask = useConfirm();
   const { session, left, save } = useTimer();
   const [duration, setDuration] = useState("25");
   const [choice, setChoice] = useState(focusId);
@@ -707,10 +710,15 @@ export function Focus({ items, edit, put, today, focusId }: Props) {
                 className="secondary"
                 disabled={busy}
                 onClick={() => {
-                  if (confirm("Discard this focus session?")) {
-                    save(null);
-                    setError("");
-                  }
+                  ask({
+                    action: "Discard",
+                    title: "Discard this session?",
+                    description: "Your unsaved focus time will be lost.",
+                    accept: () => {
+                      save(null);
+                      setError("");
+                    },
+                  });
                 }}
               >
                 <RotateCcw size={16} /> Discard
@@ -726,7 +734,7 @@ export function Focus({ items, edit, put, today, focusId }: Props) {
           </>
         )}
         {notice && <div role="status">{notice}</div>}
-        {error && <div role="alert">{error}</div>}
+        {error && <Alert error>{error}</Alert>}
       </div>
       <aside className="focusHistory">
         <h2>Overview</h2>

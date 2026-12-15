@@ -1,3 +1,5 @@
+import { Confirmations } from "./Feedback";
+import { Alert } from "./Feedback";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Reminder } from "./Reminder";
 import { createRoot } from "react-dom/client";
@@ -58,6 +60,13 @@ const views = [
 ] as const;
 const sidebarKey = "tempo.sidebar.compact";
 export function App() {
+  return (
+    <Confirmations>
+      <Workspace />
+    </Confirmations>
+  );
+}
+function Workspace() {
   const [compact, setCompact] = useState(
     () => localStorage.getItem(sidebarKey) === "yes",
   );
@@ -79,7 +88,7 @@ export function App() {
     [locked, lock] = useState(false),
     [ready, loaded] = useState(false),
     [error, fail] = useState(""),
-    [message, help] = useState(""),
+    [message, notify] = useState<{ text: string; error: boolean }>(),
     [listName, rename] = useState(""),
     [creating, create] = useState(false);
   const collapsed = compact && !creating;
@@ -158,35 +167,44 @@ export function App() {
     document.title = (selected || page) + " · Tempo";
   }, [page, selected]);
   useEffect(() => {
-    if (message) {
-      const t = setTimeout(() => help(""), 4000);
+    if (message && !message.error) {
+      const t = setTimeout(() => notify(undefined), 3500);
       return () => clearTimeout(t);
     }
   }, [message]);
+  function help(text: string, error = false) {
+    notify({ text: text.replace(/^Error: /, ""), error });
+  }
   const [editorKey, nextEditor] = useState(0);
-  const guard = useRef<(() => boolean) | null>(null);
+  const guard = useRef<((next: () => void) => void) | null>(null);
   const pane = editor?.kind === "task";
   const writing = editor?.kind === "note" || editor?.kind === "journal";
   const activeId = pane && "id" in editor ? editor.id : undefined;
-  function leave() {
-    if (guard.current && !guard.current()) return false;
-    guard.current = null;
-    edit(undefined);
-    return true;
-  }
-  function inspect(item: Item | Draft) {
-    if (item === editor) return true;
-    if (!leave()) return false;
-    if (item.kind === "note" || item.kind === "journal") {
-      const target = item.kind === "note" ? "Notes" : "Journal";
-      if (page !== target) go(target);
+  function leave(next: () => void) {
+    function proceed() {
+      guard.current = null;
+      edit(undefined);
+      next();
     }
-    nextEditor((i) => i + 1);
-    edit(item);
-    return true;
+    if (guard.current) guard.current(proceed);
+    else proceed();
+  }
+  function inspect(item: Item | Draft, opened?: () => void) {
+    if (item === editor) return;
+    leave(() => {
+      if (item.kind === "note" || item.kind === "journal") {
+        const target = item.kind === "note" ? "Notes" : "Journal";
+        if (page !== target) navigate(target);
+      }
+      nextEditor((i) => i + 1);
+      edit(item);
+      opened?.();
+    });
   }
   function go(target: string, filter?: string) {
-    if ((pane || writing) && !leave()) return;
+    leave(() => navigate(target, filter));
+  }
+  function navigate(target: string, filter?: string) {
     setPage(target);
     select(filter);
     open(false);
@@ -204,6 +222,16 @@ export function App() {
     );
     if (saved.kind === "task" && saved.data.done && saved.data.repeat)
       await refresh();
+    const noun = {
+      task: "Task",
+      habit: "Habit",
+      activity: "Activity",
+      focus: "Focus session",
+      note: "Note",
+      journal: "Journal entry",
+      settings: "Settings",
+    }[x.kind];
+    help(noun + ("id" in x ? " updated" : " saved"));
     return saved;
   }
   async function remove(x: Item) {
@@ -212,6 +240,7 @@ export function App() {
     });
     version.current++;
     setItems((prev) => prev.filter((t) => t.id !== x.id));
+    help("Deleted “" + x.title + "”");
   }
   const lists = getLists(items),
     taskPage = page === "Today" || page === "Tasks",
@@ -294,7 +323,7 @@ export function App() {
           ) : (
             <p>Opening your workspace…</p>
           )}
-          {error && <p role="alert">{error}</p>}
+          {error && <Alert error>{error}</Alert>}
         </form>
       </div>
     );
@@ -390,11 +419,12 @@ export function App() {
                     lists: [...new Set([...(s.data.lists || []), l])],
                   },
                 });
+                help("List created");
                 rename("");
                 create(false);
                 go("Tasks", l);
               } catch (e) {
-                help(String(e));
+                help(String(e), true);
               }
             }}
           >
@@ -504,7 +534,7 @@ export function App() {
             </button>
           </div>
         )}
-        {error && <p role="alert">{error}</p>}
+        {error && <Alert error>{error}</Alert>}
         {page !== "Focus" && <Reminder {...props} />}
         {page === "Today" && <Daily {...props} />}
         {taskPage && (
@@ -553,9 +583,13 @@ export function App() {
       )}
       {!writing && editorView}
       {message && (
-        <div className="toast" role="status">
-          {message}
-        </div>
+        <Alert
+          key={message.text}
+          error={message.error}
+          dismiss={() => notify(undefined)}
+        >
+          {message.text}
+        </Alert>
       )}
     </div>
   );

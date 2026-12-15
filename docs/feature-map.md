@@ -65,7 +65,7 @@ See BACKLOG.md for features under development.
 
 - Task details · Click to edit beside the list. The date opens scheduling and optional duration. Apply with OK then Save. Use the flag for priority and the overflow button to pin or delete.
 
-- Task rows · Right-click, press Shift+F10 or use the three-dot button for dates, flags, subtasks, pinning, moving, focus, duplication and confirmed deletion.
+- Task rows · Right-click, press Shift+F10 or long-press the task title for dates, flags, subtasks, pinning, moving, focus, duplication and confirmed deletion.
 
 - Fields · Opening a task focuses its panel. Input focus uses a subtle outline or underline.
 
@@ -82,3 +82,5 @@ See BACKLOG.md for features under development.
 - Habits · Choose an icon, daily or weekly schedule or custom interval, check-ins per scheduled day and optional in-app reminder. Partial progress persists.
 
 - Date and time · Shared calendar, keyboard arrows, hour and minute menus, quarter-hour shortcuts and clearing for optional fields.
+
+- Feedback · Brief success notices, persistent error messages and shared Cancel, Discard and Delete dialogs. Quick Capture retains failed drafts.

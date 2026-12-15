@@ -716,18 +716,6 @@ main {
 .attachment audio {
   max-width: 80%;
 }
-.toast {
-  position: fixed;
-  bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #32373f;
-  color: var(--text);
-  padding: 11px 17px;
-  border-radius: 10px;
-  z-index: 8;
-  box-shadow: 0 5px 22px #0006;
-}
 @media (min-width: 1450px) {
   .withReview main {
     max-width: 1100px;
@@ -908,9 +896,6 @@ main {
   }
   .daily .moods button {
     padding: 6px;
-  }
-  .toast {
-    width: 90%;
   }
   .editor {
     max-width: 96vw;

@@ -1,3 +1,4 @@
+import { useConfirm } from "./Feedback";
 import { useLayoutEffect, useRef, useState } from "react";
 import {
   Copy,
@@ -32,10 +33,10 @@ export type Target = {
 };
 export type Controls = {
   activeId?: number;
-  leave?: () => boolean;
+  leave?: (next: () => void) => void;
   remove?: (item: Item) => Promise<void>;
   start?: (id: number) => void;
-  help: (message: string) => void;
+  help: (message: string, error?: boolean) => void;
 };
 export function TaskActions({
   target,
@@ -140,12 +141,14 @@ export function TaskActions({
     close();
     trigger.focus({ preventScroll: true });
   }
-  function ready() {
-    finish();
-    return activeId !== t.id || !leave || leave();
+  const ask = useConfirm();
+  function ready(next: () => void) {
+    if (activeId === t.id && leave) leave(next);
+    else next();
   }
   function save(item: Item) {
-    if (ready()) void put(item).catch((e) => help(String(e)));
+    finish();
+    ready(() => void put(item).catch((e) => help(String(e), true)));
   }
   function change(data: Item["data"]) {
     save({ ...t, data: { ...d, ...data } });
@@ -394,7 +397,8 @@ export function TaskActions({
         <button
           onClick={() => {
             finish();
-            if (!leave || leave()) start(t.id);
+            if (leave) leave(() => start(t.id));
+            else start(t.id);
           }}
         >
           <Play />
@@ -418,7 +422,7 @@ export function TaskActions({
             },
           })
             .then(() => help("Task duplicated"))
-            .catch((e) => help(String(e)));
+            .catch((e) => help(String(e), true));
         }}
       >
         <Copy />
@@ -428,8 +432,14 @@ export function TaskActions({
         <button
           className="red"
           onClick={() => {
-            if (confirm("Delete “" + t.title + "”?") && ready())
-              void remove(t).catch((e) => help(String(e)));
+            finish();
+            ask({
+              title: "Delete this task?",
+              description: "“" + t.title + "” will be permanently deleted.",
+              action: "Delete",
+              accept: () =>
+                ready(() => void remove(t).catch((e) => help(String(e), true))),
+            });
           }}
         >
           <Trash2 />

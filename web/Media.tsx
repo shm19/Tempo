@@ -1,3 +1,4 @@
+import { Alert } from "./Feedback";
 import { useEffect, useRef, useState } from "react";
 import { ImagePlus, Mic, Paperclip, Square, X } from "lucide-react";
 import { request } from "./api";
@@ -150,7 +151,7 @@ export function Media({
           </label>
         ))}
       </div>
-      {message && <p role="alert">{message}</p>}
+      {message && <Alert error>{message}</Alert>}
       {values.map((v, i) => (
         <div
           className="attachment flex"

@@ -1,3 +1,5 @@
+import { useConfirm } from "./Feedback";
+import { Alert } from "./Feedback";
 import { DateTimePicker } from "./DateTimePicker";
 import { HabitFields } from "./HabitFields";
 import { TaskSchedule } from "./TaskSchedule";
@@ -19,7 +21,7 @@ import {
 import { upload } from "./api";
 import { Media, type AttachmentValue } from "./Media";
 type Options = {
-  guard?: React.RefObject<(() => boolean) | null>;
+  guard?: React.RefObject<((next: () => void) => void) | null>;
   value: Draft | Item;
   lists: string[];
   close: () => void;
@@ -89,16 +91,45 @@ export function Editor({
     dialog.showModal();
     return () => dialog.close();
   }, []);
-  const canLeave = () =>
-    !busy &&
-    ((x === value &&
+  const ask = useConfirm();
+  function canLeave(next: () => void) {
+    if (busy) return;
+    if (
+      x === value &&
       media.every((v) => typeof v === "number") &&
       media.length === (value.data.media || []).length &&
-      !step) ||
-      confirm("Discard unsaved changes?"));
-  const dismiss = () => {
-    if (canLeave()) close();
-  };
+      !step
+    ) {
+      next();
+      return;
+    }
+    ask({
+      title: "Discard changes?",
+      description: "Your unsaved changes to this " + x.kind + " will be lost.",
+      action: "Discard",
+      accept: next,
+    });
+  }
+  const dismiss = () => canLeave(close);
+  function deleteItem() {
+    if (!("id" in x) || busy) return;
+    actions(false);
+    ask({
+      title: "Delete this " + x.kind + "?",
+      description: "“" + x.title + "” will be permanently deleted.",
+      action: "Delete",
+      accept: async () => {
+        save(true);
+        try {
+          await remove(x);
+          close();
+        } catch (e) {
+          fail(String(e));
+          save(false);
+        }
+      },
+    });
+  }
   useEffect(() => {
     if (!task && !note && !journal) return;
     if (guard) guard.current = canLeave;
@@ -106,7 +137,7 @@ export function Editor({
       if (
         e.key !== "Escape" ||
         e.defaultPrevented ||
-        document.querySelector(".quickDialog[open]")
+        document.querySelector(".quickDialog[open],.confirmation[open]")
       )
         return;
       if (more) actions(false);
@@ -216,22 +247,7 @@ export function Editor({
                     {d.pinned ? "Unpin task" : "Pin task"}
                   </button>
                   {"id" in x && (
-                    <button
-                      type="button"
-                      className="red"
-                      onClick={async () => {
-                        actions(false);
-                        if (!confirm("Delete this task?")) return;
-                        save(true);
-                        try {
-                          await remove(x);
-                          close();
-                        } catch (e) {
-                          fail(String(e));
-                          save(false);
-                        }
-                      }}
-                    >
+                    <button type="button" className="red" onClick={deleteItem}>
                       <Trash2 />
                       Delete task
                     </button>
@@ -439,7 +455,7 @@ export function Editor({
             <Media values={media} change={attach} busy={record} />
           </>
         )}
-        {error && <p role="alert">{error}</p>}
+        {error && <Alert error>{error}</Alert>}
       </fieldset>
       <footer className="flex">
         {task && (
@@ -458,16 +474,7 @@ export function Editor({
             disabled={busy}
             className="red"
             aria-label="Delete"
-            onClick={async () => {
-              if (confirm("Delete this " + x.kind + "?")) {
-                try {
-                  await remove(x);
-                  close();
-                } catch (e) {
-                  fail(String(e));
-                }
-              }
-            }}
+            onClick={deleteItem}
           >
             <Trash2 />
           </button>

@@ -38,7 +38,7 @@ import {
 export type DailyProps = Props & {
   go: (x: string) => void;
   telegram: boolean;
-  help: (s: string) => void;
+  help: (s: string, error?: boolean) => void;
   query: string;
 };
 export function blank(
@@ -291,7 +291,7 @@ export function Settings({ today, items, telegram, put, help }: DailyProps) {
             });
             help("Preferences saved");
           } catch (e) {
-            help(String(e));
+            help(String(e), true);
           }
         }}
       >
@@ -310,7 +310,7 @@ export function Settings({ today, items, telegram, put, help }: DailyProps) {
                 localStorage.setItem("tempo-chime", on ? "on" : "off");
                 if (on)
                   void chime().then((ok) => {
-                    if (!ok) help("Audio is unavailable in this browser");
+                    if (!ok) help("Audio is unavailable in this browser", true);
                   });
               }}
             />
@@ -480,7 +480,7 @@ export function Sidebar({
               type="checkbox"
               checked={!!x.data.days?.includes(today)}
               onChange={() =>
-                put(changeDay(x, today)).catch((e) => help(String(e)))
+                put(changeDay(x, today)).catch((e) => help(String(e), true))
               }
             />
             {x.data.icon} {x.title}{" "}

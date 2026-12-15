@@ -80,7 +80,7 @@ export function Habits({
   edit,
   put,
   help,
-}: Props & { help: (s: string) => void }) {
+}: Props & { help: (s: string, error?: boolean) => void }) {
   const habits = items.filter((h) => h.kind === "habit");
   const [chosen, choose] = useState(today),
     [end, setEnd] = useState(today),
@@ -104,7 +104,7 @@ export function Habits({
   const toggle = (h: Item, d: string, delta = 1) =>
     habitDue(h, d) &&
     d <= today &&
-    put(changeDay(h, d, delta)).catch((e) => help(String(e)));
+    put(changeDay(h, d, delta)).catch((e) => help(String(e), true));
   function pick(d: string) {
     choose(d);
     setMonth(monthStart(d));

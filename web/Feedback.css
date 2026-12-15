@@ -1,0 +1,105 @@
+.confirmation {
+  width: min(384px, calc(100vw - 32px));
+  color: var(--text);
+  background: #22252b;
+  border: 1px solid #ffffff14;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow:
+    0 24px 48px -12px #0009,
+    0 2px 4px #0004,
+    inset 0 1px #ffffff0a;
+}
+.confirmation::backdrop {
+  background: #0506099c;
+  backdrop-filter: blur(4px);
+}
+.decisionIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #ff928d17;
+  color: #ffa39a;
+}
+.decisionIcon svg {
+  width: 20px;
+  height: 20px;
+}
+.confirmation h2 {
+  margin: 16px 0 8px;
+  font-size: 19px;
+}
+.confirmation p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #bcc1cb;
+  overflow-wrap: anywhere;
+  margin: 0;
+  max-height: 30vh;
+  overflow: auto;
+}
+.decisionActions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+.decisionActions button {
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.decisionActions .destructive {
+  background: #ff9d95;
+  color: #411919;
+}
+.decisionActions .destructive:hover {
+  background: #ffb0aa;
+}
+.feedback {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid #87e2c02b;
+  background: #203932;
+  color: #dcfff3;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.feedback svg {
+  color: var(--mint);
+  flex: none;
+}
+.feedback span {
+  flex: 1;
+}
+.feedback button {
+  padding: 4px;
+}
+.feedback[role="alert"] {
+  background: #40292c;
+  border-color: #ff9d9533;
+  color: #ffd7d3;
+}
+.feedback[role="alert"] svg {
+  color: #ff9d95;
+}
+.feedback.floating {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  max-width: min(440px, calc(100vw - 32px));
+  width: max-content;
+  box-shadow:
+    0 24px 48px -12px #0006,
+    0 2px 4px #0004,
+    inset 0 1px #ffffff0a;
+}

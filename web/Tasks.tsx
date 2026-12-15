@@ -1,3 +1,5 @@
+import { useConfirm } from "./Feedback";
+import { Alert } from "./Feedback";
 import { TaskActions, type Target, type Controls } from "./TaskActions";
 
 import { Dropdown } from "./Dropdown";
@@ -53,8 +55,23 @@ export function QuickDialog({
   close,
   ...props
 }: TaskProps & { close: () => void }) {
+  const ask = useConfirm();
+  const [pending, wait] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  function dismiss() {
+    if (pending) return;
+    if (!input.current?.value.trim()) {
+      close();
+      return;
+    }
+    ask({
+      action: "Discard",
+      title: "Discard this task?",
+      description: "Your quick capture will not be saved.",
+      accept: close,
+    });
+  }
   useEffect(() => {
     const element = dialog.current!;
     element.showModal();
@@ -66,27 +83,45 @@ export function QuickDialog({
       className="quickDialog"
       ref={dialog}
       aria-label="Quick capture"
-      onCancel={close}
+      onCancel={(e) => {
+        e.preventDefault();
+        dismiss();
+      }}
     >
       <div className="flex">
         <h2 className="grow">Quick capture</h2>
-        <button aria-label="Close quick capture" onClick={close}>
+        <button
+          aria-label="Close quick capture"
+          disabled={pending}
+          onClick={dismiss}
+        >
           <X />
         </button>
       </div>
       <Capture
         {...props}
         quickInput={input}
+        put={async (x) => {
+          wait(true);
+          try {
+            return await props.put(x);
+          } finally {
+            wait(false);
+          }
+        }}
         onSaved={() => {
           if (dialog.current?.open) close();
         }}
-        edit={(draft) => {
-          if (props.edit(draft) === false) return false;
-          close();
-          return true;
-        }}
+        edit={(draft, opened) =>
+          props.edit(draft, () => {
+            opened?.();
+            close();
+          })
+        }
       />
-      <small>Enter to save · Esc to cancel</small>
+      <small>
+        {pending ? "Saving task…" : "Enter to save · Esc to cancel"}
+      </small>
     </dialog>
   );
 }
@@ -192,15 +227,16 @@ export function Capture({
           <CornerDownLeft />
         </button>
       </form>
-      {error && <p role="alert">{error}</p>}
+      {error && <Alert error>{error}</Alert>}
       {changed && (
         <button
           className="parsed flex wrap"
           disabled={saving}
           onClick={() => {
-            if (edit(parsed) === false) return;
-            setPriority(0);
-            type("");
+            edit(parsed, () => {
+              setPriority(0);
+              type("");
+            });
           }}
         >
           <CalendarClock />
@@ -308,15 +344,13 @@ function TaskGroup({
                 aria-label={"Complete " + t.title}
                 checked={!!d.done}
                 onChange={() => {
-                  if (
-                    options.activeId === t.id &&
-                    options.leave &&
-                    !options.leave()
-                  )
-                    return;
-                  void put({ ...t, data: { ...d, done: !d.done } }).catch((e) =>
-                    help(String(e)),
-                  );
+                  const change = () =>
+                    void put({ ...t, data: { ...d, done: !d.done } }).catch(
+                      (e) => help(String(e), true),
+                    );
+                  if (options.activeId === t.id && options.leave)
+                    options.leave(change);
+                  else change();
                 }}
               />
               <button
@@ -388,15 +422,14 @@ function TaskGroup({
                 value={d.list || "Inbox"}
                 options={destinations}
                 onChange={(list) => {
-                  if (
-                    list !== d.list &&
-                    (options.activeId !== t.id ||
-                      !options.leave ||
-                      options.leave())
-                  )
+                  if (list === d.list) return;
+                  const change = () =>
                     void put({ ...t, data: { ...d, list } })
                       .then(() => help("Moved to " + list))
-                      .catch((e) => help(String(e)));
+                      .catch((e) => help(String(e), true));
+                  if (options.activeId === t.id && options.leave)
+                    options.leave(change);
+                  else change();
                 }}
               />
             </div>

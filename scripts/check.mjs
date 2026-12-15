@@ -29,6 +29,16 @@ for (const f of files) {
       /["'](?:date|time|datetime-local)["']/.test(n.initializer.getText(file))
     )
       throw Error(f + " Use DateTimePicker for dates, times and reminders.");
+    if (
+      ts.isCallExpression(n) &&
+      /^(?:(?:window|globalThis)\.)?(?:confirm|alert|prompt)$/.test(
+        n.expression.getText(file),
+      )
+    )
+      throw Error(
+        f +
+          " Use useConfirm or Alert from Feedback instead of browser prompts.",
+      );
     if (n.kind === ts.SyntaxKind.AnyKeyword)
       throw Error(f + " Use a precise type instead of any.");
     if (ts.isImportDeclaration(n) && ts.isStringLiteral(n.moduleSpecifier)) {

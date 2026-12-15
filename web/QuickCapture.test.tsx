@@ -97,19 +97,20 @@ it("does not let a delayed save dismiss a new draft or open a duplicate editor",
     screen.getByRole<HTMLButtonElement>("button", { name: /Edit/ }).disabled,
   ).toBe(true);
   fireEvent.click(screen.getByLabelText("Close quick capture"));
-  shortcut();
-  const second = screen.getByLabelText("Quick task");
-  fireEvent.change(second, { target: { value: "Play guitar" } });
-  const request = api.mock.calls.find(([, init]) => init.method === "POST")![1];
-  resolve(Response.json({ ...JSON.parse(String(request.body)), id: 1 }));
+  expect(screen.getByLabelText("Quick task")).toBe(first);
+  fireEvent(
+    screen.getByRole("dialog"),
+    new Event("cancel", { cancelable: true }),
+  );
+  expect(screen.getByLabelText("Quick task")).toBe(first);
+  resolve(Response.json({ error: "Offline" }, { status: 503 }));
+  expect((await screen.findByRole("alert")).textContent).toContain("Offline");
+  expect(first.value).toBe("Read tomorrow at 3pm");
+  fireEvent.submit(first.form!);
   await screen.findByText(/Scheduled for/);
-  expect(screen.getByDisplayValue("Play guitar")).toBe(second);
+  expect(screen.queryByRole("dialog")).toBeNull();
 });
 it("preserves both drafts when declining a quick preview and replaces only on approval", () => {
-  vi.stubGlobal(
-    "confirm",
-    vi.fn(() => false),
-  );
   fireEvent.click(screen.getByLabelText("Detailed task"));
   fireEvent.change(screen.getByLabelText("Title"), {
     target: { value: "Current draft" },
@@ -118,13 +119,21 @@ it("preserves both drafts when declining a quick preview and replaces only on ap
     target: { value: "Interview tomorrow at 9am" },
   });
   fireEvent.click(screen.getByText("Edit"));
+  expect(document.activeElement).toBe(screen.getByText("Cancel"));
+  fireEvent.click(screen.getByText("Cancel"));
   expect(screen.getByDisplayValue("Current draft")).toBeTruthy();
   expect(screen.getByDisplayValue("Interview tomorrow at 9am")).toBeTruthy();
-  vi.stubGlobal(
-    "confirm",
-    vi.fn(() => true),
-  );
   fireEvent.click(screen.getByText("Edit"));
+  fireEvent.click(screen.getByText("Discard"));
   expect(screen.getByDisplayValue("Interview")).toBeTruthy();
   expect(screen.queryByDisplayValue("Current draft")).toBeNull();
+});
+it("announces a successful save and allows dismissing the notice", async () => {
+  const field = screen.getByLabelText<HTMLInputElement>("Quick task");
+  fireEvent.change(field, { target: { value: "Walk" } });
+  fireEvent.submit(field.form!);
+  const msg = await screen.findByText("Task saved");
+  expect(msg.closest('[role="status"]')).toBeTruthy();
+  fireEvent.click(screen.getByLabelText("Dismiss notification"));
+  expect(screen.queryByText("Task saved")).toBeNull();
 });

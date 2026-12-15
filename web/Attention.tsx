@@ -1,3 +1,4 @@
+import { Alert } from "./Feedback";
 import { useEffect, useState } from "react";
 import { Monitor } from "lucide-react";
 import { request } from "./api";
@@ -41,7 +42,7 @@ export function Attention({ date }: { date: string }) {
         <small>{total ? duration(total) + " sampled" : "Optional"}</small>
       </h2>
       {error ? (
-        <p role="alert">App totals unavailable</p>
+        <Alert error>App totals unavailable</Alert>
       ) : rows.length ? (
         <>
           {rows.map((x) => (
