@@ -56,3 +56,5 @@ See BACKLOG.md for features under development.
 - Reminder sound · Opt in under Settings for a chime while Tempo is open. Telegram delivery still uses the configured bot.
 
 - Task editor · Repeat daily, monthly or on selected weekdays. The next occurrence inherits the checklist, deadline and reminder offsets.
+
+- Calendar · Check tasks in place, open grouped events and see the whole grid without scrolling.

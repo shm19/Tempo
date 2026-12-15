@@ -218,3 +218,14 @@ it("resets the monthly anchor when moving to another day", () => {
     data: { ...item.data, monthDay: undefined },
   });
 });
+it("checks a task directly on the calendar and keeps its identity", () => {
+  const p = props();
+  render(<Calendar {...p} />);
+  click("Month");
+  expect(screen.queryByText("return (")).toBeNull();
+  fireEvent.click(screen.getByLabelText("Complete Rehearse"));
+  expect(p.put).toHaveBeenCalledWith({
+    ...task,
+    data: { ...task.data, done: true },
+  });
+});

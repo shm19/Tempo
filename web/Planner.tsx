@@ -15,7 +15,8 @@ import {
   Target,
 } from "lucide-react";
 import {
-  dayKey,getLists,
+  dayKey,
+  getLists,
   shift,
   faces,
   moods,
@@ -52,17 +53,20 @@ export function Calendar({ items, today, edit, put }: Props) {
   const [view, setView] = useState<"Day" | "Week" | "Month">("Week");
   const [drag, setDrag] = useState<number>();
   const [error, setError] = useState("");
-  const grid=useRef<HTMLDivElement>(null)
-const [height,measure]=useState(960)
-const [more,expand]=useState<Item[]>([])
-const listNames=getLists(items)
-useEffect(()=>{
- if(!grid.current||!window.ResizeObserver)return
- const observer=new ResizeObserver(entries=>measure(entries[0].contentRect.height))
- observer.observe(grid.current);return ()=>observer.disconnect()
-},[])
-const monthRows=Math.max(0,Math.floor(((height-28)/6-30)/22))
-const month = cursor.slice(0, 7);
+  const grid = useRef<HTMLDivElement>(null);
+  const [height, measure] = useState(960);
+  const [more, expand] = useState<Item[]>([]);
+  const listNames = getLists(items);
+  useEffect(() => {
+    if (!grid.current || !window.ResizeObserver) return;
+    const observer = new ResizeObserver((entries) =>
+      measure(entries[0].contentRect.height),
+    );
+    observer.observe(grid.current);
+    return () => observer.disconnect();
+  }, []);
+  const monthRows = Math.max(0, Math.floor(((height - 28) / 6 - 30) / 22));
+  const month = cursor.slice(0, 7);
   const monthStart = month + "-01";
   const week = view === "Week",
     day = view === "Day";
@@ -142,35 +146,59 @@ const month = cursor.slice(0, 7);
     ]
       .filter(Boolean)
       .join(" · ");
-    return (<div key={t.id} className={"calEntry "+(done?"calFinished ":"")+(t.kind==="task"?"tint"+(listNames.indexOf(list||"Inbox")%5):"")}>
-{t.kind==="task"&&<input type="checkbox" checked={!!done} aria-label={"Complete "+t.title} onChange={()=>put({...t,data:{...t.data,done:!done}}).catch(e=>setError(String(e)))}/>}
     return (
-      <button
-        type="button"
-        title={label}
-        aria-label={label}
+      <div
         key={t.id}
-        className={"pl-event pl-" + t.kind + (done ? " pl-done" : "")}
-        onClick={() => {expand([]); edit(t)}}
-        draggable={t.kind === "task"}
-        onDragStart={(e) => {
-          e.dataTransfer.setData("text/plain", String(t.id));
-          setDrag(t.id);
-        }}
-        onDragEnd={() => setDrag(undefined)}
+        className={
+          "calEntry " +
+          (done ? "calFinished " : "") +
+          (t.kind === "task"
+            ? "tint" + (listNames.indexOf(list || "Inbox") % 5)
+            : "")
+        }
       >
-        {(time || !day) && (
-          <small>
-            {time || pretty(t.date, { weekday: "short" })}
-            {time && minutes ? " · " + mins(minutes) : ""}
-          </small>
+        {t.kind === "task" && (
+          <input
+            type="checkbox"
+            checked={!!done}
+            aria-label={"Complete " + t.title}
+            onChange={() =>
+              put({ ...t, data: { ...t.data, done: !done } }).catch((e) =>
+                setError(String(e)),
+              )
+            }
+          />
         )}
-        <span>
-          {done && <Check size={12} />}
-          {!!t.data.priority && <PriorityFlag level={t.data.priority} />}
-          {t.title}
-        </span>
-      </button></div>
+        <button
+          type="button"
+          title={label}
+          aria-label={label}
+          key={t.id}
+          className={"pl-event pl-" + t.kind + (done ? " pl-done" : "")}
+          onClick={() => {
+            expand([]);
+            edit(t);
+          }}
+          draggable={t.kind === "task"}
+          onDragStart={(e) => {
+            e.dataTransfer.setData("text/plain", String(t.id));
+            setDrag(t.id);
+          }}
+          onDragEnd={() => setDrag(undefined)}
+        >
+          {(time || !day) && (
+            <small>
+              {time || pretty(t.date, { weekday: "short" })}
+              {time && minutes ? " · " + mins(minutes) : ""}
+            </small>
+          )}
+          <span>
+            {done && <Check size={12} />}
+            {!!t.data.priority && <PriorityFlag level={t.data.priority} />}
+            {t.title}
+          </span>
+        </button>
+      </div>
     );
   }
   const eventHours = scheduled.map((t) =>
@@ -193,7 +221,15 @@ const month = cursor.slice(0, 7);
       : pretty(cursor, { month: "long", year: "numeric" });
   return (
     <div className="pl calendarGrid">
-{more.length>0&&<Overflow entries={more.map(t=>items.find(x=>x.id===t.id)).filter((x):x is Item=>!!x).map(block)} close={()=>expand([])}/>}
+      {more.length > 0 && (
+        <Overflow
+          entries={more
+            .map((t) => items.find((x) => x.id === t.id))
+            .filter((x): x is Item => !!x)
+            .map(block)}
+          close={() => expand([])}
+        />
+      )}
       <div className="pl-tools">
         <div className="pl-line">
           <button
@@ -245,7 +281,14 @@ const month = cursor.slice(0, 7);
         <div className="pl-shelf">
           <strong>Unscheduled · {anytime.length}</strong>
           {anytime.length ? (
-            <>{anytime.slice(0,1).map(block)}{anytime.length>1&&<button onClick={()=>expand(anytime)}>+{anytime.length-1} more</button>}</>
+            <>
+              {anytime.slice(0, 1).map(block)}
+              {anytime.length > 1 && (
+                <button onClick={() => expand(anytime)}>
+                  +{anytime.length - 1} more
+                </button>
+              )}
+            </>
           ) : (
             <small>Tasks without a start time appear here.</small>
           )}
@@ -258,7 +301,13 @@ const month = cursor.slice(0, 7);
       </div>
       <div ref={grid} className="pl-scroll">
         {day || week ? (
-          <div style={{gridTemplateRows:"28px repeat("+hours.length+",minmax(0,1fr))"}} className={"pl-schedule " + (day ? "pl-day" : "")}>
+          <div
+            style={{
+              gridTemplateRows:
+                "28px repeat(" + hours.length + ",minmax(0,1fr))",
+            }}
+            className={"pl-schedule " + (day ? "pl-day" : "")}
+          >
             <div className="pl-line">
               <Clock3 size={14} />
             </div>
@@ -284,13 +333,31 @@ const month = cursor.slice(0, 7);
                       >
                         <Plus size={14} />
                       </button>
-                      {(()=>{const group=scheduled
-                        .filter(
+                      {(() => {
+                        const group = scheduled.filter(
                           (t) =>
                             t.date === d &&
                             Number(t.data.time?.slice(0, 2) ?? 0) === h,
-                        )
-                        ;return group.length>1?<button className="moreAt" onClick={()=>expand(group)}>{group.length} tasks · more</button>:group.map(block)})()}
+                        );
+                        return group.length > 1 ? (
+                          <button
+                            className="moreAt"
+                            aria-label={
+                              "Show " +
+                              group.length +
+                              " entries on " +
+                              d +
+                              " at " +
+                              time
+                            }
+                            onClick={() => expand(group)}
+                          >
+                            +{group.length} <span>more</span>
+                          </button>
+                        ) : (
+                          group.map(block)
+                        );
+                      })()}
                     </div>
                   );
                 })}
@@ -304,7 +371,10 @@ const month = cursor.slice(0, 7);
             ))}
             {dates.map((d) => {
               const entries = visible.filter((t) => t.date === d);
-const limit=entries.length>monthRows?Math.max(0,monthRows-1):monthRows
+              const limit =
+                entries.length > monthRows
+                  ? Math.max(0, monthRows - 1)
+                  : monthRows;
               return (
                 <div
                   key={d}
@@ -320,7 +390,13 @@ const limit=entries.length>monthRows?Math.max(0,monthRows-1):monthRows
                   </button>
                   {entries.slice(0, limit).map(block)}
                   {entries.length > limit && (
-                    <button className="calMore" aria-label={"Show "+(entries.length-limit)+" more on "+d} onClick={() => expand(entries)}>
+                    <button
+                      className="calMore"
+                      aria-label={
+                        "Show " + (entries.length - limit) + " more on " + d
+                      }
+                      onClick={() => expand(entries)}
+                    >
                       +{entries.length - limit} <span>more</span>
                     </button>
                   )}
@@ -337,10 +413,33 @@ const limit=entries.length>monthRows?Math.max(0,monthRows-1):monthRows
   );
 }
 
-function Overflow({entries,close}:{entries:React.ReactNode;close:()=>void}){
-const ref=useRef<HTMLDialogElement>(null)
-useEffect(()=>{const dialog=ref.current!;dialog.showModal();return()=>dialog.close()},[])
-return <dialog className="calOverflow" ref={ref} aria-label="Calendar entries" onCancel={close}><div className="pl-tools"><h3>Calendar entries</h3><button onClick={close}>Close</button></div>{entries}</dialog>
+function Overflow({
+  entries,
+  close,
+}: {
+  entries: React.ReactNode;
+  close: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return (
+    <dialog
+      className="calOverflow"
+      ref={ref}
+      aria-label="Calendar entries"
+      onCancel={close}
+    >
+      <div className="pl-tools">
+        <h3>Calendar entries</h3>
+        <button onClick={close}>Close</button>
+      </div>
+      {entries}
+    </dialog>
+  );
 }
 type Session = {
   start: number;
