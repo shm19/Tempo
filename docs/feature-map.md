@@ -64,3 +64,5 @@ See BACKLOG.md for features under development.
 - Estimate · Scheduling or dragging a task no longer creates a 30-minute estimate. Enter a duration only when needed.
 
 - Task details · Click to edit beside the list. The date opens scheduling and optional duration. Apply with OK then Save. Use the flag for priority and the overflow button to pin or delete.
+
+- Task rows · Right-click, press Shift+F10 or use the three-dot button for dates, flags, subtasks, pinning, moving, focus, duplication and confirmed deletion.

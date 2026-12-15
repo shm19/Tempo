@@ -27,15 +27,15 @@
 
 - T53 BUILT · Leave estimates unset on task creation and calendar moves. Preserve explicit estimates.
 - T54 BUILT · Click a task to replace the overview with a right-hand editor. Keep the title, notes and checklist accessible. Group time, deadline, reminder, repeat and optional duration in the date popover. Show an icon-only priority picker. Protect drafts when switching tasks.
-- T13 QUEUED after T54 · Right-click or tap task actions to reschedule, set priority, move, pin, add checklist items, start focus, duplicate or delete. Match the supplied date actions and flag strip. Include keyboard and phone access.
+- T13 BUILT · Right-click or tap task actions to reschedule, set priority, move, pin, add checklist items, start focus, duplicate or delete. Match the supplied date actions and flag strip. Include keyboard and phone access.
 
 ## Later journeys
 
 - T44 QUEUED after T13 · In Settings, let me choose the default priority, scheduled date and list for new tasks. Use shared controls. Persist preferences across restarts, resolve relative dates at capture time, and let explicit choices and parsed dates override defaults. Preserve existing tasks and due dates. If the preferred list disappears, fall back to Inbox. Verify quick capture and full creation.
 - T45 QUEUED after T44 · Choose, change or clear an optional list emoji with a shared keyboard and touch picker. Show it in navigation and list selectors. Preserve the list name and existing task associations across reloads.
 - T46 QUEUED after T45 · Use the same picker for tasks. Show the saved emoji in task rows, editor and Calendar. Support removal and keep titles searchable without the emoji.
-- T12 QUEUED after T46 · Relocate Delete to the editor header overflow menu with a labeled action and confirmation.
-- T20 QUEUED after T12 · One shared date picker for task dates, deadlines, Journal, Activity and Calendar navigation. Reuse it in T13. Support keyboard and touch, clearing optional dates and local dates without timezone shifts.
+- T12 QUEUED after T46 · Extend the task pane’s Delete placement to the remaining editors with a header overflow menu with a labeled action and confirmation.
+- T20 QUEUED after T12 · Extend the shared task scheduling calendar to deadlines, Journal, Activity and Calendar navigation. Task details and the T13 menu already share it. Support keyboard and touch, clearing optional dates and local dates without timezone shifts.
 - T14 QUEUED after T20 · Insights by list and priority, daily activity detail, charts and per-habit eligible days, misses and comparison.
 - T16 QUEUED after T14 · Search titles across notes, tasks, habits and lists with ⌘K or Ctrl+K. Group matches by type, open the selection with Enter and dismiss with Escape.
 - T17 QUEUED after T16 · Add a Notes list view alongside cards. Show title, date and a note preview. Offer the same context actions in both views by right-click or a touch-friendly menu.
@@ -53,7 +53,7 @@ Apply this to every row now. Check for an existing component first. Extract a sh
 ## Acceptance details for the queue
 
 - T11 BUILT · High, medium, low and none with distinct flags. Existing tasks default to none. Keep pinned tasks first.
-- T13 · Quick dates include today, tomorrow, next week and a date picker. Keep ordinary click for editing. Confirm deletion.
+- T13 BUILT · Quick dates include today, tomorrow, next week and a date picker. Keep ordinary click for editing. Confirm deletion.
 - T14 · Select a day to see completed task titles, focus sessions and logged activities. Show time by list and clearly label which charts respond to filters. Explain habit percentages with check-ins out of eligible days, missed dates and the previous week.
 - T15 BUILT · Seven selectable days with completion rings. Each habit row has an icon, total days, streak and separate check-in circle. Select the name to open the right pane. Show monthly count and rate, lifetime count, current streak and a log. Navigate to previous months and add or undo check-ins. Exclude future dates and days before tracking started.
 

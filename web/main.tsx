@@ -488,6 +488,11 @@ export function App() {
             quickInput={quickInput}
             list={selected}
             activeId={activeId}
+            remove={remove}
+            start={(id) => {
+              go("Focus");
+              choose(id);
+            }}
             leave={leave}
           />
         )}

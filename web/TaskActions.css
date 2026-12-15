@@ -1,0 +1,108 @@
+.taskRow button.rowActions {
+  flex: none;
+  justify-content: center;
+  padding: 8px;
+  color: var(--muted);
+}
+.taskRow {
+  gap: 8px;
+}
+.taskRow > button:not(.rowActions) {
+  min-width: 0;
+}
+.taskRow > .picker {
+  flex: none;
+}
+.taskRow > button .meta {
+  min-width: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .taskRow:not(:hover, :focus-within) .rowActions {
+    opacity: 0;
+  }
+}
+.taskActionMenu {
+  position: fixed;
+  width: min(232px, calc(100vw - 16px));
+  z-index: 12;
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  font-size: 14px;
+}
+.taskActionMenu > button,
+.moveTask {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  justify-content: flex-start;
+}
+.taskActionMenu small {
+  display: block;
+  padding: 6px 10px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.actionStrip {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px;
+}
+.actionStrip > button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 32px;
+  padding: 4px;
+}
+.actionStrip > button[aria-pressed="true"] {
+  background: #39414d;
+}
+.actionStrip > .tsTrigger > span,
+.actionStrip > .tsTrigger > svg:not(:first-child) {
+  display: none;
+}
+.actionStrip > .tsTrigger {
+  color: inherit;
+}
+.taskActionMenu .actionStrip > button > svg {
+  width: 17px;
+  height: 17px;
+}
+.taskActionMenu hr {
+  border: none;
+  border-top: 1px solid #3a3e46;
+  margin: 4px;
+}
+.taskActionMenu .moveTask {
+  padding-block: 4px;
+}
+.moveTask > span:first-of-type {
+  white-space: nowrap;
+}
+.moveTask .picker {
+  margin-left: auto;
+  min-width: 0;
+}
+.moveTask .pickerTrigger {
+  background: #30353d;
+}
+.taskActionMenu form input {
+  min-width: 0;
+}
+@media (max-width: 780px) {
+  .taskRow {
+    padding-left: 0;
+    gap: 4px;
+  }
+  .taskActionMenu {
+    width: min(264px, calc(100vw - 16px));
+  }
+  .actionStrip > button {
+    height: 40px;
+    width: 44px;
+  }
+}

@@ -1,3 +1,5 @@
+import { TaskActions, type Target, type Controls } from "./TaskActions";
+import { Ellipsis } from "lucide-react";
 import { Dropdown } from "./Dropdown";
 import { priorityOptions, Priority, PriorityFlag } from "./Priority";
 import { useMemo, useRef, useEffect, useState, type Ref } from "react";
@@ -40,15 +42,13 @@ export function ListIcon({ index }: { index: number }) {
   const Icon = listIcons[index] || Hash;
   return <Icon className={"listColor c" + (index % 5)} />;
 }
-type TaskProps = Props & {
-  quickInput?: Ref<HTMLInputElement>;
-  page: string;
-  activeId?: number;
-  leave?: () => boolean;
-  list?: string;
-  query: string;
-  help: (x: string) => void;
-};
+type TaskProps = Props &
+  Controls & {
+    quickInput?: Ref<HTMLInputElement>;
+    page: string;
+    list?: string;
+    query: string;
+  };
 export function QuickDialog({
   close,
   ...props
@@ -219,7 +219,9 @@ function TaskGroup({
   idx,
   options,
   expandDone,
+  openActions,
 }: {
+  openActions: (target: Target) => void;
   title: string;
   rows: Item[];
   idx: number;
@@ -259,10 +261,37 @@ function TaskGroup({
       {!closed &&
         rows.map((t) => {
           const d = t.data;
+          function openAt(trigger: HTMLElement, left?: number, top?: number) {
+            const rect = trigger.getBoundingClientRect();
+            openActions({
+              item: t,
+              left: left ?? rect.left,
+              top: top ?? rect.bottom,
+              trigger,
+            });
+          }
           return (
             <div
               key={t.id}
               className="taskRow"
+              onContextMenu={(e) => {
+                e.preventDefault();
+                const trigger =
+                  e.currentTarget.querySelector<HTMLButtonElement>(
+                    ".rowActions",
+                  )!;
+                if (!e.clientX && !e.clientY) openAt(trigger);
+                else openAt(trigger, e.clientX, e.clientY);
+              }}
+              onKeyDown={(e) => {
+                if (
+                  e.key === "ContextMenu" ||
+                  (e.key === "F10" && e.shiftKey)
+                ) {
+                  e.preventDefault();
+                  openAt(e.target as HTMLElement);
+                }
+              }}
               data-selected={options.activeId === t.id}
               data-level={d.priority || 0}
             >
@@ -335,6 +364,14 @@ function TaskGroup({
                       .catch((e) => help(String(e)));
                 }}
               />
+              <button
+                className="rowActions"
+                aria-label={"Task actions for " + t.title}
+                title="Task actions"
+                onClick={(e) => openAt(e.currentTarget)}
+              >
+                <Ellipsis />
+              </button>
             </div>
           );
         })}
@@ -352,6 +389,8 @@ const initialFilters = {
 const choices = (names: string[]) =>
   names.map((label) => ({ label, value: label }));
 export function Tasks(props: TaskProps) {
+  const [target, openActions] = useState<Target>();
+
   const { items, today, page, list, query, edit } = props,
     lists = getLists(items);
   const [filters, setFilters] = useState(initialFilters);
@@ -414,6 +453,14 @@ export function Tasks(props: TaskProps) {
   return (
     <>
       <Capture {...props} />
+      {target && (
+        <TaskActions
+          key={target.item.id}
+          options={props}
+          target={target}
+          close={() => openActions(undefined)}
+        />
+      )}
       <div className="flex sectionTitle">
         <h2>
           {list ? "Tasks" : page === "Today" ? "Today’s tasks" : "All tasks"}
@@ -533,6 +580,7 @@ export function Tasks(props: TaskProps) {
             title={l}
             idx={idx}
             options={props}
+            openActions={openActions}
             expandDone={status === "Done" || !!query}
             rows={
               idx === -2
