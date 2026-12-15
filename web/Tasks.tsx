@@ -1,5 +1,5 @@
 import { Dropdown } from "./Dropdown";
-import { Priority, PriorityFlag } from "./Priority";
+import { priorityOptions, Priority, PriorityFlag } from "./Priority";
 import { useMemo, useRef, useEffect, useState, type Ref } from "react";
 import {
   Plus,
@@ -214,14 +214,25 @@ function TaskGroup({
   rows,
   idx,
   options,
+  expandDone,
 }: {
   title: string;
   rows: Item[];
   idx: number;
   options: TaskProps;
+  expandDone: boolean;
 }) {
   const { today, edit, put, help } = options;
-  const [closed, collapse] = useState(idx === -2);
+  const destinations = useMemo(
+    () =>
+      getLists(options.items).map((label, index) => ({
+        label,
+        value: label,
+        icon: <ListIcon index={index} />,
+      })),
+    [options.items],
+  );
+  const [closed, collapse] = useState(idx === -2 && !expandDone);
   if (!rows.length) return null;
   return (
     <section className="taskGroup">
@@ -288,15 +299,49 @@ function TaskGroup({
                   )}
                 </span>
               </button>
+              <Dropdown
+                compact
+                iconOnly
+                label={"Move " + t.title + " to list"}
+                value={d.list || "Inbox"}
+                options={destinations}
+                onChange={(list) => {
+                  if (list !== d.list)
+                    void put({ ...t, data: { ...d, list } })
+                      .then(() => help("Moved to " + list))
+                      .catch((e) => help(String(e)));
+                }}
+              />
             </div>
           );
         })}
     </section>
   );
 }
+const initialFilters = {
+  group: "",
+  priority: "",
+  status: "",
+  when: "",
+  order: "Priority",
+  reverse: false,
+};
+const choices = (names: string[]) =>
+  names.map((label) => ({ label, value: label }));
 export function Tasks(props: TaskProps) {
   const { items, today, page, list, query, edit } = props,
     lists = getLists(items);
+  const [filters, setFilters] = useState(initialFilters);
+  const [shown, show] = useState(false);
+  const { group, priority, status, when, order, reverse } = filters;
+  const active = [
+    group,
+    priority,
+    status,
+    when,
+    order !== "Priority",
+    reverse,
+  ].filter(Boolean).length;
   const tasks = items
     .filter(
       (x) =>
@@ -306,17 +351,42 @@ export function Tasks(props: TaskProps) {
           : page === "Today"
             ? onToday(x, today)
             : true) &&
+        (!group || x.data.list === group) &&
+        (!priority || String(x.data.priority ?? 0) === priority) &&
+        (!status || !!x.data.done === (status === "Done")) &&
+        (!when ||
+          (when === "Overdue"
+            ? !x.data.done &&
+              (x.date < today || (!!x.data.due && x.data.due < today))
+            : when === "Today"
+              ? x.date === today
+              : when === "Upcoming"
+                ? x.date > today
+                : when === "Has reminder"
+                  ? !!x.data.reminder
+                  : !!x.data.due)) &&
         [x.title, x.data.body, x.data.list]
           .join(" ")
           .toLowerCase()
           .includes(query.trim().toLowerCase()),
     )
-    .sort(
-      (a, b) =>
-        (b.data.priority || 0) - (a.data.priority || 0) ||
+    .sort((a, b) => {
+      const sign = reverse ? -1 : 1;
+      const byDate =
         a.date.localeCompare(b.date) ||
-        (a.data.time || "z").localeCompare(b.data.time || "z"),
-    );
+        (a.data.time || "z").localeCompare(b.data.time || "z");
+      const cmp =
+        order === "Priority"
+          ? (b.data.priority ?? 0) - (a.data.priority ?? 0)
+          : order === "Title"
+            ? a.title.localeCompare(b.title)
+            : order === "Estimate"
+              ? (a.data.minutes ?? 0) - (b.data.minutes ?? 0)
+              : order === "Deadline"
+                ? (a.data.due || "z").localeCompare(b.data.due || "z")
+                : byDate;
+      return sign * (cmp || byDate || a.id - b.id);
+    });
   const done = tasks.filter((x) => x.data.done);
   return (
     <>
@@ -328,6 +398,13 @@ export function Tasks(props: TaskProps) {
         <small>{tasks.length - done.length} open</small>
         <span className="grow" />
         <button
+          aria-expanded={shown}
+          aria-label="Filter and sort"
+          onClick={() => show(!shown)}
+        >
+          Filter{active ? " · " + active : ""}
+        </button>
+        <button
           aria-label="Detailed task"
           onClick={() => edit(taskDraft("", today, list || "Inbox"))}
         >
@@ -335,22 +412,86 @@ export function Tasks(props: TaskProps) {
           Schedule
         </button>
       </div>
+      {shown && (
+        <div className="taskFilters">
+          {!list && (
+            <Dropdown
+              label="Filter list"
+              value={group}
+              onChange={(group) => setFilters({ ...filters, group })}
+              options={[{ label: "All lists", value: "" }, ...choices(lists)]}
+            />
+          )}
+          <Dropdown
+            label="Filter priority"
+            value={priority}
+            onChange={(priority) => setFilters({ ...filters, priority })}
+            options={[
+              { label: "All priorities", value: "" },
+              ...priorityOptions,
+            ]}
+          />
+          <Dropdown
+            label="Filter status"
+            value={status}
+            onChange={(status) => setFilters({ ...filters, status })}
+            options={[
+              { label: "Any status", value: "" },
+              ...choices(["Open", "Done"]),
+            ]}
+          />
+          <Dropdown
+            label="Filter date"
+            value={when}
+            onChange={(when) => setFilters({ ...filters, when })}
+            options={[
+              { label: "Any date", value: "" },
+              ...choices([
+                "Overdue",
+                "Today",
+                ...(page === "Today" ? [] : ["Upcoming"]),
+                "Has deadline",
+                "Has reminder",
+              ]),
+            ]}
+          />
+          <Dropdown
+            label="Sort by"
+            value={order}
+            onChange={(order) => setFilters({ ...filters, order })}
+            options={choices([
+              "Priority",
+              "Scheduled",
+              "Deadline",
+              "Estimate",
+              "Title",
+            ]).map((o) => ({ ...o, label: "Sort · " + o.label }))}
+          />
+          <button
+            aria-pressed={reverse}
+            onClick={() => setFilters({ ...filters, reverse: !reverse })}
+          >
+            Reverse
+          </button>
+          <button onClick={() => setFilters(initialFilters)}>Reset</button>
+        </div>
+      )}
       {!tasks.length && (
         <div className="empty">
           <ListTodo />
           <h3>
-            {query
+            {query || active
               ? "No matching tasks"
               : page === "Today"
                 ? "Your day is open"
                 : "No tasks yet"}
           </h3>
           <p>
-            {query
-              ? "Try another search."
+            {query || active
+              ? "Try another search or reset filters."
               : "Add a task above or schedule a block of time."}
           </p>
-          {!query && (
+          {!query && !active && (
             <button
               className="secondary"
               onClick={() => edit(taskDraft("", today, list || "Inbox"))}
@@ -365,10 +506,11 @@ export function Tasks(props: TaskProps) {
         const idx = j === 0 ? -1 : j === lists.length + 1 ? -2 : j - 1;
         return (
           <TaskGroup
-            key={idx}
+            key={idx === -2 ? "completed" + status + Boolean(query) : idx}
             title={l}
             idx={idx}
             options={props}
+            expandDone={status === "Done" || !!query}
             rows={
               idx === -2
                 ? done

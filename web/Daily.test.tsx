@@ -297,3 +297,32 @@ it("sorts high first and persists priority from quick capture", async () => {
     ),
   );
 });
+
+it("combines list and date filters and moves the matching item", () => {
+  const items = ["Work", "Career", "Work"].map((list, id) => ({
+    ...taskDraft("Choice " + id, shift(today, id - 2), list),
+    id,
+  }));
+  render(<Tasks {...base} page="Tasks" items={items} />);
+  fireEvent.click(screen.getByLabelText("Filter and sort"));
+  const pick = (name: string, value: string) => {
+    fireEvent.click(screen.getByRole("combobox", { name }));
+    fireEvent.click(screen.getByRole("option", { name: value }));
+  };
+  pick("Filter list", "Work");
+  pick("Filter date", "Overdue");
+  expect(screen.getAllByText(/^Choice /)).toHaveLength(1);
+  pick("Move Choice 0 to list", "Career");
+  expect(put).toHaveBeenCalledWith(
+    expect.objectContaining({
+      id: 0,
+      data: expect.objectContaining({ list: "Career" }),
+    }),
+  );
+});
+it("keeps upcoming filters on the full tasks page", () => {
+  render(<Tasks {...base} page="Today" />);
+  fireEvent.click(screen.getByLabelText("Filter and sort"));
+  fireEvent.click(screen.getByRole("combobox", { name: "Filter date" }));
+  expect(screen.queryByRole("option", { name: "Upcoming" })).toBeNull();
+});

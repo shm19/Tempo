@@ -50,3 +50,5 @@ See BACKLOG.md for features under development.
 - Today · Unfinished past dates and deadlines stay visible with relative labels and matching counts.
 
 - Task priority · Set a flag during capture or editing. Lists put higher priority first within groups and Calendar shows the flag.
+
+- Task filters · Combine list, date, priority and status. Sort within groups and use the list icon to move a task.
