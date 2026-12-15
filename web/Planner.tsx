@@ -48,7 +48,13 @@ const fmtClock = (ms: number) =>
   ":" +
   pad(Math.ceil(ms / 1000) % 60);
 
-export function Calendar({ items, today, edit, put }: Props) {
+export function Calendar({
+  items,
+  today,
+  edit,
+  put,
+  menuButton,
+}: Props & { menuButton?: React.ReactNode }) {
   const [cursor, setCursor] = useState(today);
   const [view, setView] = useState<"Day" | "Week" | "Month">("Week");
   const [drag, setDrag] = useState<number>();
@@ -220,6 +226,7 @@ export function Calendar({ items, today, edit, put }: Props) {
       : pretty(cursor, { month: "long", year: "numeric" });
   return (
     <div className="pl calendarGrid">
+      <h1 className="calTitle">Calendar</h1>
       {more.length > 0 && (
         <Overflow
           entries={more
@@ -229,7 +236,9 @@ export function Calendar({ items, today, edit, put }: Props) {
           close={() => expand([])}
         />
       )}
-      <div className="pl-tools">
+      <div className="pl-tools calTools">
+        {menuButton}
+        <h2>{heading}</h2>
         <div className="pl-line">
           <button
             className="secondary"
@@ -268,11 +277,13 @@ export function Calendar({ items, today, edit, put }: Props) {
             </button>
           ))}
         </div>
-      </div>
-      <div className="pl-tools">
-        <h2>{heading}</h2>
-        <button className="primary" onClick={() => add(cursor)}>
-          <Plus size={16} /> Task
+
+        <button
+          className="primary"
+          aria-label="New task"
+          onClick={() => add(cursor)}
+        >
+          <Plus size={16} /> <span>Task</span>
         </button>
       </div>
       {error && <p role="alert">{error}</p>}
@@ -338,7 +349,7 @@ export function Calendar({ items, today, edit, put }: Props) {
                             t.date === d &&
                             Number(t.data.time?.slice(0, 2) ?? 0) === h,
                         );
-                        return group.length > 1 ? (
+                        return group.length > 2 ? (
                           <button
                             className="moreAt"
                             aria-label={
@@ -405,9 +416,6 @@ export function Calendar({ items, today, edit, put }: Props) {
           </div>
         )}
       </div>
-      <small>
-        Drag a task to reschedule it, or open it to edit its date and time.
-      </small>
     </div>
   );
 }

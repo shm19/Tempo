@@ -36,7 +36,7 @@
 - T57 BUILT · Show more habit days on wide screens with no selection.
 - T58 BUILT · Put Focus timer on the left with four overview totals and dated session history on the right.
 - T59 BUILT · Share a one-third list and two-thirds editor for Notes and Journal. Preserve writing, mood, dates, media and reminders.
-- T60 QUEUED after T59 · Share one calendar toolbar, place simultaneous entries side by side, soften dividers and remove the footer hint.
+- T60 BUILT · Share one calendar toolbar, place simultaneous entries side by side, soften dividers and remove the footer hint.
 - T61 QUEUED after T60 · Habit setup with name, icon, daily count, weekly days and count, custom interval, optional reminder hour. Respect the schedule in check-ins and stats.
 
 ## Later journeys

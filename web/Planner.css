@@ -653,3 +653,91 @@ main:has(.calendarGrid) .top {
 .calendarGrid .pl-key span:first-child:before {
   background: linear-gradient(90deg, #a4ebcc 33%, #bad7ff 33% 66%, #fad695 66%);
 }
+.calendarGrid .calTools {
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.calTools h2 {
+  margin-right: auto;
+}
+.calendarGrid .pl-slot {
+  display: flex;
+  gap: 2px;
+  align-items: start;
+}
+.pl-slot .calEntry {
+  flex: 1 1 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+.pl-slot .calEntry .pl-event {
+  max-height: 100%;
+}
+.calendarGrid :is(.pl-month > div, .pl-slot, .pl-hour > small) {
+  border-top-color: #ffffff0c;
+  border-right-color: #ffffff13;
+}
+@container (max-width:1150px) {
+  .calendarGrid .calTools .primary span,
+  .calendarGrid
+    .pl-schedule:not(.pl-day)
+    .pl-slot:has(.calEntry + .calEntry)
+    :is(input, small) {
+    display: none;
+  }
+}
+@container (max-width:940px) {
+  .calTools input[type="date"] {
+    width: 32px;
+    min-width: 0;
+    padding: 4px;
+    color: transparent;
+  }
+  .calTools input[type="date"]::-webkit-calendar-picker-indicator {
+    margin-left: -20px;
+  }
+  .calendarGrid .calTools button {
+    padding: 8px;
+  }
+}
+@container (max-width:740px) {
+  .calendarGrid .calTools h2 {
+    width: calc(100% - 52px);
+  }
+  .calendarGrid .calTools {
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .calendarGrid .calTools .pl-tabs {
+    width: auto;
+  }
+  .calendarGrid .calTools button {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .calendarGrid .calTools input[type="date"] {
+    display: none;
+  }
+}
+@container (max-width:480px) {
+  .calendarGrid .pl-schedule:not(.pl-day) .pl-slot {
+    padding: 1px;
+  }
+  .calendarGrid .pl-schedule:not(.pl-day) .pl-slot .pl-event {
+    padding: 1px;
+  }
+  .calendarGrid
+    .pl-schedule:not(.pl-day)
+    .pl-slot:has(.calEntry + .calEntry)
+    svg {
+    display: none;
+  }
+}
+.calTitle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

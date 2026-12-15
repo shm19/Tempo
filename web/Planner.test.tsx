@@ -269,3 +269,25 @@ it("includes older sessions in history and total time only", () => {
   fireEvent.click(screen.getByText("Study"));
   expect(p.edit).toHaveBeenCalledWith(old);
 });
+it("shows two entries in the same hour and keeps the calendar actions together", () => {
+  const p = props();
+  const { container } = render(
+    <Calendar
+      {...p}
+      items={[
+        ...p.items,
+        { ...task, id: 99, title: "Call", data: { time: "10:00" } },
+      ]}
+    />,
+  );
+  for (const view of ["Week", "Day"]) {
+    click(view);
+    const slot = screen.getByText("Call").closest(".pl-slot");
+    expect(slot?.querySelectorAll(".calEntry")).toHaveLength(2);
+    expect(slot?.textContent).toContain("Practice");
+    expect(container.querySelector(".calTools")?.textContent).toContain(
+      "Month",
+    );
+    expect(screen.queryByText(/Drag a task/)).toBeNull();
+  }
+});

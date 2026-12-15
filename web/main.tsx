@@ -227,6 +227,15 @@ export function App() {
     query,
     focusId,
   };
+  const menuButton = (
+    <button
+      className="mobile"
+      aria-label="Open menu"
+      onClick={() => open(true)}
+    >
+      <Menu />
+    </button>
+  );
   const editorView = editor && (
     <Editor
       key={editorKey}
@@ -459,47 +468,42 @@ export function App() {
         </div>
       </nav>
       <main>
-        <div className="top flex wrap">
-          <button
-            className="mobile"
-            aria-label="Open menu"
-            onClick={() => open(true)}
-          >
-            <Menu />
-          </button>
-          <h1>{selected || page}</h1>
-          {page === "Today" && <small>{displayDate(today)}</small>}
-          <span className="grow" />
-          <button
-            className="quickShortcut"
-            aria-label="Quick capture"
-            aria-keyshortcuts="Meta+Shift+Enter Control+Shift+Enter"
-            title="Quick capture (⌘/Ctrl + Shift + Enter)"
-            onClick={capture}
-          >
-            <Plus />
-            <kbd>
-              {/Mac|iPhone|iPad/.test(navigator.platform)
-                ? "⌘ ⇧ ↵"
-                : "Ctrl Shift ↵"}
-            </kbd>
-          </button>
-          {canSearch && (
-            <label className="search flex">
-              <Search />
-              <input
-                type="search"
-                placeholder="Search"
-                aria-label={"Search " + page}
-                value={query}
-                onChange={(e) => search(e.target.value)}
-              />
-            </label>
-          )}
-          <button onClick={() => refresh()} aria-label="Refresh workspace">
-            <RefreshCw />
-          </button>
-        </div>
+        {page !== "Calendar" && (
+          <div className="top flex wrap">
+            {menuButton} <h1>{selected || page}</h1>
+            {page === "Today" && <small>{displayDate(today)}</small>}
+            <span className="grow" />
+            <button
+              className="quickShortcut"
+              aria-label="Quick capture"
+              aria-keyshortcuts="Meta+Shift+Enter Control+Shift+Enter"
+              title="Quick capture (⌘/Ctrl + Shift + Enter)"
+              onClick={capture}
+            >
+              <Plus />
+              <kbd>
+                {/Mac|iPhone|iPad/.test(navigator.platform)
+                  ? "⌘ ⇧ ↵"
+                  : "Ctrl Shift ↵"}
+              </kbd>
+            </button>
+            {canSearch && (
+              <label className="search flex">
+                <Search />
+                <input
+                  type="search"
+                  placeholder="Search"
+                  aria-label={"Search " + page}
+                  value={query}
+                  onChange={(e) => search(e.target.value)}
+                />
+              </label>
+            )}
+            <button onClick={() => refresh()} aria-label="Refresh workspace">
+              <RefreshCw />
+            </button>
+          </div>
+        )}
         {error && <p role="alert">{error}</p>}
         {page !== "Focus" && <Reminder {...props} />}
         {page === "Today" && <Daily {...props} />}
@@ -519,7 +523,7 @@ export function App() {
             leave={leave}
           />
         )}
-        {page === "Calendar" && <Calendar {...props} />}
+        {page === "Calendar" && <Calendar {...props} menuButton={menuButton} />}
         {page === "Focus" && <Focus {...props} />}
         {page === "Insights" && <Insights {...props} />}
         {page === "Habits" && <Habits {...props} />}

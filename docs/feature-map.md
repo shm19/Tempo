@@ -76,3 +76,5 @@ See BACKLOG.md for features under development.
 - Focus · Today and lifetime totals, dated session timeline, add and edit a session.
 
 - Notes and Journal · Entry previews and full writing pane with mood, media and unsaved-change protection.
+
+- Calendar · One toolbar, lighter grid, two simultaneous entries side by side, larger groups expand.
