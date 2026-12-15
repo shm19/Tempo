@@ -166,6 +166,7 @@ export function App() {
   const [editorKey, nextEditor] = useState(0);
   const guard = useRef<(() => boolean) | null>(null);
   const pane = editor?.kind === "task";
+  const writing = editor?.kind === "note" || editor?.kind === "journal";
   const activeId = pane && "id" in editor ? editor.id : undefined;
   function leave() {
     if (guard.current && !guard.current()) return false;
@@ -176,12 +177,16 @@ export function App() {
   function inspect(item: Item | Draft) {
     if (item === editor) return true;
     if (!leave()) return false;
+    if (item.kind === "note" || item.kind === "journal") {
+      const target = item.kind === "note" ? "Notes" : "Journal";
+      if (page !== target) go(target);
+    }
     nextEditor((i) => i + 1);
     edit(item);
     return true;
   }
   function go(target: string, filter?: string) {
-    if (pane && !leave()) return;
+    if ((pane || writing) && !leave()) return;
     setPage(target);
     select(filter);
     open(false);
@@ -222,6 +227,24 @@ export function App() {
     query,
     focusId,
   };
+  const editorView = editor && (
+    <Editor
+      key={editorKey}
+      guard={guard}
+      value={editor}
+      lists={lists}
+      put={put}
+      remove={remove}
+      close={() => {
+        guard.current = null;
+        edit(undefined);
+      }}
+      start={(id) => {
+        go("Focus");
+        choose(id);
+      }}
+    />
+  );
   if (locked || !ready)
     return (
       <div className="gate">
@@ -503,7 +526,13 @@ export function App() {
         {page === "Activity" && <ActivityLog {...props} />}
         {page === "Settings" && <Settings {...props} />}
         {(page === "Journal" || page === "Notes") && (
-          <Writing key={page} {...props} journal={page === "Journal"} />
+          <Writing
+            details={writing ? editorView : null}
+            active={writing && "id" in editor ? editor.id : undefined}
+            key={page}
+            {...props}
+            journal={page === "Journal"}
+          />
         )}
       </main>
       {taskPage && !pane && (
@@ -518,24 +547,7 @@ export function App() {
       {quick && (
         <QuickDialog {...props} page={page} close={() => setQuick(false)} />
       )}
-      {editor && (
-        <Editor
-          key={editorKey}
-          guard={guard}
-          value={editor}
-          lists={lists}
-          put={put}
-          remove={remove}
-          close={() => {
-            guard.current = null;
-            edit(undefined);
-          }}
-          start={(id) => {
-            go("Focus");
-            choose(id);
-          }}
-        />
-      )}
+      {!writing && editorView}
       {message && (
         <div className="toast" role="status">
           {message}

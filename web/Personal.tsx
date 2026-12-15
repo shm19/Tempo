@@ -1,6 +1,6 @@
 import { chime } from "./Reminder";
 import { Attention } from "./Attention";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Activity,
   ArrowUpRight,
@@ -111,7 +111,9 @@ export function Writing({
   edit,
   go,
   journal,
-}: { journal: boolean } & DailyProps) {
+  details,
+  active,
+}: { journal: boolean; details?: ReactNode; active?: number } & DailyProps) {
   const [date, set] = useState(today);
   const entries = items
     .filter((x) => x.kind === (journal ? "journal" : "note"))
@@ -123,84 +125,96 @@ export function Writing({
       .includes(query.toLowerCase()),
   );
   return (
-    <>
-      {journal ? (
-        <div className="daily writing">
-          <div className="flex wrap">
-            <input
-              aria-label="Journal date"
-              type="date"
-              value={date}
-              max={today}
-              onChange={(e) => {
-                if (e.target.value && e.target.value <= today)
-                  set(e.target.value);
-              }}
-            />
-            <button onClick={() => go("Settings")}>
-              <Clock3 />
-              Reminder
-            </button>
-          </div>
-          <h2>
-            {date === today ? "How did today feel?" : "How did you feel?"}
+    <div className={"workspaceSplit library" + (details ? " editing" : "")}>
+      <section className="libraryList">
+        <div className="flex">
+          <h2 className="grow">
+            {journal ? "Entries" : "All notes"} <small>{shown.length}</small>
           </h2>
-          <Mood
-            value={current.data.mood}
-            onChange={(mood) =>
-              edit({ ...current, data: { ...current.data, mood } })
-            }
-          />
-          <button className="secondary" onClick={() => edit(current)}>
-            <SquarePen />
-            {"id" in current ? "Edit entry" : "Write an entry"}
+          <button
+            className="primary"
+            onClick={() => edit(journal ? current : blank("note", today))}
+          >
+            <Plus />
+            {journal ? "Check in" : "New note"}
           </button>
         </div>
-      ) : (
-        <button className="primary" onClick={() => edit(blank("note", today))}>
-          <Plus />
-          New note
-        </button>
-      )}
-      <div className="flex sectionTitle">
-        <h2>{journal ? "Entries" : "All notes"}</h2>
-        <small>{shown.length}</small>
-      </div>
-      <div className="noteGrid">
-        {shown.map((x) => (
-          <button className="note" key={x.id} onClick={() => edit(x)}>
-            <small className="flex">
-              {displayDate(x.date)}
-              {!!x.data.media?.length && (
-                <>
-                  <Paperclip />
-                  {x.data.media.length}
-                </>
-              )}
-            </small>
-            <h3>
-              {x.data.mood
-                ? faces[x.data.mood - 1] + " " + moods[x.data.mood - 1]
-                : x.title}
-            </h3>
-            <p>{x.data.body}</p>
-          </button>
-        ))}
-      </div>
-      {!shown.length && (
-        <div className="empty">
-          <NotebookPen />
-          <h3>
-            {query
-              ? "No matches"
-              : journal
-                ? "Your first check-in starts here"
-                : "A place for your ideas"}
-          </h3>
-          <p>Write, record a voice memo or attach a photo.</p>
+        <div className="libraryRows">
+          {shown.map((x) => (
+            <button
+              className="libraryRow"
+              aria-current={active === x.id}
+              key={x.id}
+              onClick={() => edit(x)}
+            >
+              <small className="flex">
+                {displayDate(x.date)}
+                {!!x.data.media?.length && (
+                  <>
+                    <Paperclip />
+                    {x.data.media.length}
+                  </>
+                )}
+              </small>
+              <h3>
+                {x.data.mood
+                  ? faces[x.data.mood - 1] + " " + moods[x.data.mood - 1]
+                  : x.title}
+              </h3>
+              <p>{x.data.body}</p>
+            </button>
+          ))}
         </div>
-      )}
-    </>
+
+        {!shown.length && (
+          <p>
+            {query ? "No matches" : journal ? "No entries yet" : "No notes yet"}
+          </p>
+        )}
+      </section>
+      <div className="writingDetail">
+        {details ||
+          (journal ? (
+            <div className="daily writing">
+              <div className="flex wrap">
+                <input
+                  aria-label="Journal date"
+                  type="date"
+                  value={date}
+                  max={today}
+                  onChange={(e) => {
+                    if (e.target.value && e.target.value <= today)
+                      set(e.target.value);
+                  }}
+                />
+                <button onClick={() => go("Settings")}>
+                  <Clock3 />
+                  Reminder
+                </button>
+              </div>
+              <h2>
+                {date === today ? "How did today feel?" : "How did you feel?"}
+              </h2>
+              <Mood
+                value={current.data.mood}
+                onChange={(mood) =>
+                  edit({ ...current, data: { ...current.data, mood } })
+                }
+              />
+              <button className="secondary" onClick={() => edit(current)}>
+                <SquarePen />
+                {"id" in current ? "Edit entry" : "Write an entry"}
+              </button>
+            </div>
+          ) : (
+            <div className="libraryEmpty">
+              <NotebookPen />
+              <h2>Select a note</h2>
+              <small>Write, record a voice memo or attach a photo.</small>
+            </div>
+          ))}
+      </div>
+    </div>
   );
 }
 export function ActivityLog({ items, today, edit }: DailyProps) {

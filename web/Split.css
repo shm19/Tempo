@@ -84,3 +84,100 @@
     padding-right: 0;
   }
 }
+.libraryList,
+.writingDetail {
+  max-height: calc(100dvh - 124px);
+  overflow: auto;
+}
+.libraryRows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin-top: 16px;
+}
+.libraryRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  text-align: left;
+  gap: 8px;
+  padding: 16px 12px;
+  justify-items: start;
+  border-radius: 12px;
+}
+.libraryRow[aria-current="true"] {
+  background: #87ecd712;
+  box-shadow: inset 3px 0 var(--mint);
+}
+.libraryRow h3,
+.libraryRow p {
+  margin: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.libraryRow p {
+  color: var(--muted);
+  font-size: 13px;
+}
+.libraryEmpty {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: 60dvh;
+  color: var(--muted);
+  text-align: center;
+}
+.libraryEmpty svg {
+  height: 36px;
+  width: 36px;
+}
+.editor.writingPane {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  width: 100%;
+  max-height: none;
+  outline: none;
+}
+.writingPane :is(header, footer) {
+  background: var(--bg);
+  padding: 12px 0;
+}
+.writingPane .fields {
+  padding: 16px 0;
+  gap: 16px;
+  min-width: 0;
+}
+.writingPane .formGrid {
+  grid-template-columns: auto;
+  justify-content: start;
+}
+.writingPane .formGrid label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.writingPane textarea {
+  background: none;
+  box-shadow: none;
+  border: none;
+  line-height: 1.75;
+  min-height: 35dvh;
+  padding: 8px;
+  font-size: 16px;
+}
+@media (max-width: 980px) {
+  .library.editing .libraryList,
+  .library:not(.editing) .libraryEmpty {
+    display: none;
+  }
+  .library:not(.editing) .writingDetail:has(.writing) {
+    grid-row: 1;
+  }
+  .libraryList,
+  .writingDetail {
+    max-height: none;
+  }
+}

@@ -35,7 +35,7 @@
 - T56 BUILT · Five date actions including custom date with time and a real clear date. Search lists in a side menu. Remove row ellipses and keep touch and keyboard access.
 - T57 BUILT · Show more habit days on wide screens with no selection.
 - T58 BUILT · Put Focus timer on the left with four overview totals and dated session history on the right.
-- T59 QUEUED after T58 · Share a one-third list and two-thirds editor for Notes and Journal. Preserve writing, mood, dates, media and reminders.
+- T59 BUILT · Share a one-third list and two-thirds editor for Notes and Journal. Preserve writing, mood, dates, media and reminders.
 - T60 QUEUED after T59 · Share one calendar toolbar, place simultaneous entries side by side, soften dividers and remove the footer hint.
 - T61 QUEUED after T60 · Habit setup with name, icon, daily count, weekly days and count, custom interval, optional reminder hour. Respect the schedule in check-ins and stats.
 
@@ -49,8 +49,8 @@
 - T14 QUEUED after T20 · Insights by list and priority, daily activity detail, charts and per-habit eligible days, misses and comparison.
 - T16 QUEUED after T14 · Search titles across notes, tasks, habits and lists with ⌘K or Ctrl+K. Group matches by type, open the selection with Enter and dismiss with Escape.
 - T17 QUEUED after T16 · Add a Notes list view alongside cards. Show title, date and a note preview. Offer the same context actions in both views by right-click or a touch-friendly menu.
-- T18 QUEUED after T17 · Open Notes in a right-hand writing pane alongside the list instead of a modal. Keep long text scrollable, attachments accessible and unsaved edits safe when switching entries.
-- T19 QUEUED after T18 · Give Journal the same list and card views, date and text previews, right-click and touch actions, and side editor as Notes. Keep the entry date, mood, media and reminder workflow intact.
+- T18 BUILT via T59 · Open Notes in a right-hand writing pane alongside the list instead of a modal. Keep long text scrollable, attachments accessible and unsaved edits safe when switching entries.
+- T19 PARTIAL via T59, cards and context actions after T17 · Give Journal the same list and card views, date and text previews, right-click and touch actions, and side editor as Notes. Keep the entry date, mood, media and reminder workflow intact.
 - T21 QUEUED after T19 · Audit existing screens for repeated UI and consolidate remaining duplicates. Check appearance, keyboard use and mobile behavior across callers.
 - T23 BUILT · Record the outstanding requests and shared design rule. Work through queued rows one at a time in file order, verifying each before marking it built.
 

@@ -98,7 +98,7 @@ export function Editor({
     if (canLeave()) close();
   };
   useEffect(() => {
-    if (!task) return;
+    if (!task && !note && !journal) return;
     if (guard) guard.current = canLeave;
     function escape(e: KeyboardEvent) {
       if (
@@ -510,12 +510,14 @@ export function Editor({
       </footer>
     </form>
   );
-  return task ? (
+  return task || note || journal ? (
     <aside
       ref={paneRef}
       tabIndex={-1}
-      className="editor taskPane"
-      aria-label="Task details"
+      className={task ? "editor taskPane" : "editor writingPane"}
+      aria-label={
+        task ? "Task details" : journal ? "Journal entry" : "Note details"
+      }
     >
       {form}
     </aside>

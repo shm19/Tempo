@@ -336,7 +336,6 @@ main {
 }
 .daily,
 .box,
-.note,
 .empty {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -571,26 +570,6 @@ main {
 .writing input[type="date"],
 .settings input[type="time"] {
   width: auto;
-}
-.noteGrid {
-  display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
-}
-.note {
-  display: block;
-  text-align: left;
-  min-height: 140px;
-}
-.note h3 {
-  margin: 10px 0 6px;
-}
-.note p {
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  white-space: pre-wrap;
 }
 .log {
   display: grid;

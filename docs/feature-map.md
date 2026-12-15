@@ -74,3 +74,5 @@ See BACKLOG.md for features under development.
 - Habits · Two weeks on wide displays, one week alongside history, with the chosen day retained.
 
 - Focus · Today and lifetime totals, dated session timeline, add and edit a session.
+
+- Notes and Journal · Entry previews and full writing pane with mood, media and unsaved-change protection.

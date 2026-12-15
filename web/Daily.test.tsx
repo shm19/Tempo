@@ -419,3 +419,40 @@ it("keeps the chosen day visible when two weeks collapse into habit details", ()
     vi.unstubAllGlobals();
   }
 });
+it.each(["note", "journal"] as const)(
+  "edits a %s beside the list without a modal",
+  (kind) => {
+    const item = {
+      id: 20,
+      kind,
+      title: "Test",
+      date: today,
+      data: { body: "First line" },
+    };
+    render(
+      <Writing
+        {...base}
+        items={[item]}
+        journal={kind === "journal"}
+        active={20}
+        details={
+          <Editor
+            value={item}
+            lists={[]}
+            put={put}
+            remove={vi.fn()}
+            close={vi.fn()}
+            start={vi.fn()}
+          />
+        }
+      />,
+    );
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(
+      screen.getByRole("complementary").querySelector("textarea")?.value,
+    ).toBe("First line");
+    expect(screen.getByRole("button", { current: true }).textContent).toContain(
+      "First line",
+    );
+  },
+);
