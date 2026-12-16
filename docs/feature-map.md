@@ -133,3 +133,5 @@ See BACKLOG.md for features under development.
 - Motion · Interactive colors smoothly reverse. Reduced motion disables transitions, animations and smooth scrolling.
 
 - Motion · Buttons press to 96% and spring back on release.
+
+- Segmented controls · The highlight follows the active button and its measured width.

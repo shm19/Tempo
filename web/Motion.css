@@ -28,3 +28,25 @@ button:not(:disabled):active {
   scale: 0.96;
   transition: scale 80ms ease-out;
 }
+:is(.pl-tabs, .tsTabs) {
+  position: relative;
+  isolation: isolate;
+}
+:is(.pl-tabs, .tsTabs)[data-sliding]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset-block: var(--surface-padding);
+  left: 0;
+  translate: var(--tab-left) 0;
+  width: var(--tab-width);
+  background: var(--accent-soft);
+  border-radius: var(--inner-radius);
+  transition:
+    translate var(--tempo-speed) var(--tempo-ease),
+    width var(--tempo-speed) var(--tempo-ease);
+}
+:is(.pl-tabs, .tsTabs)[data-sliding] button[aria-pressed="true"] {
+  background: transparent;
+}
