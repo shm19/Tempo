@@ -50,3 +50,16 @@ button:not(:disabled):active {
 :is(.pl-tabs, .tsTabs)[data-sliding] button[aria-pressed="true"] {
   background: transparent;
 }
+@supports (interpolate-size: allow-keywords) {
+  details::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    height: 0;
+    transition:
+      height var(--tempo-speed) var(--tempo-ease),
+      content-visibility var(--tempo-speed) allow-discrete;
+  }
+  details[open]::details-content {
+    height: auto;
+  }
+}

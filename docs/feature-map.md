@@ -137,3 +137,5 @@ See BACKLOG.md for features under development.
 - Segmented controls · The highlight follows the active button and its measured width.
 
 - Counters · Task totals, habit stats, focus and Insights values can reverse mid-count and settle exactly. Live clocks stay exact.
+
+- Disclosures · Earlier notes and scheduled tasks open from their current bounds and reverse on collapse in supporting browsers.
