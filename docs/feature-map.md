@@ -106,3 +106,5 @@ See BACKLOG.md for features under development.
 - Activity · Log last hour opens a blank entry with 60 minutes prefilled. Hourly check-in is opt-in for this browser and can be ignored or skipped.
 
 - Settings → Journal template · Prefill only new entries. Journal supports an optional title and mood, date picker, text and media. Earlier notes remain available without a separate Notes page.
+
+- Tasks · Description above the checklist. Enter to add a row. A note icon identifies tasks with descriptions.

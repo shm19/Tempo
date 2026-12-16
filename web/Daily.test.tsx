@@ -683,3 +683,55 @@ it("autosaves journal answers before a mood is selected and updates the same ent
     ),
   );
 });
+it("puts the task description before inline steps and never submits a blank row on Enter", async () => {
+  const task: Item = {
+    ...taskDraft("Read", today, "Work"),
+    id: 28,
+    data: {
+      list: "Work",
+      body: "A description",
+      steps: [
+        { title: "First", done: true },
+        { title: "Third", done: false },
+      ],
+    },
+  };
+  render(
+    <Editor
+      {...base}
+      lists={["Work"]}
+      value={task}
+      close={vi.fn()}
+      remove={vi.fn()}
+      start={vi.fn()}
+    />,
+  );
+  const description = screen.getByPlaceholderText("Description");
+  const first = screen.getByLabelText("Step 1");
+  expect(
+    description.compareDocumentPosition(first) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  fireEvent.keyDown(first, { key: "Enter" });
+  expect(document.activeElement).toBe(screen.getByLabelText("Step 2"));
+  fireEvent.change(screen.getByLabelText("Step 2"), {
+    target: { value: "Second" },
+  });
+  fireEvent.keyDown(screen.getByLabelText("Step 2"), { key: "Enter" });
+  fireEvent.click(screen.getByLabelText("Close editor"));
+  await waitFor(() => expect(put).toHaveBeenCalled());
+  expect(put.mock.calls.at(-1)?.[0].data.steps?.map((x) => x.title)).toEqual([
+    "First",
+    "Second",
+    "Third",
+  ]);
+});
+it("shows a note indicator only on tasks with description text", () => {
+  const tasks = ["Text", "   "].map((body, id) => ({
+    ...taskDraft("Task " + id, today, "Work"),
+    id: id + 1,
+    data: { list: "Work", body },
+  }));
+  render(<Tasks {...base} items={tasks} page="Today" />);
+  expect(screen.getAllByRole("img", { name: "Has note" })).toHaveLength(1);
+});

@@ -16,6 +16,7 @@ import {
   Pin,
   Bell,
   Paperclip,
+  FileText,
   ChevronDown,
   ChevronRight,
   ListChecks,
@@ -385,6 +386,9 @@ function TaskGroup({
                 </span>
                 <span className="meta">
                   {!!d.priority && <PriorityFlag level={d.priority} />}
+                  {d.body?.trim() && (
+                    <FileText aria-label="Has note" role="img" />
+                  )}
                   {!!d.steps?.length && (
                     <>
                       <ListChecks />

@@ -56,7 +56,7 @@
 - T68 BUILT · Replace the three Insights cards with daily focus durations. Retain time by list, daily detail, planned comparisons and habit history without percentages.
 - T69 BUILT · Remove Mac attention tracking and add optional hourly prompts for manual activity logging.
 - T70 BUILT · Journal with Notes-style title, date and editor, shared mood dropdown and configurable question template. Remove standalone Notes navigation and creation, preserving existing notes and task notes.
-- T71 QUEUED after T70 · Task title, description and inline checklist with Enter to add a row, subtle dividers and note icons on task rows.
+- T71 BUILT · Task title, description and inline checklist with Enter to add a row, subtle dividers and note icons on task rows.
 - T72 QUEUED after T71 · Remove global header search and add controls, move refresh beside sidebar status and remove Day overview. Preserve keyboard capture.
 - T16 QUEUED after T14 · Search titles across notes, tasks, habits and lists with ⌘K or Ctrl+K. Group matches by type, open the selection with Enter and dismiss with Escape.
 - T17 RETIRED by T70 · Add a Notes list view alongside cards. Show title, date and a note preview. Offer the same context actions in both views by right-click or a touch-friendly menu.

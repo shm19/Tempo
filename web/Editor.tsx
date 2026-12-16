@@ -9,8 +9,8 @@ import "./TaskPane.css";
 import { Ellipsis, ListChecks } from "lucide-react";
 import { Dropdown } from "./Dropdown";
 import { Priority } from "./Priority";
-import { useRef, useState, useMemo, useEffect } from "react";
-import { Plus, Trash2, X, Pin, Play } from "lucide-react";
+import { useLayoutEffect, useRef, useState, useMemo, useEffect } from "react";
+import { Trash2, X, Pin, Play } from "lucide-react";
 import {
   dayKey,
   reschedule,
@@ -71,14 +71,13 @@ export function Editor({
     [media, attach] = useState<AttachmentValue[]>(value.data.media || []),
     [recording, record] = useState(false),
     [saving, save] = useState(false),
-    [error, fail] = useState(""),
-    [step, stepText] = useState("");
+    [error, fail] = useState("");
   const ref = useRef<HTMLDialogElement>(null);
   const paneRef = useRef<HTMLElement>(null);
   const [showSteps, show] = useState(!!value.data.steps?.length);
   const [more, actions] = useState(false);
   const actionBox = useRef<HTMLDivElement>(null);
-  const stepInput = useRef<HTMLInputElement>(null);
+  const [stepFocus, focusStep] = useState<number | null>(null);
   const d = x.data,
     task = x.kind === "task",
     log = ["focus", "activity"].includes(x.kind),
@@ -104,7 +103,7 @@ export function Editor({
   const ask = useConfirm();
   const formRef = useRef<HTMLFormElement>(null);
   const uploads = useRef(new WeakMap<Blob, number>());
-  const revision = useMemo(() => ({ x, media, step }), [x, media, step]);
+  const revision = useMemo(() => ({ x, media }), [x, media]);
   const auto = useAutosave({
     revision,
     guard,
@@ -122,8 +121,7 @@ export function Editor({
     write: async (previous) => {
       const data = { ...d };
       if (task && !previous && data.done) data.completedOn = dayKey(new Date());
-      if (task && step.trim())
-        data.steps = [...steps, { title: step.trim(), done: false }];
+      if (task && data.steps) data.steps = steps.filter((s) => s.title.trim());
       if (task || journal || note) {
         const ids: number[] = [];
         for (const file of media) {
@@ -206,12 +204,13 @@ export function Editor({
       document.removeEventListener("pointerdown", outside);
     };
   });
-  function addStep() {
-    if (step.trim()) {
-      update({ steps: [...steps, { title: step.trim(), done: false }] });
-      stepText("");
-    }
-  }
+  useLayoutEffect(() => {
+    if (stepFocus === null) return;
+    formRef.current
+      ?.querySelectorAll<HTMLInputElement>(".stepText")
+      [stepFocus]?.focus();
+    focusStep(null);
+  }, [stepFocus]);
   const form = (
     <form
       ref={formRef}
@@ -324,8 +323,7 @@ export function Editor({
               aria-expanded={showSteps}
               onClick={() => {
                 show(!showSteps);
-                if (!showSteps)
-                  requestAnimationFrame(() => stepInput.current?.focus());
+                if (!showSteps) focusStep(steps.length);
               }}
             >
               <ListChecks />
@@ -419,89 +417,91 @@ export function Editor({
             )}
           </div>
         )}
+        {(task || journal || note) && (
+          <textarea
+            aria-label={journal ? "Journal text" : "Notes"}
+            rows={task ? 1 : 9}
+            placeholder={
+              journal
+                ? "What shaped your day?"
+                : note
+                  ? "Write a note…"
+                  : "Description"
+            }
+            value={d.body || ""}
+            onChange={(e) => update({ body: e.target.value })}
+          />
+        )}
         {task && showSteps && (
-          <>
-            <div className="flex">
-              <h3>Checklist</h3>
-              <small>
-                {steps.filter((s) => s.done).length} / {steps.length}
-              </small>
-            </div>
-            {steps.map((s, i) => (
-              <div className="flex" key={i}>
-                <input
-                  type="checkbox"
-                  aria-label={"Complete " + s.title}
-                  checked={s.done}
-                  onChange={() =>
-                    update({
-                      steps: steps.map((a, j) =>
-                        i === j ? { ...a, done: !a.done } : a,
-                      ),
-                    })
-                  }
-                />
-                <input
-                  aria-label={"Step " + (i + 1)}
-                  className="grow"
-                  value={s.title}
-                  onChange={(e) =>
-                    update({
-                      steps: steps.map((a, j) =>
-                        i === j ? { ...a, title: e.target.value } : a,
-                      ),
-                    })
-                  }
-                />
-                <button
-                  type="button"
-                  aria-label={"Remove step " + (i + 1)}
-                  onClick={() =>
-                    update({ steps: steps.filter((_, j) => i !== j) })
-                  }
-                >
-                  <X />
-                </button>
-              </div>
-            ))}
-            <div className="flex">
-              <input
-                ref={stepInput}
-                aria-label="Add checklist item"
-                className="grow"
-                placeholder="Add checklist item"
-                value={step}
-                onChange={(e) => stepText(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    addStep();
-                  }
-                }}
-              />
-              <button type="button" aria-label="Add step" onClick={addStep}>
-                <Plus />
-              </button>
-            </div>
-          </>
+          <div className="stepList" role="group" aria-label="Checklist items">
+            {[...steps, { title: "", done: false }].map((s, i) => {
+              const draft = i === steps.length;
+              const removeStep = () =>
+                update({ steps: steps.filter((_, j) => j !== i) });
+              return (
+                <div key={i} className="stepRow">
+                  <input
+                    type="checkbox"
+                    disabled={!s.title.trim()}
+                    checked={s.done}
+                    aria-label={
+                      draft ? "New checklist item" : "Complete " + s.title
+                    }
+                    onChange={() =>
+                      update({
+                        steps: steps.map((a, j) =>
+                          j === i ? { ...a, done: !a.done } : a,
+                        ),
+                      })
+                    }
+                  />
+                  <input
+                    className={"stepText" + (s.done ? " completed" : "")}
+                    value={s.title}
+                    aria-label={
+                      draft ? "Add checklist item" : "Step " + (i + 1)
+                    }
+                    placeholder={draft ? "Add checklist item" : ""}
+                    onChange={(e) => {
+                      const next = [...steps];
+                      next[i] = { ...s, title: e.target.value };
+                      update({ steps: next });
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.nativeEvent.isComposing) return;
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        if (!s.title.trim()) return;
+                        if (i + 1 < steps.length) {
+                          const next = [...steps];
+                          next.splice(i + 1, 0, { title: "", done: false });
+                          update({ steps: next });
+                        }
+                        focusStep(i + 1);
+                      }
+                      if (e.key === "Backspace" && !s.title && !draft) {
+                        e.preventDefault();
+                        removeStep();
+                        focusStep(Math.max(0, i - 1));
+                      }
+                    }}
+                  />
+                  {!draft && (
+                    <button
+                      type="button"
+                      aria-label={"Remove step " + (i + 1)}
+                      onClick={removeStep}
+                    >
+                      <X />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         )}
         {(task || journal || note) && (
-          <>
-            <textarea
-              aria-label={journal ? "Journal text" : "Notes"}
-              rows={task ? 6 : 9}
-              placeholder={
-                journal
-                  ? "What shaped your day?"
-                  : note
-                    ? "Write a note…"
-                    : "Add notes…"
-              }
-              value={d.body || ""}
-              onChange={(e) => update({ body: e.target.value })}
-            />
-            <Media values={media} change={attach} busy={record} />
-          </>
+          <Media values={media} change={attach} busy={record} />
         )}
         {error && <Alert error>{error}</Alert>}
       </fieldset>

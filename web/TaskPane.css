@@ -74,16 +74,56 @@
   max-height: 32dvh;
 }
 .taskPane textarea[aria-label="Notes"] {
-  flex: 1;
+  flex: none;
   line-height: 1.7;
   field-sizing: content;
-  min-height: 160px;
+  min-height: 32px;
 }
-.taskPane .fields h3 {
-  font-weight: 500;
-  font-size: 13px;
+.taskPane .media {
+  margin-top: auto;
+}
+.stepList {
+  display: grid;
+  min-width: 0;
+  margin-top: -8px;
+}
+.stepRow {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  position: relative;
+}
+.stepRow:after {
+  content: "";
+  position: absolute;
+  left: 24px;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: #ffffff0d;
+}
+.stepRow:focus-within:after {
+  background: #ffffff1a;
+}
+.taskPane .stepRow .stepText {
+  outline: none;
+  caret-color: var(--mint);
+  height: 40px;
+  font-size: 14px;
+}
+.stepRow button {
+  padding: 4px;
   color: var(--muted);
-  margin: 4px 0;
+}
+@media (hover: hover) {
+  .stepRow:not(:hover):not(:focus-within) button {
+    opacity: 0;
+  }
+}
+.taskPane .checklistToggle[aria-expanded="true"] {
+  color: var(--mint);
 }
 .taskPane .fields .flex:not(.wrap) {
   gap: 8px;
