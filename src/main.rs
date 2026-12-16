@@ -51,6 +51,10 @@ async fn shutdown() {
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    #[cfg(unix)]
+    unsafe {
+        libc::umask(0o077);
+    }
     let args: Vec<_> = env::args().skip(1).collect();
     let command = args.first().map(String::as_str).unwrap_or("serve");
     if matches!(command, "-V" | "--version") {

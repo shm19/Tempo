@@ -310,6 +310,29 @@ pub fn immediate(db: &Connection) -> Result<Transaction<'_>> {
     )?)
 }
 
+const SCHEMA_VERSION: i64 = 1;
+
+fn migrate(db: &Connection) -> Result<()> {
+    let tx = immediate(db)?;
+    let version: i64 = tx.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+    ensure!(
+        version <= SCHEMA_VERSION,
+        "This database was written by a newer Tempo"
+    );
+    if version < 1
+        && !tx
+            .prepare("SELECT 1 FROM pragma_table_info('items') WHERE name='version'")?
+            .exists([])?
+    {
+        tx.execute(
+            "ALTER TABLE items ADD COLUMN version INTEGER NOT NULL DEFAULT 1",
+            [],
+        )?;
+    }
+    tx.pragma_update(None, "user_version", SCHEMA_VERSION)?;
+    Ok(tx.commit()?)
+}
+
 pub fn open(path: &Path) -> Result<Connection> {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)?
@@ -335,17 +358,7 @@ pub fn open(path: &Path) -> Result<Connection> {
     CREATE TABLE IF NOT EXISTS metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
     INSERT OR IGNORE INTO metadata VALUES('calendar',lower(hex(randomblob(16))));
     CREATE TABLE IF NOT EXISTS bot(key TEXT PRIMARY KEY, value TEXT NOT NULL);")?;
-    let tx = immediate(&db)?;
-    if !tx
-        .prepare("SELECT 1 FROM pragma_table_info('items') WHERE name='version'")?
-        .exists([])?
-    {
-        tx.execute(
-            "ALTER TABLE items ADD COLUMN version INTEGER NOT NULL DEFAULT 1",
-            [],
-        )?;
-    }
-    tx.commit()?;
+    migrate(&db)?;
     Ok(db)
 }
 

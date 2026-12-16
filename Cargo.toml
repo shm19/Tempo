@@ -15,5 +15,8 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "signa
 tower-http = { version = "0.6", features = ["fs"] }
 ureq = { version = "3", default-features = false, features = ["json","rustls"] }
 
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }

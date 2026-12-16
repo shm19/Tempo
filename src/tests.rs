@@ -603,3 +603,61 @@ fn writer_waits_for_another_connection_instead_of_failing_busy() -> Result<()> {
     remove_database(&path);
     Ok(())
 }
+
+fn user_version(db: &Connection) -> i64 {
+    db.query_row("PRAGMA user_version", [], |r| r.get(0))
+        .unwrap()
+}
+
+#[test]
+fn fresh_database_starts_at_the_current_schema_version() {
+    let path = temp_database_path("fresh");
+    let db = store::open(&path).unwrap();
+    assert_eq!(user_version(&db), 1);
+    store::save(&db, None, store::Item::task("New", "2026-12-14", "Work")).unwrap();
+    drop(db);
+    assert_eq!(user_version(&store::open(&path).unwrap()), 1);
+    remove_database(&path);
+}
+
+#[test]
+fn old_database_without_version_column_migrates_with_data_intact() {
+    let path = temp_database_path("old");
+    let old = Connection::open(&path).unwrap();
+    old.execute_batch(
+        "CREATE TABLE items(id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, date TEXT NOT NULL, title TEXT NOT NULL, data TEXT NOT NULL);
+         INSERT INTO items(kind,date,title,data) VALUES('task','2026-12-14','Kept','{\"list\":\"Work\",\"done\":false}');",
+    )
+    .unwrap();
+    assert_eq!(user_version(&old), 0);
+    drop(old);
+    let db = store::open(&path).unwrap();
+    assert_eq!(user_version(&db), 1);
+    let items = store::items(&db, None).unwrap();
+    assert_eq!(
+        (items.len(), items[0].title.as_str(), items[0].version),
+        (1, "Kept", 1)
+    );
+    drop(db);
+    remove_database(&path);
+}
+
+#[test]
+fn current_schema_without_user_version_is_stamped_not_altered() {
+    let path = temp_database_path("stamp");
+    let db = store::open(&path).unwrap();
+    db.pragma_update(None, "user_version", 0).unwrap();
+    drop(db);
+    assert_eq!(user_version(&store::open(&path).unwrap()), 1);
+    remove_database(&path);
+}
+
+#[test]
+fn database_from_a_newer_tempo_is_refused() {
+    let path = temp_database_path("newer");
+    let db = store::open(&path).unwrap();
+    db.pragma_update(None, "user_version", 99).unwrap();
+    drop(db);
+    assert!(store::open(&path).is_err());
+    remove_database(&path);
+}
