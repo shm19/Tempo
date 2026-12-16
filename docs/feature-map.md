@@ -115,3 +115,5 @@ See BACKLOG.md for features under development.
 - Search · Use the touchscreen search icon or ⌘F or Ctrl+F. Search titles across tasks, lists, habits, Journal and earlier notes. Use the arrows, Enter or Escape.
 
 - Text fields · Search and quick capture use a single focus line. Search shows an illustrated empty state before typing.
+
+- Journal · Compact previews, title above date and mood, full-height writing and a bottom toolbar. Journal, earlier notes and tasks share labeled voice, image and audio icons.

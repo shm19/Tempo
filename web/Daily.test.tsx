@@ -199,7 +199,10 @@ it("blocks repeated microphone requests while permission is pending and stops a 
       start={vi.fn()}
     />,
   );
-  const mic = screen.getByText("Record voice");
+  const mic = screen.getByRole("button", { name: "Record voice" });
+  expect(mic.textContent).toBe("");
+  expect(screen.getByLabelText("Attach image").title).toBe("Attach image");
+  expect(screen.getByLabelText("Attach audio").title).toBe("Attach audio");
   fireEvent.click(mic);
   fireEvent.click(mic);
   expect(getUserMedia).toHaveBeenCalledTimes(1);
@@ -666,6 +669,11 @@ it("autosaves journal answers before a mood is selected and updates the same ent
     />,
   );
   expect(put).not.toHaveBeenCalled();
+  expect(screen.getByLabelText("Title").closest("header")).toBeTruthy();
+  expect(screen.getByLabelText("Attachments").closest("footer")).toBeTruthy();
+  expect(screen.getByLabelText("Date").closest(".formGrid")).toBe(
+    screen.getByRole("combobox", { name: "Mood" }).closest(".formGrid"),
+  );
   fireEvent.change(screen.getByLabelText("Journal text"), {
     target: { value: "Why? Because." },
   });

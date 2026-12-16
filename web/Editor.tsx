@@ -187,6 +187,19 @@ export function Editor({
       [stepFocus]?.focus();
     focusStep(null);
   }, [stepFocus]);
+  const writing = journal || note;
+  const titleField = (
+    <input
+      className="titleInput"
+      disabled={saving}
+      aria-label="Title"
+      required={!note && !journal}
+      placeholder={journal ? "Journal title" : note ? "Untitled note" : "Title"}
+      value={x.title}
+      onChange={(e) => set({ ...x, title: e.target.value })}
+    />
+  );
+  const attachments = <Media values={media} change={attach} busy={record} />;
   const form = (
     <form
       ref={formRef}
@@ -214,10 +227,12 @@ export function Editor({
               change={(priority) => update({ priority })}
             />
           </>
+        ) : writing ? (
+          titleField
         ) : (
           <>
             <small id="editorTitle">
-              {auto.saved ? "Edit" : "New"} {journal ? "journal entry" : x.kind}
+              {auto.saved ? "Edit" : "New"} {x.kind}
             </small>
             <span className="grow" />
           </>
@@ -306,23 +321,12 @@ export function Editor({
             </button>
           </div>
         )}
-        {!task && x.kind !== "habit" && (
-          <input
-            className="titleInput"
-            aria-label="Title"
-            required={!note && !journal}
-            placeholder={
-              journal ? "Journal title" : note ? "Untitled note" : "Title"
-            }
-            value={x.title}
-            onChange={(e) => set({ ...x, title: e.target.value })}
-          />
-        )}
+        {log && titleField}
         {x.kind === "habit" && <HabitFields value={x} onChange={set} />}
         {!task && x.kind !== "habit" && (
           <div className="formGrid">
             <div className="dtField">
-              Date
+              {!writing && "Date"}
               <DateTimePicker
                 kind="date"
                 label="Date"
@@ -333,8 +337,8 @@ export function Editor({
             </div>
             {journal && (
               <div className="dtField">
-                Mood
                 <Dropdown
+                  compact
                   label="Mood"
                   value={String(d.mood ?? "")}
                   options={[
@@ -396,7 +400,7 @@ export function Editor({
         {(task || journal || note) && (
           <textarea
             aria-label={journal ? "Journal text" : "Notes"}
-            rows={task ? 1 : 9}
+            rows={1}
             placeholder={
               journal
                 ? "What shaped your day?"
@@ -476,12 +480,15 @@ export function Editor({
             })}
           </div>
         )}
-        {(task || journal || note) && (
-          <Media values={media} change={attach} busy={record} />
-        )}
+        {task && attachments}
         {error && <Alert error>{error}</Alert>}
       </fieldset>
       <footer className="flex">
+        {writing && (
+          <fieldset className="writingMedia" disabled={saving}>
+            {attachments}
+          </fieldset>
+        )}
         {task && (
           <Dropdown
             compact

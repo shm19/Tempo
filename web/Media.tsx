@@ -1,6 +1,6 @@
 import { Alert } from "./Feedback";
 import { useEffect, useRef, useState } from "react";
-import { ImagePlus, Mic, Paperclip, Square, X } from "lucide-react";
+import { ImagePlus, Mic, FileAudio, Square, X } from "lucide-react";
 import { request } from "./api";
 
 function Attachment({ value }: { value: Blob | number }) {
@@ -118,27 +118,33 @@ export function Media({
       );
     }
   }
+  const action = record ? "Stop recording" : "Record voice";
   return (
     <div className="media">
-      <div className="flex wrap">
+      <div className="flex mediaTools" role="group" aria-label="Attachments">
         <button
           type="button"
-          className={record ? "danger" : "secondary"}
+          className={record ? "danger" : ""}
+          title={action}
+          aria-label={action}
           disabled={pending}
           onClick={capture}
         >
           {record ? <Square /> : <Mic />}
-          {record ? "Stop recording" : "Record voice"}
         </button>
         {[
           "image/jpeg,image/png,image/webp,image/gif",
           "audio/mpeg,audio/webm,audio/mp4,audio/ogg,audio/wav",
         ].map((accept, i) => (
-          <label className="secondary file" key={accept}>
-            {i ? <Paperclip /> : <ImagePlus />}
-            {i ? "Audio" : "Image"}
+          <label
+            className="file"
+            title={i ? "Attach audio" : "Attach image"}
+            key={accept}
+          >
+            {i ? <FileAudio /> : <ImagePlus />}
             <input
               type="file"
+              title={i ? "Attach audio" : "Attach image"}
               aria-label={i ? "Attach audio" : "Attach image"}
               disabled={record || pending}
               accept={accept}

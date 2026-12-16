@@ -102,8 +102,9 @@ Use shared components throughout. Check keyboard and touch access, reduced motio
 
 ## Built · Journal, activity, focus and insights
 
+- T80 BUILT · Compact Journal list, full-height writing with small date and mood controls below the title, quieter shared media actions.
 - T18 BUILT · Open earlier notes beside the Journal list. Preserve long text, attachments and unsaved edits when switching records.
-- T59 BUILT · Journal uses a one-third list and two-thirds writing pane on desktop. T70 retained earlier notes in this layout.
+- T59 BUILT · Journal pairs a compact list with a larger writing pane on desktop. T70 retained earlier notes in this layout.
 - T70 BUILT · Journal with Notes-style title, date and editor, shared mood dropdown and configurable question template. Remove standalone Notes navigation and creation, preserving existing notes and task notes.
 - T69 BUILT · Remove Mac attention tracking and add optional hourly prompts for manual activity logging.
 - T58 BUILT · Put Focus timer on the left with four overview totals and dated session history on the right.

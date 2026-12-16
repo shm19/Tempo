@@ -128,19 +128,6 @@
 .taskPane .fields .flex:not(.wrap) {
   gap: 8px;
 }
-.taskPane .media .secondary {
-  background: transparent;
-  font-size: 13px;
-  color: var(--muted);
-  padding: 6px;
-  gap: 4px;
-}
-.taskPane .media .secondary:hover {
-  background: var(--line);
-}
-.taskPane .media .flex {
-  gap: 4px;
-}
 .taskPane footer .picker {
   max-width: 44%;
 }
