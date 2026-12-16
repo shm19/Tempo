@@ -28,6 +28,27 @@ fn backup(db: &Connection, dest: &str) -> Result<()> {
     Ok(())
 }
 
+async fn shutdown() {
+    let interrupt = async {
+        let _ = tokio::signal::ctrl_c().await;
+    };
+    #[cfg(unix)]
+    let terminate = async {
+        match tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()) {
+            Ok(mut signal) => {
+                signal.recv().await;
+            }
+            Err(_) => std::future::pending().await,
+        }
+    };
+    #[cfg(not(unix))]
+    let terminate = std::future::pending::<()>();
+    tokio::select! {
+        _ = interrupt => {},
+        _ = terminate => {},
+    }
+}
+
 #[tokio::main]
 async fn main() -> Result<()> {
     let args: Vec<_> = env::args().skip(1).collect();
@@ -64,7 +85,9 @@ async fn main() -> Result<()> {
                 thread::spawn(move || bot.run(db));
             }
             eprintln!("Tempo listening on http://{}", listener.local_addr()?);
-            axum::serve(listener, app).await?;
+            axum::serve(listener, app)
+                .with_graceful_shutdown(shutdown())
+                .await?;
         }
         "telegram" => Bot::config()?
             .ok_or_else(|| anyhow!("Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID"))?

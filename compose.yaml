@@ -2,9 +2,10 @@ services:
   tempo:
     build: .
     restart: unless-stopped
+    init: true
     environment:
       TEMPO_TOKEN: ${TEMPO_TOKEN:?Set a long random server token}
-      TZ: ${TZ:-Europe/Berlin}
+      TZ: ${TZ:?Set TZ to your IANA time zone such as Europe/Berlin}
       TELEGRAM_BOT_TOKEN:
       TELEGRAM_CHAT_ID:
     ports:

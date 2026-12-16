@@ -1,5 +1,9 @@
 use serde_json::Value;
-use std::{env, process::Command};
+use std::{
+    env,
+    io::{BufRead, BufReader},
+    process::{Command, Stdio},
+};
 
 #[test]
 fn across_processes_tasks_are_stored_and_summaries_remain_private() {
@@ -58,4 +62,30 @@ fn blank_telegram_variables_count_as_unset() {
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stderr)
         .contains("Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID"));
+}
+
+#[test]
+fn sigterm_stops_the_server_with_a_clean_exit() {
+    let path = env::temp_dir().join(format!("tempo-term-{}.db", std::process::id()));
+    let mut child = Command::new(env!("CARGO_BIN_EXE_tempo"))
+        .arg("serve")
+        .env("TEMPO_DB", &path)
+        .env("TEMPO_BIND", "127.0.0.1:0")
+        .env_remove("TEMPO_TOKEN")
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut line = String::new();
+    BufReader::new(child.stderr.take().unwrap())
+        .read_line(&mut line)
+        .unwrap();
+    assert!(line.contains("listening"));
+    Command::new("kill")
+        .args(["-TERM", &child.id().to_string()])
+        .status()
+        .unwrap();
+    assert!(child.wait().unwrap().success());
+    for suffix in ["", "-wal", "-shm"] {
+        let _ = std::fs::remove_file(format!("{}{suffix}", path.display()));
+    }
 }
