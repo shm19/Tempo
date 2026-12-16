@@ -125,8 +125,21 @@ async fn protect(State(app): State<App>, req: Request, next: Next) -> Response {
         .headers_mut()
         .insert(header::CACHE_CONTROL, "no-store".parse().unwrap());
     response
-        .headers_mut()
-        .insert(header::X_CONTENT_TYPE_OPTIONS, "nosniff".parse().unwrap());
+}
+
+const CONTENT_SECURITY_POLICY: &str = "default-src 'self'; img-src 'self' blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
+async fn secure_headers(req: Request, next: Next) -> Response {
+    let mut response = next.run(req).await;
+    let headers = response.headers_mut();
+    headers.insert(
+        header::CONTENT_SECURITY_POLICY,
+        header::HeaderValue::from_static(CONTENT_SECURITY_POLICY),
+    );
+    headers.insert(
+        header::X_CONTENT_TYPE_OPTIONS,
+        header::HeaderValue::from_static("nosniff"),
+    );
     response
 }
 
@@ -281,6 +294,7 @@ pub fn router(db: Connection, telegram: bool, token: Option<String>) -> Router {
         .fallback_service(ServeDir::new(
             std::env::var("TEMPO_WEB").unwrap_or_else(|_| "web/dist".into()),
         ))
+        .layer(middleware::from_fn(secure_headers))
 }
 
 pub fn verify(address: SocketAddr, token: Option<&str>) -> Result<()> {

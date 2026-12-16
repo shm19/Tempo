@@ -175,6 +175,23 @@ async fn bearer_token_must_match_exactly() -> Result<()> {
 }
 
 #[tokio::test]
+async fn security_headers_cover_static_and_api_responses() -> Result<()> {
+    let app = server::router(database(), false, Some("a".repeat(32)));
+    for path in ["/", "/index.html", "/missing", "/api/items"] {
+        let req = Request::builder()
+            .uri(path)
+            .header("host", "tempo.example")
+            .body(Body::empty())?;
+        let headers = app.clone().oneshot(req).await?.headers().clone();
+        let policy = headers["content-security-policy"].to_str()?;
+        assert!(policy.contains("default-src 'self'"), "{path}");
+        assert!(policy.contains("frame-ancestors 'none'"), "{path}");
+        assert_eq!(headers["x-content-type-options"], "nosniff", "{path}");
+    }
+    Ok(())
+}
+
+#[tokio::test]
 async fn snapshots_include_media_and_cannot_overwrite() -> Result<()> {
     let db = database();
     db.execute(
