@@ -52,17 +52,15 @@ beforeEach(() => {
 afterEach(() => {
   vi.clearAllMocks();
 });
-it("offers a journal check-in without standalone note creation", () => {
+it("keeps Today shortcuts without a journal prompt or mood buttons", () => {
   render(<Daily {...base} />);
-  fireEvent.click(screen.getByLabelText("Great"));
+  expect(screen.queryByText("How are you feeling?")).toBeNull();
+  expect(screen.queryByLabelText("Great")).toBeNull();
+  expect(screen.getByText("Habits")).toBeTruthy();
+  fireEvent.click(screen.getByText("Activity"));
   expect(edit).toHaveBeenCalledWith(
-    expect.objectContaining({
-      kind: "journal",
-      date: today,
-      data: { mood: 5, body: "" },
-    }),
+    expect.objectContaining({ kind: "activity" }),
   );
-  expect(screen.queryByText("Note")).toBeNull();
 });
 it("opens the existing journal and edits the selected day instead of inserting a duplicate", () => {
   const item: Item = {

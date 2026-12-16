@@ -33,30 +33,6 @@ type Options = {
   remove: (x: Item) => Promise<void>;
   start: (id: number) => void;
 };
-export function Mood({
-  value,
-  onChange,
-}: {
-  value?: number;
-  onChange: (m: number) => void;
-}) {
-  return (
-    <div className="moods">
-      {faces.map((f, i) => (
-        <button
-          type="button"
-          key={f}
-          aria-label={moods[i]}
-          title={moods[i]}
-          aria-pressed={i + 1 === value}
-          onClick={() => onChange(i + 1)}
-        >
-          {f}
-        </button>
-      ))}
-    </div>
-  );
-}
 export function Editor({
   value,
   lists,

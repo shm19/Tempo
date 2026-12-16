@@ -20,7 +20,6 @@ import {
   Terminal,
   Settings2,
 } from "lucide-react";
-import { Mood } from "./Editor";
 import {
   byDate,
   getLists,
@@ -61,38 +60,23 @@ export const preference = (items: Item[], today: string): Item | Draft =>
     data: { reminder: "22:00", breakMinutes: 90 },
   };
 export function Daily({ items, today, edit, go }: DailyProps) {
-  const journal = journalFor(items, today);
   const habits = items.filter((x) => x.kind === "habit" && habitDue(x, today));
   return (
-    <div className="daily">
-      <div className="flex wrap">
-        <button onClick={() => edit(journal)}>
-          <BookHeart />
-          {"id" in journal ? "Today’s journal" : "How are you feeling?"}
-        </button>
-        <Mood
-          value={journal.data.mood}
-          onChange={(mood) =>
-            edit({ ...journal, data: { ...journal.data, mood } })
-          }
-        />
-      </div>
-      <div className="shortcuts">
-        <button onClick={() => go("Habits")}>
-          <Target />
-          {habits.length
-            ? habits.filter((h) => h.data.days?.includes(today)).length +
-              "/" +
-              habits.length +
-              " "
-            : ""}
-          Habits
-        </button>
-        <button onClick={() => edit(blank("activity", today))}>
-          <Plus />
-          Activity
-        </button>
-      </div>
+    <div className="shortcuts">
+      <button onClick={() => go("Habits")}>
+        <Target />
+        {habits.length
+          ? habits.filter((h) => h.data.days?.includes(today)).length +
+            "/" +
+            habits.length +
+            " "
+          : ""}
+        Habits
+      </button>
+      <button onClick={() => edit(blank("activity", today))}>
+        <Plus />
+        Activity
+      </button>
     </div>
   );
 }

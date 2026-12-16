@@ -11,7 +11,7 @@ See BACKLOG.md for features under development.
 - Parsed schedule · Open the preview to edit the time fields or type a literal title with the wand disabled.
 
 ## Personal workspace
-- Today · Check mood, open a list, pin, complete tasks and add checklist items.
+- Today · Open a list, pin, complete tasks and add checklist items.
 - Tasks · Filter all tasks by list, set a date and store notes and media.
 - Journal · Select a day, rate it and write one entry with optional attachments.
 - Journal → Earlier notes · Access existing standalone notes and their media.
@@ -109,3 +109,5 @@ See BACKLOG.md for features under development.
 - Tasks · Description above the checklist. Enter to add a row. A note icon identifies tasks with descriptions.
 
 - Workspace · Refresh beside the sidebar status. Use ⌘/Ctrl + Shift + Enter for quick capture.
+
+- Today · Habits and Activity shortcuts remain above quick capture. Choose a mood in Journal.
