@@ -1,3 +1,4 @@
+import { Confirmations } from "./Feedback";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Editor } from "./Editor";
@@ -550,3 +551,53 @@ it("stores and removes a task icon separately from the title", async () => {
   expect(put.mock.calls[1][0].data.icon).toBeUndefined();
   expect(put.mock.calls[1][0].title).toBe(value.title);
 });
+it.each(["task", "note", "habit", "focus", "activity", "journal"] as const)(
+  "protects %s deletion behind a header menu and confirmation",
+  async (kind) => {
+    const value: Item = {
+      id: 11,
+      kind,
+      date: today,
+      title: "Read",
+      data: { list: "Work", mood: 4, minutes: 20, time: "10:00" },
+    };
+    const remove = vi.fn(async () => {});
+    const close = vi.fn();
+    const { container } = render(
+      <Confirmations>
+        <Editor
+          {...base}
+          lists={["Work"]}
+          value={value}
+          close={close}
+          remove={remove}
+          start={vi.fn()}
+        />
+      </Confirmations>,
+    );
+    const noun =
+      kind === "journal"
+        ? "journal entry"
+        : kind === "focus"
+          ? "focus record"
+          : kind;
+    const menu = () => screen.getByLabelText("More " + noun + " actions");
+    expect(menu().closest("header")).toBeTruthy();
+    expect(container.querySelector('footer [aria-label="Delete"]')).toBeNull();
+    fireEvent.click(menu());
+    fireEvent.keyDown(menu(), { key: "Escape" });
+    expect(close).not.toHaveBeenCalled();
+    expect(screen.queryByText("Delete " + noun)).toBeNull();
+    const ask = () => {
+      fireEvent.click(menu());
+      fireEvent.click(screen.getByText("Delete " + noun));
+    };
+    ask();
+    fireEvent.click(screen.getByText("Cancel"));
+    expect(remove).not.toHaveBeenCalled();
+    ask();
+    fireEvent.click(screen.getByText("Delete"));
+    await waitFor(() => expect(remove).toHaveBeenCalledWith(value));
+    expect(remove).toHaveBeenCalledTimes(1);
+  },
+);

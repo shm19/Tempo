@@ -96,3 +96,5 @@ See BACKLOG.md for features under development.
 - Lists · Choose an emoji beside the name when creating or viewing a list. Automatic restores the original icon. List selectors and collapsed navigation use the same icon.
 
 - Task details · Use the icon beside the title. Automatic removes it. Rows and Calendar display the emoji separately from searchable text.
+
+- Editor header · Open More actions for a labeled Delete action on saved tasks, notes, journal entries, habits, focus records and activities. Confirm before permanent removal.

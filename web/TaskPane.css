@@ -109,7 +109,7 @@
   background: transparent;
 }
 .taskPane .checklistToggle,
-.taskPane .taskMore > button,
+.editor .taskMore > button,
 .taskPane header > button:last-child {
   color: var(--muted);
 }
@@ -131,7 +131,8 @@
   position: absolute;
   right: 0;
   top: 100%;
-  width: 176px;
+  width: max-content;
+  min-width: 176px;
 }
 .taskMorePanel button {
   width: 100%;

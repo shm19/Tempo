@@ -84,6 +84,11 @@ export function Editor({
     journal = x.kind === "journal",
     note = x.kind === "note",
     steps = d.steps || [];
+  const noun = journal
+    ? "journal entry"
+    : x.kind === "focus"
+      ? "focus record"
+      : x.kind;
   const update = (v: Data) => set(reschedule({ ...x, data: { ...d, ...v } }));
   const busy = saving || recording;
   useEffect(() => {
@@ -146,9 +151,13 @@ export function Editor({
   function deleteItem() {
     if (!auto.saved || busy) return;
     actions(false);
+    actionBox.current?.querySelector("button")?.focus();
     ask({
-      title: "Delete this " + x.kind + "?",
-      description: "“" + x.title + "” will be permanently deleted.",
+      title: "Delete this " + noun + "?",
+      description:
+        "“" +
+        (journal ? x.date : x.title.trim() || auto.saved.title) +
+        "” will be permanently deleted.",
       action: "Delete",
       accept: () =>
         void auto.flush(async (current) => {
@@ -165,7 +174,7 @@ export function Editor({
     });
   }
   useEffect(() => {
-    if (!task && !note && !journal) return;
+    if (!task && !note && !journal && !more) return;
 
     function escape(e: KeyboardEvent) {
       if (
@@ -174,8 +183,11 @@ export function Editor({
         document.querySelector(".quickDialog[open],.confirmation[open]")
       )
         return;
-      if (more) actions(false);
-      else if (
+      if (more) {
+        e.preventDefault();
+        actions(false);
+        actionBox.current?.querySelector("button")?.focus();
+      } else if (
         !document.querySelector(
           ".taskPane [aria-expanded=true]:not(.checklistToggle)",
         )
@@ -225,18 +237,36 @@ export function Editor({
               value={d.priority}
               change={(priority) => update({ priority })}
             />
-            <div ref={actionBox} className="taskMore">
-              <button
-                type="button"
-                aria-label="More task actions"
-                aria-expanded={more}
-                disabled={busy}
-                onClick={() => actions(!more)}
-              >
-                <Ellipsis />
-              </button>
-              {more && (
-                <div className="taskMorePanel">
+          </>
+        ) : (
+          <>
+            <small id="editorTitle">
+              {auto.saved ? "Edit" : "New"} {journal ? "journal entry" : x.kind}
+            </small>
+            <span className="grow" />
+          </>
+        )}
+        {(task || auto.saved) && (
+          <div
+            ref={actionBox}
+            className="taskMore"
+            onBlur={(e) => {
+              if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
+                actions(false);
+            }}
+          >
+            <button
+              type="button"
+              aria-label={"More " + noun + " actions"}
+              aria-expanded={more}
+              disabled={busy}
+              onClick={() => actions(!more)}
+            >
+              <Ellipsis />
+            </button>
+            {more && (
+              <div className="taskMorePanel">
+                {task && (
                   <button
                     type="button"
                     onClick={() => {
@@ -247,24 +277,17 @@ export function Editor({
                     <Pin />
                     {d.pinned ? "Unpin task" : "Pin task"}
                   </button>
-                  {auto.saved && (
-                    <button type="button" className="red" onClick={deleteItem}>
-                      <Trash2 />
-                      Delete task
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-          </>
-        ) : (
-          <>
-            <small id="editorTitle">
-              {auto.saved ? "Edit" : "New"} {journal ? "journal entry" : x.kind}
-            </small>
-            <span className="grow" />
-          </>
-        )}
+                )}
+                {auto.saved && (
+                  <button type="button" className="red" onClick={deleteItem}>
+                    <Trash2 />
+                    Delete {noun}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}{" "}
         <button
           type="button"
           aria-label="Close editor"
@@ -474,17 +497,6 @@ export function Editor({
             disabled={busy}
             options={listOptions(lists)}
           />
-        )}
-        {!task && auto.saved && (
-          <button
-            type="button"
-            disabled={busy}
-            className="red"
-            aria-label="Delete"
-            onClick={deleteItem}
-          >
-            <Trash2 />
-          </button>
         )}
         <span className="grow" />
         {task && (
