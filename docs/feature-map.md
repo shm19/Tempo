@@ -143,3 +143,5 @@ See BACKLOG.md for features under development.
 - Primary buttons · Desktop surfaces follow a mouse up to 9px while labels and hit areas stay fixed.
 
 - Cards · A soft spotlight follows the cursor across tasks, habits, journal entries and overview cards, including during scroll.
+
+- Motion · Sidebar, task groups, schedule sections and pickers rotate their existing arrows over 300ms.

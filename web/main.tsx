@@ -6,7 +6,13 @@ import type { Proceed, SaveGuard } from "./Autosave";
 import { useTaskDrag } from "./taskDrag";
 import { Confirmations } from "./Feedback";
 import { Alert } from "./Feedback";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { Reminder } from "./Reminder";
 import { createRoot } from "react-dom/client";
 import {
@@ -22,7 +28,6 @@ import {
   Settings2,
   Menu,
   PanelLeftClose,
-  PanelLeftOpen,
   Plus,
   X,
   RefreshCw,
@@ -443,7 +448,7 @@ function Workspace() {
                 changeSidebar(!collapsed);
               }}
             >
-              {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+              <PanelLeftClose />
             </button>
             <button
               className="mobile"

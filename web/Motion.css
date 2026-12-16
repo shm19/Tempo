@@ -104,3 +104,17 @@ button:not(:disabled):active {
     ) !important;
   }
 }
+.groupLabel svg:first-child,
+.tsLine svg:last-child,
+.pickerArrow,
+.toggleSidebar svg path:last-child {
+  transition: transform 300ms var(--tempo-ease);
+  transform-origin: center;
+  transform-box: fill-box;
+}
+.groupLabel[aria-expanded="true"] svg:first-child {
+  transform: rotate(90deg);
+}
+.toggleSidebar[aria-expanded="false"] svg path:last-child {
+  transform: rotate(180deg);
+}

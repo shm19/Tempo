@@ -19,7 +19,6 @@ import {
   Bell,
   Paperclip,
   FileText,
-  ChevronDown,
   ChevronRight,
   ListChecks,
   Clock3,
@@ -277,7 +276,7 @@ function TaskGroup({
         aria-expanded={!closed}
         onClick={() => collapse(!closed)}
       >
-        {closed ? <ChevronRight /> : <ChevronDown />}
+        <ChevronRight />
         {idx === -1 ? (
           <Pin />
         ) : idx === -2 ? (
