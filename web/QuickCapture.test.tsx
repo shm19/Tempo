@@ -110,7 +110,7 @@ it("does not let a delayed save dismiss a new draft or open a duplicate editor",
   await screen.findByText(/Scheduled for/);
   expect(screen.queryByRole("dialog")).toBeNull();
 });
-it("preserves both drafts when declining a quick preview and replaces only on approval", () => {
+it("flushes the current edit before opening another draft", async () => {
   fireEvent.click(screen.getByLabelText("Detailed task"));
   fireEvent.change(screen.getByLabelText("Title"), {
     target: { value: "Current draft" },
@@ -119,13 +119,15 @@ it("preserves both drafts when declining a quick preview and replaces only on ap
     target: { value: "Interview tomorrow at 9am" },
   });
   fireEvent.click(screen.getByText("Edit"));
-  expect(document.activeElement).toBe(screen.getByText("Cancel"));
-  fireEvent.click(screen.getByText("Cancel"));
-  expect(screen.getByDisplayValue("Current draft")).toBeTruthy();
-  expect(screen.getByDisplayValue("Interview tomorrow at 9am")).toBeTruthy();
-  fireEvent.click(screen.getByText("Edit"));
-  fireEvent.click(screen.getByText("Discard"));
-  expect(screen.getByDisplayValue("Interview")).toBeTruthy();
+  expect(await screen.findByDisplayValue("Interview")).toBeTruthy();
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(
+    api.mock.calls.some(
+      ([, init]) =>
+        init.method === "POST" &&
+        JSON.parse(String(init.body)).title === "Current draft",
+    ),
+  ).toBe(true);
   expect(screen.queryByDisplayValue("Current draft")).toBeNull();
 });
 it("announces a successful save and allows dismissing the notice", async () => {
@@ -136,4 +138,17 @@ it("announces a successful save and allows dismissing the notice", async () => {
   expect(msg.closest('[role="status"]')).toBeTruthy();
   fireEvent.click(screen.getByLabelText("Dismiss notification"));
   expect(screen.queryByText("Task saved")).toBeNull();
+});
+
+it("remembers unfinished captures across dismissals without creating a task", () => {
+  fireEvent.click(screen.getByTitle("Notes"));
+  shortcut();
+  fireEvent.change(screen.getByLabelText("Quick task"), {
+    target: { value: "Idea" },
+  });
+  fireEvent.click(screen.getByLabelText("Close quick capture"));
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  shortcut();
+  expect(screen.getByDisplayValue("Idea")).toBeTruthy();
+  expect(api.mock.calls.some(([, init]) => init.method === "POST")).toBe(false);
 });

@@ -1,7 +1,8 @@
+import { useAutosave, type SaveGuard } from "./Autosave";
 import { DateTimePicker } from "./DateTimePicker";
 import { chime } from "./Reminder";
 import { Attention } from "./Attention";
-import { useState, type ReactNode } from "react";
+import { useState, useMemo, type ReactNode } from "react";
 import {
   Activity,
   ArrowUpRight,
@@ -270,29 +271,49 @@ export function ActivityLog({ items, today, edit }: DailyProps) {
     </>
   );
 }
-export function Settings({ today, items, telegram, put, help }: DailyProps) {
+export function Settings({
+  today,
+  items,
+  telegram,
+  put,
+  help,
+  guard,
+}: DailyProps & { guard?: SaveGuard }) {
   const base = preference(items, today);
   const [sound, setSound] = useState(
     localStorage.getItem("tempo-chime") === "on",
   );
   const [reminder, remind] = useState(base.data.reminder || ""),
     [breaks, interval] = useState(String(base.data.breakMinutes ?? 90));
+  const revision = useMemo(() => ({ reminder, breaks }), [reminder, breaks]);
+  const auto = useAutosave({
+    revision,
+    guard,
+    initial: "id" in base ? base : undefined,
+    validate: () =>
+      Number.isInteger(+breaks) && +breaks >= 1 && +breaks <= 1440
+        ? ""
+        : "Choose 1 to 1440 minutes.",
+    write: (previous) => {
+      const current =
+        previous &&
+        (!("id" in base) || (previous.version ?? 0) > (base.version ?? 0))
+          ? previous
+          : base;
+      return put({
+        ...current,
+        date: today,
+        data: { ...current.data, reminder, breakMinutes: Number(breaks) },
+      });
+    },
+  });
   return (
     <div className="settings">
       <form
         className="box"
-        onSubmit={async (e) => {
+        onSubmit={(e) => {
           e.preventDefault();
-          try {
-            await put({
-              ...base,
-              date: today,
-              data: { ...base.data, reminder, breakMinutes: Number(breaks) },
-            });
-            help("Preferences saved");
-          } catch (e) {
-            help(String(e), true);
-          }
+          void auto.flush();
         }}
       >
         <h2>
@@ -354,7 +375,7 @@ export function Settings({ today, items, telegram, put, help }: DailyProps) {
             onChange={(e) => interval(e.target.value)}
           />
         </label>
-        <button className="primary">Save preferences</button>
+        {auto.indicator()}
       </form>
       <article className="box">
         <h2>

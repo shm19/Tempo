@@ -184,3 +184,20 @@ export function clearTaskDate<T extends Draft>(item: T): T {
     },
   };
 }
+
+export function afterEdit(original: Item, change: Item, saved?: Item): Item {
+  if (!saved || saved.id !== original.id) return change;
+  const data = { ...saved.data };
+  for (const k of new Set([
+    ...Object.keys(original.data),
+    ...Object.keys(change.data),
+  ]) as Set<keyof Data>) {
+    if (original.data[k] !== change.data[k])
+      Object.assign(data, { [k]: change.data[k] });
+  }
+  return reschedule({
+    ...saved,
+    date: change.date === original.date ? saved.date : change.date,
+    data,
+  });
+}

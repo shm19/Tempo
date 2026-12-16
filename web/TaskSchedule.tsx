@@ -153,6 +153,7 @@ type Props = {
   value: Task;
   onChange: (value: Task) => void;
   disabled?: boolean;
+  live?: boolean;
 };
 const fields = [
   { label: "Time", key: "time", Icon: Clock3 },
@@ -160,7 +161,12 @@ const fields = [
   { label: "Repeat", key: "repeat", Icon: Repeat },
   { label: "Due date", key: "due", Icon: CalendarClock },
 ] as const;
-export function TaskSchedule({ value, onChange, disabled = false }: Props) {
+export function TaskSchedule({
+  value,
+  onChange,
+  disabled = false,
+  live = false,
+}: Props) {
   const today = dayKey(new Date()),
     id = useId();
   const [draft, set] = useState<Task | null>(null);
@@ -184,11 +190,15 @@ export function TaskSchedule({ value, onChange, disabled = false }: Props) {
     (value.date < today || (!!current.due && current.due < today));
   const dateLabel = taskDate(value.date, today);
   const data = draft?.data ?? current;
+  function stage(next: Task) {
+    set(next);
+    if (live && !invalidDuration(next.data.minutes)) onChange(next);
+  }
   function patch(update: Data, date = draft?.date) {
     if (!draft) return;
     const needsDate =
       update.time || update.repeat || update.reminder || update.due;
-    set(
+    stage(
       reschedule({
         ...draft,
         date: date || (needsDate ? today : ""),
@@ -212,7 +222,7 @@ export function TaskSchedule({ value, onChange, disabled = false }: Props) {
       invalid.reportValidity();
       return;
     }
-    onChange(draft);
+    if (!live) onChange(draft);
     close();
   }
   return (
@@ -373,7 +383,7 @@ export function TaskSchedule({ value, onChange, disabled = false }: Props) {
               className="secondary"
               title="Clear date, time, reminder, repeat and deadline"
               onClick={() => {
-                set(clearTaskDate(draft));
+                stage(clearTaskDate(draft));
                 expand("");
                 resetCalendar((k) => k + 1);
                 showDuration(false);

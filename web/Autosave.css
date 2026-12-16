@@ -1,0 +1,40 @@
+.autoState {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.autoState:empty {
+  display: none;
+}
+.autoState svg {
+  width: 14px;
+  height: 14px;
+  color: var(--mint);
+}
+.editor footer:has(.feedback) {
+  flex-wrap: wrap;
+}
+.editor footer .feedback {
+  flex-basis: 100%;
+}
+.feedback span span {
+  display: block;
+}
+.feedback span button {
+  color: inherit;
+  text-decoration: underline;
+  margin-right: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .autoState .lucide-loader-circle {
+    animation: saveSpin 1s linear infinite;
+  }
+}
+@keyframes saveSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}

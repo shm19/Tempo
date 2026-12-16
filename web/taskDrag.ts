@@ -1,3 +1,4 @@
+import { afterEdit } from "./model";
 import { useState, type DragEvent } from "react";
 import type { Item, Props } from "./model";
 import type { Controls } from "./TaskActions";
@@ -74,8 +75,10 @@ export function useTaskDrag({ items, put, activeId, help, leave }: Options) {
   }
   function save(item: Item, message: string, placed?: () => void) {
     clear();
-    const update = () =>
-      void put(item)
+    const update = (saved?: Item) =>
+      void put(
+        afterEdit(items.find((t) => t.id === item.id) ?? item, item, saved),
+      )
         .then(() => {
           placed?.();
           help(message);

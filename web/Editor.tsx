@@ -1,3 +1,4 @@
+import { useAutosave, type SaveGuard } from "./Autosave";
 import { useConfirm } from "./Feedback";
 import { Alert } from "./Feedback";
 import { DateTimePicker } from "./DateTimePicker";
@@ -7,8 +8,8 @@ import "./TaskPane.css";
 import { Ellipsis, ListChecks } from "lucide-react";
 import { Dropdown } from "./Dropdown";
 import { Priority } from "./Priority";
-import { useRef, useState, useEffect } from "react";
-import { Plus, Trash2, X, Pin, Play, Check } from "lucide-react";
+import { useRef, useState, useMemo, useEffect } from "react";
+import { Plus, Trash2, X, Pin, Play } from "lucide-react";
 import {
   reschedule,
   normalizeGoal,
@@ -21,7 +22,8 @@ import {
 import { upload } from "./api";
 import { Media, type AttachmentValue } from "./Media";
 type Options = {
-  guard?: React.RefObject<((next: () => void) => void) | null>;
+  guard?: SaveGuard;
+  changed?: boolean;
   value: Draft | Item;
   lists: string[];
   close: () => void;
@@ -61,6 +63,7 @@ export function Editor({
   remove,
   start,
   guard,
+  changed,
 }: Options) {
   const [x, set] = useState(value),
     [media, attach] = useState<AttachmentValue[]>(value.data.media || []),
@@ -92,47 +95,77 @@ export function Editor({
     return () => dialog.close();
   }, []);
   const ask = useConfirm();
-  function canLeave(next: () => void) {
-    if (busy) return;
-    if (
-      x === value &&
-      media.every((v) => typeof v === "number") &&
-      media.length === (value.data.media || []).length &&
-      !step
-    ) {
-      next();
-      return;
-    }
-    ask({
-      title: "Discard changes?",
-      description: "Your unsaved changes to this " + x.kind + " will be lost.",
-      action: "Discard",
-      accept: next,
-    });
-  }
-  const dismiss = () => canLeave(close);
+  const formRef = useRef<HTMLFormElement>(null);
+  const uploads = useRef(new WeakMap<Blob, number>());
+  const revision = useMemo(() => ({ x, media, step }), [x, media, step]);
+  const auto = useAutosave({
+    revision,
+    guard,
+    blocked: busy,
+    initial: "id" in value ? value : undefined,
+    dirty:
+      changed ??
+      (!("id" in value) && !!(journal ? d.mood : !log && x.title.trim())),
+    validate: () => {
+      if (journal && !d.mood) return "Choose a mood to save this entry.";
+      if (!journal && !note && !x.title.trim()) return "Enter a title to save.";
+      if (formRef.current?.querySelector("input:invalid"))
+        return "Check the highlighted fields before leaving.";
+      return "";
+    },
+    write: async (previous) => {
+      const data = { ...d };
+      if (task && step.trim())
+        data.steps = [...steps, { title: step.trim(), done: false }];
+      if (task || journal || note) {
+        const ids: number[] = [];
+        for (const file of media) {
+          if (typeof file === "number") {
+            ids.push(file);
+            continue;
+          }
+          let id = uploads.current.get(file);
+          if (id === undefined) {
+            id = await upload(file);
+            uploads.current.set(file, id);
+          }
+          ids.push(id);
+        }
+        data.media = ids;
+      }
+      return put({
+        ...x,
+        ...(previous ? { id: previous.id, version: previous.version } : {}),
+        title: x.title.trim() || (journal ? "Journal" : "Untitled note"),
+        data: x.kind === "habit" ? normalizeGoal(data) : data,
+      });
+    },
+  });
+  const dismiss = () => void auto.flush(close);
   function deleteItem() {
-    if (!("id" in x) || busy) return;
+    if (!auto.saved || busy) return;
     actions(false);
     ask({
       title: "Delete this " + x.kind + "?",
       description: "“" + x.title + "” will be permanently deleted.",
       action: "Delete",
-      accept: async () => {
-        save(true);
-        try {
-          await remove(x);
-          close();
-        } catch (e) {
-          fail(String(e));
-          save(false);
-        }
-      },
+      accept: () =>
+        void auto.flush(async (current) => {
+          if (!current) return;
+          save(true);
+          try {
+            await remove(current);
+            close();
+          } catch (e) {
+            fail(String(e));
+            save(false);
+          }
+        }),
     });
   }
   useEffect(() => {
     if (!task && !note && !journal) return;
-    if (guard) guard.current = canLeave;
+
     function escape(e: KeyboardEvent) {
       if (
         e.key !== "Escape" ||
@@ -155,44 +188,10 @@ export function Editor({
     window.addEventListener("keydown", escape);
     document.addEventListener("pointerdown", outside);
     return () => {
-      if (guard) guard.current = null;
       window.removeEventListener("keydown", escape);
       document.removeEventListener("pointerdown", outside);
     };
   });
-  async function store(begin = false) {
-    if (busy) return;
-    if (journal && !d.mood) {
-      fail("Choose a mood for this day.");
-      return;
-    }
-    if (!x.title.trim() && !journal && !note) {
-      fail("Add a title.");
-      return;
-    }
-    save(true);
-    try {
-      const data = { ...d };
-      if (task && step.trim())
-        data.steps = [...steps, { title: step.trim(), done: false }];
-      if (task || journal || note) {
-        const ids: number[] = [];
-        for (const file of media)
-          ids.push(typeof file === "number" ? file : await upload(file));
-        data.media = ids;
-      }
-      const saved = await put({
-        ...x,
-        title: x.title.trim() || (journal ? "Journal" : "Untitled note"),
-        data: x.kind === "habit" ? normalizeGoal(data) : data,
-      });
-      close();
-      if (begin) start(saved.id);
-    } catch (e) {
-      fail(String(e));
-      save(false);
-    }
-  }
   function addStep() {
     if (step.trim()) {
       update({ steps: [...steps, { title: step.trim(), done: false }] });
@@ -201,9 +200,10 @@ export function Editor({
   }
   const form = (
     <form
+      ref={formRef}
       onSubmit={(e) => {
         e.preventDefault();
-        void store();
+        void auto.flush(close, true);
       }}
     >
       <header className="flex">
@@ -216,7 +216,7 @@ export function Editor({
               disabled={busy}
               onChange={() => update({ done: !d.done })}
             />
-            <TaskSchedule value={x} onChange={set} disabled={busy} />
+            <TaskSchedule live value={x} onChange={set} disabled={busy} />
             <span className="grow" />
             <Priority
               small
@@ -246,7 +246,7 @@ export function Editor({
                     <Pin />
                     {d.pinned ? "Unpin task" : "Pin task"}
                   </button>
-                  {"id" in x && (
+                  {auto.saved && (
                     <button type="button" className="red" onClick={deleteItem}>
                       <Trash2 />
                       Delete task
@@ -259,7 +259,7 @@ export function Editor({
         ) : (
           <>
             <small id="editorTitle">
-              {"id" in x ? "Edit" : "New"} {journal ? "journal entry" : x.kind}
+              {auto.saved ? "Edit" : "New"} {journal ? "journal entry" : x.kind}
             </small>
             <span className="grow" />
           </>
@@ -468,7 +468,7 @@ export function Editor({
             options={lists.map((label) => ({ value: label, label }))}
           />
         )}
-        {!task && "id" in x && (
+        {!task && auto.saved && (
           <button
             type="button"
             disabled={busy}
@@ -482,21 +482,29 @@ export function Editor({
         <span className="grow" />
         {task && (
           <button
-            disabled={busy}
+            disabled={busy || !x.title.trim()}
             type="button"
             className="secondary"
             onClick={(e) => {
-              if (e.currentTarget.form?.reportValidity()) void store(true);
+              if (e.currentTarget.form?.reportValidity())
+                void auto.flush((current) => {
+                  if (current) {
+                    close();
+                    start(current.id);
+                  }
+                });
             }}
           >
             <Play />
             Focus
           </button>
         )}
-        <button className="primary" disabled={busy}>
-          <Check />
-          {saving ? "Saving…" : journal ? "Save entry" : "Save"}
-        </button>
+        {recording ? <small>Recording…</small> : auto.indicator(close)}
+        {!task && !note && !journal && (
+          <button type="submit" className="primary" disabled={busy}>
+            Done
+          </button>
+        )}
       </footer>
     </form>
   );

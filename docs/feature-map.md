@@ -63,7 +63,7 @@ See BACKLOG.md for features under development.
 
 - Estimate · Scheduling or dragging a task no longer creates a 30-minute estimate. Enter a duration only when needed.
 
-- Task details · Click to edit beside the list. The date opens scheduling and optional duration. Apply with OK then Save. Use the flag for priority and the overflow button to pin or delete.
+- Task details · Click to edit beside the list. The date opens scheduling and optional duration. Valid changes save automatically. Use the flag for priority and the overflow button to pin or delete.
 
 - Task rows · Right-click, press Shift+F10 or long-press the task title for dates, flags, subtasks, pinning, moving, focus, duplication and confirmed deletion.
 
@@ -88,3 +88,5 @@ See BACKLOG.md for features under development.
 - Calendar · Drag timed blocks in Day or Week. Resize either edge in five-minute steps or enter exact minutes beside the start time.
 
 - Tasks · Drag rows before or after a task, onto list headers or sidebar lists. Option/Alt + arrow up or down reorders a focused task. Manual order persists.
+
+- Autosave · valid editor changes and settings save after a short pause and flush on navigation. Failed edits stay available for retry. Quick Capture keeps unsent text in the current session until submitted.

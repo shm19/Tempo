@@ -1,3 +1,4 @@
+import type { Proceed } from "./Autosave";
 import { useConfirm } from "./Feedback";
 import { useLayoutEffect, useRef, useState } from "react";
 import {
@@ -17,6 +18,7 @@ import { TaskSchedule } from "./TaskSchedule";
 
 import { levels, priorityNames, PriorityFlag } from "./Priority";
 import {
+  afterEdit,
   clearTaskDate,
   reschedule,
   getLists,
@@ -33,7 +35,7 @@ export type Target = {
 };
 export type Controls = {
   activeId?: number;
-  leave?: (next: () => void) => void;
+  leave?: (next: Proceed) => void;
   remove?: (item: Item) => Promise<void>;
   start?: (id: number) => void;
   help: (message: string, error?: boolean) => void;
@@ -142,13 +144,16 @@ export function TaskActions({
     trigger.focus({ preventScroll: true });
   }
   const ask = useConfirm();
-  function ready(next: () => void) {
+  function ready(next: Proceed) {
     if (activeId === t.id && leave) leave(next);
     else next();
   }
   function save(item: Item) {
     finish();
-    ready(() => void put(item).catch((e) => help(String(e), true)));
+    ready(
+      (saved) =>
+        void put(afterEdit(t, item, saved)).catch((e) => help(String(e), true)),
+    );
   }
   function change(data: Item["data"]) {
     save({ ...t, data: { ...d, ...data } });
@@ -301,13 +306,21 @@ export function TaskActions({
           className="flex"
           onSubmit={(e) => {
             e.preventDefault();
-            if (step.trim())
-              change({
-                steps: [
-                  ...(d.steps || []),
-                  { title: step.trim(), done: false },
-                ],
-              });
+            if (!step.trim()) return;
+            finish();
+            ready(
+              (current = t) =>
+                void put({
+                  ...current,
+                  data: {
+                    ...current.data,
+                    steps: [
+                      ...(current.data.steps || []),
+                      { title: step.trim(), done: false },
+                    ],
+                  },
+                }).catch((e) => help(String(e), true)),
+            );
           }}
         >
           <input
@@ -438,7 +451,10 @@ export function TaskActions({
               description: "“" + t.title + "” will be permanently deleted.",
               action: "Delete",
               accept: () =>
-                ready(() => void remove(t).catch((e) => help(String(e), true))),
+                ready(
+                  (saved) =>
+                    void remove(saved ?? t).catch((e) => help(String(e), true)),
+                ),
             });
           }}
         >

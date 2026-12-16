@@ -1,3 +1,4 @@
+import type { Proceed, SaveGuard } from "./Autosave";
 import { useTaskDrag } from "./taskDrag";
 import { Confirmations } from "./Feedback";
 import { Alert } from "./Feedback";
@@ -96,6 +97,9 @@ function Workspace() {
   const toggleLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
   const version = useRef(0),
     clock = useFocusClock();
+  const [draftCache] = useState(
+    () => new Map<string, { title: string; priority: number; list: string }>(),
+  );
   const quickInput = useRef<HTMLInputElement>(null);
   const capture = useCallback(() => {
     open(false);
@@ -140,6 +144,7 @@ function Workspace() {
   }, []);
   useEffect(() => {
     function reset() {
+      draftCache.clear();
       lock(true);
       setQuick(false);
       setItems([]);
@@ -177,26 +182,43 @@ function Workspace() {
     notify({ text: text.replace(/^Error: /, ""), error });
   }
   const [editorKey, nextEditor] = useState(0);
-  const guard = useRef<((next: () => void) => void) | null>(null);
+  const guard: SaveGuard = useRef(null);
+  const [changed, markChanged] = useState(false);
   const pane = editor?.kind === "task";
   const writing = editor?.kind === "note" || editor?.kind === "journal";
   const activeId = pane && "id" in editor ? editor.id : undefined;
-  function leave(next: () => void) {
-    function proceed() {
+  function leave(next: Proceed) {
+    function proceed(saved?: Item) {
       guard.current = null;
       edit(undefined);
-      next();
+      next(saved);
     }
     if (guard.current) guard.current(proceed);
     else proceed();
   }
   function inspect(item: Item | Draft, opened?: () => void) {
-    if (item === editor) return;
+    if (
+      item === editor ||
+      ("id" in item &&
+        editor &&
+        "id" in editor &&
+        item.id === editor.id &&
+        items.includes(item))
+    )
+      return;
     leave(() => {
       if (item.kind === "note" || item.kind === "journal") {
         const target = item.kind === "note" ? "Notes" : "Journal";
         if (page !== target) navigate(target);
       }
+      markChanged(
+        "id" in item
+          ? item.kind === "journal" &&
+              item.data.mood !== items.find((x) => x.id === item.id)?.data.mood
+          : item.kind === "journal"
+            ? !!item.data.mood
+            : item.kind !== "focus" && !!item.title.trim(),
+      );
       nextEditor((i) => i + 1);
       edit(item);
       opened?.();
@@ -213,7 +235,7 @@ function Workspace() {
     choose(undefined);
     window.scrollTo(0, 0);
   }
-  async function put(x: Draft | Item) {
+  async function put(x: Draft | Item, quiet = false) {
     const saved = await write(x);
     version.current++;
     setItems((prev) =>
@@ -232,7 +254,7 @@ function Workspace() {
       journal: "Journal entry",
       settings: "Settings",
     }[x.kind];
-    help(noun + ("id" in x ? " updated" : " saved"));
+    if (!quiet) help(noun + ("id" in x ? " updated" : " saved"));
     return saved;
   }
   async function remove(x: Item) {
@@ -247,6 +269,7 @@ function Workspace() {
     taskPage = page === "Today" || page === "Tasks",
     canSearch = taskPage || ["Journal", "Notes"].includes(page);
   const props = {
+    draftCache,
     today,
     items,
     go,
@@ -272,8 +295,13 @@ function Workspace() {
       key={editorKey}
       guard={guard}
       value={editor}
+      changed={changed}
       lists={lists}
-      put={put}
+      put={async (x) => {
+        const saved = await put(x, true);
+        edit(saved);
+        return saved;
+      }}
       remove={remove}
       close={() => {
         guard.current = null;
@@ -562,7 +590,9 @@ function Workspace() {
         {page === "Insights" && <Insights {...props} />}
         {page === "Habits" && <Habits {...props} />}
         {page === "Activity" && <ActivityLog {...props} />}
-        {page === "Settings" && <Settings {...props} />}
+        {page === "Settings" && (
+          <Settings {...props} guard={guard} put={(x) => put(x, true)} />
+        )}
         {(page === "Journal" || page === "Notes") && (
           <Writing
             details={writing ? editorView : null}

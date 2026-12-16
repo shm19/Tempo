@@ -1,5 +1,5 @@
 import { manualOrder, type useTaskDrag } from "./taskDrag";
-import { useConfirm } from "./Feedback";
+
 import { Alert } from "./Feedback";
 import { TaskActions, type Target, type Controls } from "./TaskActions";
 
@@ -47,6 +47,7 @@ export function ListIcon({ index }: { index: number }) {
 }
 type TaskProps = Props &
   Controls & {
+    draftCache?: Map<string, { title: string; priority: number; list: string }>;
     taskDrag?: ReturnType<typeof useTaskDrag>;
     quickInput?: Ref<HTMLInputElement>;
     page: string;
@@ -57,22 +58,11 @@ export function QuickDialog({
   close,
   ...props
 }: TaskProps & { close: () => void }) {
-  const ask = useConfirm();
   const [pending, wait] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   function dismiss() {
-    if (pending) return;
-    if (!input.current?.value.trim()) {
-      close();
-      return;
-    }
-    ask({
-      action: "Discard",
-      title: "Discard this task?",
-      description: "Your quick capture will not be saved.",
-      accept: close,
-    });
+    if (!pending) close();
   }
   useEffect(() => {
     const element = dialog.current!;
@@ -136,13 +126,20 @@ export function Capture({
   help,
   quickInput,
   onSaved,
+  draftCache,
 }: TaskProps & { onSaved?: () => void }) {
   const [error, fail] = useState("");
-  const [priority, setPriority] = useState(0),
-    [title, type] = useState(""),
-    [selected, choose] = useState(list || "Inbox"),
+  const cacheKey = list ?? "";
+  const draft = draftCache?.get(cacheKey);
+  const [priority, setPriority] = useState(draft?.priority ?? 0),
+    [title, type] = useState(draft?.title ?? ""),
+    [selected, choose] = useState(draft?.list || list || "Inbox"),
     [smart, toggle] = useState(localStorage.getItem("tempo-parse") !== "off"),
     [saving, save] = useState(false);
+  useEffect(() => {
+    if (title) draftCache?.set(cacheKey, { title, priority, list: selected });
+    else draftCache?.delete(cacheKey);
+  }, [draftCache, cacheKey, title, priority, selected]);
   const base = useMemo(
     () =>
       smart
@@ -173,6 +170,7 @@ export function Capture({
           save(true);
           try {
             await put(parsed);
+            draftCache?.delete(cacheKey);
             setPriority(0);
             type("");
             onSaved?.();
@@ -350,10 +348,11 @@ function TaskGroup({
                 aria-label={"Complete " + t.title}
                 checked={!!d.done}
                 onChange={() => {
-                  const change = () =>
-                    void put({ ...t, data: { ...d, done: !d.done } }).catch(
-                      (e) => help(String(e), true),
-                    );
+                  const change = (current: Item = t) =>
+                    void put({
+                      ...current,
+                      data: { ...current.data, done: !d.done },
+                    }).catch((e) => help(String(e), true));
                   if (options.activeId === t.id && options.leave)
                     options.leave(change);
                   else change();
@@ -437,8 +436,8 @@ function TaskGroup({
                 options={destinations}
                 onChange={(list) => {
                   if (list === d.list) return;
-                  const change = () =>
-                    void put({ ...t, data: { ...d, list } })
+                  const change = (current: Item = t) =>
+                    void put({ ...current, data: { ...current.data, list } })
                       .then(() => help("Moved to " + list))
                       .catch((e) => help(String(e), true));
                   if (options.activeId === t.id && options.leave)

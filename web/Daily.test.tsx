@@ -112,7 +112,7 @@ it("saves checklist and dates with a task", async () => {
   fireEvent.change(screen.getByPlaceholderText("Add checklist item"), {
     target: { value: "Read notes" },
   });
-  fireEvent.click(screen.getByText("Save"));
+  fireEvent.click(screen.getByLabelText("Close editor"));
   await waitFor(() =>
     expect(put).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -166,7 +166,7 @@ it("keeps list names when turning off reminders", async () => {
     />,
   );
   fireEvent.click(screen.getByText("Turn off"));
-  fireEvent.click(screen.getByText("Save preferences"));
+  expect(screen.queryByText("Save preferences")).toBeNull();
   await waitFor(() =>
     expect(put).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -203,12 +203,14 @@ it("blocks repeated microphone requests while permission is pending and stops a 
   fireEvent.click(mic);
   fireEvent.click(mic);
   expect(getUserMedia).toHaveBeenCalledTimes(1);
-  expect(screen.getByText("Save").hasAttribute("disabled")).toBe(true);
+  expect(screen.getByLabelText("Close editor").hasAttribute("disabled")).toBe(
+    true,
+  );
   unmount();
   allow({ getTracks: () => [{ stop }] });
   await waitFor(() => expect(stop).toHaveBeenCalledTimes(1));
 });
-it("locks editing until the save finishes and retains text on error", async () => {
+it("allows typing during saves and retains text on error", async () => {
   let reject!: (e: Error) => void;
   const deferred = () =>
     new Promise<Item>((_, no) => {
@@ -229,8 +231,8 @@ it("locks editing until the save finishes and retains text on error", async () =
       start={vi.fn()}
     />,
   );
-  fireEvent.click(screen.getByText("Save"));
-  expect(screen.getByLabelText("Notes").matches(":disabled")).toBe(true);
+  fireEvent.click(screen.getByLabelText("Close editor"));
+  expect(screen.getByLabelText("Notes").matches(":disabled")).toBe(false);
   reject(new Error("Conflict"));
   expect(await screen.findByRole("alert")).toBeTruthy();
   expect(screen.getByDisplayValue("Draft")).toBeTruthy();
@@ -346,7 +348,7 @@ it("lets this browser opt in and out of task reminder sound", () => {
   expect(localStorage.getItem("tempo-chime")).toBe("off");
 });
 
-it("schedules more than one weekday and retains at least one day", () => {
+it("schedules more than one weekday and retains at least one day", async () => {
   render(
     <Editor
       {...base}
@@ -366,11 +368,13 @@ it("schedules more than one weekday and retains at least one day", () => {
   ).toBe(true);
   fireEvent.click(screen.getByText("Fri"));
   fireEvent.click(screen.getByText("OK"));
-  fireEvent.click(screen.getByText("Save"));
-  expect(put).toHaveBeenCalledWith(
-    expect.objectContaining({
-      data: expect.objectContaining({ repeat: "weekly", weekdays: [1, 5] }),
-    }),
+  fireEvent.click(screen.getByLabelText("Close editor"));
+  await waitFor(() =>
+    expect(put).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ repeat: "weekly", weekdays: [1, 5] }),
+      }),
+    ),
   );
 });
 
@@ -459,3 +463,60 @@ it.each(["note", "journal"] as const)(
     );
   },
 );
+
+it("saves a new record once and serializes typing through a slow response", async () => {
+  let resolve!: (item: Item & { version: number }) => void;
+  const save = vi.fn(async (x: Draft) => ({ ...x, id: 80, version: 2 }));
+  save.mockImplementationOnce(
+    () =>
+      new Promise((r) => {
+        resolve = r;
+      }),
+  );
+  const close = vi.fn();
+  render(
+    <Editor
+      {...base}
+      value={taskDraft("", today, "Work")}
+      lists={["Work"]}
+      put={save}
+      remove={vi.fn()}
+      close={close}
+      start={vi.fn()}
+    />,
+  );
+  const title = screen.getByLabelText("Title");
+  fireEvent.change(title, { target: { value: "First" } });
+  await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+  fireEvent.change(title, { target: { value: "Final" } });
+  fireEvent.click(screen.getByLabelText("Close editor"));
+  expect(close).not.toHaveBeenCalled();
+  resolve({ ...save.mock.calls[0][0], id: 80, version: 1 });
+  await waitFor(() => expect(close).toHaveBeenCalledTimes(1));
+  expect(save.mock.calls[1][0]).toMatchObject({
+    title: "Final",
+    id: 80,
+    version: 1,
+  });
+});
+it("commits an untouched manual focus session only on Done", async () => {
+  const value: Draft = {
+    kind: "focus",
+    title: "Focus session",
+    date: today,
+    data: { time: "08:00", minutes: 25 },
+  };
+  render(
+    <Editor
+      {...base}
+      value={value}
+      lists={["Work"]}
+      remove={vi.fn()}
+      close={vi.fn()}
+      start={vi.fn()}
+    />,
+  );
+  expect(put).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("Done"));
+  await waitFor(() => expect(put).toHaveBeenCalledWith(value));
+});
