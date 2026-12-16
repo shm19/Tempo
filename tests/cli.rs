@@ -65,9 +65,14 @@ fn blank_telegram_variables_count_as_unset() {
         .contains("Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID"));
 }
 
+#[cfg(unix)]
 #[test]
 fn sigterm_stops_the_server_with_a_clean_exit() {
-    let path = env::temp_dir().join(format!("tempo-term-{}.db", std::process::id()));
+    let path = env::temp_dir().join(format!(
+        "tempo-term-{}-{}.db",
+        std::process::id(),
+        chrono::Local::now().timestamp_micros()
+    ));
     let mut child = Command::new(env!("CARGO_BIN_EXE_tempo"))
         .arg("serve")
         .env("TEMPO_DB", &path)
@@ -92,7 +97,11 @@ fn sigterm_stops_the_server_with_a_clean_exit() {
 }
 
 fn start_server(name: &str) -> (Child, BufReader<ChildStderr>, u16, std::path::PathBuf) {
-    let path = env::temp_dir().join(format!("tempo-{name}-{}.db", std::process::id()));
+    let path = env::temp_dir().join(format!(
+        "tempo-{name}-{}-{}.db",
+        std::process::id(),
+        chrono::Local::now().timestamp_micros()
+    ));
     let mut child = Command::new(env!("CARGO_BIN_EXE_tempo"))
         .arg("serve")
         .env("TEMPO_DB", &path)
