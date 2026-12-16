@@ -51,6 +51,7 @@
 - T20 BUILT · Extend the shared task scheduling calendar to deadlines, Journal, Activity and Calendar navigation. Task details and the T13 menu already share it. Support keyboard and touch, clearing optional dates and local dates without timezone shifts. Replace native date and time fields everywhere including habits, settings and reminders.
 - T62 BUILT · Replace browser discard and delete prompts with a shared accessible confirmation dialog. Show consistent success and error alerts for changes.
 - T14 BUILT · Insights by list and priority, daily activity detail, charts and per-habit eligible days, misses and comparison.
+- T66 BUILT · Focus left pane with Pomo and Stopwatch, editable work and rest durations on the clock, Start, Pause, Continue, Finish and safe discard. Keep history on the right and exclude rests and pauses from time records.
 - T16 QUEUED after T14 · Search titles across notes, tasks, habits and lists with ⌘K or Ctrl+K. Group matches by type, open the selection with Enter and dismiss with Escape.
 - T17 QUEUED after T16 · Add a Notes list view alongside cards. Show title, date and a note preview. Offer the same context actions in both views by right-click or a touch-friendly menu.
 - T18 BUILT via T59 · Open Notes in a right-hand writing pane alongside the list instead of a modal. Keep long text scrollable, attachments accessible and unsaved edits safe when switching entries.

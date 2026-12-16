@@ -1,0 +1,147 @@
+.pl.workspaceSplit .pl-focus-box {
+  text-align: center;
+  justify-items: center;
+  --timerColor: var(--mint);
+  min-height: clamp(480px, calc(100dvh - 136px), 940px);
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 8px;
+  gap: 16px;
+}
+.workspaceSplit [data-phase="rest"] {
+  --timerColor: #b2adff;
+}
+.pl .pl-focus-box .pl-tabs {
+  border-radius: 24px;
+  padding: 4px;
+  background: #ffffff08;
+}
+.pl .pl-focus-box .pl-tabs button {
+  border-radius: 20px;
+  padding: 8px 16px;
+}
+.pl .pl-focus-box .pl-tabs button:disabled {
+  opacity: 0.75;
+}
+.pl-focus-box .clockBody {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: clamp(16px, 5vh, 56px);
+}
+.clockBody > .picker {
+  max-width: 100%;
+}
+.clockBody .pickerTrigger {
+  background: none;
+  border-color: transparent;
+  color: var(--muted);
+  font-size: 14px;
+}
+.clockBody .pickerTrigger:disabled {
+  opacity: 1;
+}
+.clockBody .pl-ring {
+  border-radius: 50%;
+  aspect-ratio: 1;
+  width: min(332px, 94cqw, 43dvh);
+  padding: 4px;
+}
+.clockBody .pl-ring > div {
+  height: 100%;
+  border-radius: 50%;
+  display: grid;
+  align-content: center;
+  background: var(--bg);
+  justify-items: center;
+  position: relative;
+  gap: 4px;
+}
+.clockBody .pl-ring [role="timer"] {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(30px, 16cqw, 60px);
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -1.5px;
+}
+[data-phase="stopwatch"] .pl-ring [role="timer"] {
+  font-size: clamp(28px, 13cqw, 52px);
+}
+.clockBody .clockEdit {
+  padding: 4px 12px;
+  border-radius: 12px;
+}
+.clockEdit:hover {
+  color: var(--timerColor);
+}
+.clockBody > small {
+  min-height: 20px;
+  margin-top: -12px;
+}
+.clockControls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.clockControls button {
+  border-radius: 24px;
+  min-height: 44px;
+  padding-inline: 16px;
+}
+.clockControls .primary {
+  min-width: 112px;
+}
+.clockControls .primary:only-child {
+  min-width: 168px;
+}
+.clockBody .lengthPicker {
+  position: absolute;
+  top: calc(50% + 28px);
+  z-index: 4;
+  width: min(232px, 94cqw);
+  padding: 12px;
+  background: #27292f;
+  border: 1px solid #ffffff12;
+  border-radius: 16px;
+  box-shadow:
+    0 24px 48px -12px #0008,
+    0 2px 4px #0004,
+    inset 0 1px #ffffff08;
+  display: grid;
+  gap: 8px;
+}
+.pl .lengthPicker label {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  width: auto;
+  grid-template-columns: 1fr 80px auto;
+  align-items: center;
+  text-align: left;
+  font-size: 13px;
+}
+.pl .lengthPicker input {
+  width: 100%;
+  padding: 8px;
+}
+.lengthPicker > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+@media (max-width: 980px) {
+  .pl.workspaceSplit .pl-focus-box {
+    min-height: 0;
+    padding: 8px 0 16px;
+  }
+  .pl-focus-box .clockBody {
+    gap: 24px;
+  }
+  .clockBody .pl-ring {
+    width: min(260px, 82cqw);
+  }
+}

@@ -19,7 +19,7 @@ See BACKLOG.md for features under development.
 
 ## Planning and feedback
 - Calendar · Day, week and month views with task dragging, direct editing and recorded sessions.
-- Focus · Choose a task, run a preset or custom timer, pause, resume and explicitly save minutes.
+- Focus · Choose a task and use Pomo or Stopwatch. Pause, continue and finish to save whole focus minutes.
 - Insights · Compare estimates with recorded time and inspect daily moods, habits and task completion.
 
 ## Day overview and settings
@@ -100,3 +100,5 @@ See BACKLOG.md for features under development.
 - Editor header · Open More actions for a labeled Delete action on saved tasks, notes, journal entries, habits, focus records and activities. Confirm before permanent removal.
 
 - Insights · Filter tasks and time by list and linked priority. Select a day for completions, estimates and logs. See scheduled habit days, misses, progress today and previous-week counts.
+
+- Focus · Click the countdown to set work and rest durations. Start or skip rest after finishing a full Pomodoro. Rest and pauses are excluded from the record.

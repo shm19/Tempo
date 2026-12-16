@@ -1,0 +1,483 @@
+import { useState, useEffect, useRef } from "react";
+import { Pause, Play, RotateCcw } from "lucide-react";
+import { Alert, useConfirm } from "./Feedback";
+import { Dropdown } from "./Dropdown";
+import { dayKey, type Props } from "./model";
+import "./FocusTimer.css";
+const pad = (n: number) => String(n).padStart(2, "0");
+const fmtClock = (ms: number) =>
+  pad(Math.floor(Math.ceil(ms / 1000) / 60)) +
+  ":" +
+  pad(Math.ceil(ms / 1000) % 60);
+
+type Session = {
+  phase?: "focus" | "rest" | "stopwatch";
+  ready?: boolean;
+  start: number;
+  task?: number;
+  duration: number;
+  remaining: number;
+  since: number | null;
+};
+const timerKey = "tempo.timer.v1";
+function readTimer(): Session | null {
+  try {
+    const obj = JSON.parse(localStorage.getItem(timerKey) || "null");
+    if (
+      !obj ||
+      !Number.isSafeInteger(obj.start) ||
+      !Number.isSafeInteger(obj.duration) ||
+      obj.duration < 60000 ||
+      obj.duration > (obj.phase === "stopwatch" ? 86400000 : 14400000) ||
+      !Number.isFinite(obj.remaining) ||
+      obj.remaining < 0 ||
+      obj.remaining > obj.duration ||
+      (obj.since !== null && !Number.isSafeInteger(obj.since))
+    )
+      return null;
+    return obj;
+  } catch {
+    return null;
+  }
+}
+const timeLeft = (s: Session, now: number) =>
+  Math.max(
+    0,
+    s.remaining - (s.since === null ? 0 : Math.max(0, now - s.since)),
+  );
+function useTimer() {
+  const [session, setSession] = useState(readTimer);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const sync = () => {
+      setSession(readTimer());
+      setNow(Date.now());
+    };
+    window.addEventListener("tempo-timer", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("tempo-timer", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+  const running =
+    !!session && session.since !== null && timeLeft(session, now) > 0;
+  useEffect(() => {
+    if (!running) return;
+    const tick = window.setInterval(() => setNow(Date.now()), 500);
+    return () => window.clearInterval(tick);
+  }, [running]);
+  const save = (next: Session | null) => {
+    if (next) localStorage.setItem(timerKey, JSON.stringify(next));
+    else localStorage.removeItem(timerKey);
+    window.dispatchEvent(new Event("tempo-timer"));
+  };
+  return { session, left: session ? timeLeft(session, now) : 0, save };
+}
+export function useFocusClock() {
+  const { session, left } = useTimer();
+  return !session
+    ? ""
+    : left === 0
+      ? "Done"
+      : session.ready
+        ? "Rest"
+        : session.since === null
+          ? "Paused"
+          : clockValue(session, left);
+}
+
+const minute = 60000;
+const preferenceKey = "tempo.pomo.lengths";
+type Lengths = { focus: number; rest: number };
+const valid = (n: number) => Number.isInteger(n) && n > 0 && n <= 240;
+function preferences(): Lengths {
+  try {
+    const prefs = JSON.parse(localStorage.getItem(preferenceKey) || "null");
+    if (valid(prefs?.focus) && valid(prefs?.rest)) return prefs;
+  } catch {}
+  return { focus: 25, rest: 5 };
+}
+function clockValue(session: Session, left: number) {
+  if (session.phase !== "stopwatch") return fmtClock(left);
+  const seconds = Math.floor((session.duration - left) / 1000);
+  return (
+    (seconds >= 3600 ? pad(Math.floor(seconds / 3600)) + ":" : "") +
+    pad(Math.floor(seconds / 60) % 60) +
+    ":" +
+    pad(seconds % 60)
+  );
+}
+
+function LengthPicker({
+  value,
+  apply,
+  close,
+}: {
+  value: Lengths;
+  apply: (v: Lengths) => string;
+  close: () => void;
+}) {
+  const box = useRef<HTMLFormElement>(null);
+  const [focus, work] = useState(String(value.focus));
+  const [rest, pause] = useState(String(value.rest));
+  const [issue, setIssue] = useState("");
+  const okay = valid(+focus) && valid(+rest);
+  useEffect(() => {
+    function outside(event: PointerEvent) {
+      if (
+        event.target instanceof Node &&
+        !box.current?.parentElement?.contains(event.target)
+      )
+        close();
+    }
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [close]);
+  return (
+    <form
+      className="lengthPicker"
+      ref={box}
+      aria-label="Pomodoro durations"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          close();
+        }
+      }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (okay) setIssue(apply({ focus: +focus, rest: +rest }));
+      }}
+    >
+      <label>
+        Focus
+        <input
+          type="number"
+          autoFocus
+          aria-label="Focus minutes"
+          value={focus}
+          onChange={(e) => work(e.target.value)}
+          min={1}
+          max={240}
+        />
+        min
+      </label>
+      <label>
+        Rest
+        <input
+          type="number"
+          aria-label="Rest minutes"
+          value={rest}
+          onChange={(e) => pause(e.target.value)}
+          min={1}
+          max={240}
+        />
+        min
+      </label>
+      {!okay && <small>Use 1–240 whole minutes.</small>}
+      {okay && issue && <small role="alert">{issue}</small>}
+      <div>
+        <button type="button" className="secondary" onClick={close}>
+          Cancel
+        </button>
+        <button className="primary" disabled={!okay}>
+          OK
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export function FocusTimer({
+  items,
+  put,
+  focusId,
+}: Pick<Props, "items" | "put" | "focusId">) {
+  const ask = useConfirm();
+  const { session, left, save } = useTimer();
+  const [lengths, setLengths] = useState(preferences);
+  const [editing, edit] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [mode, switchMode] = useState<"focus" | "stopwatch">(() =>
+    session?.phase === "stopwatch" ? "stopwatch" : "focus",
+  );
+  const [choice, choose] = useState(session?.task ?? focusId);
+  const [busy, setBusy] = useState(false);
+  const [error, fail] = useState("");
+  const selected = session ? session.task : choice;
+  const task = items.find((x) => x.kind === "task" && x.id === selected);
+  const phase = session ? (session.phase ?? "focus") : mode;
+  const watch = phase === "stopwatch",
+    rest = phase === "rest";
+  const complete = !!session && left === 0;
+  useEffect(() => {
+    if (complete) edit(false);
+  }, [complete]);
+  const paused = session?.since === null;
+  const total = session?.duration ?? (watch ? 1440 : lengths.focus) * minute;
+  const elapsed = session ? total - left : 0;
+  const time = session
+    ? clockValue(session, left)
+    : watch
+      ? "00:00"
+      : fmtClock(total);
+  const threshold =
+    items.find((x) => x.kind === "settings")?.data.breakMinutes ?? 90;
+  const status = complete
+    ? rest
+      ? "Rest complete"
+      : "Complete"
+    : session?.ready
+      ? "Rest"
+      : paused
+        ? "Paused"
+        : rest
+          ? "Resting"
+          : session
+            ? "Focusing"
+            : watch
+              ? "Stopwatch"
+              : "Focus";
+  function close() {
+    edit(false);
+    trigger.current?.focus();
+  }
+  function apply(next: Lengths) {
+    const duration = (rest ? next.rest : next.focus) * minute;
+    if (session && !watch) {
+      const spent = session.duration - timeLeft(session, Date.now());
+      if (duration < spent) {
+        return "Duration cannot be shorter than elapsed time.";
+      }
+      save({
+        ...session,
+        duration,
+        remaining: duration - spent,
+        since: paused ? null : Date.now(),
+      });
+    }
+    setLengths(next);
+    localStorage.setItem(preferenceKey, JSON.stringify(next));
+    fail("");
+    close();
+    return "";
+  }
+  function start() {
+    const now = Date.now();
+    fail("");
+    save({
+      phase: mode,
+      duration: total,
+      remaining: total,
+      task: task?.id,
+      start: now,
+      since: now,
+    });
+  }
+  function toggle() {
+    if (!session) return;
+    const now = Date.now();
+    save({
+      ...session,
+      ready: false,
+      since: paused ? now : null,
+      remaining: timeLeft(session, now),
+    });
+  }
+  async function finish() {
+    if (!session || busy || rest) return;
+    const actual = timeLeft(session, Date.now());
+    const amount = Math.floor((session.duration - actual) / minute);
+    if (amount < 1) {
+      save({ ...session, since: null, remaining: actual });
+      discard(true);
+      return;
+    }
+    const start = new Date(session.start);
+    save({ ...session, since: null, remaining: actual });
+    setBusy(true);
+    fail("");
+    try {
+      await put({
+        kind: "focus",
+        title: task?.title || "Focus session",
+        date: dayKey(start),
+        data: {
+          minutes: amount,
+          time: pad(start.getHours()) + ":" + pad(start.getMinutes()),
+          ...(task ? { taskId: task.id, list: task.data.list } : {}),
+        },
+      });
+      if (!watch && actual === 0) {
+        const duration = lengths.rest * minute;
+        save({
+          phase: "rest",
+          start: Date.now(),
+          remaining: duration,
+          duration,
+          since: null,
+          task: session.task,
+          ready: true,
+        });
+      } else save(null);
+    } catch {
+      fail("Session paused. Finish again when connected.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  function discard(short = false) {
+    ask({
+      action: "Discard",
+      title: short ? "End this short session?" : "Discard this session?",
+      description: short
+        ? "History records whole minutes. Ending now will discard this session."
+        : "Your unsaved focus time will be lost.",
+      accept: () => {
+        save(null);
+        fail("");
+      },
+    });
+  }
+  const clock = <span role="timer">{time}</span>;
+  return (
+    <div className="pl-card pl-focus-box" data-phase={phase}>
+      <div className="pl-tabs" role="group" aria-label="Timer mode">
+        <button
+          disabled={!!session}
+          aria-pressed={!watch}
+          onClick={() => {
+            switchMode("focus");
+            edit(false);
+          }}
+        >
+          Pomo
+        </button>
+        <button
+          disabled={!!session}
+          aria-pressed={watch}
+          onClick={() => {
+            switchMode("stopwatch");
+            edit(false);
+          }}
+        >
+          Stopwatch
+        </button>
+      </div>
+      <div className="clockBody">
+        <Dropdown
+          label="Focus on"
+          value={String(task?.id ?? "")}
+          disabled={!!session}
+          onChange={(value) => choose(Number(value) || undefined)}
+          options={[
+            { label: "Open focus", value: "" },
+            ...items
+              .filter(
+                (x) => x.kind === "task" && (!x.data.done || x.id === selected),
+              )
+              .map((t) => ({
+                value: String(t.id),
+                label: t.data.list + " · " + t.title,
+              })),
+          ]}
+        />
+        <div
+          className="pl-ring"
+          style={{
+            background:
+              "conic-gradient(var(--timerColor) " +
+              (watch ? (elapsed % minute) / minute : elapsed / total) * 100 +
+              "%, var(--line) 0)",
+          }}
+        >
+          <div>
+            {watch || complete ? (
+              clock
+            ) : (
+              <button
+                ref={trigger}
+                className="clockEdit"
+                aria-label="Edit focus and rest durations"
+                title="Edit focus and rest durations"
+                aria-expanded={editing}
+                disabled={busy}
+                onClick={() => edit(!editing)}
+              >
+                {clock}
+              </button>
+            )}
+            <small>{status}</small>
+            {editing && !watch && !complete && (
+              <LengthPicker
+                value={
+                  session ? { ...lengths, [phase]: total / minute } : lengths
+                }
+                apply={apply}
+                close={close}
+              />
+            )}
+          </div>
+        </div>
+        <div className="clockControls">
+          {!session ? (
+            <button className="primary" onClick={start}>
+              <Play />
+              Start
+            </button>
+          ) : (
+            <>
+              {!complete && (
+                <button className="primary" disabled={busy} onClick={toggle}>
+                  {paused ? <Play /> : <Pause />}
+                  {session.ready ? "Start rest" : paused ? "Continue" : "Pause"}
+                </button>
+              )}
+              {rest ? (
+                <button
+                  className={complete ? "primary" : "secondary"}
+                  onClick={() => save(null)}
+                >
+                  {complete ? "Back to focus" : "Skip rest"}
+                </button>
+              ) : (
+                <>
+                  <button
+                    className={complete ? "primary" : "secondary"}
+                    disabled={busy}
+                    onClick={finish}
+                  >
+                    Finish
+                  </button>
+                  <button
+                    disabled={busy}
+                    onClick={() => discard()}
+                    aria-label="Discard"
+                    title="Discard"
+                  >
+                    <RotateCcw />
+                  </button>
+                </>
+              )}
+            </>
+          )}
+        </div>
+        <small>
+          {!session && !watch
+            ? lengths.focus + " min focus · " + lengths.rest + " min rest"
+            : rest
+              ? "Rest is excluded from focus time."
+              : session && threshold > 0 && elapsed >= threshold * minute
+                ? "Time for a break."
+                : session && elapsed < minute
+                  ? "History starts at one full minute."
+                  : session
+                    ? "Only whole minutes are saved."
+                    : ""}
+        </small>
+        {error && <Alert error>{error}</Alert>}
+      </div>
+    </div>
+  );
+}

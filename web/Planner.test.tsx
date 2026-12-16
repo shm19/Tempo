@@ -1,3 +1,4 @@
+import { Confirmations } from "./Feedback";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   render,
@@ -134,17 +135,17 @@ it("resumes from storage, excludes pauses and saves actual whole minutes once", 
   vi.setSystemTime(new Date(2026, 11, 14, 12, 0));
   const p = props();
   const view = render(<Focus {...p} focusId={7} />);
-  click("Start focus");
+  click("Start");
   act(() => vi.advanceTimersByTime(30000));
   click("Pause");
   view.unmount();
   act(() => vi.advanceTimersByTime(420000));
   render(<Focus {...p} />);
   expect(screen.getByRole("timer").textContent).toBe("24:30");
-  click("Resume");
+  click("Continue");
   act(() => vi.advanceTimersByTime(36000));
   await act(async () => {
-    click("Finish & save");
+    click("Finish");
   });
   expect(p.put).toHaveBeenCalledTimes(1);
   expect(p.put).toHaveBeenCalledWith({
@@ -160,16 +161,18 @@ it("keeps completed timer data when the request fails", async () => {
   const p = props();
   p.put = vi.fn().mockRejectedValue(new Error("Offline"));
   render(<Focus {...p} />);
-  fireEvent.change(screen.getByLabelText("Custom minutes"), {
+  click("Edit focus and rest durations");
+  fireEvent.change(screen.getByLabelText("Focus minutes"), {
     target: { value: "1" },
   });
-  click("Start focus");
+  click("OK");
+  click("Start");
   act(() => vi.advanceTimersByTime(100000));
   await act(async () => {
-    click("Save session");
+    click("Finish");
   });
   expect(screen.getByRole("alert").textContent).toContain("paused");
-  expect(localStorage.length).toBe(1);
+  expect(localStorage.getItem("tempo.timer.v1")).toBeTruthy();
   expect(p.put).toHaveBeenCalledWith(
     expect.objectContaining({ data: expect.objectContaining({ minutes: 1 }) }),
   );
@@ -442,4 +445,99 @@ it("compares scheduled habit goals, separates partial progress and does not mark
   render(<Insights {...props()} items={[item]} />);
   expect(screen.getByText(/Missed Dec 11 · Today 1 of 2/)).toBeTruthy();
   expect(screen.getByText(/Previous week 2 of 3/)).toBeTruthy();
+});
+it("counts up, excludes stopwatch pauses and keeps the task after reload", async () => {
+  vi.useFakeTimers();
+  const p = props();
+  const v = render(<Focus {...p} focusId={7} />);
+  click("Stopwatch");
+  click("Start");
+  act(() => vi.advanceTimersByTime(65000));
+  click("Pause");
+  v.unmount();
+  act(() => vi.advanceTimersByTime(120000));
+  render(<Focus {...p} />);
+  expect(screen.getByRole("timer").textContent).toBe("01:05");
+  click("Continue");
+  act(() => vi.advanceTimersByTime(56000));
+  await act(async () => click("Finish"));
+  expect(p.put).toHaveBeenCalledWith(
+    expect.objectContaining({
+      data: expect.objectContaining({ minutes: 2, taskId: 7 }),
+    }),
+  );
+  expect(screen.getByRole("timer").textContent).toBe("00:00");
+});
+it("stores both durations, restores a paused rest and never logs the break", async () => {
+  vi.useFakeTimers();
+  const p = props();
+  const v = render(<Focus {...p} />);
+  click("Edit focus and rest durations");
+  fireEvent.change(screen.getByLabelText("Focus minutes"), {
+    target: { value: "1" },
+  });
+  fireEvent.change(screen.getByLabelText("Rest minutes"), {
+    target: { value: "2" },
+  });
+  click("OK");
+  click("Start");
+  click("Edit focus and rest durations");
+  act(() => vi.advanceTimersByTime(70000));
+  await act(async () => click("Finish"));
+  expect(screen.getByRole("timer").textContent).toBe("02:00");
+  expect(screen.queryByLabelText("Rest minutes")).toBeNull();
+  click("Start rest");
+  act(() => vi.advanceTimersByTime(15000));
+  click("Pause");
+  v.unmount();
+  render(<Focus {...p} />);
+  expect(screen.getByRole("timer").textContent).toBe("01:45");
+  click("Continue");
+  act(() => vi.advanceTimersByTime(105000));
+  click("Back to focus");
+  expect(screen.getByRole("timer").textContent).toBe("01:00");
+  expect(p.put).toHaveBeenCalledTimes(1);
+});
+it("keeps elapsed work when editing a paused clock and rejects shortening below elapsed time", async () => {
+  vi.useFakeTimers();
+  const p = props();
+  render(<Focus {...p} />);
+  click("Start");
+  act(() => vi.advanceTimersByTime(90000));
+  click("Pause");
+  click("Edit focus and rest durations");
+  const input = screen.getByLabelText("Focus minutes");
+  fireEvent.change(input, { target: { value: "1" } });
+  click("OK");
+  expect(screen.getByRole("alert").textContent).toContain("elapsed");
+  fireEvent.change(input, { target: { value: "3" } });
+  click("OK");
+  expect(screen.getByRole("timer").textContent).toBe("01:30");
+  await act(async () => click("Finish"));
+  expect(p.put).toHaveBeenCalledWith(
+    expect.objectContaining({ data: expect.objectContaining({ minutes: 1 }) }),
+  );
+});
+it("protects sessions shorter than a minute when Finish is pressed", async () => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
+  vi.useFakeTimers();
+  const p = props();
+  render(
+    <Confirmations>
+      <Focus {...p} />
+    </Confirmations>,
+  );
+  click("Start");
+  act(() => vi.advanceTimersByTime(16000));
+  click("Pause");
+  click("Finish");
+  expect(screen.getByText("End this short session?")).toBeTruthy();
+  click("Cancel");
+  expect(screen.getByRole("timer").textContent).toBe("24:44");
+  expect(p.put).not.toHaveBeenCalled();
 });

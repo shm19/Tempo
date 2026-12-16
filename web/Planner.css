@@ -240,50 +240,6 @@
 .pl .pl-row strong {
   margin-left: auto;
 }
-.pl .pl-focus-box {
-  text-align: center;
-  justify-items: center;
-  gap: 20px;
-  padding: 34px 16px;
-}
-.pl .pl-focus-box label {
-  color: var(--muted);
-  max-width: 100%;
-  display: grid;
-  gap: 8px;
-  width: 320px;
-  min-width: 0;
-}
-.pl .pl-focus-box select {
-  text-align: center;
-  min-width: 0;
-  background: var(--bg);
-}
-.pl .pl-focus-box input {
-  width: 74px;
-}
-.pl .pl-focus-box .pl-line {
-  justify-content: center;
-}
-.pl .pl-ring {
-  border-radius: 50%;
-  width: min(255px, 74cqw);
-  aspect-ratio: 1;
-  padding: 9px;
-}
-.pl .pl-ring > div {
-  height: 100%;
-  border-radius: 50%;
-  background: var(--panel);
-  display: grid;
-  align-content: center;
-  gap: 7px;
-}
-.pl .pl-ring span {
-  font-size: clamp(32px, 12cqw, 48px);
-  letter-spacing: -2px;
-  font-variant-numeric: tabular-nums;
-}
 .pl .pl-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

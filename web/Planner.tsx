@@ -8,21 +8,14 @@ import {
   resizeTask,
   type Edge,
 } from "./calendarLayout";
-import { useConfirm } from "./Feedback";
+import { FocusTimer } from "./FocusTimer";
+export { useFocusClock } from "./FocusTimer";
 import { Alert } from "./Feedback";
 import { DateTimePicker } from "./DateTimePicker";
-import { Dropdown } from "./Dropdown";
+
 import { PriorityFlag, priorityNames } from "./Priority";
 import { useEffect, useState, useRef } from "react";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Clock3,
-  Pause,
-  Play,
-  Plus,
-  RotateCcw,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock3, Plus } from "lucide-react";
 import {
   dayKey,
   getLists,
@@ -52,11 +45,6 @@ const recorded = (item: Item) =>
   item.kind === "activity" || item.kind === "focus";
 const byTime = (a: Item, b: Item) =>
   (a.data.time || "").localeCompare(b.data.time || "");
-const fmtClock = (ms: number) =>
-  pad(Math.floor(Math.ceil(ms / 1000) / 60)) +
-  ":" +
-  pad(Math.ceil(ms / 1000) % 60);
-
 export function Calendar({
   items,
   today,
@@ -568,93 +556,7 @@ function Overflow({
     </dialog>
   );
 }
-type Session = {
-  start: number;
-  task?: number;
-  duration: number;
-  remaining: number;
-  since: number | null;
-};
-const timerKey = "tempo.timer.v1";
-function readTimer(): Session | null {
-  try {
-    const obj = JSON.parse(localStorage.getItem(timerKey) || "null");
-    if (
-      !obj ||
-      !Number.isSafeInteger(obj.start) ||
-      !Number.isSafeInteger(obj.duration) ||
-      obj.duration < 60000 ||
-      obj.duration > 14400000 ||
-      !Number.isFinite(obj.remaining) ||
-      obj.remaining < 0 ||
-      obj.remaining > obj.duration ||
-      (obj.since !== null && !Number.isSafeInteger(obj.since))
-    )
-      return null;
-    return obj;
-  } catch {
-    return null;
-  }
-}
-const timeLeft = (s: Session, now: number) =>
-  Math.max(
-    0,
-    s.remaining - (s.since === null ? 0 : Math.max(0, now - s.since)),
-  );
-function useTimer() {
-  const [session, setSession] = useState(readTimer);
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const sync = () => {
-      setSession(readTimer());
-      setNow(Date.now());
-    };
-    window.addEventListener("tempo-timer", sync);
-    window.addEventListener("storage", sync);
-    return () => {
-      window.removeEventListener("tempo-timer", sync);
-      window.removeEventListener("storage", sync);
-    };
-  }, []);
-  const running =
-    !!session && session.since !== null && timeLeft(session, now) > 0;
-  useEffect(() => {
-    if (!running) return;
-    const tick = window.setInterval(() => setNow(Date.now()), 500);
-    return () => window.clearInterval(tick);
-  }, [running]);
-  const save = (next: Session | null) => {
-    if (next) localStorage.setItem(timerKey, JSON.stringify(next));
-    else localStorage.removeItem(timerKey);
-    window.dispatchEvent(new Event("tempo-timer"));
-  };
-  return { session, left: session ? timeLeft(session, now) : 0, save };
-}
-export function useFocusClock() {
-  const { session, left } = useTimer();
-  return !session
-    ? ""
-    : left === 0
-      ? "Done"
-      : session.since === null
-        ? "Paused"
-        : fmtClock(left);
-}
 export function Focus({ items, edit, put, today, focusId }: Props) {
-  const ask = useConfirm();
-  const { session, left, save } = useTimer();
-  const [duration, setDuration] = useState("25");
-  const [choice, setChoice] = useState(focusId);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  const selected = session ? session.task : choice;
-  const task = items.find((t) => t.kind === "task" && t.id === selected);
-  const complete = !!session && left === 0;
-  const paused = session?.since === null;
-  const minutes = Number(duration);
-  const valid = Number.isInteger(minutes) && minutes >= 1 && minutes <= 240;
-  const total = session?.duration ?? (valid ? minutes * 60000 : 0);
   const history = items
     .filter((x) => x.kind === "focus")
     .sort((a, b) => b.date.localeCompare(a.date) || byTime(b, a));
@@ -672,188 +574,9 @@ export function Focus({ items, edit, put, today, focusId }: Props) {
     ["Total sessions", history.length],
     ["Total focus time", durationOf(history)],
   ];
-  const threshold =
-    items.find((x) => x.kind === "settings")?.data.breakMinutes ?? 90;
-  const elapsed = session ? total - left : 0;
-  const log = async () => {
-    if (!session || busy) return;
-    const actual = timeLeft(session, Date.now());
-    const amount = Math.floor((session.duration - actual) / 60000);
-    if (amount < 1) return;
-    const start = new Date(session.start);
-    save({ ...session, since: null, remaining: actual });
-    setBusy(true);
-    setError("");
-    try {
-      await put({
-        kind: "focus",
-        title: task?.title || "Focus session",
-        date: dayKey(start),
-        data: {
-          minutes: amount,
-          time: pad(start.getHours()) + ":" + pad(start.getMinutes()),
-          ...(task ? { taskId: task.id, list: task.data.list } : {}),
-        },
-      });
-      setNotice(
-        mins(amount) +
-          " saved · " +
-          (threshold > 0 && amount >= threshold
-            ? "Time for a break."
-            : "Session complete."),
-      );
-      save(null);
-    } catch {
-      setError("Session paused. Save again when connected.");
-    } finally {
-      setBusy(false);
-    }
-  };
   return (
     <div className="pl workspaceSplit">
-      <div className="pl-card pl-focus-box">
-        <label>
-          Focus on
-          <Dropdown
-            label="Focus on"
-            value={String(task?.id ?? "")}
-            disabled={!!session}
-            onChange={(value) => setChoice(Number(value) || undefined)}
-            options={[
-              { label: "Open focus", value: "" },
-              ...items
-                .filter(
-                  (x) =>
-                    x.kind === "task" && (!x.data.done || x.id === selected),
-                )
-                .map((t) => ({
-                  value: String(t.id),
-                  label: t.data.list + " · " + t.title,
-                })),
-            ]}
-          />
-        </label>
-        <div
-          className="pl-ring"
-          style={{
-            background:
-              "conic-gradient(var(--mint) " +
-              (total ? (elapsed / total) * 100 : 0) +
-              "%, var(--line) 0)",
-          }}
-        >
-          <div>
-            <span role="timer">{fmtClock(session ? left : total)}</span>
-            <small>
-              {complete
-                ? "Complete"
-                : paused
-                  ? "Paused"
-                  : session
-                    ? "Focusing"
-                    : "Ready"}
-            </small>
-          </div>
-        </div>
-        {!session ? (
-          <>
-            <div className="pl-line">
-              {[25, 45].map((n) => (
-                <button
-                  className="secondary"
-                  key={n}
-                  aria-pressed={minutes === n}
-                  onClick={() => setDuration(String(n))}
-                >
-                  {n} min
-                </button>
-              ))}
-              <input
-                type="number"
-                aria-label="Custom minutes"
-                min="1"
-                max="240"
-                value={duration}
-                onChange={(e) => setDuration(e.target.value)}
-              />
-            </div>
-            <button
-              className="primary"
-              disabled={!valid}
-              onClick={() => {
-                const now = Date.now();
-                setNotice("");
-                setError("");
-                save({
-                  duration: total,
-                  remaining: total,
-                  task: task?.id,
-                  start: now,
-                  since: now,
-                });
-              }}
-            >
-              <Play size={16} />
-              Start focus
-            </button>
-            {!valid && <small>Enter 1 to 240 whole minutes.</small>}
-          </>
-        ) : (
-          <>
-            <div className="pl-line">
-              {!complete && (
-                <button
-                  className="primary"
-                  disabled={busy}
-                  onClick={() =>
-                    save({
-                      ...session,
-                      since: paused ? Date.now() : null,
-                      remaining: timeLeft(session, Date.now()),
-                    })
-                  }
-                >
-                  {paused ? <Play size={16} /> : <Pause size={16} />}
-                  {paused ? "Resume" : "Pause"}
-                </button>
-              )}
-              <button
-                className={complete ? "primary" : "secondary"}
-                disabled={busy || elapsed < 60000}
-                onClick={log}
-              >
-                {complete ? "Save session" : "Finish & save"}
-              </button>
-              <button
-                className="secondary"
-                disabled={busy}
-                onClick={() => {
-                  ask({
-                    action: "Discard",
-                    title: "Discard this session?",
-                    description: "Your unsaved focus time will be lost.",
-                    accept: () => {
-                      save(null);
-                      setError("");
-                    },
-                  });
-                }}
-              >
-                <RotateCcw size={16} /> Discard
-              </button>
-            </div>
-            <small>
-              {threshold > 0 && elapsed >= threshold * 60000
-                ? "Time for a break. Stretch or take a short walk."
-                : elapsed < 60000
-                  ? "Save after one full minute."
-                  : "Logged in whole minutes. Pauses excluded."}
-            </small>
-          </>
-        )}
-        {notice && <div role="status">{notice}</div>}
-        {error && <Alert error>{error}</Alert>}
-      </div>
+      <FocusTimer items={items} put={put} focusId={focusId} />
       <aside className="focusHistory">
         <h2>Overview</h2>
         <div className="focusTotals">
