@@ -182,3 +182,36 @@ fn request_log_has_method_path_status_and_no_query() {
     assert!(!line.contains("hunter2"));
     stop_server(child, path);
 }
+
+#[test]
+fn backup_snapshot_can_be_read_through_the_binary() {
+    let stamp = format!(
+        "{}-{}",
+        std::process::id(),
+        chrono::Local::now().timestamp_micros()
+    );
+    let source = env::temp_dir().join(format!("tempo-src-{stamp}.db"));
+    let snapshot = env::temp_dir().join(format!("tempo-snap-{stamp}.db"));
+    let run = |db: &std::path::Path, args: &[&str]| {
+        let result = Command::new(env!("CARGO_BIN_EXE_tempo"))
+            .args(args)
+            .env("TEMPO_DB", db)
+            .output()
+            .unwrap();
+        (
+            result.status.success(),
+            String::from_utf8(result.stdout).unwrap(),
+        )
+    };
+    assert!(run(&source, &["add", "Survives backup", "2026-12-14"]).0);
+    assert!(run(&source, &["backup", snapshot.to_str().unwrap()]).0);
+    assert!(!run(&source, &["backup", snapshot.to_str().unwrap()]).0);
+    let (ok, listing) = run(&snapshot, &["list"]);
+    assert!(ok);
+    assert!(listing.contains("Survives backup"));
+    for db in [&source, &snapshot] {
+        for suffix in ["", "-wal", "-shm"] {
+            let _ = std::fs::remove_file(format!("{}{suffix}", db.display()));
+        }
+    }
+}

@@ -192,6 +192,78 @@ async fn security_headers_cover_static_and_api_responses() -> Result<()> {
 }
 
 #[tokio::test]
+async fn writes_need_a_matching_origin_and_media_needs_the_token() -> Result<()> {
+    let token = "a".repeat(32);
+    let db = database();
+    db.execute(
+        "INSERT INTO media(mime,content) VALUES('audio/webm',x'0102')",
+        [],
+    )?;
+    let app = server::router(db, false, Some(token.clone()));
+    let call = |method: &str, path: &str, origin: Option<&str>, authorized: bool| {
+        let mut req = Request::builder()
+            .method(method)
+            .uri(path)
+            .header("host", "tempo.example")
+            .header("x-tempo", "1")
+            .header("content-type", "application/json");
+        if let Some(origin) = origin {
+            req = req.header("origin", origin);
+        }
+        if authorized {
+            req = req.header("authorization", format!("Bearer {token}"));
+        }
+        req.body(Body::from(
+            json!({"kind":"task","title":"Write","date":"2026-12-14","data":{"list":"Work","done":false}})
+                .to_string(),
+        ))
+        .unwrap()
+    };
+    let status = |req: Request<Body>| async { app.clone().oneshot(req).await.unwrap().status() };
+    assert_eq!(
+        status(call(
+            "POST",
+            "/api/items",
+            Some("https://evil.example"),
+            true
+        ))
+        .await,
+        403
+    );
+    assert_eq!(
+        status(call(
+            "POST",
+            "/api/items",
+            Some("https://tempo.example:8443"),
+            true
+        ))
+        .await,
+        403
+    );
+    assert_eq!(
+        status(call(
+            "POST",
+            "/api/items",
+            Some("https://tempo.example"),
+            true
+        ))
+        .await,
+        200
+    );
+    assert_eq!(status(call("GET", "/api/media/1", None, false)).await, 401);
+    let media = app
+        .clone()
+        .oneshot(call("GET", "/api/media/1", None, true))
+        .await?;
+    assert_eq!(media.status(), 200);
+    assert_eq!(
+        to_bytes(media.into_body(), 1024).await?.to_vec(),
+        vec![1, 2]
+    );
+    Ok(())
+}
+
+#[tokio::test]
 async fn snapshots_include_media_and_cannot_overwrite() -> Result<()> {
     let db = database();
     db.execute(
