@@ -23,7 +23,7 @@ Use shared components throughout. Check keyboard and touch access, reduced motio
 - T32 BUILT · Slide the active tab highlight while animating its width. Test rapid switches between short and long labels.
 - T33 BUILT · Count from the displayed number to the new value on changes, including decreases. Verify the exact final value after rapid updates.
 - T34 BUILT · Expand cards in place from their current bounds. Preserve the user's position on collapse.
-- T35 QUEUED after T34 · On desktop with a mouse, let magnetic buttons lean toward the pointer by at most 10px. Return to rest on exit and keep the hit area stable.
+- T35 BUILT · On desktop with a mouse, let magnetic buttons lean toward the pointer by at most 10px. Return to rest on exit and keep the hit area stable.
 - T36 QUEUED after T35 · Center the spotlight precisely under the cursor, including after scrolling. Clear it on pointer exit.
 - T37 QUEUED after T36 · Morph icons between states. Use a ±45° rotation over 300ms where appropriate and verify reversal.
 - T38 QUEUED after T37 · Reveal expanding button labels on hover and :focus-visible. Keep accessible names available throughout and provide a touch equivalent.

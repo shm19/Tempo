@@ -139,3 +139,5 @@ See BACKLOG.md for features under development.
 - Counters · Task totals, habit stats, focus and Insights values can reverse mid-count and settle exactly. Live clocks stay exact.
 
 - Disclosures · Earlier notes and scheduled tasks open from their current bounds and reverse on collapse in supporting browsers.
+
+- Primary buttons · Desktop surfaces follow a mouse up to 9px while labels and hit areas stay fixed.

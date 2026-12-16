@@ -1,3 +1,4 @@
+import { usePointer } from "./pointer";
 import { Counter } from "./Counter";
 import { WorkspaceSearch } from "./WorkspaceSearch";
 import { ActivityCheckIn } from "./ActivityCheckIn";
@@ -72,6 +73,7 @@ export function App() {
   );
 }
 function Workspace() {
+  usePointer();
   const [compact, setCompact] = useState(
     () => localStorage.getItem(sidebarKey) === "yes",
   );
