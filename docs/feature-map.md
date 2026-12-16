@@ -125,3 +125,5 @@ See BACKLOG.md for features under development.
 - Layout · Shared 4px spacing for margins, padding and gaps. On short screens Calendar places the overflow count alongside the date.
 
 - Depth · Cards use a soft shadow and top highlight. Floating menus, dialogs, reminders and drawers use a stronger shadow with the same three layers.
+
+- Dark theme · The workspace, panels, raised dialogs and overlay menus use four progressively lighter neutral surfaces.

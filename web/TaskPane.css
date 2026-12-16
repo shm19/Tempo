@@ -24,7 +24,7 @@
   border-left: 1px solid var(--line);
   border-radius: 0;
   box-shadow: none;
-  background: #1a1c20;
+  background: var(--panel);
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -35,7 +35,7 @@
 }
 .taskPane.editor header,
 .taskPane.editor footer {
-  background: #1a1c20;
+  background: var(--panel);
   padding: var(--space-12) var(--space-16);
   gap: var(--space-4);
 }
@@ -149,7 +149,7 @@
 }
 .taskMorePanel,
 .taskActionMenu {
-  background: #23252b;
+  background: var(--elevated);
   border: 1px solid #393c43;
   box-shadow: var(--shadow-floating);
   color: var(--text);

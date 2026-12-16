@@ -509,7 +509,7 @@ main:has(.calendarGrid) .top {
 }
 .calOverflow {
   box-shadow: var(--shadow-floating);
-  background: #1b1d22;
+  background: var(--elevated);
   border: 1px solid var(--line);
   color: inherit;
   width: min(440px, 92vw);

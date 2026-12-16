@@ -1,0 +1,37 @@
+import { readFileSync } from "node:fs";
+
+const theme = readFileSync("web/style.css", "utf8");
+
+function luminance(token) {
+  const hex = theme.match(
+    new RegExp("--" + token + ":\\s*#([a-f0-9]{6});", "i"),
+  )?.[1];
+  if (!hex) throw Error("Missing color token " + token);
+  const [r, g, b] = [0, 2, 4].map((offset) => {
+    const channel = parseInt(hex.slice(offset, offset + 2), 16) / 255;
+    return channel <= 0.04045
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return r * 0.2126 + g * 0.7152 + b * 0.0722;
+}
+
+let previous = -1;
+for (const surface of ["bg", "panel", "elevated", "overlay"]) {
+  const background = luminance(surface);
+  if (background <= previous)
+    throw Error(
+      "Increase luminance for --" + surface + " to preserve surface elevation.",
+    );
+  for (const foreground of ["text", "muted", "mint"]) {
+    if ((luminance(foreground) + 0.05) / (background + 0.05) < 4.5)
+      throw Error(
+        "Increase contrast between --" +
+          foreground +
+          " and --" +
+          surface +
+          " to at least 4.5:1.",
+      );
+  }
+  previous = background;
+}

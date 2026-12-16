@@ -18,7 +18,7 @@
   max-width: calc(100vw - 40px);
   display: flex;
   gap: var(--space-12);
-  background: #27292f;
+  background: var(--elevated);
   color: var(--text);
   border: 1px solid #ffffff12;
   box-shadow: var(--shadow-floating);

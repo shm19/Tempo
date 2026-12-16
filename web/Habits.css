@@ -121,7 +121,7 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #353a42;
+  background: var(--overlay);
   padding: var(--space-4);
   flex: none;
 }
@@ -165,7 +165,7 @@
 }
 .hbGrid button {
   position: relative;
-  background: #2b3037;
+  background: var(--elevated);
   width: 36px;
   height: 36px;
   border-radius: 50%;

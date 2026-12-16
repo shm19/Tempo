@@ -3,7 +3,7 @@
   justify-content: space-between;
   align-items: center;
   gap: var(--space-12);
-  background: #25282e;
+  background: var(--control);
   border: 1px solid #ffffff12;
   color: var(--text);
   border-radius: 8px;

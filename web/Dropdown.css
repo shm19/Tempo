@@ -6,7 +6,7 @@
 }
 .picker .pickerTrigger {
   width: 100%;
-  background: #25282e;
+  background: var(--control);
   border: 1px solid #ffffff12;
   border-radius: 8px;
   padding: var(--space-8) var(--space-12);
@@ -15,7 +15,7 @@
   text-align: left;
 }
 .picker .pickerTrigger:hover:not(:disabled) {
-  background: #30343b;
+  background: var(--control-hover);
 }
 .picker .pickerTrigger[aria-expanded="true"] {
   border-color: #6db79e;
@@ -38,7 +38,7 @@
   max-width: 120px;
 }
 .pickerSmall .pickerTrigger {
-  background: #2a2d34;
+  background: var(--control);
   border: none;
   padding: var(--space-8) var(--space-8);
   font-size: 12px;
@@ -63,7 +63,7 @@
   overflow: auto;
   overscroll-behavior: contain;
   z-index: 20;
-  background: #24272e;
+  background: var(--overlay);
   color: var(--text);
   border: 1px solid #3b4049;
   box-shadow: var(--shadow-floating);
@@ -84,7 +84,7 @@
   flex: 1;
 }
 .pickerMenu .pickerActive {
-  background: #363a42;
+  background: var(--control-hover);
 }
 .pickerMenu [aria-selected="true"] {
   color: var(--mint);

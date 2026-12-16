@@ -29,7 +29,7 @@
   max-height: calc(100dvh - 16px);
   z-index: 30;
   color: var(--text);
-  background: #212329;
+  background: var(--elevated);
   box-shadow: var(--shadow-floating);
   font-size: 13px;
   outline: none;
@@ -55,7 +55,7 @@
   gap: var(--space-4);
 }
 .tsTabs {
-  background: #191b20;
+  background: var(--panel);
 }
 .tsTabs button,
 .tsActions button,
@@ -69,7 +69,7 @@
 }
 .tsTabs button[aria-pressed="true"] {
   color: var(--text);
-  background: #31343b;
+  background: var(--overlay);
 }
 .tsQuick {
   color: var(--muted);
@@ -123,7 +123,7 @@
   font-variant-numeric: tabular-nums;
 }
 .tsGrid button.tsMuted {
-  color: #81858e;
+  color: var(--muted);
 }
 .tsGrid button[aria-current="date"] {
   color: var(--mint);

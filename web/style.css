@@ -18,13 +18,16 @@
   --space-60: 60px;
   --space-100: 100px;
   color-scheme: dark;
-  --bg: #16181c;
-  --panel: #1e2025;
-  --line: #303339;
-  --text: #eff1f4;
-  --muted: #a0a6b2;
+  --bg: #090909;
+  --panel: #181818;
+  --elevated: #27272a;
+  --overlay: #3f3f46;
+  --control: var(--elevated);
+  --control-hover: #343437;
+  --line: #ffffff17;
+  --text: #f4f4f5;
+  --muted: #bcbcc5;
   --mint: #87e2c0;
-  --nav: #121317;
   font:
     14px/1.5 -apple-system,
     BlinkMacSystemFont,
@@ -34,6 +37,15 @@
   color: var(--text);
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
+}
+dialog,
+.pickerMenu,
+.tsPopup,
+.lengthPicker,
+.taskActionMenu,
+.taskMorePanel {
+  --control: var(--overlay);
+  --control-hover: #4a4a51;
 }
 * {
   box-sizing: border-box;
@@ -128,13 +140,13 @@ button.primary:hover:not(:disabled) {
   background: #a1eed5;
 }
 .secondary {
-  background: #2b2e35;
+  background: var(--control);
   padding: var(--space-8) var(--space-12);
   font-size: 13px;
   font-weight: 500;
 }
 .secondary:hover:not(:disabled) {
-  background: #373b43;
+  background: var(--control-hover);
 }
 .red,
 [role="alert"],
@@ -143,7 +155,7 @@ button.primary:hover:not(:disabled) {
 }
 input[type="number"],
 select {
-  background: #25282e;
+  background: var(--control);
   border: 1px solid #ffffff12;
   border-radius: 8px;
   padding: var(--space-8) var(--space-12);
@@ -162,7 +174,7 @@ textarea {
 }
 input::placeholder,
 textarea::placeholder {
-  color: #9298a5;
+  color: var(--muted);
 }
 textarea {
   resize: vertical;
@@ -228,7 +240,7 @@ nav {
   top: 0;
   height: 100dvh;
   overflow: auto;
-  background: var(--nav);
+  background: var(--panel);
 }
 nav {
   display: flex;
@@ -389,7 +401,7 @@ main {
   outline: none;
 }
 .capture select {
-  background: #2a2d34;
+  background: var(--control);
   border: none;
   padding: var(--space-4);
   max-width: 120px;
@@ -410,7 +422,7 @@ main {
 }
 .empty {
   padding: var(--space-44) var(--space-16);
-  background: #1b1e23;
+  background: var(--panel);
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -510,7 +522,7 @@ main {
 }
 .box code {
   color: #a6e8d3;
-  background: #131519;
+  background: var(--bg);
   padding: var(--space-12);
   border-radius: 8px;
   overflow-wrap: anywhere;
@@ -536,7 +548,7 @@ main {
 .quickDialog,
 .editor {
   padding: 0;
-  background: #1c1e23;
+  background: var(--elevated);
   border: 1px solid #393d46;
   border-radius: 16px;
   color: var(--text);
@@ -556,7 +568,7 @@ main {
 .editor footer {
   position: sticky;
   z-index: 2;
-  background: #1c1e23;
+  background: var(--elevated);
   padding: var(--space-12) var(--space-20);
   border-bottom: 1px solid var(--line);
   top: 0;

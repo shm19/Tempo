@@ -25,7 +25,7 @@
   margin: 0;
 }
 .habitSetup .tsWeekdays button {
-  background: #25282e;
+  background: var(--control);
   font-size: 12px;
   min-height: 36px;
   opacity: 1;

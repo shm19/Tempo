@@ -104,7 +104,7 @@
   top: calc(50% + 28px);
   z-index: 4;
   width: min(232px, 94cqw);
-  background: #27292f;
+  background: var(--elevated);
   border: 1px solid #ffffff12;
   box-shadow: var(--shadow-floating);
   display: grid;

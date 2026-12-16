@@ -1,3 +1,4 @@
+import "./theme.mjs";
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import ts from "typescript";
 const files = ["web", "src", "tests", "scripts"]

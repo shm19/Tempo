@@ -1,7 +1,7 @@
 .confirmation {
   width: min(384px, calc(100vw - 32px));
   color: var(--text);
-  background: #22252b;
+  background: var(--elevated);
   border: 1px solid #ffffff14;
   box-shadow: var(--shadow-floating);
 }
