@@ -30,7 +30,7 @@ Use shared components throughout. Check keyboard and touch access, reduced motio
 - T39 BUILT · Forward navigation enters from the right and backward navigation from the left. Check both directions in Calendar and habit history.
 - T40 BUILT · Animate sorted rows from their old positions to their new ones. Track rows by identity and preserve keyboard focus.
 - T41 BUILT · T64 already saves manual order and list moves. Move neighboring items aside during dragging, before drop. Restore the original order on cancellation.
-- T42 QUEUED after T41 · T62 confirms deletion. Animate deleted items out. Undo must restore the actual item and animate it back into its original position. Verify the restored data survives reload.
+- T42 BUILT · T62 confirms deletion. Animate deleted items out. Undo must restore the actual item and animate it back into its original position. Verify the restored data survives reload.
 
 ## Integration follow-ups
 

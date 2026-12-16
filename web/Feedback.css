@@ -83,7 +83,11 @@
 .feedback[role="alert"] svg {
   color: var(--warning);
 }
-.feedback.floating {
+.alerts:not(:empty) {
+  display: grid;
+  gap: var(--space-8);
+  max-height: 45dvh;
+  overflow: auto;
   position: fixed;
   z-index: 60;
   left: 50%;

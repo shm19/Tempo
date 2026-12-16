@@ -269,6 +269,7 @@ export function Calendar({
         key={t.id}
         style={slot ? rect(t, slot.hour) : undefined}
         data-moving={preview?.id === t.id}
+        data-record={t.id}
         className={
           "calEntry " +
           (done ? "calFinished " : "") +
@@ -622,6 +623,7 @@ export function Focus({ items, edit, put, today, focusId }: Props) {
             {records.map((x) => (
               <button
                 className="focusRecord"
+                data-record={x.id}
                 key={x.id}
                 onClick={() => edit(x)}
               >

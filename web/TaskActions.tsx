@@ -448,7 +448,10 @@ export function TaskActions({
             finish();
             ask({
               title: "Delete this task?",
-              description: "“" + t.title + "” will be permanently deleted.",
+              description:
+                "“" +
+                t.title +
+                "” will be deleted. You can undo this for 10 seconds.",
               action: "Delete",
               accept: () =>
                 ready(

@@ -465,3 +465,39 @@ fn journals_support_writing_first_and_validate_templates() {
     )
     .is_ok());
 }
+
+#[test]
+fn undo_preserves_identity_media_order_and_versions() -> Result<()> {
+    let mut db = database();
+    db.execute(
+        "INSERT INTO media(mime,content) VALUES('audio/webm',x'0102')",
+        [],
+    )?;
+    let original = store::save(
+        &db,
+        None,
+        record("note", json!({"body":"text","media":[1]})),
+    )?;
+    let id = original.id;
+    store::remove(&mut db, id, 1)?;
+    assert!(!db.prepare("SELECT 1 FROM media")?.exists([])?);
+    assert!(store::restore(&mut db, id, 2).is_err());
+    store::restore(&mut db, id, 1)?;
+    let restored = store::items(&db, None)?.remove(0);
+    assert_eq!(
+        (restored.id, restored.version, restored.data),
+        (id, 2, original.data)
+    );
+    assert!(db
+        .prepare("SELECT 1 FROM media WHERE content=x'0102'")?
+        .exists([])?);
+    assert!(store::remove(&mut db, id, 1).is_err());
+    store::remove(&mut db, id, 2)?;
+    store::forget(&db, id, 1)?;
+    assert!(db.prepare("SELECT 1 FROM deleted_media")?.exists([])?);
+    db.execute("UPDATE deleted SET expires=0", [])?;
+    assert!(store::restore(&mut db, id, 2).is_err());
+    store::forget(&db, id, 2)?;
+    assert!(!db.prepare("SELECT 1 FROM deleted_media")?.exists([])?);
+    Ok(())
+}

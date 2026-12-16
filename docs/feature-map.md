@@ -153,3 +153,5 @@ See BACKLOG.md for features under development.
 - Tasks · Reordering uses each visible row’s current position and preserves keyboard focus.
 
 - Task drag · A gap opens before drop while targets stay fixed. Escape restores the original order.
+
+- Delete · Undo each deletion for 10 seconds. The server temporarily retains deleted records and attachments in memory and restores their IDs with a new version. Reload after restoring preserves the item.

@@ -316,6 +316,8 @@ pub fn open(path: &Path) -> Result<Connection> {
     db.busy_timeout(Duration::from_secs(5))?;
     db.execute_batch("PRAGMA journal_mode=WAL;
     PRAGMA temp_store=MEMORY;
+    CREATE TEMP TABLE deleted(id INTEGER PRIMARY KEY, version INTEGER, kind TEXT, date TEXT, title TEXT, data TEXT, expires INTEGER);
+    CREATE TEMP TABLE deleted_media(owner INTEGER,id INTEGER,mime TEXT,content BLOB,PRIMARY KEY(owner,id));
     CREATE TEMP TABLE staging(id INTEGER PRIMARY KEY, mime TEXT NOT NULL, content BLOB NOT NULL, created INTEGER DEFAULT(unixepoch()));
     CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTOINCREMENT, version INTEGER NOT NULL DEFAULT 1, kind TEXT NOT NULL, date TEXT NOT NULL, title TEXT NOT NULL, data TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS by_kind_date ON items(kind,date);
@@ -406,11 +408,38 @@ fn previous(db: &Connection, id: i64) -> Result<Value> {
 pub fn remove(db: &mut Connection, id: i64, version: i64) -> Result<Value> {
     let tx = db.transaction()?;
     let data = previous(&tx, id)?;
+    tx.execute("INSERT INTO deleted SELECT id,version,kind,date,title,data,unixepoch()+15 FROM items WHERE id=? AND version=?",[id,version])?;
+    for media in media_ids(&data) {
+        tx.execute(
+            "INSERT OR IGNORE INTO deleted_media SELECT ?,id,mime,content FROM media WHERE id=?",
+            [id, media],
+        )?;
+    }
     ensure!(
         tx.execute("DELETE FROM items WHERE id=? AND version=?", [id, version])? == 1,
         "Version conflict. Refresh before deleting."
     );
     prune(&tx, &data)?;
+    tx.commit()?;
+    Ok(json!({"id":id}))
+}
+
+pub fn forget(db: &Connection, id: i64, version: i64) -> Result<()> {
+    if db.execute(
+        "DELETE FROM deleted WHERE id=? AND version=?",
+        [id, version],
+    )? == 1
+    {
+        db.execute("DELETE FROM deleted_media WHERE owner=?", [id])?;
+    }
+    Ok(())
+}
+
+pub fn restore(db: &mut Connection, id: i64, version: i64) -> Result<Value> {
+    let tx = db.transaction()?;
+    ensure!(tx.execute("INSERT INTO items(id,version,kind,date,title,data) SELECT id,version+1,kind,date,title,data FROM deleted WHERE id=? AND version=? AND expires>unixepoch()",[id,version])?==1,"Undo expired or item already restored");
+    tx.execute("INSERT OR IGNORE INTO media(id,mime,content) SELECT id,mime,content FROM deleted_media WHERE owner=?",[id])?;
+    forget(&tx, id, version)?;
     tx.commit()?;
     Ok(json!({"id":id}))
 }

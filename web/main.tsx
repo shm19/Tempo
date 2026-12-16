@@ -1,3 +1,4 @@
+import { deletionMotion, restoreItem } from "./deletion";
 import { usePointer } from "./pointer";
 import { Counter } from "./Counter";
 import { WorkspaceSearch } from "./WorkspaceSearch";
@@ -101,7 +102,11 @@ function Workspace() {
     [locked, lock] = useState(false),
     [ready, loaded] = useState(false),
     [error, fail] = useState(""),
-    [message, notify] = useState<{ text: string; error: boolean }>(),
+    [message, notify] = useState<{
+      text: string;
+      error: boolean;
+    }>(),
+    [deleted, setDeleted] = useState<Item[]>([]),
     [listEmoji, chooseEmoji] = useState(""),
     [savingIcon, setSavingIcon] = useState(false),
     [listName, rename] = useState(""),
@@ -169,6 +174,8 @@ function Workspace() {
   useEffect(() => {
     function reset() {
       draftCache.clear();
+      setDeleted([]);
+      notify(undefined);
       lock(true);
       setSearching(false);
       setQuick(false);
@@ -294,9 +301,27 @@ function Workspace() {
     await request("items/" + x.id + "?version=" + x.version, {
       method: "DELETE",
     });
+    await deletionMotion(x.id);
     version.current++;
     setItems((prev) => prev.filter((t) => t.id !== x.id));
-    help("Deleted “" + x.title + "”");
+    setDeleted((prev) => [x, ...prev]);
+    window.setTimeout(() => dismissUndo(x), 10000);
+  }
+  function dismissUndo(x: Item) {
+    setDeleted((prev) => prev.filter((item) => item !== x));
+  }
+  async function undo(x: Item, button: HTMLButtonElement) {
+    button.disabled = true;
+    try {
+      await restoreItem(x);
+      dismissUndo(x);
+      await refresh();
+      requestAnimationFrame(() => void deletionMotion(x.id, true));
+      help("Restored “" + x.title + "”");
+    } catch (e) {
+      button.disabled = false;
+      help(String(e), true);
+    }
   }
   const lists = getLists(items),
     taskPage = page === "Today" || page === "Tasks";
@@ -702,15 +727,29 @@ function Workspace() {
         {(!editor || writing || pane) && !quick && !message && (
           <ActivityCheckIn edit={inspect} />
         )}
-        {message && (
-          <Alert
-            key={message.text}
-            error={message.error}
-            dismiss={() => notify(undefined)}
-          >
-            {message.text}
-          </Alert>
-        )}
+        <div className="alerts">
+          {deleted.map((x) => (
+            <Alert key={x.id} dismiss={() => dismissUndo(x)}>
+              Deleted “{x.title}”{" "}
+              <button
+                type="button"
+                className="mint"
+                onClick={(e) => void undo(x, e.currentTarget)}
+              >
+                Undo
+              </button>
+            </Alert>
+          ))}
+          {message && (
+            <Alert
+              key={message.text}
+              error={message.error}
+              dismiss={() => notify(undefined)}
+            >
+              {message.text}
+            </Alert>
+          )}
+        </div>
       </div>
     </ListEmojis.Provider>
   );

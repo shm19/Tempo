@@ -114,6 +114,7 @@ export function Writing({
     return (
       <button
         className="libraryRow"
+        data-record={x.id}
         aria-current={active === x.id}
         key={x.id}
         onClick={() => edit(x)}
@@ -213,7 +214,12 @@ export function ActivityLog({ items, today, edit }: DailyProps) {
         </small>
       </div>
       {rows.map((t) => (
-        <button className="log" key={t.id} onClick={() => edit(t)}>
+        <button
+          className="log"
+          data-record={t.id}
+          key={t.id}
+          onClick={() => edit(t)}
+        >
           {t.kind === "focus" ? <Timer /> : <Activity />}
           <small>{t.data.time}</small>
           <span>{t.title}</span>

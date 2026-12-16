@@ -144,7 +144,25 @@ async fn remove(
     Path(id): Path<i64>,
     Query(expected): Query<Expected>,
 ) -> Response {
-    app.run(move |db| Ok(Json(store::remove(db, id, expected.version)?)))
+    let version = expected.version;
+    let response = app
+        .run(move |db| Ok(Json(store::remove(db, id, version)?)))
+        .await;
+    if response.status().is_success() {
+        tokio::spawn(async move {
+            tokio::time::sleep(std::time::Duration::from_secs(16)).await;
+            app.run(move |db| store::forget(db, id, version)).await;
+        });
+    }
+    response
+}
+
+async fn restore(
+    State(app): State<App>,
+    Path(id): Path<i64>,
+    Query(expected): Query<Expected>,
+) -> Response {
+    app.run(move |db| Ok(Json(store::restore(db, id, expected.version)?)))
         .await
 }
 
@@ -225,6 +243,7 @@ pub fn router(db: Connection, telegram: bool, token: Option<String>) -> Router {
     };
     let api = Router::new()
         .route("/items", get(list).post(create))
+        .route("/items/{id}/restore", post(restore))
         .route("/items/{id}", axum::routing::put(update).delete(remove))
         .route(
             "/media",

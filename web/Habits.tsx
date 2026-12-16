@@ -186,6 +186,7 @@ export function Habits({
           return (
             <div
               key={h.id}
+              data-record={h.id}
               className={"hbRow " + (id === h.id ? "hbActive" : "")}
             >
               <button

@@ -306,6 +306,7 @@ function TaskGroup({
             <div
               key={t.id}
               className="taskRow"
+              data-record={t.id}
               {...options.taskDrag?.row(t, manual)}
               onContextMenu={(e) => {
                 e.preventDefault();
