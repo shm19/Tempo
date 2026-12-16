@@ -181,3 +181,23 @@
     max-height: none;
   }
 }
+.entryDay,
+.earlierNotes {
+  margin-top: 16px;
+}
+.earlierNotes summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 8px;
+}
+.writingPane .formGrid:has([aria-label="Mood"]) {
+  grid-template-columns: repeat(auto-fit, minmax(min(164px, 100%), 1fr));
+  max-width: 440px;
+  gap: 12px;
+}
+.settings textarea[aria-label="Journal template"] {
+  resize: vertical;
+  min-height: 112px;
+  line-height: 1.6;
+}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Bell, X } from "lucide-react";
-import { habitDue, newJournal, timeNow, type Props } from "./model";
+import { habitDue, journalFor, timeNow, type Props } from "./model";
 export function Reminder({
   items,
   today,
@@ -78,7 +78,9 @@ export function Reminder({
       <button
         className="grow"
         onClick={() =>
-          !task && habit && go ? go("Habits") : edit(alert || newJournal(today))
+          !task && habit && go
+            ? go("Habits")
+            : edit(alert || journalFor(items, today))
         }
       >
         {task

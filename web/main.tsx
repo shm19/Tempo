@@ -11,7 +11,6 @@ import {
   CalendarDays,
   CalendarRange,
   BookHeart,
-  NotebookPen,
   Target,
   Activity,
   ChartNoAxesCombined,
@@ -56,7 +55,6 @@ const views = [
   ["Tasks", ListChecks],
   ["Calendar", CalendarRange],
   ["Journal", BookHeart],
-  ["Notes", NotebookPen],
   ["Habits", Target],
   ["Focus", Timer],
   ["Activity", Activity],
@@ -210,9 +208,17 @@ function Workspace() {
         items.includes(item))
     )
       return;
-    leave(() => {
+    const requested = item;
+    leave((saved) => {
+      const item =
+        saved?.kind === "journal" &&
+        requested.kind === "journal" &&
+        !("id" in requested) &&
+        saved.date === requested.date
+          ? saved
+          : requested;
       if (item.kind === "note" || item.kind === "journal") {
-        const target = item.kind === "note" ? "Notes" : "Journal";
+        const target = "Journal";
         if (page !== target) navigate(target);
       }
       markChanged(
@@ -271,7 +277,7 @@ function Workspace() {
   }
   const lists = getLists(items),
     taskPage = page === "Today" || page === "Tasks",
-    canSearch = taskPage || ["Journal", "Notes"].includes(page);
+    canSearch = taskPage || page === "Journal";
   const prefs = preference(items, today);
   const icons = prefs.data.listIcons || {};
   const emojis = lists.map((name) =>
@@ -645,13 +651,12 @@ function Workspace() {
           {page === "Settings" && (
             <Settings {...props} guard={guard} put={(x) => put(x, true)} />
           )}
-          {(page === "Journal" || page === "Notes") && (
+          {page === "Journal" && (
             <Writing
               details={writing ? editorView : null}
               active={writing && "id" in editor ? editor.id : undefined}
               key={page}
               {...props}
-              journal={page === "Journal"}
             />
           )}
         </main>

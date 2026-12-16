@@ -13,7 +13,6 @@ import {
   CalendarDays,
   Clock3,
   HeartPulse,
-  NotebookPen,
   Paperclip,
   Plus,
   Timer,
@@ -35,7 +34,7 @@ import {
   faces,
   minutes,
   moods,
-  newJournal,
+  journalFor,
   timeNow,
   type Draft,
   type Item,
@@ -47,10 +46,7 @@ export type DailyProps = Props & {
   help: (s: string, error?: boolean) => void;
   query: string;
 };
-export function blank(
-  kind: "note" | "activity" | "habit",
-  date: string,
-): Draft {
+export function blank(kind: "activity" | "habit", date: string): Draft {
   return {
     kind,
     date,
@@ -58,9 +54,7 @@ export function blank(
     data:
       kind === "activity"
         ? { time: timeNow(), minutes: 30, list: "Inbox" }
-        : kind === "habit"
-          ? { days: [] }
-          : { body: "" },
+        : { days: [] },
   };
 }
 export const preference = (items: Item[], today: string): Item | Draft =>
@@ -71,16 +65,14 @@ export const preference = (items: Item[], today: string): Item | Draft =>
     data: { reminder: "22:00", breakMinutes: 90 },
   };
 export function Daily({ items, today, edit, go }: DailyProps) {
-  const journal =
-    items.find((x) => x.kind === "journal" && x.date === today) ||
-    newJournal(today);
+  const journal = journalFor(items, today);
   const habits = items.filter((x) => x.kind === "habit" && habitDue(x, today));
   return (
     <div className="daily">
       <div className="flex wrap">
         <button onClick={() => edit(journal)}>
           <BookHeart />
-          {journal.data.mood ? "Today’s journal" : "How are you feeling?"}
+          {"id" in journal ? "Today’s journal" : "How are you feeling?"}
         </button>
         <Mood
           value={journal.data.mood}
@@ -100,10 +92,6 @@ export function Daily({ items, today, edit, go }: DailyProps) {
             : ""}
           Habits
         </button>
-        <button onClick={() => edit(blank("note", today))}>
-          <NotebookPen />
-          Note
-        </button>
         <button onClick={() => edit(blank("activity", today))}>
           <Plus />
           Activity
@@ -118,107 +106,98 @@ export function Writing({
   today,
   query,
   edit,
-  go,
-  journal,
   details,
   active,
-}: { journal: boolean; details?: ReactNode; active?: number } & DailyProps) {
-  const [date, set] = useState(today);
-  const entries = items
-    .filter((x) => x.kind === (journal ? "journal" : "note"))
-    .sort(byDate);
-  const current = entries.find((x) => x.date === date) || newJournal(date);
-  const shown = entries.filter((x) =>
-    (x.title + " " + x.data.body + " " + x.date)
+}: { details?: ReactNode; active?: number } & DailyProps) {
+  const [chosen, set] = useState("");
+  const date = chosen || today;
+  const current = journalFor(items, date);
+  const matches = (x: Item) =>
+    (
+      x.title +
+      " " +
+      (x.data.body || "") +
+      " " +
+      x.date +
+      " " +
+      (moods[(x.data.mood || 0) - 1] || "")
+    )
       .toLowerCase()
-      .includes(query.toLowerCase()),
-  );
+      .includes(query.trim().toLowerCase());
+  const entries = items
+    .filter((x) => x.kind === "journal" && matches(x))
+    .sort(byDate);
+  const notes = items
+    .filter((x) => x.kind === "note" && matches(x))
+    .sort(byDate);
+  function row(x: Item) {
+    return (
+      <button
+        className="libraryRow"
+        aria-current={active === x.id}
+        key={x.id}
+        onClick={() => edit(x)}
+      >
+        <small className="flex">
+          {displayDate(x.date)}
+          {x.data.mood && (
+            <span aria-label={moods[x.data.mood - 1]}>
+              {faces[x.data.mood - 1]}
+            </span>
+          )}
+          {!!x.data.media?.length && (
+            <>
+              <Paperclip />
+              {x.data.media.length}
+            </>
+          )}
+        </small>
+        <h3>{x.title || "Journal"}</h3>
+        <p>{x.data.body}</p>
+      </button>
+    );
+  }
   return (
     <div className={"workspaceSplit library" + (details ? " editing" : "")}>
       <section className="libraryList">
-        <div className="flex">
+        <div className="flex wrap">
           <h2 className="grow">
-            {journal ? "Entries" : "All notes"} <small>{shown.length}</small>
+            Entries <small>{entries.length}</small>
           </h2>
-          <button
-            className="primary"
-            onClick={() => edit(journal ? current : blank("note", today))}
-          >
-            <Plus />
-            {journal ? "Check in" : "New note"}
+          <button className="primary" onClick={() => edit(current)}>
+            <SquarePen />
+            {"id" in current ? "Open entry" : "New entry"}
           </button>
         </div>
-        <div className="libraryRows">
-          {shown.map((x) => (
-            <button
-              className="libraryRow"
-              aria-current={active === x.id}
-              key={x.id}
-              onClick={() => edit(x)}
-            >
-              <small className="flex">
-                {displayDate(x.date)}
-                {!!x.data.media?.length && (
-                  <>
-                    <Paperclip />
-                    {x.data.media.length}
-                  </>
-                )}
-              </small>
-              <h3>
-                {x.data.mood
-                  ? faces[x.data.mood - 1] + " " + moods[x.data.mood - 1]
-                  : x.title}
-              </h3>
-              <p>{x.data.body}</p>
-            </button>
-          ))}
+        <div className="entryDay">
+          <DateTimePicker
+            kind="date"
+            label="Journal date"
+            value={date}
+            onChange={set}
+            max={today}
+          />
         </div>
-
-        {!shown.length && (
-          <p>
-            {query ? "No matches" : journal ? "No entries yet" : "No notes yet"}
-          </p>
+        <div className="libraryRows">{entries.map(row)}</div>
+        {!entries.length && <p>{query ? "No matches" : "No entries yet"}</p>}
+        {notes.length > 0 && (
+          <details
+            className="earlierNotes"
+            open={!!query || notes.some((x) => x.id === active)}
+          >
+            <summary>Earlier notes ({notes.length})</summary>
+            <div className="libraryRows">{notes.map(row)}</div>
+          </details>
         )}
       </section>
       <div className="writingDetail">
-        {details ||
-          (journal ? (
-            <div className="daily writing">
-              <div className="flex wrap">
-                <DateTimePicker
-                  kind="date"
-                  label="Journal date"
-                  value={date}
-                  onChange={set}
-                  max={today}
-                />
-                <button onClick={() => go("Settings")}>
-                  <Clock3 />
-                  Reminder
-                </button>
-              </div>
-              <h2>
-                {date === today ? "How did today feel?" : "How did you feel?"}
-              </h2>
-              <Mood
-                value={current.data.mood}
-                onChange={(mood) =>
-                  edit({ ...current, data: { ...current.data, mood } })
-                }
-              />
-              <button className="secondary" onClick={() => edit(current)}>
-                <SquarePen />
-                {"id" in current ? "Edit entry" : "Write an entry"}
-              </button>
-            </div>
-          ) : (
-            <div className="libraryEmpty">
-              <NotebookPen />
-              <h2>Select a note</h2>
-              <small>Write, record a voice memo or attach a photo.</small>
-            </div>
-          ))}
+        {details || (
+          <div className="libraryEmpty">
+            <BookHeart />
+            <h2>Select a journal entry</h2>
+            <small>Write, record a voice memo or attach a photo.</small>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -290,10 +269,11 @@ export function Settings({
   );
   const [reminder, remind] = useState(base.data.reminder || ""),
     [breaks, interval] = useState(String(base.data.breakMinutes ?? 90));
+  const [journalTemplate, template] = useState(base.data.journalTemplate ?? "");
   const [defaults, changeDefaults] = useState(() => taskDefaults(items));
   const revision = useMemo(
-    () => ({ reminder, breaks, defaults }),
-    [reminder, breaks, defaults],
+    () => ({ reminder, breaks, defaults, journalTemplate }),
+    [reminder, breaks, defaults, journalTemplate],
   );
   const auto = useAutosave({
     revision,
@@ -315,6 +295,7 @@ export function Settings({
         data: {
           ...current.data,
           ...defaults,
+          journalTemplate,
           reminder,
           breakMinutes: Number(breaks),
         },
@@ -402,6 +383,22 @@ export function Settings({
           <small>
             Plays a preview when enabled. Keep Tempo open for alerts. Connected
             Telegram also receives task reminders.
+          </small>
+        </label>
+        <label>
+          Journal template
+          <textarea
+            aria-label="Journal template"
+            rows={5}
+            value={journalTemplate}
+            placeholder={
+              "What went well today?\n\nWhat would I change tomorrow?"
+            }
+            onChange={(e) => template(e.target.value)}
+          />
+          <small>
+            New entries start with this text. Leave it blank to start with an
+            empty page.
           </small>
         </label>
         <div className="dtField">

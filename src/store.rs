@@ -187,8 +187,10 @@ impl Item {
                 }
             }
             "journal" => ensure!(
-                d["mood"].as_u64().is_some_and(|n| (1..=5).contains(&n)) && d["body"].is_string(),
-                "Provide mood 1 to 5 and a journal body"
+                d.get("mood")
+                    .is_none_or(|v| v.as_u64().is_some_and(|n| (1..=5).contains(&n)))
+                    && d["body"].is_string(),
+                "Provide journal text and an optional mood from 1 to 5"
             ),
             "note" => ensure!(d["body"].is_string(), "Provide a note body"),
             "habit" => {
@@ -250,6 +252,9 @@ impl Item {
                 }
             }
             "settings" => {
+                if let Some(template) = d.get("journalTemplate") {
+                    ensure!(template.is_string(), "Journal template must be text");
+                }
                 if let Some(priority) = d.get("defaultPriority") {
                     ensure!(
                         priority.as_u64().is_some_and(|p| p <= 3),

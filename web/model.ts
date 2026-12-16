@@ -30,6 +30,7 @@ export type Data = {
   habitReminder?: string;
   progress?: Record<string, number>;
   taskId?: number;
+  journalTemplate?: string;
   breakMinutes?: number;
   lists?: string[];
   listIcons?: Record<string, string>;
@@ -152,8 +153,18 @@ export function newTask(items: Item[], today: string, list?: string) {
   if (defaultPriority) task.data.priority = defaultPriority;
   return task;
 }
-export function newJournal(date: string): Draft {
-  return { kind: "journal", title: "Journal", date, data: { body: "" } };
+export function journalFor(items: Item[], date: string): Draft | Item {
+  return (
+    items.find((x) => x.kind === "journal" && x.date === date) ?? {
+      kind: "journal",
+      title: "",
+      date,
+      data: {
+        body:
+          items.find((x) => x.kind === "settings")?.data.journalTemplate ?? "",
+      },
+    }
+  );
 }
 export const byDate = (a: Item, b: Item) =>
   b.date.localeCompare(a.date) || b.id - a.id;

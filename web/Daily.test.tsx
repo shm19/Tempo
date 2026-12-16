@@ -52,7 +52,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.clearAllMocks();
 });
-it("keeps notes separate from mood entries", () => {
+it("offers a journal check-in without standalone note creation", () => {
   render(<Daily {...base} />);
   fireEvent.click(screen.getByLabelText("Great"));
   expect(edit).toHaveBeenCalledWith(
@@ -62,10 +62,7 @@ it("keeps notes separate from mood entries", () => {
       data: { mood: 5, body: "" },
     }),
   );
-  fireEvent.click(screen.getByText("Note"));
-  expect(edit).toHaveBeenLastCalledWith(
-    expect.objectContaining({ kind: "note" }),
-  );
+  expect(screen.queryByText("Note")).toBeNull();
 });
 it("opens the existing journal and edits the selected day instead of inserting a duplicate", () => {
   const item: Item = {
@@ -75,12 +72,9 @@ it("opens the existing journal and edits the selected day instead of inserting a
     data: { body: "Walk", mood: 3 },
     date: today,
   };
-  render(<Writing {...base} items={[item]} journal />);
-  fireEvent.click(screen.getByLabelText("Good"));
-  expect(edit).toHaveBeenCalledWith({
-    ...item,
-    data: { body: "Walk", mood: 4 },
-  });
+  render(<Writing {...base} items={[item]} />);
+  fireEvent.click(screen.getByText("Open entry"));
+  expect(edit).toHaveBeenCalledWith(item);
 });
 it("tracks days independently and prevents checking before creation", () => {
   render(<Habits {...base} items={[habit]} />);
@@ -448,7 +442,6 @@ it.each(["note", "journal"] as const)(
       <Writing
         {...base}
         items={[item]}
-        journal={kind === "journal"}
         active={20}
         details={
           <Editor
@@ -629,6 +622,63 @@ it("dates a new task completed before its first autosave", async () => {
           done: true,
           completedOn: dayKey(new Date()),
         }),
+      }),
+    ),
+  );
+});
+it("prefills a journal template for new days and leaves existing answers intact", () => {
+  const template = "What worked?\n\nWhat next?";
+  const settings: Item = {
+    kind: "settings",
+    id: 9,
+    date: today,
+    title: "Preferences",
+    data: { journalTemplate: template },
+  };
+  const { rerender } = render(<Writing {...base} items={[settings]} />);
+  fireEvent.click(screen.getByText("New entry"));
+  expect(edit).toHaveBeenCalledWith(
+    expect.objectContaining({ kind: "journal", data: { body: template } }),
+  );
+  const existing: Item = {
+    kind: "journal",
+    id: 10,
+    date: today,
+    title: "Answers",
+    data: { body: "My day" },
+  };
+  rerender(<Writing {...base} items={[settings, existing]} />);
+  fireEvent.click(screen.getByText("Open entry"));
+  expect(edit).toHaveBeenLastCalledWith(existing);
+});
+it("autosaves journal answers before a mood is selected and updates the same entry", async () => {
+  render(
+    <Editor
+      value={{
+        kind: "journal",
+        date: today,
+        title: "",
+        data: { body: "Why?" },
+      }}
+      lists={[]}
+      close={vi.fn()}
+      remove={vi.fn()}
+      start={vi.fn()}
+      put={put}
+    />,
+  );
+  expect(put).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByLabelText("Journal text"), {
+    target: { value: "Why? Because." },
+  });
+  await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+  fireEvent.click(screen.getByRole("combobox", { name: "Mood" }));
+  fireEvent.click(screen.getByRole("option", { name: "Good" }));
+  await waitFor(() =>
+    expect(put).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        id: 12,
+        data: expect.objectContaining({ body: "Why? Because.", mood: 4 }),
       }),
     ),
   );

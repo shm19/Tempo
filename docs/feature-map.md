@@ -14,7 +14,7 @@ See BACKLOG.md for features under development.
 - Today · Check mood, open a list, search, pin, complete tasks and add checklist items.
 - Tasks · Filter all tasks by list, set a date and store notes and media.
 - Journal · Select a day, rate it and write one entry with optional attachments.
-- Notes · Capture an idea as text, a picture, recorded voice or audio file.
+- Journal → Earlier notes · Access existing standalone notes and their media.
 - Habits · Create a routine and review one or two weeks of eligible dates.
 
 ## Planning and feedback
@@ -71,7 +71,7 @@ See BACKLOG.md for features under development.
 
 - Focus · Today and lifetime totals, dated session timeline, add and edit a session.
 
-- Notes and Journal · Entry previews and full writing pane with mood, media and unsaved-change protection.
+- Journal · Entry previews and full writing pane with mood, media and unsaved-change protection.
 
 - Calendar · One toolbar, lighter grid, two simultaneous entries side by side, larger groups expand.
 
@@ -104,3 +104,5 @@ See BACKLOG.md for features under development.
 - Insights · Each daily bar shows saved focus time. Plan vs actual compares estimates and recorded time. Habit history shows individual goals and missed dates.
 
 - Activity · Log last hour opens a blank entry with 60 minutes prefilled. Hourly check-in is opt-in for this browser and can be ignored or skipped.
+
+- Settings → Journal template · Prefill only new entries. Journal supports an optional title and mood, date picker, text and media. Earlier notes remain available without a separate Notes page.

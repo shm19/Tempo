@@ -114,7 +114,6 @@ export function Editor({
       changed ??
       (!("id" in value) && !!(journal ? d.mood : !log && x.title.trim())),
     validate: () => {
-      if (journal && !d.mood) return "Choose a mood to save this entry.";
       if (!journal && !note && !x.title.trim()) return "Enter a title to save.";
       if (formRef.current?.querySelector("input:invalid"))
         return "Check the highlighted fields before leaving.";
@@ -333,21 +332,17 @@ export function Editor({
             </button>
           </div>
         )}
-        {!task && !journal && x.kind !== "habit" && (
+        {!task && x.kind !== "habit" && (
           <input
             className="titleInput"
             aria-label="Title"
-            required={!note}
-            placeholder={note ? "Untitled note" : "Title"}
+            required={!note && !journal}
+            placeholder={
+              journal ? "Journal title" : note ? "Untitled note" : "Title"
+            }
             value={x.title}
             onChange={(e) => set({ ...x, title: e.target.value })}
           />
-        )}
-        {journal && (
-          <>
-            <h2>How did you feel?</h2>
-            <Mood value={d.mood} onChange={(mood) => update({ mood })} />
-          </>
         )}
         {x.kind === "habit" && <HabitFields value={x} onChange={set} />}
         {!task && x.kind !== "habit" && (
@@ -357,10 +352,31 @@ export function Editor({
               <DateTimePicker
                 kind="date"
                 label="Date"
+                max={journal ? dayKey(new Date()) : undefined}
                 value={x.date}
                 onChange={(date) => set({ ...x, date })}
               />
             </div>
+            {journal && (
+              <div className="dtField">
+                Mood
+                <Dropdown
+                  label="Mood"
+                  value={String(d.mood ?? "")}
+                  options={[
+                    { label: "No mood", value: "" },
+                    ...moods.map((label, i) => ({
+                      label,
+                      value: String(i + 1),
+                      icon: <span aria-hidden="true">{faces[i]}</span>,
+                    })),
+                  ]}
+                  onChange={(value) =>
+                    update({ mood: Number(value) || undefined })
+                  }
+                />
+              </div>
+            )}
             {log && (
               <>
                 <label>
@@ -472,7 +488,7 @@ export function Editor({
         {(task || journal || note) && (
           <>
             <textarea
-              aria-label="Notes"
+              aria-label={journal ? "Journal text" : "Notes"}
               rows={task ? 6 : 9}
               placeholder={
                 journal

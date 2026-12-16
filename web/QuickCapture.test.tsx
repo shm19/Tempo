@@ -43,8 +43,8 @@ it("focuses the existing draft and leaves editor shortcuts alone", () => {
   expect(document.activeElement).not.toBe(input);
 });
 it("cancels a native dialog without losing the page or its search", () => {
-  fireEvent.click(screen.getByTitle("Notes"));
-  const search = screen.getByLabelText("Search Notes");
+  fireEvent.click(screen.getByTitle("Journal"));
+  const search = screen.getByLabelText("Search Journal");
   fireEvent.change(search, { target: { value: "Music" } });
   shortcut();
   expect(document.activeElement).toBe(screen.getByLabelText("Quick task"));
@@ -77,7 +77,7 @@ it("disables the shortcut when locked", () => {
   expect(screen.queryByLabelText("Quick task")).toBeNull();
 });
 it("does not let a delayed save dismiss a new draft or open a duplicate editor", async () => {
-  fireEvent.click(screen.getByTitle("Notes"));
+  fireEvent.click(screen.getByTitle("Journal"));
   shortcut();
   let resolve!: (response: Response) => void;
   api.mockImplementationOnce(
@@ -141,7 +141,7 @@ it("announces a successful save and allows dismissing the notice", async () => {
 });
 
 it("remembers unfinished captures across dismissals without creating a task", () => {
-  fireEvent.click(screen.getByTitle("Notes"));
+  fireEvent.click(screen.getByTitle("Journal"));
   shortcut();
   fireEvent.change(screen.getByLabelText("Quick task"), {
     target: { value: "Idea" },
@@ -177,4 +177,29 @@ it("rejects duplicate names before changing the existing list icon", async () =>
     await screen.findByText("A list with this name already exists."),
   ).toBeTruthy();
   expect(api.mock.calls.some(([, init]) => init.method === "POST")).toBe(false);
+});
+it("reuses a journal saved while reopening the same date", async () => {
+  fireEvent.click(screen.getByTitle("Journal"));
+  expect(screen.queryByTitle("Notes")).toBeNull();
+  fireEvent.click(screen.getByText("New entry"));
+  fireEvent.change(screen.getByLabelText("Journal text"), {
+    target: { value: "Keep this answer" },
+  });
+  fireEvent.click(screen.getByText("New entry"));
+  await screen.findByText("Open entry");
+  expect(screen.getByLabelText<HTMLTextAreaElement>("Journal text").value).toBe(
+    "Keep this answer",
+  );
+  fireEvent.click(screen.getByLabelText("Date"));
+  const next = new Date();
+  next.setDate(next.getDate() + 1);
+  const date = [
+    next.getFullYear(),
+    String(next.getMonth() + 1).padStart(2, "0"),
+    String(next.getDate()).padStart(2, "0"),
+  ].join("-");
+  const tomorrow = screen
+    .getByRole("dialog", { name: "Date" })
+    .querySelector('button[aria-label="' + date + '"]');
+  if (tomorrow) expect(tomorrow.hasAttribute("disabled")).toBe(true);
 });

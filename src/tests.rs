@@ -443,3 +443,25 @@ fn editing_completed_tasks_preserves_known_and_unknown_completion_dates() -> Res
     }
     Ok(())
 }
+
+#[test]
+fn journals_support_writing_first_and_validate_templates() {
+    let db = database();
+    let entry = record("journal", json!({"body":"My answer"}));
+    assert!(store::save(&db, None, entry).is_ok());
+    assert!(store::save(
+        &db,
+        None,
+        record("settings", json!({"reminder":"","journalTemplate":false}))
+    )
+    .is_err());
+    assert!(store::save(
+        &db,
+        None,
+        record(
+            "settings",
+            json!({"reminder":"","journalTemplate":"My question?"})
+        )
+    )
+    .is_ok());
+}
