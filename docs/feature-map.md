@@ -84,3 +84,5 @@ See BACKLOG.md for features under development.
 - Date and time · Shared calendar, keyboard arrows, hour and minute menus, quarter-hour shortcuts and clearing for optional fields.
 
 - Feedback · Brief success notices, persistent error messages and shared Cancel, Discard and Delete dialogs. Quick Capture retains failed drafts.
+
+- Calendar · Drag timed blocks in Day or Week. Resize either edge in five-minute steps or enter exact minutes beside the start time.

@@ -291,3 +291,68 @@ it("shows two entries in the same hour and keeps the calendar actions together",
     expect(screen.queryByText(/Drag a task/)).toBeNull();
   }
 });
+it("adjusts either edge with the keyboard, keeping the other edge fixed", () => {
+  const p = props();
+  const event = { ...task, data: { time: "10:00", minutes: 90, lead: 15 } };
+  render(<Calendar {...p} items={[event]} />);
+  fireEvent.keyDown(screen.getByLabelText("Resize start of Rehearse"), {
+    key: "ArrowDown",
+  });
+  expect(p.put).toHaveBeenCalledWith({
+    ...event,
+    data: {
+      ...event.data,
+      time: "10:05",
+      minutes: 85,
+      reminder: today + "T09:50",
+    },
+  });
+  fireEvent.keyDown(screen.getByLabelText("Resize end of Rehearse"), {
+    key: "ArrowUp",
+  });
+  expect(p.put).toHaveBeenCalledWith({
+    ...event,
+    data: { ...event.data, minutes: 85, reminder: today + "T09:45" },
+  });
+});
+it("keeps overlapping events across the hour boundary in distinct lanes", () => {
+  const { container } = render(
+    <Calendar
+      {...props()}
+      items={[{ ...task, data: { time: "09:45", minutes: 90 } }, example[1]]}
+    />,
+  );
+  const entries = container.querySelectorAll<HTMLElement>(".calEntry");
+  expect(entries[0].style.left).not.toEqual(entries[1].style.left);
+  expect(entries[0].style.height).toContain("150%");
+});
+it("preserves a late task's minute when dragging its minimum-height rectangle horizontally", () => {
+  const p = props();
+  render(
+    <Calendar
+      {...p}
+      items={[{ ...task, data: { time: "23:55", minutes: 5 } }]}
+    />,
+  );
+  const source = screen.getByText("Rehearse");
+  const target = screen.getByLabelText("New task 2026-12-15 23:00");
+  source.closest(".calEntry")!.getBoundingClientRect = () =>
+    new DOMRect(0, 822, 120, 18);
+  target.closest(".pl-slot")!.getBoundingClientRect = () =>
+    new DOMRect(120, 800, 120, 40);
+  const drag = (node: Element, type: string) =>
+    fireEvent(
+      node,
+      Object.assign(new MouseEvent(type, { bubbles: true, clientY: 831 }), {
+        dataTransfer: { setData: vi.fn() },
+      }),
+    );
+  drag(source, "dragstart");
+  drag(target, "drop");
+  expect(p.put).toHaveBeenCalledWith(
+    expect.objectContaining({
+      date: "2026-12-15",
+      data: expect.objectContaining({ time: "23:55" }),
+    }),
+  );
+});

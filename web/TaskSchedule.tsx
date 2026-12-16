@@ -1,6 +1,6 @@
 import { Calendar, DateTimePicker, weekday, usePicker } from "./DateTimePicker";
 import { Weekdays } from "./Weekdays";
-import { clearTaskDate } from "./model";
+import { minuteOf, clockAt } from "./calendarLayout";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import {
   AlarmClock,
@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Dropdown } from "./Dropdown";
 import {
+  clearTaskDate,
   dayKey,
   displayDate,
   minutes,
@@ -65,6 +66,88 @@ function RepeatControl({
   );
 }
 
+function invalidDuration(value?: number) {
+  return (
+    value !== undefined &&
+    (!Number.isInteger(value) || value < 1 || value > 1440)
+  );
+}
+function TimeControl({
+  data,
+  patch,
+  estimate = false,
+}: {
+  data: Data;
+  patch: (update: Data) => void;
+  estimate?: boolean;
+}) {
+  const invalid = invalidDuration(data.minutes);
+  const end =
+    data.time && data.minutes && !invalid
+      ? minuteOf(data.time) + data.minutes
+      : undefined;
+  return (
+    <div className="tsDuration">
+      <div className="tsRange">
+        <div className="dtField">
+          Start time
+          <DateTimePicker
+            kind="time"
+            label="Start time"
+            value={data.time ?? ""}
+            clearable
+            onChange={(time) => patch({ time: time || undefined })}
+          />
+        </div>
+        <label>
+          {estimate ? "Estimate (min)" : "Duration (min)"}
+          <input
+            type="number"
+            min="1"
+            max="1440"
+            placeholder="No estimate"
+            value={data.minutes ?? ""}
+            onChange={(e) =>
+              patch({
+                minutes: e.target.value ? Number(e.target.value) : undefined,
+              })
+            }
+          />
+        </label>
+      </div>
+      <div className="tsQuick">
+        {[15, 30, 45, 60].map((n) => (
+          <button
+            key={n}
+            type="button"
+            aria-pressed={n === data.minutes}
+            onClick={() => patch({ minutes: n })}
+          >
+            {minutes(n)}
+          </button>
+        ))}
+        <button
+          type="button"
+          aria-label="Remove estimate"
+          onClick={() => patch({ minutes: undefined })}
+        >
+          <X />
+        </button>
+      </div>
+
+      {invalid ? (
+        <div role="alert">Use 1 to 1440 whole minutes or leave blank.</div>
+      ) : (
+        end !== undefined && (
+          <output className="tsEnd">
+            Ends at {clockAt(end)}
+            {end >= 1440 ? " next day" : ""}
+          </output>
+        )
+      )}
+    </div>
+  );
+}
 type Task = Draft | Item;
 type Props = {
   value: Task;
@@ -119,13 +202,8 @@ export function TaskSchedule({ value, onChange, disabled = false }: Props) {
   }
   function apply() {
     if (!draft) return;
-    if (
-      data.minutes !== undefined &&
-      (!Number.isInteger(data.minutes) ||
-        data.minutes < 1 ||
-        data.minutes > 1440)
-    ) {
-      showDuration(true);
+    if (invalidDuration(data.minutes)) {
+      if (expanded !== "time") showDuration(true);
       return;
     }
     const invalid =
@@ -212,52 +290,7 @@ export function TaskSchedule({ value, onChange, disabled = false }: Props) {
           </div>
           <div className="tsBody">
             {duration ? (
-              <div className="tsDuration">
-                <label>
-                  Estimate (min)
-                  <input
-                    type="number"
-                    min="1"
-                    max="1440"
-                    placeholder="No estimate"
-                    value={data.minutes ?? ""}
-                    onChange={(e) =>
-                      patch({
-                        minutes: e.target.value
-                          ? Number(e.target.value)
-                          : undefined,
-                      })
-                    }
-                  />
-                </label>
-                <div className="tsQuick">
-                  {[15, 30, 45, 60].map((n) => (
-                    <button
-                      key={n}
-                      type="button"
-                      aria-pressed={n === data.minutes}
-                      onClick={() => patch({ minutes: n })}
-                    >
-                      {minutes(n)}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    aria-label="Remove estimate"
-                    onClick={() => patch({ minutes: undefined })}
-                  >
-                    <X />
-                  </button>
-                </div>
-                {data.minutes !== undefined &&
-                  (!Number.isInteger(data.minutes) ||
-                    data.minutes < 1 ||
-                    data.minutes > 1440) && (
-                    <div role="alert">
-                      Use 1 to 1440 whole minutes or leave blank.
-                    </div>
-                  )}
-              </div>
+              <TimeControl data={data} patch={patch} estimate />
             ) : (
               <>
                 <Calendar
@@ -284,12 +317,21 @@ export function TaskSchedule({ value, onChange, disabled = false }: Props) {
                       >
                         <Icon />
                         {label}
-                        <span>{data[key]?.replace("T", " ")}</span>
+                        <span>
+                          {key === "time" &&
+                          data.time &&
+                          data.minutes &&
+                          !invalidDuration(data.minutes)
+                            ? data.time + " · " + minutes(data.minutes)
+                            : data[key]?.replace("T", " ")}
+                        </span>
                         <ChevronRight />
                       </button>
                       {active && (
                         <div className="tsField">
-                          {key === "repeat" ? (
+                          {key === "time" ? (
+                            <TimeControl data={data} patch={patch} />
+                          ) : key === "repeat" ? (
                             <RepeatControl
                               date={draft.date}
                               data={data}
@@ -297,19 +339,11 @@ export function TaskSchedule({ value, onChange, disabled = false }: Props) {
                             />
                           ) : (
                             <DateTimePicker
-                              kind={
-                                key === "time"
-                                  ? "time"
-                                  : key === "due"
-                                    ? "date"
-                                    : "datetime"
-                              }
+                              kind={key === "due" ? "date" : "datetime"}
                               label={
-                                key === "time"
-                                  ? "Start time"
-                                  : key === "due"
-                                    ? "Choose deadline"
-                                    : "Choose reminder"
+                                key === "due"
+                                  ? "Choose deadline"
+                                  : "Choose reminder"
                               }
                               baseDate={draft.date || today}
                               baseTime={data.time}

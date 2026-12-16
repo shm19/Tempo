@@ -1,3 +1,12 @@
+import {
+  clockAt,
+  startOf,
+  spanOf,
+  minuteOf,
+  packDay,
+  resizeTask,
+  type Edge,
+} from "./calendarLayout";
 import { useConfirm } from "./Feedback";
 import { Alert } from "./Feedback";
 import { DateTimePicker } from "./DateTimePicker";
@@ -112,37 +121,151 @@ export function Calendar({
         ...(time ? { time } : {}),
       },
     });
-  const move = async (date: string, time?: string) => {
-    const event = items.find((x) => x.id === drag && x.kind === "task");
+  const first = Math.min(
+    8,
+    ...scheduled.map((x) => Math.floor(startOf(x) / 60)),
+  );
+  const last = Math.min(
+    24,
+    Math.max(
+      22,
+      ...scheduled.map((x) => Math.ceil((startOf(x) + spanOf(x)) / 60)),
+    ),
+  );
+  const hours = Array.from({ length: last - first }, (_, i) => first + i);
+  const hourHeight = Math.max(1, (height - 28) / hours.length);
+  const minimum = (18 * 60) / hourHeight;
+  const positions = new Map(
+    dates.flatMap((d) => [
+      ...packDay(
+        scheduled.filter((t) => t.date === d),
+        minimum,
+      ),
+    ]),
+  );
+  const [preview, showPreview] = useState<Item>();
+  const grabbedY = useRef<number | undefined>(undefined);
+  const resizing = useRef<{ y: number; item: Item; edge: Edge } | undefined>(
+    undefined,
+  );
+  function finishDrag() {
     setDrag(undefined);
-    if (!event) return;
+    showPreview(undefined);
+    resizing.current = undefined;
+  }
+  async function commit(item: Item) {
+    finishDrag();
+    setError("");
     try {
-      setError("");
-      await put(
-        reschedule({
-          ...event,
-          date,
-          data: {
-            ...event.data,
-            ...(date !== event.date ? { monthDay: undefined } : {}),
-            ...(time ? { time } : {}),
-          },
-        }),
-      );
+      await put(item);
     } catch {
       setError("Could not reschedule. Try again.");
     }
-  };
+  }
+  function destination(e: React.DragEvent, date: string, time?: string) {
+    const item = items.find((t) => t.id === drag && t.kind === "task");
+    if (!item) return;
+    if (time) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const timed =
+        grabbedY.current !== undefined && Number.isFinite(e.clientY);
+      const origin = timed ? startOf(item) : minuteOf(time);
+      const pixels = e.clientY - (timed ? grabbedY.current! : rect.top);
+      const delta =
+        rect.height && Number.isFinite(pixels)
+          ? 5 * Math.round((pixels * 12) / rect.height)
+          : 0;
+      time = clockAt(
+        Math.max(first * 60, Math.min(last * 60 - 1, origin + delta)),
+      );
+    }
+    return reschedule({
+      ...item,
+      date,
+      data: {
+        ...item.data,
+        ...(date !== item.date ? { monthDay: undefined } : {}),
+        ...(time ? { time } : {}),
+      },
+    });
+  }
   const dropZone = (date: string, time?: string) => ({
     onDragOver: (e: React.DragEvent) => {
-      if (drag !== undefined) e.preventDefault();
+      const next = destination(e, date, time);
+      if (!next) return;
+      e.preventDefault();
+      if (
+        time &&
+        (preview?.date !== date || preview.data.time !== next.data.time)
+      )
+        showPreview(next);
     },
     onDrop: (e: React.DragEvent) => {
       e.preventDefault();
-      void move(date, time);
+      const next = destination(e, date, time);
+      if (next) void commit(next);
     },
   });
-  function block(t: Item) {
+  function handles(t: Item) {
+    return (["start", "end"] as const).map((edge) => {
+      function resized(y: number) {
+        const active = resizing.current;
+        if (!active) return;
+        const delta = 5 * Math.round(((y - active.y) * 12) / hourHeight);
+        if (!delta) return;
+        return resizeTask(active.item, active.edge, delta);
+      }
+      return (
+        <button
+          type="button"
+          key={edge}
+          className={"calEdge " + edge}
+          aria-label={"Resize " + edge + " of " + t.title}
+          title={"Drag to change " + edge + " · ↑ ↓ 5 min"}
+          onPointerDown={(e) => {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            e.currentTarget.setPointerCapture(e.pointerId);
+            resizing.current = { y: e.clientY, item: t, edge };
+          }}
+          onPointerMove={(e) => {
+            if (e.currentTarget.hasPointerCapture(e.pointerId))
+              showPreview(resized(e.clientY));
+          }}
+          onPointerUp={(e) => {
+            if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+            const next = resized(e.clientY);
+            if (next) void commit(next);
+            else finishDrag();
+          }}
+          onPointerCancel={finishDrag}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") finishDrag();
+            if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+            e.preventDefault();
+            void commit(resizeTask(t, edge, e.key === "ArrowDown" ? 5 : -5));
+          }}
+        />
+      );
+    });
+  }
+  function rect(item: Item, h: number, ghost = false) {
+    const { lane, columns } =
+      ghost && !resizing.current
+        ? { lane: 0, columns: 1 }
+        : (positions.get(item.id) ?? { lane: 0, columns: 1 });
+    const start = startOf(item);
+    return {
+      top: ((Math.min(start, last * 60 - minimum) - h * 60) / 60) * 100 + "%",
+      height:
+        "max(18px, calc(" +
+        (Math.min(spanOf(item), last * 60 - start) / 60) * 100 +
+        "% - 2px))",
+      left: "calc(" + (100 * lane) / columns + "% + 2px)",
+      width: "calc(" + 100 / columns + "% - 4px)",
+    };
+  }
+  function block(t: Item, slot?: { hour: number }) {
     const {
       data: { time, done, minutes, list },
     } = t;
@@ -159,6 +282,8 @@ export function Calendar({
     return (
       <div
         key={t.id}
+        style={slot ? rect(t, slot.hour) : undefined}
+        data-moving={preview?.id === t.id}
         className={
           "calEntry " +
           (done ? "calFinished " : "") +
@@ -192,14 +317,24 @@ export function Calendar({
           draggable={t.kind === "task"}
           onDragStart={(e) => {
             e.dataTransfer.setData("text/plain", String(t.id));
+            const node = e.currentTarget.parentElement!;
+            const box = node.getBoundingClientRect();
+            grabbedY.current = slot && box.height ? e.clientY : undefined;
+            e.dataTransfer.setDragImage?.(
+              node,
+              e.clientX - box.left,
+              e.clientY - box.top,
+            );
             setDrag(t.id);
           }}
-          onDragEnd={() => setDrag(undefined)}
+          onDragEnd={finishDrag}
         >
           {(time || week) && (
             <small>
               {time || pretty(t.date, { weekday: "short" })}
-              {day && time && minutes ? " · " + mins(minutes) : ""}
+              {day && time && minutes
+                ? "–" + clockAt(startOf(t) + minutes) + " · " + mins(minutes)
+                : ""}
             </small>
           )}
           <span>
@@ -207,15 +342,10 @@ export function Calendar({
             {t.title}
           </span>
         </button>
+        {slot && t.kind === "task" && handles(t)}
       </div>
     );
   }
-  const eventHours = scheduled.map((t) =>
-    Number(t.data.time?.slice(0, 2) ?? 0),
-  );
-  const hours = Array.from({ length: 24 }, (_, h) => h).filter(
-    (h) => h >= Math.min(8, ...eventHours) && h <= Math.max(21, ...eventHours),
-  );
   const heading = day
     ? pretty(cursor, {
         weekday: "long",
@@ -236,7 +366,7 @@ export function Calendar({
           entries={more
             .map((t) => items.find((x) => x.id === t.id))
             .filter((x): x is Item => !!x)
-            .map(block)}
+            .map((t) => block(t))}
           close={() => expand([])}
         />
       )}
@@ -294,7 +424,7 @@ export function Calendar({
           <strong>Unscheduled · {anytime.length}</strong>
           {anytime.length ? (
             <>
-              {anytime.slice(0, 1).map(block)}
+              {anytime.slice(0, 1).map((t) => block(t))}
               {anytime.length > 1 && (
                 <button onClick={() => expand(anytime)}>
                   +{anytime.length - 1} more
@@ -345,31 +475,28 @@ export function Calendar({
                       >
                         <Plus size={14} />
                       </button>
-                      {(() => {
-                        const group = scheduled.filter(
+                      {scheduled
+                        .filter(
                           (t) =>
-                            t.date === d &&
-                            Number(t.data.time?.slice(0, 2) ?? 0) === h,
-                        );
-                        return group.length > 2 ? (
-                          <button
-                            className="moreAt"
-                            aria-label={
-                              "Show " +
-                              group.length +
-                              " entries on " +
-                              d +
-                              " at " +
-                              time
-                            }
-                            onClick={() => expand(group)}
+                            t.date === d && Math.floor(startOf(t) / 60) === h,
+                        )
+                        .map((t) => block(t, { hour: h }))}
+                      {preview?.date === d &&
+                        Math.floor(startOf(preview) / 60) === h && (
+                          <div
+                            className="calPreview"
+                            style={rect(preview, h, true)}
                           >
-                            +{group.length} <span>more</span>
-                          </button>
-                        ) : (
-                          group.map(block)
-                        );
-                      })()}
+                            {preview.data.time}
+                            {preview.data.minutes
+                              ? "–" +
+                                clockAt(startOf(preview) + spanOf(preview)) +
+                                " · " +
+                                mins(spanOf(preview))
+                              : ""}{" "}
+                            · {preview.title}
+                          </div>
+                        )}
                     </div>
                   );
                 })}
@@ -400,7 +527,7 @@ export function Calendar({
                   >
                     {local(d).getDate()}
                   </button>
-                  {entries.slice(0, limit).map(block)}
+                  {entries.slice(0, limit).map((t) => block(t))}
                   {entries.length > limit && (
                     <button
                       className="calMore"

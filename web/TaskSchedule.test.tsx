@@ -109,3 +109,59 @@ it("keeps a staged schedule open when dismissing a nested picker and saves an ex
   click("OK");
   expect(save.mock.calls[0][0].data.reminder).toBe("2028-01-31T23:23");
 });
+it("edits start and duration together, previews overnight finish and shifts the reminder", () => {
+  const save = setup();
+  click("Time");
+  const duration = screen.getByLabelText<HTMLInputElement>("Duration (min)");
+  expect(duration.value).toBe("");
+  expect(screen.queryByRole("status")).toBeNull();
+  fireEvent.change(duration, { target: { value: "60" } });
+  expect(screen.getByRole("status").textContent).toBe("Ends at 01:10");
+  click("Start time");
+  fireEvent.click(screen.getByRole("combobox", { name: "Hour" }));
+  fireEvent.click(screen.getByRole("option", { name: "23" }));
+  click("Set time");
+  expect(screen.getByRole("status").textContent).toBe("Ends at 00:10 next day");
+  click("Duration");
+  expect(screen.getAllByRole("spinbutton")).toHaveLength(1);
+  expect(screen.getByLabelText<HTMLInputElement>("Estimate (min)").value).toBe(
+    "60",
+  );
+  click("45m");
+  click("Date");
+  expect(screen.getByRole("status").textContent).toBe("Ends at 23:55");
+  expect(save).not.toHaveBeenCalled();
+  click("OK");
+  expect(save.mock.calls[0][0].data).toMatchObject({
+    time: "23:10",
+    minutes: 45,
+    reminder: "2028-01-31T22:55",
+  });
+});
+it("keeps invalid duration in the time controls and supports start without an estimate", () => {
+  const save = setup();
+  click("Time");
+  fireEvent.change(screen.getByLabelText("Duration (min)"), {
+    target: { value: "1441" },
+  });
+  click("OK");
+  expect(save).not.toHaveBeenCalled();
+  expect(button("Time").getAttribute("aria-expanded")).toBe("true");
+  expect(screen.getByRole("alert")).toBeTruthy();
+  click("Remove estimate");
+  click("OK");
+  expect(save.mock.calls[0][0].data.time).toBe("00:10");
+  expect(save.mock.calls[0][0].data.minutes).toBeUndefined();
+});
+it("keeps an estimate independent of the date when no start is set", () => {
+  const save = setup();
+  click("Clear");
+  click("Time");
+  click("15m");
+  expect(screen.queryByRole("status")).toBeNull();
+  click("OK");
+  expect(save.mock.calls[0][0]).toMatchObject({
+    date: "",
+    data: { minutes: 15, time: undefined },
+  });
+});
