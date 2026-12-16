@@ -232,6 +232,42 @@ impl Bot {
 mod tests {
     use super::*;
     #[test]
+    fn private_conversation_with_timed_reminder() -> Result<()> {
+        let mut db = store::open(":memory:".as_ref())?;
+        let bot = Bot {
+            token: String::new(),
+            chat: 1,
+        };
+        let message = |id, text: &str| json!({"update_id":id,"message":{"chat":{"id":1,"type":"private"},"from":{"id":1},"text":text}});
+        assert_eq!(
+            bot.consume(&mut db, &message(1, "/add Stretch"))?
+                .as_deref(),
+            Some("Added #1 to Inbox")
+        );
+        let mut task = store::items(&db, Some("task"))?.remove(0);
+        task.data["reminder"] = "2026-12-16T12:30".into();
+        store::save(&db, Some(task.id), task)?;
+        assert!(bot
+            .consume(&mut db, &message(2, "/list Inbox"))?
+            .unwrap()
+            .contains("Stretch"));
+        assert!(due_tasks(&db, "2026-12-16T12:29")?.is_empty());
+        let batch = due_tasks(&db, "2026-12-16T12:30")?;
+        assert_eq!(batch.len(), 1);
+        assert_eq!(batch[0].2, "Reminder #1 · Stretch");
+        set(&db, &batch[0].0, &batch[0].1)?;
+        assert!(due_tasks(&db, "2026-12-16T12:31")?.is_empty());
+        assert_eq!(
+            bot.consume(&mut db, &message(3, "/done #1"))?.as_deref(),
+            Some("Completed #1")
+        );
+        assert_eq!(
+            bot.consume(&mut db, &message(4, "/list"))?.as_deref(),
+            Some("No open tasks.")
+        );
+        Ok(())
+    }
+    #[test]
     fn due_once_until_rescheduled() -> Result<()> {
         let db = store::open(":memory:".as_ref())?;
         let mut task = store::Item::task("Focus", "2026-03-05", "Work");
