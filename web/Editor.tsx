@@ -1,3 +1,4 @@
+import { listOptions } from "./EmojiPicker";
 import { useAutosave, type SaveGuard } from "./Autosave";
 import { useConfirm } from "./Feedback";
 import { Alert } from "./Feedback";
@@ -337,7 +338,7 @@ export function Editor({
                     label="List"
                     value={d.list || "Inbox"}
                     onChange={(list) => update({ list })}
-                    options={lists.map((l) => ({ label: l, value: l }))}
+                    options={listOptions(lists)}
                   />
                 </label>
                 <div className="dtField">
@@ -465,7 +466,7 @@ export function Editor({
             value={d.list || "Inbox"}
             onChange={(list) => update({ list })}
             disabled={busy}
-            options={lists.map((label) => ({ value: label, label }))}
+            options={listOptions(lists)}
           />
         )}
         {!task && auto.saved && (

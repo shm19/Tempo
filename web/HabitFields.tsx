@@ -1,3 +1,4 @@
+import { EmojiPicker } from "./EmojiPicker";
 import { DateTimePicker } from "./DateTimePicker";
 import { Target } from "lucide-react";
 import { Dropdown } from "./Dropdown";
@@ -5,31 +6,6 @@ import { Weekdays } from "./Weekdays";
 import { dayKey, type Data, type Draft } from "./model";
 import "./HabitFields.css";
 
-const icons = [
-  { value: "", label: "Automatic", icon: <Target /> },
-  ...[
-    ["☀️", "Morning"],
-    ["📖", "Read"],
-    ["💧", "Water"],
-    ["🧘", "Meditate"],
-    ["😊", "Feel good"],
-    ["🚶", "Walk"],
-    ["🏃", "Run"],
-    ["🏋️", "Exercise"],
-    ["🎸", "Music"],
-    ["✍️", "Journal"],
-    ["📈", "Trading"],
-    ["🌱", "Growth"],
-    ["🍎", "Nutrition"],
-    ["💻", "Study"],
-    ["🌙", "Sleep"],
-    ["❤️", "Heart"],
-  ].map(([value, label]) => ({
-    value,
-    label,
-    icon: <span aria-hidden="true">{value}</span>,
-  })),
-];
 const frequencies = [
   { value: "daily", label: "Daily" },
   { value: "weekly", label: "Weekly" },
@@ -68,22 +44,10 @@ export function HabitFields({
   return (
     <>
       <div className="habitName">
-        <Dropdown
-          iconOnly
+        <EmojiPicker
           label="Habit icon"
-          options={
-            data.icon && !icons.some((o) => o.value === data.icon)
-              ? [
-                  ...icons,
-                  {
-                    value: data.icon,
-                    label: "Current icon",
-                    icon: <span>{data.icon}</span>,
-                  },
-                ]
-              : icons
-          }
-          value={data.icon ?? ""}
+          fallback={<Target />}
+          value={data.icon}
           onChange={(icon) => update({ icon: icon || undefined })}
         />
         <input

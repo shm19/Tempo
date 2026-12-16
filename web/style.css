@@ -757,7 +757,7 @@ main {
     scrollbar-width: thin;
   }
   .compactNav .brand > :not(.toggleSidebar),
-  .compactNav nav > button > :not(svg),
+  .compactNav nav > button > :not(svg, .listEmoji),
   .compactNav .navLabel span,
   .compactNav .connection div {
     display: none;
@@ -1013,5 +1013,19 @@ textarea:focus-visible,
   gap: 12px;
 }
 .taskDefaults .dtField {
+  min-width: 0;
+}
+
+.listEmoji {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  flex: none;
+  line-height: 1;
+}
+nav form .pickerIcon {
+  flex: none;
+}
+nav form input.grow {
   min-width: 0;
 }

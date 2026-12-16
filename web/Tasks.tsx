@@ -1,3 +1,4 @@
+import { ListIcon, listOptions } from "./EmojiPicker";
 import { manualOrder, type useTaskDrag } from "./taskDrag";
 
 import { Alert } from "./Feedback";
@@ -21,12 +22,6 @@ import {
   Clock3,
   WandSparkles,
   Check,
-  Inbox,
-  BriefcaseBusiness,
-  Laptop,
-  Guitar,
-  Heart,
-  Hash,
   ListTodo,
 } from "lucide-react";
 import {
@@ -41,11 +36,6 @@ import {
   type Item,
 } from "./model";
 import { recognize } from "./parse";
-export const listIcons = [Inbox, Guitar, Heart, Laptop, BriefcaseBusiness];
-export function ListIcon({ index }: { index: number }) {
-  const Icon = listIcons[index] || Hash;
-  return <Icon className={"listColor c" + (index % 5)} />;
-}
 type TaskProps = Props &
   Controls & {
     draftCache?: Map<string, { title: string; priority: number; list: string }>;
@@ -223,11 +213,7 @@ export function Capture({
           value={selected}
           disabled={saving}
           onChange={choose}
-          options={getLists(items).map((l, index) => ({
-            value: l,
-            label: l,
-            icon: <ListIcon index={index} />,
-          }))}
+          options={listOptions(getLists(items))}
         />
         <button aria-label="Add task" disabled={saving || !title.trim()}>
           <CornerDownLeft />
@@ -275,12 +261,7 @@ function TaskGroup({
 }) {
   const { today, edit, put, help } = options;
   const destinations = useMemo(
-    () =>
-      getLists(options.items).map((label, index) => ({
-        label,
-        value: label,
-        icon: <ListIcon index={index} />,
-      })),
+    () => listOptions(getLists(options.items)),
     [options.items],
   );
   const press = useRef<number | undefined>(undefined);
@@ -574,7 +555,10 @@ export function Tasks(props: TaskProps) {
               label="Filter list"
               value={group}
               onChange={(group) => setFilters({ ...filters, group })}
-              options={[{ label: "All lists", value: "" }, ...choices(lists)]}
+              options={[
+                { label: "All lists", value: "" },
+                ...listOptions(lists),
+              ]}
             />
           )}
           <Dropdown

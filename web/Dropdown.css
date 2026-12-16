@@ -82,7 +82,7 @@
   overflow-wrap: anywhere;
   border-radius: 7px;
 }
-.pickerMenu [role="option"] > span {
+.pickerMenu [role="option"] > span:not([aria-hidden="true"]) {
   min-width: 0;
   flex: 1;
 }

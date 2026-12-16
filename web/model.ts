@@ -31,6 +31,7 @@ export type Data = {
   taskId?: number;
   breakMinutes?: number;
   lists?: string[];
+  listIcons?: Record<string, string>;
 };
 export type Draft = { kind: Kind; date: string; title: string; data: Data };
 export type Item = Draft & { id: number; version?: number };

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, it, expect, vi } from "vitest";
 import { App } from "./main";
 
 const api = vi.fn(async (url: string, init: RequestInit) => {
-  if (init.method === "POST")
+  if (init.method === "POST" || init.method === "PUT")
     return Response.json({ ...JSON.parse(String(init.body)), id: 1 });
   return Response.json(url.endsWith("items") ? [] : { telegram: false });
 });
@@ -150,5 +150,31 @@ it("remembers unfinished captures across dismissals without creating a task", ()
   expect(screen.queryByRole("alertdialog")).toBeNull();
   shortcut();
   expect(screen.getByDisplayValue("Idea")).toBeTruthy();
+  expect(api.mock.calls.some(([, init]) => init.method === "POST")).toBe(false);
+});
+it("sets and clears list icons by keyboard without renaming the list", async () => {
+  const nav = () => screen.getByRole("button", { name: "Work" });
+  fireEvent.click(nav());
+  const picker = () => screen.getByRole("combobox", { name: "List icon" });
+  fireEvent.keyDown(picker(), { key: "ArrowDown" });
+  fireEvent.keyDown(picker(), { key: "Enter" });
+  await waitFor(() => expect(nav().textContent).toContain("🎧Work"));
+  fireEvent.keyDown(picker(), { key: "Home" });
+  fireEvent.keyDown(picker(), { key: "Enter" });
+  await waitFor(() => expect(nav().textContent).not.toContain("🎧"));
+  expect(nav().textContent).toContain("Work");
+});
+it("rejects duplicate names before changing the existing list icon", async () => {
+  fireEvent.click(screen.getByLabelText("Create a list"));
+  fireEvent.change(screen.getByLabelText("List name"), {
+    target: { value: " Work " },
+  });
+  const icon = screen.getByLabelText("New list icon");
+  fireEvent.keyDown(icon, { key: "ArrowDown" });
+  fireEvent.keyDown(icon, { key: "Enter" });
+  fireEvent.click(screen.getByLabelText("Save list"));
+  expect(
+    await screen.findByText("A list with this name already exists."),
+  ).toBeTruthy();
   expect(api.mock.calls.some(([, init]) => init.method === "POST")).toBe(false);
 });

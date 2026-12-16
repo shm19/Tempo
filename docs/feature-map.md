@@ -92,3 +92,5 @@ See BACKLOG.md for features under development.
 - Autosave · valid editor changes and settings save after a short pause and flush on navigation. Failed edits stay available for retry. Quick Capture keeps unsent text in the current session until submitted.
 
 - Settings → Task defaults · Choose priority, schedule (No date, Today, Tomorrow or In 7 days) and list. Explicit choices and parsed dates win. Missing lists fall back to Inbox.
+
+- Lists · Choose an emoji beside the name when creating or viewing a list. Automatic restores the original icon. List selectors and collapsed navigation use the same icon.

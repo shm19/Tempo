@@ -46,7 +46,8 @@ import {
   Settings,
   preference,
 } from "./Personal";
-import { Tasks, ListIcon, QuickDialog } from "./Tasks";
+import { EmojiPicker, ListIcon, ListEmojis } from "./EmojiPicker";
+import { Tasks, QuickDialog } from "./Tasks";
 import { Editor } from "./Editor";
 import { list, request, token, write } from "./api";
 const views = [
@@ -91,6 +92,8 @@ function Workspace() {
     [ready, loaded] = useState(false),
     [error, fail] = useState(""),
     [message, notify] = useState<{ text: string; error: boolean }>(),
+    [listEmoji, chooseEmoji] = useState(""),
+    [savingIcon, setSavingIcon] = useState(false),
     [listName, rename] = useState(""),
     [creating, create] = useState(false);
   const collapsed = compact && !creating;
@@ -268,6 +271,24 @@ function Workspace() {
   const lists = getLists(items),
     taskPage = page === "Today" || page === "Tasks",
     canSearch = taskPage || ["Journal", "Notes"].includes(page);
+  const prefs = preference(items, today);
+  const icons = prefs.data.listIcons || {};
+  const emojis = lists.map((name) =>
+    Object.hasOwn(icons, name) ? icons[name] : "",
+  );
+  async function changeIcon(name: string, icon: string) {
+    const listIcons = { ...icons, [name]: icon };
+    if (!icon) delete listIcons[name];
+    setSavingIcon(true);
+    try {
+      await put({ ...prefs, data: { ...prefs.data, listIcons } }, true);
+      help("List icon updated");
+    } catch (e) {
+      help(String(e), true);
+    } finally {
+      setSavingIcon(false);
+    }
+  }
   const props = {
     draftCache,
     today,
@@ -358,274 +379,305 @@ function Workspace() {
       </div>
     );
   return (
-    <div
-      className={
-        "shell " +
-        (collapsed ? "compactNav " : "") +
-        (pane ? "withTask " : taskPage ? "withReview " : "") +
-        (menu ? "menuOpen" : "")
-      }
-    >
-      {menu && (
-        <button
-          aria-label="Close drawer"
-          className="scrim"
-          onClick={() => open(false)}
-        />
-      )}
-      <nav aria-label="Workspace" id="workspaceNav">
-        <div className="brand">
-          <AudioLines />
-          <span>Tempo</span>
-          <span className="grow" />
+    <ListEmojis.Provider value={emojis}>
+      <div
+        className={
+          "shell " +
+          (collapsed ? "compactNav " : "") +
+          (pane ? "withTask " : taskPage ? "withReview " : "") +
+          (menu ? "menuOpen" : "")
+        }
+      >
+        {menu && (
           <button
-            className="toggleSidebar"
-            title={toggleLabel}
-            aria-label={toggleLabel}
-            aria-expanded={!collapsed}
-            aria-controls="workspaceNav"
-            onClick={() => {
-              create(false);
-              changeSidebar(!collapsed);
-            }}
-          >
-            {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
-          </button>
-          <button
-            className="mobile"
-            aria-label="Close menu"
+            aria-label="Close drawer"
+            className="scrim"
             onClick={() => open(false)}
-          >
-            <X />
-          </button>
-        </div>
-        {views.map(([v, Icon]) => (
-          <button
-            key={v}
-            title={v}
-            aria-label={v}
-            aria-current={!selected && page === v ? "page" : undefined}
-            aria-describedby={
-              v === "Today" || v === "Focus" ? "nav-" + v : undefined
-            }
-            className={!selected && page === v ? "current" : ""}
-            onClick={() => go(v)}
-          >
-            <Icon />
-            <span>{v}</span>
-            <span className="grow" />
-            {v === "Focus" && <small id="nav-Focus">{clock}</small>}
-            {v === "Today" && (
-              <small id="nav-Today">
-                {items.filter((x) => !x.data.done && onToday(x, today)).length}
-              </small>
-            )}
-          </button>
-        ))}
-        <div className="navLabel flex">
-          <span>Lists</span>
-          <span className="grow" />
-          <button
-            aria-label="Create a list"
-            title="Create a list"
-            onClick={() => create(!creating)}
-          >
-            <Plus />
-          </button>
-        </div>
-        {creating && (
-          <form
-            className="flex"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              const l = listName.trim();
-              if (!l) return;
-              const s = preference(items, today);
-              try {
-                await put({
-                  ...s,
-                  data: {
-                    ...s.data,
-                    lists: [...new Set([...(s.data.lists || []), l])],
-                  },
-                });
-                help("List created");
-                rename("");
-                create(false);
-                go("Tasks", l);
-              } catch (e) {
-                help(String(e), true);
-              }
-            }}
-          >
-            <input
-              className="grow"
-              autoFocus
-              placeholder="List name"
-              aria-label="List name"
-              maxLength={60}
-              value={listName}
-              onChange={(e) => rename(e.target.value)}
-            />
-            <button aria-label="Save list">
-              <Check />
-            </button>
-          </form>
+          />
         )}
-        {lists.map((l, i) => (
-          <button
-            key={l}
-            {...taskDrag.listTarget(l)}
-            title={l}
-            aria-label={l}
-            aria-current={selected === l ? "page" : undefined}
-            aria-describedby={"nav-list-" + i}
-            className={selected === l ? "current" : ""}
-            onClick={() => go("Tasks", l)}
-          >
-            <ListIcon index={i} />
-            <span className="grow ellipsis">{l}</span>
-            <small id={"nav-list-" + i}>
-              {
-                items.filter(
-                  (x) => x.kind === "task" && !x.data.done && x.data.list === l,
-                ).length
-              }
-            </small>
-          </button>
-        ))}
-        <div className="grow" />
-        <button
-          className={"settingsLink " + (page === "Settings" ? "current" : "")}
-          title="Settings"
-          aria-label="Settings"
-          aria-current={page === "Settings" ? "page" : undefined}
-          onClick={() => go("Settings")}
-        >
-          <Settings2 />
-          <span>Settings</span>
-        </button>
-        <div className="connection">
-          <span className={error ? "offline" : ""} />
-          <div>
-            {error
-              ? "Disconnected"
-              : location.hostname === "127.0.0.1" ||
-                  location.hostname === "localhost"
-                ? "Local workspace"
-                : "Self-hosted"}
-          </div>
-          {token() && (
+        <nav aria-label="Workspace" id="workspaceNav">
+          <div className="brand">
+            <AudioLines />
+            <span>Tempo</span>
+            <span className="grow" />
             <button
-              aria-label="Lock"
+              className="toggleSidebar"
+              title={toggleLabel}
+              aria-label={toggleLabel}
+              aria-expanded={!collapsed}
+              aria-controls="workspaceNav"
               onClick={() => {
-                window.dispatchEvent(new Event("locked"));
-                location.reload();
+                create(false);
+                changeSidebar(!collapsed);
               }}
             >
-              <LockKeyhole />
+              {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
             </button>
-          )}
-        </div>
-      </nav>
-      <main>
-        {page !== "Calendar" && (
-          <div className="top flex wrap">
-            {menuButton} <h1>{selected || page}</h1>
-            {page === "Today" && <small>{displayDate(today)}</small>}
-            <span className="grow" />
             <button
-              className="quickShortcut"
-              aria-label="Quick capture"
-              aria-keyshortcuts="Meta+Shift+Enter Control+Shift+Enter"
-              title="Quick capture (⌘/Ctrl + Shift + Enter)"
-              onClick={capture}
+              className="mobile"
+              aria-label="Close menu"
+              onClick={() => open(false)}
             >
-              <Plus />
-              <kbd>
-                {/Mac|iPhone|iPad/.test(navigator.platform)
-                  ? "⌘ ⇧ ↵"
-                  : "Ctrl Shift ↵"}
-              </kbd>
-            </button>
-            {canSearch && (
-              <label className="search flex">
-                <Search />
-                <input
-                  type="search"
-                  placeholder="Search"
-                  aria-label={"Search " + page}
-                  value={query}
-                  onChange={(e) => search(e.target.value)}
-                />
-              </label>
-            )}
-            <button onClick={() => refresh()} aria-label="Refresh workspace">
-              <RefreshCw />
+              <X />
             </button>
           </div>
-        )}
-        {error && <Alert error>{error}</Alert>}
-        {page !== "Focus" && <Reminder {...props} />}
-        {page === "Today" && <Daily {...props} />}
-        {taskPage && (
-          <Tasks
-            key={selected || page}
+          {views.map(([v, Icon]) => (
+            <button
+              key={v}
+              title={v}
+              aria-label={v}
+              aria-current={!selected && page === v ? "page" : undefined}
+              aria-describedby={
+                v === "Today" || v === "Focus" ? "nav-" + v : undefined
+              }
+              className={!selected && page === v ? "current" : ""}
+              onClick={() => go(v)}
+            >
+              <Icon />
+              <span>{v}</span>
+              <span className="grow" />
+              {v === "Focus" && <small id="nav-Focus">{clock}</small>}
+              {v === "Today" && (
+                <small id="nav-Today">
+                  {
+                    items.filter((x) => !x.data.done && onToday(x, today))
+                      .length
+                  }
+                </small>
+              )}
+            </button>
+          ))}
+          <div className="navLabel flex">
+            <span>Lists</span>
+            <span className="grow" />
+            <button
+              aria-label="Create a list"
+              title="Create a list"
+              onClick={() => create(!creating)}
+            >
+              <Plus />
+            </button>
+          </div>
+          {creating && (
+            <form
+              className="flex"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const l = listName.trim();
+                if (!l) return;
+                if (lists.includes(l))
+                  return help("A list with this name already exists.", true);
+                const s = preference(items, today);
+                try {
+                  await put({
+                    ...s,
+                    data: {
+                      ...s.data,
+                      ...(listEmoji
+                        ? { listIcons: { ...icons, [l]: listEmoji } }
+                        : {}),
+                      lists: [...new Set([...(s.data.lists || []), l])],
+                    },
+                  });
+                  help("List created");
+                  chooseEmoji("");
+                  rename("");
+                  create(false);
+                  go("Tasks", l);
+                } catch (e) {
+                  help(String(e), true);
+                }
+              }}
+            >
+              <EmojiPicker
+                label="New list icon"
+                value={listEmoji}
+                onChange={chooseEmoji}
+              />
+              <input
+                className="grow"
+                autoFocus
+                placeholder="List name"
+                aria-label="List name"
+                maxLength={60}
+                value={listName}
+                onChange={(e) => rename(e.target.value)}
+              />
+              <button aria-label="Save list">
+                <Check />
+              </button>
+            </form>
+          )}
+          {lists.map((l, i) => (
+            <button
+              key={l}
+              {...taskDrag.listTarget(l)}
+              title={l}
+              aria-label={l}
+              aria-current={selected === l ? "page" : undefined}
+              aria-describedby={"nav-list-" + i}
+              className={selected === l ? "current" : ""}
+              onClick={() => go("Tasks", l)}
+            >
+              <ListIcon index={i} />
+              <span className="grow ellipsis">{l}</span>
+              <small id={"nav-list-" + i}>
+                {
+                  items.filter(
+                    (x) =>
+                      x.kind === "task" && !x.data.done && x.data.list === l,
+                  ).length
+                }
+              </small>
+            </button>
+          ))}
+          <div className="grow" />
+          <button
+            className={"settingsLink " + (page === "Settings" ? "current" : "")}
+            title="Settings"
+            aria-label="Settings"
+            aria-current={page === "Settings" ? "page" : undefined}
+            onClick={() => go("Settings")}
+          >
+            <Settings2 />
+            <span>Settings</span>
+          </button>
+          <div className="connection">
+            <span className={error ? "offline" : ""} />
+            <div>
+              {error
+                ? "Disconnected"
+                : location.hostname === "127.0.0.1" ||
+                    location.hostname === "localhost"
+                  ? "Local workspace"
+                  : "Self-hosted"}
+            </div>
+            {token() && (
+              <button
+                aria-label="Lock"
+                onClick={() => {
+                  window.dispatchEvent(new Event("locked"));
+                  location.reload();
+                }}
+              >
+                <LockKeyhole />
+              </button>
+            )}
+          </div>
+        </nav>
+        <main>
+          {page !== "Calendar" && (
+            <div className="top flex wrap">
+              {menuButton}{" "}
+              {selected && (
+                <EmojiPicker
+                  label="List icon"
+                  value={emojis[lists.indexOf(selected)]}
+                  fallback={
+                    <ListIcon index={lists.indexOf(selected)} automatic />
+                  }
+                  disabled={savingIcon}
+                  onChange={(icon) => changeIcon(selected, icon)}
+                />
+              )}{" "}
+              <h1>{selected || page}</h1>
+              {page === "Today" && <small>{displayDate(today)}</small>}
+              <span className="grow" />
+              <button
+                className="quickShortcut"
+                aria-label="Quick capture"
+                aria-keyshortcuts="Meta+Shift+Enter Control+Shift+Enter"
+                title="Quick capture (⌘/Ctrl + Shift + Enter)"
+                onClick={capture}
+              >
+                <Plus />
+                <kbd>
+                  {/Mac|iPhone|iPad/.test(navigator.platform)
+                    ? "⌘ ⇧ ↵"
+                    : "Ctrl Shift ↵"}
+                </kbd>
+              </button>
+              {canSearch && (
+                <label className="search flex">
+                  <Search />
+                  <input
+                    type="search"
+                    placeholder="Search"
+                    aria-label={"Search " + page}
+                    value={query}
+                    onChange={(e) => search(e.target.value)}
+                  />
+                </label>
+              )}
+              <button onClick={() => refresh()} aria-label="Refresh workspace">
+                <RefreshCw />
+              </button>
+            </div>
+          )}
+          {error && <Alert error>{error}</Alert>}
+          {page !== "Focus" && <Reminder {...props} />}
+          {page === "Today" && <Daily {...props} />}
+          {taskPage && (
+            <Tasks
+              key={selected || page}
+              {...props}
+              page={page}
+              taskDrag={taskDrag}
+              quickInput={quickInput}
+              list={selected}
+              activeId={activeId}
+              remove={remove}
+              start={(id) => {
+                go("Focus");
+                choose(id);
+              }}
+              leave={leave}
+            />
+          )}
+          {page === "Calendar" && (
+            <Calendar {...props} menuButton={menuButton} />
+          )}
+          {page === "Focus" && <Focus {...props} />}
+          {page === "Insights" && <Insights {...props} />}
+          {page === "Habits" && <Habits {...props} />}
+          {page === "Activity" && <ActivityLog {...props} />}
+          {page === "Settings" && (
+            <Settings {...props} guard={guard} put={(x) => put(x, true)} />
+          )}
+          {(page === "Journal" || page === "Notes") && (
+            <Writing
+              details={writing ? editorView : null}
+              active={writing && "id" in editor ? editor.id : undefined}
+              key={page}
+              {...props}
+              journal={page === "Journal"}
+            />
+          )}
+        </main>
+        {taskPage && !pane && (
+          <Sidebar
             {...props}
-            page={page}
-            taskDrag={taskDrag}
-            quickInput={quickInput}
-            list={selected}
-            activeId={activeId}
-            remove={remove}
             start={(id) => {
               go("Focus");
               choose(id);
             }}
-            leave={leave}
           />
         )}
-        {page === "Calendar" && <Calendar {...props} menuButton={menuButton} />}
-        {page === "Focus" && <Focus {...props} />}
-        {page === "Insights" && <Insights {...props} />}
-        {page === "Habits" && <Habits {...props} />}
-        {page === "Activity" && <ActivityLog {...props} />}
-        {page === "Settings" && (
-          <Settings {...props} guard={guard} put={(x) => put(x, true)} />
+        {quick && (
+          <QuickDialog {...props} page={page} close={() => setQuick(false)} />
         )}
-        {(page === "Journal" || page === "Notes") && (
-          <Writing
-            details={writing ? editorView : null}
-            active={writing && "id" in editor ? editor.id : undefined}
-            key={page}
-            {...props}
-            journal={page === "Journal"}
-          />
+        {!writing && editorView}
+        {message && (
+          <Alert
+            key={message.text}
+            error={message.error}
+            dismiss={() => notify(undefined)}
+          >
+            {message.text}
+          </Alert>
         )}
-      </main>
-      {taskPage && !pane && (
-        <Sidebar
-          {...props}
-          start={(id) => {
-            go("Focus");
-            choose(id);
-          }}
-        />
-      )}
-      {quick && (
-        <QuickDialog {...props} page={page} close={() => setQuick(false)} />
-      )}
-      {!writing && editorView}
-      {message && (
-        <Alert
-          key={message.text}
-          error={message.error}
-          dismiss={() => notify(undefined)}
-        >
-          {message.text}
-        </Alert>
-      )}
-    </div>
+      </div>
+    </ListEmojis.Provider>
   );
 }
 const root = document.getElementById("root");

@@ -272,6 +272,14 @@ impl Item {
                         .is_some_and(|s| s.is_empty() || time_ok(s)),
                     "Provide reminder time or empty string"
                 );
+                if let Some(icons) = d.get("listIcons") {
+                    ensure!(
+                        icons.as_object().is_some_and(|m| m
+                            .values()
+                            .all(|v| v.as_str().is_some_and(|s| s.chars().count() <= 16))),
+                        "Invalid list icons"
+                    );
+                }
                 if let Some(l) = d.get("lists") {
                     ensure!(
                         l.as_array().is_some_and(|a| a.iter().all(nonempty)),

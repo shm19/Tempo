@@ -1,3 +1,4 @@
+import { listOptions } from "./EmojiPicker";
 import { useAutosave, type SaveGuard } from "./Autosave";
 import { DateTimePicker } from "./DateTimePicker";
 import { Dropdown } from "./Dropdown";
@@ -366,10 +367,7 @@ export function Settings({
             <Dropdown
               label="Default list"
               value={defaults.defaultList}
-              options={getLists(items).map((value) => ({
-                value,
-                label: value,
-              }))}
+              options={listOptions(getLists(items))}
               onChange={(defaultList) =>
                 changeDefaults({ ...defaults, defaultList })
               }
