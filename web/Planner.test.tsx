@@ -541,3 +541,58 @@ it("protects sessions shorter than a minute when Finish is pressed", async () =>
   expect(screen.getByRole("timer").textContent).toBe("24:44");
   expect(p.put).not.toHaveBeenCalled();
 });
+it("switches mid-Pomo and restores each clock independently without saving on switch", async () => {
+  vi.useFakeTimers();
+  const p = props();
+  const view = render(<Focus {...p} focusId={7} />);
+  const clock = () => screen.getByRole("timer").textContent;
+  click("Start");
+  act(() => vi.advanceTimersByTime(16000));
+  click("Stopwatch");
+  expect(clock()).toBe("00:00");
+  click("Start");
+  act(() => vi.advanceTimersByTime(65000));
+  click("Pomo");
+  expect(clock()).toBe("24:44");
+  expect(p.put).not.toHaveBeenCalled();
+  click("Continue");
+  act(() => vi.advanceTimersByTime(45000));
+  click("Pause");
+  click("Stopwatch");
+  expect(clock()).toBe("01:05");
+  view.unmount();
+  act(() => vi.advanceTimersByTime(300000));
+  render(<Focus {...p} />);
+  expect(clock()).toBe("01:05");
+  await act(async () => click("Finish"));
+  expect(p.put).toHaveBeenCalledTimes(1);
+  click("Pomo");
+  expect(clock()).toBe("23:59");
+  await act(async () => click("Finish"));
+  expect(p.put).toHaveBeenCalledTimes(2);
+  expect(localStorage.getItem("tempo.timer.v1")).toBeNull();
+});
+it("keeps a running stopwatch when an earlier Pomo finishes saving after navigation", async () => {
+  vi.useFakeTimers();
+  const p = props();
+  let resolve!: (x: Item) => void;
+  p.put = vi.fn(
+    () =>
+      new Promise<Item>((done) => {
+        resolve = done;
+      }),
+  );
+  const first = render(<Focus {...p} />);
+  click("Start");
+  act(() => vi.advanceTimersByTime(61000));
+  click("Finish");
+  first.unmount();
+  render(<Focus {...p} />);
+  click("Stopwatch");
+  click("Start");
+  act(() => vi.advanceTimersByTime(7000));
+  await act(async () => resolve(example[1]));
+  expect(screen.getByRole("timer").textContent).toBe("00:07");
+  click("Pomo");
+  expect(screen.getByRole("timer").textContent).toBe("25:00");
+});

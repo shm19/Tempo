@@ -20,24 +20,45 @@ type Session = {
   since: number | null;
 };
 const timerKey = "tempo.timer.v1";
-function readTimer(): Session | null {
-  try {
-    const obj = JSON.parse(localStorage.getItem(timerKey) || "null");
-    if (
-      !obj ||
-      !Number.isSafeInteger(obj.start) ||
-      !Number.isSafeInteger(obj.duration) ||
-      obj.duration < 60000 ||
-      obj.duration > (obj.phase === "stopwatch" ? 86400000 : 14400000) ||
-      !Number.isFinite(obj.remaining) ||
-      obj.remaining < 0 ||
-      obj.remaining > obj.duration ||
-      (obj.since !== null && !Number.isSafeInteger(obj.since))
-    )
-      return null;
-    return obj;
-  } catch {
+type Mode = "focus" | "stopwatch";
+type Timers = { mode: Mode; session: Session | null; other: Session | null };
+function modeOf(session: Session | null): Mode {
+  return session?.phase === "stopwatch" ? "stopwatch" : "focus";
+}
+function validTimer(obj: Session | null): Session | null {
+  if (
+    !obj ||
+    !Number.isSafeInteger(obj.start) ||
+    !Number.isSafeInteger(obj.duration) ||
+    obj.duration < 60000 ||
+    obj.duration > (obj.phase === "stopwatch" ? 86400000 : 14400000) ||
+    !Number.isFinite(obj.remaining) ||
+    obj.remaining < 0 ||
+    obj.remaining > obj.duration ||
+    (obj.since !== null && !Number.isSafeInteger(obj.since))
+  )
     return null;
+  return obj;
+}
+function readTimer(): Timers {
+  try {
+    const stored = JSON.parse(localStorage.getItem(timerKey) || "null");
+    const session = validTimer(
+      stored?.session === undefined ? stored : stored.session,
+    );
+    const other = validTimer(stored?.other);
+    const mode = session
+      ? modeOf(session)
+      : other && modeOf(other) === "focus"
+        ? "stopwatch"
+        : "focus";
+    return {
+      session,
+      mode,
+      other: other?.since === null && modeOf(other) !== mode ? other : null,
+    };
+  } catch {
+    return { mode: "focus", session: null, other: null };
   }
 }
 const timeLeft = (s: Session, now: number) =>
@@ -46,11 +67,14 @@ const timeLeft = (s: Session, now: number) =>
     s.remaining - (s.since === null ? 0 : Math.max(0, now - s.since)),
   );
 function useTimer() {
-  const [session, setSession] = useState(readTimer);
+  const [{ session, mode, other }, setTimers] = useState(readTimer);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const sync = () => {
-      setSession(readTimer());
+      const state = readTimer();
+      setTimers((prev) =>
+        state.session || state.other ? state : { ...state, mode: prev.mode },
+      );
       setNow(Date.now());
     };
     window.addEventListener("tempo-timer", sync);
@@ -67,17 +91,52 @@ function useTimer() {
     const tick = window.setInterval(() => setNow(Date.now()), 500);
     return () => window.clearInterval(tick);
   }, [running]);
-  const save = (next: Session | null) => {
-    if (next) localStorage.setItem(timerKey, JSON.stringify(next));
+  function persist(next: Session | null, paused: Session | null, active: Mode) {
+    if (next || paused)
+      localStorage.setItem(
+        timerKey,
+        JSON.stringify({ session: next, other: paused }),
+      );
     else localStorage.removeItem(timerKey);
+    setTimers({ session: next, other: paused, mode: active });
+    setNow(Date.now());
     window.dispatchEvent(new Event("tempo-timer"));
+  }
+  function switchMode(next: Mode) {
+    if (next === mode) return;
+    const paused = session
+      ? { ...session, since: null, remaining: timeLeft(session, Date.now()) }
+      : null;
+    persist(other, paused, next);
+  }
+  function replaceFinished(finished: Session, next: Session | null) {
+    const latest = readTimer();
+    const matches = (timer: Session | null) =>
+      timer?.start === finished.start &&
+      timer.phase === finished.phase &&
+      timer.since === null &&
+      timer.remaining === finished.remaining &&
+      timer.duration === finished.duration;
+    if (matches(latest.session)) persist(next, latest.other, latest.mode);
+    else if (matches(latest.other)) persist(latest.session, next, latest.mode);
+  }
+  const save = (next: Session | null) => persist(next, other, mode);
+  return {
+    session,
+    other,
+    mode,
+    left: session ? timeLeft(session, now) : 0,
+    save,
+    switchMode,
+    replaceFinished,
   };
-  return { session, left: session ? timeLeft(session, now) : 0, save };
 }
 export function useFocusClock() {
-  const { session, left } = useTimer();
+  const { session, left, other } = useTimer();
   return !session
-    ? ""
+    ? other
+      ? "Paused"
+      : ""
     : left === 0
       ? "Done"
       : session.ready
@@ -195,13 +254,11 @@ export function FocusTimer({
   focusId,
 }: Pick<Props, "items" | "put" | "focusId">) {
   const ask = useConfirm();
-  const { session, left, save } = useTimer();
+  const { session, left, save, mode, switchMode, other, replaceFinished } =
+    useTimer();
   const [lengths, setLengths] = useState(preferences);
   const [editing, edit] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  const [mode, switchMode] = useState<"focus" | "stopwatch">(() =>
-    session?.phase === "stopwatch" ? "stopwatch" : "focus",
-  );
   const [choice, choose] = useState(session?.task ?? focusId);
   const [busy, setBusy] = useState(false);
   const [error, fail] = useState("");
@@ -295,7 +352,8 @@ export function FocusTimer({
       return;
     }
     const start = new Date(session.start);
-    save({ ...session, since: null, remaining: actual });
+    const finished = { ...session, since: null, remaining: actual };
+    save(finished);
     setBusy(true);
     fail("");
     try {
@@ -311,7 +369,7 @@ export function FocusTimer({
       });
       if (!watch && actual === 0) {
         const duration = lengths.rest * minute;
-        save({
+        replaceFinished(finished, {
           phase: "rest",
           start: Date.now(),
           remaining: duration,
@@ -320,7 +378,7 @@ export function FocusTimer({
           task: session.task,
           ready: true,
         });
-      } else save(null);
+      } else replaceFinished(finished, null);
     } catch {
       fail("Session paused. Finish again when connected.");
     } finally {
@@ -345,24 +403,26 @@ export function FocusTimer({
     <div className="pl-card pl-focus-box" data-phase={phase}>
       <div className="pl-tabs" role="group" aria-label="Timer mode">
         <button
-          disabled={!!session}
+          disabled={busy}
           aria-pressed={!watch}
           onClick={() => {
             switchMode("focus");
             edit(false);
+            fail("");
           }}
         >
-          Pomo
+          Pomo{watch && other && <Pause aria-hidden="true" size={12} />}
         </button>
         <button
-          disabled={!!session}
+          disabled={busy}
           aria-pressed={watch}
           onClick={() => {
             switchMode("stopwatch");
             edit(false);
+            fail("");
           }}
         >
-          Stopwatch
+          Stopwatch{!watch && other && <Pause aria-hidden="true" size={12} />}
         </button>
       </div>
       <div className="clockBody">
