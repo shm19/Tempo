@@ -1,3 +1,4 @@
+import { SortedGroup } from "./SortedGroup";
 import { Counter } from "./Counter";
 import { useQuickDialog } from "./useQuickDialog";
 import { ListIcon, listOptions, TaskTitle } from "./EmojiPicker";
@@ -269,7 +270,7 @@ function TaskGroup({
   const [closed, collapse] = useState(idx === -2 && !expandDone);
   if (!rows.length) return null;
   return (
-    <section className="taskGroup">
+    <SortedGroup sequence={rows.map((t) => t.id).join(",")}>
       <button
         {...(idx >= 0 ? options.taskDrag?.listTarget(title) : {})}
         className="groupLabel"
@@ -438,7 +439,7 @@ function TaskGroup({
             </div>
           );
         })}
-    </section>
+    </SortedGroup>
   );
 }
 const initialFilters = {

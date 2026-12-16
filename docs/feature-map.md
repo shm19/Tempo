@@ -149,3 +149,5 @@ See BACKLOG.md for features under development.
 - Attachments · Voice, image and audio labels expand on hover and focus. Touch controls retain visible captions.
 
 - Calendar and habits · Later dates enter from the right and earlier dates from the left. Rapid navigation uses the current offset.
+
+- Tasks · Reordering uses each visible row’s current position and preserves keyboard focus.
