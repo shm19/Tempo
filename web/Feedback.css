@@ -3,8 +3,6 @@
   color: var(--text);
   background: #22252b;
   border: 1px solid #ffffff14;
-  border-radius: 20px;
-  padding: 24px;
   box-shadow:
     0 24px 48px -12px #0009,
     0 2px 4px #0004,
@@ -19,7 +17,6 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 12px;
   background: #ff928d17;
   color: #ffa39a;
 }
@@ -48,7 +45,6 @@
 }
 .decisionActions button {
   padding: 10px 20px;
-  border-radius: 8px;
   font-weight: 600;
 }
 .decisionActions .destructive {

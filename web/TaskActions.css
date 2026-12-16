@@ -101,10 +101,8 @@
   z-index: 2;
   display: flex;
   flex-direction: column;
-  padding: 6px;
   border: 1px solid #ffffff12;
   background: #23252b;
-  border-radius: 12px;
   box-shadow:
     0 12px 36px #0004,
     0 2px 4px #0003;

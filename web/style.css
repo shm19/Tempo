@@ -523,9 +523,6 @@ main {
   max-height: 93dvh;
   box-shadow: 0 20px 90px #0007;
 }
-.quickDialog {
-  padding: 16px;
-}
 .quickDialog .capture {
   margin: 12px 0;
 }

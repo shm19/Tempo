@@ -119,3 +119,5 @@ See BACKLOG.md for features under development.
 - Journal · Compact previews, title above date and mood, full-height writing and a bottom toolbar. Journal, earlier notes and tasks share labeled voice, image and audio icons.
 
 - View switches · Use Left and Right to cycle choices or Home and End to select the first or last in Calendar, Focus, Insights and task scheduling.
+
+- Nested controls · Menus, segmented controls, pickers and dialogs calculate inner corners from the outer radius and padding, with a minimum of zero.

@@ -1,0 +1,71 @@
+.pl-focus-box .pl-tabs {
+  --surface-radius: 24px;
+}
+:is(.lengthPicker, .tsPopup) {
+  --surface-radius: 20px;
+  --surface-padding: 12px;
+}
+.tsPopup:has(> .tsTabs) {
+  --surface-radius: 24px;
+}
+:is(
+  .confirmation,
+  .activityCheckIn,
+  .calOverflow,
+  .quickDialog:not(.workspaceSearch)
+) {
+  --surface-radius: 24px;
+  --surface-padding: 16px;
+}
+:is(
+  .pl-tabs,
+  .tsTabs,
+  .pickerMenu,
+  .taskMorePanel,
+  .taskActionMenu,
+  .moveFlyout
+) {
+  --surface-radius: 12px;
+  --surface-padding: 4px;
+}
+:is(
+  .pl-tabs,
+  .tsTabs,
+  .pickerMenu,
+  .taskMorePanel,
+  .taskActionMenu,
+  .moveFlyout,
+  .lengthPicker,
+  .tsPopup,
+  .confirmation,
+  .activityCheckIn,
+  .calOverflow,
+  .quickDialog:not(.workspaceSearch)
+) {
+  --inner-radius: max(
+    0px,
+    calc(var(--surface-radius) - var(--surface-padding))
+  );
+  border-radius: var(--surface-radius);
+  padding: var(--surface-padding);
+}
+:is(
+    .pl-tabs,
+    .tsTabs,
+    .taskMorePanel,
+    .taskActionMenu,
+    .tsActions,
+    .decisionActions,
+    .lengthPicker > div,
+    .quickDialog:not(.workspaceSearch) > .flex,
+    .calOverflow > .pl-tools
+  )
+  > button,
+.moveFlyout button,
+.pickerMenu [role="option"],
+.activityCheckIn button,
+.confirmation .decisionIcon,
+.pl .lengthPicker input,
+.calOverflow .calEntry {
+  border-radius: var(--inner-radius);
+}

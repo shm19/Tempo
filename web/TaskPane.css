@@ -147,11 +147,9 @@
 .taskActionMenu {
   background: #23252b;
   border: 1px solid #393c43;
-  border-radius: 12px;
   box-shadow:
     0 18px 44px #0005,
     0 2px 6px #0004;
-  padding: 6px;
   color: var(--text);
 }
 .taskMorePanel {

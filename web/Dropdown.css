@@ -60,14 +60,12 @@
   position: fixed;
   inset: auto;
   margin: 0;
-  padding: 5px;
   overflow: auto;
   overscroll-behavior: contain;
   z-index: 20;
   background: #24272e;
   color: var(--text);
   border: 1px solid #3b4049;
-  border-radius: 12px;
   box-shadow: 0 10px 32px #0007;
   font-size: 13px;
   line-height: 1.4;
@@ -80,7 +78,6 @@
   gap: 9px;
   cursor: pointer;
   overflow-wrap: anywhere;
-  border-radius: 7px;
 }
 .pickerMenu [role="option"] > span:not([aria-hidden="true"]) {
   min-width: 0;

@@ -12,12 +12,9 @@
   --timerColor: #b2adff;
 }
 .pl .pl-focus-box .pl-tabs {
-  border-radius: 24px;
-  padding: 4px;
   background: #ffffff08;
 }
 .pl .pl-focus-box .pl-tabs button {
-  border-radius: 20px;
   padding: 8px 16px;
 }
 .pl .pl-focus-box .pl-tabs button:disabled {
@@ -103,10 +100,8 @@
   top: calc(50% + 28px);
   z-index: 4;
   width: min(232px, 94cqw);
-  padding: 12px;
   background: #27292f;
   border: 1px solid #ffffff12;
-  border-radius: 16px;
   box-shadow:
     0 24px 48px -12px #0008,
     0 2px 4px #0004,

@@ -39,9 +39,7 @@
 }
 .pl .pl-tabs {
   display: flex;
-  padding: 3px;
   background: var(--line);
-  border-radius: 10px;
 }
 .pl .pl-tabs button,
 .pl .pl-date {
@@ -480,11 +478,9 @@ main:has(.calendarGrid) .top {
 .calOverflow {
   background: #1b1d22;
   border: 1px solid var(--line);
-  border-radius: 16px;
   color: inherit;
   width: min(440px, 92vw);
   max-height: 74dvh;
-  padding: 16px;
 }
 .calOverflow::backdrop {
   background: #0008;

@@ -50,6 +50,7 @@ import { EmojiPicker, ListIcon, ListEmojis } from "./EmojiPicker";
 import { Tasks, QuickDialog } from "./Tasks";
 import { Editor } from "./Editor";
 import { list, request, token, write } from "./api";
+import "./Corners.css";
 const views = [
   ["Today", CalendarDays],
   ["Tasks", ListChecks],
