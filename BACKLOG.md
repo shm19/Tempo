@@ -21,7 +21,7 @@ Use shared components throughout. Check keyboard and touch access, reduced motio
 - T30 BUILT · Make motion interruptible from the outset. Reversing or retargeting midway must continue immediately from the visible state without jumping or queuing. Repeat this check on every subsequent interaction.
 - T31 BUILT · Buttons scale from 1 to 0.96 on press and spring back on release or cancellation.
 - T32 BUILT · Slide the active tab highlight while animating its width. Test rapid switches between short and long labels.
-- T33 QUEUED after T32 · Count from the displayed number to the new value on changes, including decreases. Verify the exact final value after rapid updates.
+- T33 BUILT · Count from the displayed number to the new value on changes, including decreases. Verify the exact final value after rapid updates.
 - T34 QUEUED after T33 · Expand cards in place from their current bounds. Preserve the user's position on collapse.
 - T35 QUEUED after T34 · On desktop with a mouse, let magnetic buttons lean toward the pointer by at most 10px. Return to rest on exit and keep the hit area stable.
 - T36 QUEUED after T35 · Center the spotlight precisely under the cursor, including after scrolling. Clear it on pointer exit.

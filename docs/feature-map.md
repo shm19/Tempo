@@ -135,3 +135,5 @@ See BACKLOG.md for features under development.
 - Motion · Buttons press to 96% and spring back on release.
 
 - Segmented controls · The highlight follows the active button and its measured width.
+
+- Counters · Task totals, habit stats, focus and Insights values can reverse mid-count and settle exactly. Live clocks stay exact.

@@ -1,3 +1,4 @@
+import { Counter } from "./Counter";
 import { SegmentedControl } from "./SegmentedControl";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, CircleCheck } from "lucide-react";
@@ -131,7 +132,8 @@ export function Insights({ items, today }: Props) {
               <span>Recorded</span>
             </div>
             <small>
-              {mins(planned)} estimated · {mins(actual)} logged across focus
+              <Counter value={planned} format={mins} /> estimated ·{" "}
+              <Counter value={actual} format={mins} /> logged across focus
               sessions and activities. Overlaps count twice.
             </small>
           </div>
@@ -155,7 +157,9 @@ export function Insights({ items, today }: Props) {
                 onClick={() => select(j)}
               >
                 {!compare && (
-                  <strong className="focusAmount">{mins(d.focus)}</strong>
+                  <strong className="focusAmount">
+                    <Counter value={d.focus} format={mins} />
+                  </strong>
                 )}
                 <span>
                   {!compare ? (
@@ -177,8 +181,9 @@ export function Insights({ items, today }: Props) {
           <div className="pl-tools">
             <h3>{displayDate(current.date)}</h3>
             <small>
-              {mins(current.focus)} focus · {mins(current.planned)} planned ·{" "}
-              {mins(current.actual)} recorded
+              <Counter value={current.focus} format={mins} /> focus ·{" "}
+              <Counter value={current.planned} format={mins} /> planned ·{" "}
+              <Counter value={current.actual} format={mins} /> recorded
             </small>
           </div>
           {!current.completed.length && !current.logs.length && (
@@ -247,7 +252,8 @@ export function Insights({ items, today }: Props) {
                 {row.name || "No list"}
               </span>
               <small>
-                {mins(row.planned)} planned · {mins(row.actual)} recorded
+                <Counter value={row.planned} format={mins} /> planned ·{" "}
+                <Counter value={row.actual} format={mins} /> recorded
               </small>
             </div>
             <div aria-hidden="true">

@@ -1,3 +1,4 @@
+import { Counter } from "./Counter";
 import { useEffect, useState } from "react";
 import {
   Check,
@@ -278,26 +279,36 @@ export function Habits({
             <div>
               Monthly check-ins
               <b>
-                {summary.checked.length} of {summary.eligible} days
+                <Counter value={summary.checked.length} /> of{" "}
+                <Counter value={summary.eligible} /> days
               </b>
             </div>
             <div>
-              All-time check-ins<b>{summary.total}</b>
+              All-time check-ins
+              <b>
+                <Counter value={summary.total} />
+              </b>
             </div>
             <div>
               Monthly rate
               <b>
-                {summary.eligible
-                  ? Math.round(
+                {summary.eligible ? (
+                  <Counter
+                    value={Math.round(
                       (summary.checked.length * 100) / summary.eligible,
-                    ) + "%"
-                  : "—"}
+                    )}
+                    format={(n) => n + "%"}
+                  />
+                ) : (
+                  "—"
+                )}
               </b>
             </div>
             <div>
               Current streak
               <b>
-                {summary.streak} {summary.streak === 1 ? "day" : "days"}
+                <Counter value={summary.streak} />{" "}
+                {summary.streak === 1 ? "day" : "days"}
               </b>
             </div>
           </div>

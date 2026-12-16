@@ -1,3 +1,4 @@
+import { Counter } from "./Counter";
 import { useQuickDialog } from "./useQuickDialog";
 import { ListIcon, listOptions, TaskTitle } from "./EmojiPicker";
 import { manualOrder, type useTaskDrag } from "./taskDrag";
@@ -285,7 +286,9 @@ function TaskGroup({
           <ListIcon index={idx} />
         )}
         {title}
-        <small>{rows.length}</small>
+        <small>
+          <Counter value={rows.length} />
+        </small>
       </button>
       {!closed &&
         rows.map((t, index) => {
@@ -531,7 +534,9 @@ export function Tasks(props: TaskProps) {
         <h2>
           {list ? "Tasks" : page === "Today" ? "Today’s tasks" : "All tasks"}
         </h2>
-        <small>{tasks.length - done.length} open</small>
+        <small>
+          <Counter value={tasks.length - done.length} /> open
+        </small>
         <span className="grow" />
         <button
           aria-expanded={shown}

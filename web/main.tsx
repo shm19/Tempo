@@ -1,3 +1,4 @@
+import { Counter } from "./Counter";
 import { WorkspaceSearch } from "./WorkspaceSearch";
 import { ActivityCheckIn } from "./ActivityCheckIn";
 import type { Proceed, SaveGuard } from "./Autosave";
@@ -468,10 +469,12 @@ function Workspace() {
               {v === "Focus" && <small id="nav-Focus">{clock}</small>}
               {v === "Today" && (
                 <small id="nav-Today">
-                  {
-                    items.filter((x) => !x.data.done && onToday(x, today))
-                      .length
-                  }
+                  <Counter
+                    value={
+                      items.filter((x) => !x.data.done && onToday(x, today))
+                        .length
+                    }
+                  />
                 </small>
               )}
             </button>
@@ -551,12 +554,14 @@ function Workspace() {
               <ListIcon index={i} />
               <span className="grow ellipsis">{l}</span>
               <small id={"nav-list-" + i}>
-                {
-                  items.filter(
-                    (x) =>
-                      x.kind === "task" && !x.data.done && x.data.list === l,
-                  ).length
-                }
+                <Counter
+                  value={
+                    items.filter(
+                      (x) =>
+                        x.kind === "task" && !x.data.done && x.data.list === l,
+                    ).length
+                  }
+                />
               </small>
             </button>
           ))}

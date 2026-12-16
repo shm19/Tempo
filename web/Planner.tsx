@@ -1,3 +1,4 @@
+import { Counter } from "./Counter";
 import { useDialog } from "./useDialog";
 import { SegmentedControl } from "./SegmentedControl";
 import { TaskTitle } from "./EmojiPicker";
@@ -562,12 +563,12 @@ export function Focus({ items, edit, put, today, focusId }: Props) {
   }
   const done = groups.get(today) || [];
   const durationOf = (records: Item[]) =>
-    mins(records.reduce((n, x) => n + (x.data.minutes || 0), 0));
-  const summary = [
+    records.reduce((n, x) => n + (x.data.minutes || 0), 0);
+  const summary: [string, number, ((n: number) => string)?][] = [
     ["Today's sessions", done.length],
-    ["Today's focus", durationOf(done)],
+    ["Today's focus", durationOf(done), mins],
     ["Total sessions", history.length],
-    ["Total focus time", durationOf(history)],
+    ["Total focus time", durationOf(history), mins],
   ];
   return (
     <div className="pl workspaceSplit">
@@ -575,10 +576,12 @@ export function Focus({ items, edit, put, today, focusId }: Props) {
       <aside className="focusHistory">
         <h2>Overview</h2>
         <div className="focusTotals">
-          {summary.map(([label, n]) => (
+          {summary.map(([label, n, format]) => (
             <div key={label}>
               <small>{label}</small>
-              <strong>{n}</strong>
+              <strong>
+                <Counter value={n} format={format} />
+              </strong>
             </div>
           ))}
         </div>
