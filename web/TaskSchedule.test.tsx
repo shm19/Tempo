@@ -165,3 +165,12 @@ it("keeps an estimate independent of the date when no start is set", () => {
     data: { minutes: 15, time: undefined },
   });
 });
+it("switches schedule sections by keyboard without committing the draft", () => {
+  const save = setup();
+  fireEvent.keyDown(button("Date"), { key: "ArrowRight" });
+  expect(document.activeElement).toBe(button("Duration"));
+  expect(screen.getByLabelText("Estimate (min)")).toBeTruthy();
+  fireEvent.keyDown(button("Duration"), { key: "Escape" });
+  expect(document.activeElement).toBe(button("Schedule task"));
+  expect(save).not.toHaveBeenCalled();
+});

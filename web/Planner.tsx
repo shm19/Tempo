@@ -1,3 +1,5 @@
+import { useDialog } from "./useDialog";
+import { SegmentedControl } from "./SegmentedControl";
 import { TaskTitle } from "./EmojiPicker";
 import {
   clockAt,
@@ -377,18 +379,15 @@ export function Calendar({
             onChange={setCursor}
           />
         </div>
-        <div className="pl-tabs">
-          {(["Day", "Week", "Month"] as const).map((v) => (
-            <button
-              key={v}
-              aria-pressed={v === view}
-              onClick={() => setView(v)}
-            >
-              {v}
-            </button>
-          ))}
-        </div>
-
+        <SegmentedControl
+          label="Calendar view"
+          value={view}
+          onChange={setView}
+          options={(["Day", "Week", "Month"] as const).map((value) => ({
+            value,
+            label: value,
+          }))}
+        />
         <button
           className="primary"
           aria-label="New task"
@@ -535,12 +534,7 @@ function Overflow({
   entries: React.ReactNode;
   close: () => void;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current!;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
+  const ref = useDialog();
   return (
     <dialog
       className="calOverflow"

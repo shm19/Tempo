@@ -1,7 +1,7 @@
+import { useDialog } from "./useDialog";
 import {
   createContext,
   useContext,
-  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -37,13 +37,8 @@ function Confirmation({
   decision: Decision;
   close: () => void;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useLayoutEffect(() => {
-    const dialog = ref.current!;
-    dialog.showModal();
-    dialog.querySelector("button")?.focus();
-    return () => dialog.close();
-  }, []);
+  const cancel = useRef<HTMLButtonElement>(null);
+  const ref = useDialog(cancel);
   return (
     <dialog
       ref={ref}
@@ -63,7 +58,12 @@ function Confirmation({
       <h2 id="decisionTitle">{decision.title}</h2>
       <p id="decisionBody">{decision.description}</p>
       <div className="decisionActions">
-        <button type="button" className="secondary" onClick={close}>
+        <button
+          ref={cancel}
+          type="button"
+          className="secondary"
+          onClick={close}
+        >
           Cancel
         </button>
         <button

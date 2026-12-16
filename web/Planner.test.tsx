@@ -600,3 +600,37 @@ it("keeps a running stopwatch when an earlier Pomo finishes saving after navigat
   click("Pomo");
   expect(screen.getByRole("timer").textContent).toBe("25:00");
 });
+it("moves focus and selection together across shared view controls", () => {
+  for (const [name, view] of [
+    ["Calendar view", <Calendar {...props()} />],
+    ["Time chart", <Insights {...props()} />],
+    ["Timer mode", <Focus {...props()} />],
+  ] as const) {
+    const page = render(view);
+    const group = screen.getByRole("group", { name });
+    const buttons = within(group).getAllByRole("button");
+    buttons[0].focus();
+    for (const [key, index] of [
+      ["ArrowLeft", buttons.length - 1],
+      ["ArrowRight", 0],
+      ["End", buttons.length - 1],
+      ["Home", 0],
+    ] as const) {
+      fireEvent.keyDown(document.activeElement!, { key });
+      expect(document.activeElement).toBe(buttons[index]);
+      expect(within(group).getByRole("button", { pressed: true })).toBe(
+        buttons[index],
+      );
+    }
+    page.unmount();
+  }
+});
+it("selects the focused first option on Home even if another view was active", () => {
+  render(<Calendar {...props()} />);
+  const day = within(
+    screen.getByRole("group", { name: "Calendar view" }),
+  ).getByRole("button", { name: "Day" });
+  day.focus();
+  fireEvent.keyDown(day, { key: "Home" });
+  expect(day.getAttribute("aria-pressed")).toBe("true");
+});

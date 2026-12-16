@@ -126,3 +126,21 @@ it.each(["disabled", "empty"])(
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
   },
 );
+it("keeps focus on the trigger during internal scroll and closes on page scroll", () => {
+  render(
+    <Dropdown
+      label="Task list"
+      value="work"
+      options={options}
+      onChange={vi.fn()}
+    />,
+  );
+  const trigger = picker();
+  trigger.focus();
+  fireEvent.click(trigger);
+  fireEvent.scroll(screen.getByRole("listbox"));
+  expect(trigger.getAttribute("aria-expanded")).toBe("true");
+  expect(document.activeElement).toBe(trigger);
+  fireEvent.scroll(document);
+  expect(trigger.getAttribute("aria-expanded")).toBe("false");
+});

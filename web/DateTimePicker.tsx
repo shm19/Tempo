@@ -1,10 +1,5 @@
-import {
-  useLayoutEffect,
-  useState,
-  useRef,
-  useId,
-  type RefObject,
-} from "react";
+import { usePicker } from "./usePicker";
+import { useLayoutEffect, useState, useRef, useId } from "react";
 import {
   CalendarDays,
   CalendarPlus,
@@ -134,72 +129,6 @@ export function Calendar({
   );
 }
 
-export function usePicker(
-  open: boolean,
-  trigger: RefObject<HTMLButtonElement | null>,
-  box: RefObject<HTMLDivElement | null>,
-  close: () => void,
-) {
-  const dismiss = useRef(close);
-  dismiss.current = close;
-  useLayoutEffect(() => {
-    if (!open) {
-      dismiss.current();
-      return;
-    }
-    const popup = box.current!,
-      button = trigger.current!;
-    popup.showPopover?.();
-    function place() {
-      const rect = button.getBoundingClientRect();
-      const vp = window.visualViewport;
-      const width = vp?.width ?? window.innerWidth,
-        height = vp?.height ?? window.innerHeight;
-      const x = vp?.offsetLeft ?? 0,
-        y = vp?.offsetTop ?? 0;
-      popup.style.maxHeight = Math.max(0, height - 16) + "px";
-      popup.style.left =
-        Math.max(
-          x + 8,
-          Math.min(rect.left, x + width - popup.offsetWidth - 8),
-        ) + "px";
-      popup.style.top =
-        Math.max(
-          y + 8,
-          Math.min(
-            rect.bottom + popup.offsetHeight + 14 > height + y &&
-              rect.top - y > popup.offsetHeight + 14
-              ? rect.top - popup.offsetHeight - 6
-              : rect.bottom + 6,
-            y + height - popup.offsetHeight - 8,
-          ),
-        ) + "px";
-    }
-    function outside(e: Event) {
-      if (
-        e.target instanceof Node &&
-        !popup.contains(e.target) &&
-        !button.contains(e.target)
-      )
-        dismiss.current();
-    }
-    place();
-    popup.focus({ preventScroll: true });
-    const observer = window.ResizeObserver ? new ResizeObserver(place) : null;
-    observer?.observe(popup);
-    window.addEventListener("resize", place);
-    window.visualViewport?.addEventListener("resize", place);
-    document.addEventListener("pointerdown", outside, true);
-    document.addEventListener("focusin", outside, true);
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener("resize", place);
-      window.visualViewport?.removeEventListener("resize", place);
-      document.removeEventListener("pointerdown", outside, true);
-      document.removeEventListener("focusin", outside, true);
-    };
-  }, [open]);
-}
 const options = (n: number) =>
   Array.from({ length: n }, (_, i) => {
     const value = String(i).padStart(2, "0");

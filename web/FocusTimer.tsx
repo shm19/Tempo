@@ -1,3 +1,4 @@
+import { SegmentedControl } from "./SegmentedControl";
 import { useState, useEffect, useRef } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { Alert, useConfirm } from "./Feedback";
@@ -401,30 +402,35 @@ export function FocusTimer({
   const clock = <span role="timer">{time}</span>;
   return (
     <div className="pl-card pl-focus-box" data-phase={phase}>
-      <div className="pl-tabs" role="group" aria-label="Timer mode">
-        <button
-          disabled={busy}
-          aria-pressed={!watch}
-          onClick={() => {
-            switchMode("focus");
-            edit(false);
-            fail("");
-          }}
-        >
-          Pomo{watch && other && <Pause aria-hidden="true" size={12} />}
-        </button>
-        <button
-          disabled={busy}
-          aria-pressed={watch}
-          onClick={() => {
-            switchMode("stopwatch");
-            edit(false);
-            fail("");
-          }}
-        >
-          Stopwatch{!watch && other && <Pause aria-hidden="true" size={12} />}
-        </button>
-      </div>
+      <SegmentedControl
+        label="Timer mode"
+        value={mode}
+        disabled={busy}
+        options={[
+          {
+            value: "focus",
+            label: (
+              <>
+                Pomo{watch && other && <Pause aria-hidden="true" size={12} />}
+              </>
+            ),
+          },
+          {
+            value: "stopwatch",
+            label: (
+              <>
+                Stopwatch
+                {!watch && other && <Pause aria-hidden="true" size={12} />}
+              </>
+            ),
+          },
+        ]}
+        onChange={(next) => {
+          switchMode(next);
+          edit(false);
+          fail("");
+        }}
+      />
       <div className="clockBody">
         <Dropdown
           label="Focus on"

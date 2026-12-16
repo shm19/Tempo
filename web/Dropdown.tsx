@@ -1,3 +1,4 @@
+import { usePicker } from "./usePicker";
 import {
   useId,
   useLayoutEffect,
@@ -47,50 +48,7 @@ export function Dropdown({
     trigger.current?.focus({ preventScroll: true });
     onChange(option.value);
   }
-  useLayoutEffect(() => {
-    if (!open) {
-      close();
-      return;
-    }
-    const box = popup.current!,
-      button = trigger.current!;
-    box.showPopover?.();
-    function place() {
-      const { top, bottom, width, left } = button.getBoundingClientRect();
-      const w = Math.min(Math.max(width, 204), window.innerWidth - 20);
-      const below = window.innerHeight - bottom - 16,
-        above = top - 16;
-      const up = below < Math.min(box.scrollHeight, 270) && above > below;
-      box.style.width = w + "px";
-      box.style.left =
-        Math.max(10, Math.min(left, window.innerWidth - w - 10)) + "px";
-      box.style.maxHeight =
-        Math.min(270, Math.max(0, up ? above : below)) + "px";
-      box.style.top = (up ? top - 6 - box.offsetHeight : bottom + 6) + "px";
-    }
-    place();
-    function outside(e: Event) {
-      if (
-        e.target instanceof Node &&
-        !button.contains(e.target) &&
-        !box.contains(e.target)
-      )
-        close();
-    }
-    function scroll(e: Event) {
-      if (e.target !== box) close();
-    }
-    document.addEventListener("pointerdown", outside, true);
-    document.addEventListener("focusin", outside, true);
-    document.addEventListener("scroll", scroll, true);
-    window.addEventListener("resize", place);
-    return () => {
-      document.removeEventListener("pointerdown", outside, true);
-      document.removeEventListener("focusin", outside, true);
-      document.removeEventListener("scroll", scroll, true);
-      window.removeEventListener("resize", place);
-    };
-  }, [open]);
+  usePicker(open, trigger, popup, close, "listbox");
   useLayoutEffect(() => {
     if (open)
       popup.current?.children[active]?.scrollIntoView?.({ block: "nearest" });

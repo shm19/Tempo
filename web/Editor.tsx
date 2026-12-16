@@ -1,3 +1,4 @@
+import { useDialog } from "./useDialog";
 import { EmojiPicker, listOptions } from "./EmojiPicker";
 import { useAutosave, type SaveGuard } from "./Autosave";
 import { useConfirm } from "./Feedback";
@@ -48,7 +49,7 @@ export function Editor({
     [recording, record] = useState(false),
     [saving, save] = useState(false),
     [error, fail] = useState("");
-  const ref = useRef<HTMLDialogElement>(null);
+  const ref = useDialog();
   const paneRef = useRef<HTMLElement>(null);
   const [showSteps, show] = useState(!!value.data.steps?.length);
   const [more, actions] = useState(false);
@@ -68,13 +69,7 @@ export function Editor({
   const update = (v: Data) => set(reschedule({ ...x, data: { ...d, ...v } }));
   const busy = saving || recording;
   useEffect(() => {
-    if (!ref.current) {
-      paneRef.current?.focus({ preventScroll: true });
-      return;
-    }
-    const dialog = ref.current;
-    dialog.showModal();
-    return () => dialog.close();
+    paneRef.current?.focus({ preventScroll: true });
   }, []);
   const ask = useConfirm();
   const formRef = useRef<HTMLFormElement>(null);

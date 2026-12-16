@@ -1,3 +1,4 @@
+import { SegmentedControl } from "./SegmentedControl";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, CircleCheck } from "lucide-react";
 import { listOptions, ListIcon, TaskTitle } from "./EmojiPicker";
@@ -113,14 +114,15 @@ export function Insights({ items, today }: Props) {
           <h3>
             {compare ? "Planned and recorded time" : "Focus time per day"}
           </h3>
-          <div className="pl-tabs" role="group" aria-label="Time chart">
-            <button aria-pressed={!compare} onClick={() => setCompare(false)}>
-              Focus
-            </button>
-            <button aria-pressed={compare} onClick={() => setCompare(true)}>
-              Plan vs actual
-            </button>
-          </div>
+          <SegmentedControl
+            label="Time chart"
+            value={compare ? "compare" : "focus"}
+            options={[
+              { value: "focus", label: "Focus" },
+              { value: "compare", label: "Plan vs actual" },
+            ]}
+            onChange={(v) => setCompare(v === "compare")}
+          />
         </div>
         {compare && (
           <div className="pl-tools">

@@ -2,11 +2,7 @@
 
 [Review and rate 18 journeys](docs/journeys/review.html) · [Feature map](docs/feature-map.md)
 
-## Next in the app
-
-Work in order, one row at a time. Audit shared controls before the design pass. External checks and later ideas are tracked separately.
-
-- T21 QUEUED · Audit repeated menus, pickers, editor controls and feedback across desktop and mobile. Reuse existing components, extract remaining duplicates and check keyboard, touch and focus behavior.
+Work through the design pass in order, one row at a time. External checks and later ideas are tracked separately.
 
 ## Design pass
 
@@ -61,6 +57,7 @@ Use shared components throughout. Check keyboard and touch access, reduced motio
 - T7 BUILT · Package an Apple Silicon launch command and self-hostable build with database backup instructions.
 - T8 BUILT · Reject stale deletes and preserve newer recordings across devices.
 - T9 BUILT · Collapse the left sidebar into a desktop icon rail, remember preference and preserve the phone drawer.
+- T21 BUILT · Shared segmented controls across Calendar, Focus, Insights and task scheduling. Shared dialog focus and picker positioning. Verified keyboard, touch, dismissal and focus return. Existing alerts, confirmations and editor media controls already share implementations.
 - T10 BUILT · Shared dropdown for all pickers with consistent styling, keyboard control and accessible labels.
 - T20 BUILT · Extend the shared task scheduling calendar to deadlines, Journal, Activity and Calendar navigation. Task details and the T13 menu already share it. Support keyboard and touch, clearing optional dates and local dates without timezone shifts. Replace native date and time fields everywhere including habits, settings and reminders.
 - T62 BUILT · Replace browser discard and delete prompts with a shared accessible confirmation dialog. Show consistent success and error alerts for changes.

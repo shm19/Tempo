@@ -1,4 +1,6 @@
-import { Calendar, DateTimePicker, weekday, usePicker } from "./DateTimePicker";
+import { usePicker } from "./usePicker";
+import { SegmentedControl } from "./SegmentedControl";
+import { Calendar, DateTimePicker, weekday } from "./DateTimePicker";
 import { Weekdays } from "./Weekdays";
 import { minuteOf, clockAt } from "./calendarLayout";
 import { useId, useLayoutEffect, useRef, useState } from "react";
@@ -282,22 +284,16 @@ export function TaskSchedule({
             }
           }}
         >
-          <div className="tsTabs">
-            <button
-              type="button"
-              aria-pressed={!duration}
-              onClick={() => showDuration(false)}
-            >
-              Date
-            </button>
-            <button
-              type="button"
-              aria-pressed={duration}
-              onClick={() => showDuration(true)}
-            >
-              Duration
-            </button>
-          </div>
+          <SegmentedControl
+            className="tsTabs"
+            label="Schedule options"
+            value={duration ? "duration" : "date"}
+            options={[
+              { value: "date", label: "Date" },
+              { value: "duration", label: "Duration" },
+            ]}
+            onChange={(v) => showDuration(v === "duration")}
+          />
           <div className="tsBody">
             {duration ? (
               <TimeControl data={data} patch={patch} estimate />
