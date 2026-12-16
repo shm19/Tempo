@@ -1,4 +1,4 @@
-FROM node:22-bookworm-slim AS frontend
+FROM node:22.21.1-bookworm-slim AS frontend
 WORKDIR /build
 COPY package*.json ./
 RUN npm ci --ignore-scripts --no-fund --no-audit
@@ -6,7 +6,7 @@ COPY web ./web
 COPY vite.config.ts tsconfig.json ./
 RUN npx tsc --noEmit && npx vite build
 
-FROM rust:1-bookworm AS backend
+FROM rust:1.100.0-bookworm AS backend
 RUN apt-get update && apt-get install -y --no-install-recommends cmake perl && rm -rf /var/lib/apt/lists/*
 WORKDIR /build
 COPY Cargo.toml Cargo.lock ./

@@ -1,8 +1,9 @@
 use serde_json::Value;
 use std::{
     env,
-    io::{BufRead, BufReader},
-    process::{Command, Stdio},
+    io::{BufRead, BufReader, Read, Write},
+    net::TcpStream,
+    process::{Child, ChildStderr, Command, Stdio},
 };
 
 #[test]
@@ -117,4 +118,67 @@ fn sigterm_stops_the_server_with_a_clean_exit() {
     for suffix in ["", "-wal", "-shm"] {
         let _ = std::fs::remove_file(format!("{}{suffix}", path.display()));
     }
+}
+
+fn start_server(name: &str) -> (Child, BufReader<ChildStderr>, u16, std::path::PathBuf) {
+    let path = env::temp_dir().join(format!("tempo-{name}-{}.db", std::process::id()));
+    let mut child = Command::new(env!("CARGO_BIN_EXE_tempo"))
+        .arg("serve")
+        .env("TEMPO_DB", &path)
+        .env("TEMPO_BIND", "127.0.0.1:0")
+        .env_remove("TEMPO_TOKEN")
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut stderr = BufReader::new(child.stderr.take().unwrap());
+    let mut line = String::new();
+    stderr.read_line(&mut line).unwrap();
+    let port = line.trim().rsplit(':').next().unwrap().parse().unwrap();
+    (child, stderr, port, path)
+}
+
+fn get(port: u16, target: &str) -> String {
+    let mut stream = TcpStream::connect(("127.0.0.1", port)).unwrap();
+    write!(stream, "GET {target} HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n").unwrap();
+    let mut reply = String::new();
+    stream.read_to_string(&mut reply).unwrap();
+    reply
+}
+
+fn stop_server(mut child: Child, path: std::path::PathBuf) {
+    child.kill().unwrap();
+    child.wait().unwrap();
+    for suffix in ["", "-wal", "-shm"] {
+        let _ = std::fs::remove_file(format!("{}{suffix}", path.display()));
+    }
+}
+
+#[test]
+fn healthz_answers_without_credentials_and_the_health_command_checks_it() {
+    let (child, _stderr, port, path) = start_server("health");
+    let reply = get(port, "/healthz");
+    assert!(reply.starts_with("HTTP/1.0 200"), "{reply}");
+    assert!(reply.ends_with("\r\n\r\n"), "{reply}");
+    let probe = || {
+        Command::new(env!("CARGO_BIN_EXE_tempo"))
+            .arg("health")
+            .env("TEMPO_BIND", format!("0.0.0.0:{port}"))
+            .status()
+            .unwrap()
+    };
+    assert!(probe().success());
+    stop_server(child, path);
+    assert!(!probe().success());
+}
+
+#[test]
+fn request_log_has_method_path_status_and_no_query() {
+    let (child, mut stderr, port, path) = start_server("log");
+    get(port, "/api/items?secret=hunter2");
+    let mut line = String::new();
+    stderr.read_line(&mut line).unwrap();
+    assert!(line.starts_with("GET \"/api/items\" 403 "), "{line}");
+    assert!(line.trim_end().ends_with("ms"), "{line}");
+    assert!(!line.contains("hunter2"));
+    stop_server(child, path);
 }

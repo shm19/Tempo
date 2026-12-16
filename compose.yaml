@@ -3,6 +3,12 @@ services:
     build: .
     restart: unless-stopped
     init: true
+    healthcheck:
+      test: ["CMD", "tempo", "health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     environment:
       TEMPO_TOKEN: ${TEMPO_TOKEN:?Set a long random server token}
       TZ: ${TZ:?Set TZ to your IANA time zone such as Europe/Berlin}

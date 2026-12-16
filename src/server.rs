@@ -129,6 +129,21 @@ async fn protect(State(app): State<App>, req: Request, next: Next) -> Response {
 
 const CONTENT_SECURITY_POLICY: &str = "default-src 'self'; img-src 'self' blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
+async fn log_request(req: Request, next: Next) -> Response {
+    let method = req.method().clone();
+    let path = req.uri().path().to_string();
+    let started = std::time::Instant::now();
+    let response = next.run(req).await;
+    if path != "/healthz" {
+        eprintln!(
+            "{method} {path:?} {} {}ms",
+            response.status().as_u16(),
+            started.elapsed().as_millis()
+        );
+    }
+    response
+}
+
 async fn secure_headers(req: Request, next: Next) -> Response {
     let mut response = next.run(req).await;
     let headers = response.headers_mut();
@@ -290,11 +305,13 @@ pub fn router(db: Connection, telegram: bool, token: Option<String>) -> Router {
         .layer(middleware::from_fn_with_state(state.clone(), protect))
         .with_state(state);
     Router::new()
+        .route("/healthz", get(|| async { StatusCode::OK }))
         .nest("/api", api)
         .fallback_service(ServeDir::new(
             std::env::var("TEMPO_WEB").unwrap_or_else(|_| "web/dist".into()),
         ))
         .layer(middleware::from_fn(secure_headers))
+        .layer(middleware::from_fn(log_request))
 }
 
 pub fn verify(address: SocketAddr, token: Option<&str>) -> Result<()> {

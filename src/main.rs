@@ -13,7 +13,7 @@ fn today() -> String {
     Local::now().format("%Y-%m-%d").to_string()
 }
 
-const USAGE:&str="tempo --version | serve | list [kind] | add TITLE [YYYY-MM-DD] [LIST] | done ID | summary [YYYY-MM-DD] | export | backup DEST | telegram";
+const USAGE:&str="tempo --version | serve | list [kind] | add TITLE [YYYY-MM-DD] [LIST] | done ID | summary [YYYY-MM-DD] | export | backup DEST | telegram | health";
 
 fn backup(db: &Connection, dest: &str) -> Result<()> {
     let mut options = OpenOptions::new();
@@ -25,6 +25,34 @@ fn backup(db: &Connection, dest: &str) -> Result<()> {
     }
     options.open(dest)?;
     db.backup(MAIN_DB, dest, None)?;
+    Ok(())
+}
+
+fn health() -> Result<()> {
+    use std::{
+        io::{Read, Write},
+        net::TcpStream,
+        time::Duration,
+    };
+    let port = env::var("TEMPO_BIND")
+        .ok()
+        .and_then(|bind| bind.parse::<SocketAddr>().ok())
+        .map_or(3000, |addr| addr.port());
+    let mut stream = TcpStream::connect_timeout(
+        &SocketAddr::from(([127, 0, 0, 1], port)),
+        Duration::from_secs(2),
+    )?;
+    stream.set_read_timeout(Some(Duration::from_secs(2)))?;
+    stream.write_all(b"GET /healthz HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n")?;
+    let mut reply = String::new();
+    stream.read_to_string(&mut reply)?;
+    ensure!(
+        reply
+            .lines()
+            .next()
+            .is_some_and(|line| line.split(' ').nth(1) == Some("200")),
+        "Health check failed"
+    );
     Ok(())
 }
 
@@ -64,6 +92,9 @@ async fn main() -> Result<()> {
     if matches!(command, "-h" | "--help" | "help") {
         println!("{USAGE}");
         return Ok(());
+    }
+    if command == "health" {
+        return health();
     }
     let path = env::var_os("TEMPO_DB")
         .map(PathBuf::from)
