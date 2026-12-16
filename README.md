@@ -80,7 +80,32 @@ The standalone CLI server defaults to 127.0.0.1:3000. The Mac launcher uses 4300
 
 The included Compose service builds from source and persists SQLite in the tempo_data volume. It listens only on host loopback port 4300. Provide TEMPO_TOKEN as a secret with at least 32 printable non-space ASCII characters. Set TZ to your local zone, then run `docker compose up -d --build`. The default zone is Europe/Berlin. Keep the same token across restarts. To generate a random value use `openssl rand -hex 32` and store it in a password manager.
 
-Use a private tunnel or an HTTPS reverse proxy to reach it from other devices. Preserve the original Host header including any nonstandard port. Allow at least 20 MiB per upload. Enter the token in the browser. All devices using this endpoint share one workspace. The app has no multi-user isolation. Do not expose unauthenticated HTTP.
+Use a private tunnel or an HTTPS reverse proxy to reach it from other devices. Tempo rejects writes whose Origin does not match the Host header, so the proxy must pass the original Host, including any nonstandard port. A proxy that rewrites Host loads the app but every save fails with 403 Cross-origin access denied. Allow at least 20 MiB per upload.
+
+Caddy keeps the Host header and obtains certificates on its own:
+
+```caddyfile
+tempo.example.com {
+	request_body {
+		max_size 25MB
+	}
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy 127.0.0.1:4300
+}
+```
+
+For nginx, inside the TLS `server` block:
+
+```nginx
+client_max_body_size 25m;
+add_header Strict-Transport-Security "max-age=31536000" always;
+location / {
+    proxy_pass http://127.0.0.1:4300;
+    proxy_set_header Host $http_host;
+}
+```
+
+Enter the token in the browser. All devices using this endpoint share one workspace. The app has no multi-user isolation. Do not expose unauthenticated HTTP.
 
 ### Backups
 
