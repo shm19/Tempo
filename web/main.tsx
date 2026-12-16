@@ -20,7 +20,6 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
-  Search,
   Plus,
   X,
   RefreshCw,
@@ -42,7 +41,6 @@ import {
   Writing,
   Habits,
   ActivityLog,
-  Sidebar,
   Settings,
   preference,
 } from "./Personal";
@@ -85,7 +83,6 @@ function Workspace() {
     [quick, setQuick] = useState(false),
     [menu, open] = useState(false),
     [telegram, configured] = useState(false),
-    [query, search] = useState(""),
     [focusId, choose] = useState<number>(),
     [locked, lock] = useState(false),
     [ready, loaded] = useState(false),
@@ -96,6 +93,11 @@ function Workspace() {
     [listName, rename] = useState(""),
     [creating, create] = useState(false);
   const collapsed = compact && !creating;
+  const connection = error
+    ? "Disconnected"
+    : location.hostname === "127.0.0.1" || location.hostname === "localhost"
+      ? "Local workspace"
+      : "Self-hosted";
   const toggleLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
   const version = useRef(0),
     clock = useFocusClock();
@@ -241,7 +243,6 @@ function Workspace() {
     setPage(target);
     select(filter);
     open(false);
-    search("");
     choose(undefined);
     window.scrollTo(0, 0);
   }
@@ -276,8 +277,7 @@ function Workspace() {
     help("Deleted “" + x.title + "”");
   }
   const lists = getLists(items),
-    taskPage = page === "Today" || page === "Tasks",
-    canSearch = taskPage || page === "Journal";
+    taskPage = page === "Today" || page === "Tasks";
   const prefs = preference(items, today);
   const icons = prefs.data.listIcons || {};
   const emojis = lists.map((name) =>
@@ -305,7 +305,6 @@ function Workspace() {
     put,
     help,
     telegram,
-    query,
     focusId,
   };
   const taskDrag = useTaskDrag({ items, put, activeId, help, leave });
@@ -391,7 +390,7 @@ function Workspace() {
         className={
           "shell " +
           (collapsed ? "compactNav " : "") +
-          (pane ? "withTask " : taskPage ? "withReview " : "") +
+          (pane ? "withTask " : "") +
           (menu ? "menuOpen" : "")
         }
       >
@@ -549,16 +548,16 @@ function Workspace() {
             <Settings2 />
             <span>Settings</span>
           </button>
-          <div className="connection">
+          <div className="connection" title={connection}>
             <span className={error ? "offline" : ""} />
-            <div>
-              {error
-                ? "Disconnected"
-                : location.hostname === "127.0.0.1" ||
-                    location.hostname === "localhost"
-                  ? "Local workspace"
-                  : "Self-hosted"}
-            </div>
+            <div>{connection}</div>
+            <button
+              onClick={() => refresh()}
+              aria-label="Refresh workspace"
+              title="Refresh workspace"
+            >
+              <RefreshCw />
+            </button>
             {token() && (
               <button
                 aria-label="Lock"
@@ -589,36 +588,6 @@ function Workspace() {
               )}{" "}
               <h1>{selected || page}</h1>
               {page === "Today" && <small>{displayDate(today)}</small>}
-              <span className="grow" />
-              <button
-                className="quickShortcut"
-                aria-label="Quick capture"
-                aria-keyshortcuts="Meta+Shift+Enter Control+Shift+Enter"
-                title="Quick capture (⌘/Ctrl + Shift + Enter)"
-                onClick={capture}
-              >
-                <Plus />
-                <kbd>
-                  {/Mac|iPhone|iPad/.test(navigator.platform)
-                    ? "⌘ ⇧ ↵"
-                    : "Ctrl Shift ↵"}
-                </kbd>
-              </button>
-              {canSearch && (
-                <label className="search flex">
-                  <Search />
-                  <input
-                    type="search"
-                    placeholder="Search"
-                    aria-label={"Search " + page}
-                    value={query}
-                    onChange={(e) => search(e.target.value)}
-                  />
-                </label>
-              )}
-              <button onClick={() => refresh()} aria-label="Refresh workspace">
-                <RefreshCw />
-              </button>
             </div>
           )}
           {error && <Alert error>{error}</Alert>}
@@ -660,15 +629,6 @@ function Workspace() {
             />
           )}
         </main>
-        {taskPage && !pane && (
-          <Sidebar
-            {...props}
-            start={(id) => {
-              go("Focus");
-              choose(id);
-            }}
-          />
-        )}
         {quick && (
           <QuickDialog {...props} page={page} close={() => setQuick(false)} />
         )}

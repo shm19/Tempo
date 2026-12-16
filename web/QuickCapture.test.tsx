@@ -42,10 +42,23 @@ it("focuses the existing draft and leaves editor shortcuts alone", () => {
   expect(shortcut()).toBe(true);
   expect(document.activeElement).not.toBe(input);
 });
-it("cancels a native dialog without losing the page or its search", () => {
+it("keeps refresh with workspace status and clears the task header", async () => {
+  const refresh = screen.getByLabelText("Refresh workspace");
+  expect(refresh.closest("nav")?.textContent).toMatch(
+    /Local workspace|Self-hosted/,
+  );
+  expect(screen.queryByText("Day overview")).toBeNull();
+  expect(screen.queryByLabelText("Quick capture")).toBeNull();
+  expect(screen.queryByRole("searchbox")).toBeNull();
+  api.mockClear();
+  fireEvent.click(refresh);
+  await waitFor(() =>
+    expect(api.mock.calls.some(([url]) => url.endsWith("items"))).toBe(true),
+  );
+});
+it("keeps keyboard capture available from Journal without a search bar", () => {
   fireEvent.click(screen.getByTitle("Journal"));
-  const search = screen.getByLabelText("Search Journal");
-  fireEvent.change(search, { target: { value: "Music" } });
+  expect(screen.queryByRole("searchbox")).toBeNull();
   shortcut();
   expect(document.activeElement).toBe(screen.getByLabelText("Quick task"));
   fireEvent(
@@ -53,7 +66,7 @@ it("cancels a native dialog without losing the page or its search", () => {
     new Event("cancel", { cancelable: true }),
   );
   expect(screen.queryByRole("dialog")).toBeNull();
-  expect(screen.getByDisplayValue("Music")).toBe(search);
+  expect(screen.getByRole("heading", { name: "Journal" })).toBeTruthy();
   expect(api.mock.calls.some(([, init]) => init.method === "POST")).toBe(false);
 });
 it("stays open on save errors and returns to the calendar after successful submission", async () => {

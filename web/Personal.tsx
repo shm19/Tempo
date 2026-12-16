@@ -8,9 +8,7 @@ import { ActivityCheckInOptions } from "./ActivityCheckIn";
 import { useState, useMemo, type ReactNode } from "react";
 import {
   Activity,
-  ArrowUpRight,
   BookHeart,
-  CalendarDays,
   Clock3,
   HeartPulse,
   Paperclip,
@@ -27,8 +25,6 @@ import {
   byDate,
   getLists,
   taskDefaults,
-  changeDay,
-  habitCount,
   habitDue,
   displayDate,
   faces,
@@ -44,7 +40,7 @@ export type DailyProps = Props & {
   go: (x: string) => void;
   telegram: boolean;
   help: (s: string, error?: boolean) => void;
-  query: string;
+  query?: string;
 };
 export function blank(kind: "activity" | "habit", date: string): Draft {
   return {
@@ -104,7 +100,7 @@ export { Habits } from "./Habits";
 export function Writing({
   items,
   today,
-  query,
+  query = "",
   edit,
   details,
   active,
@@ -470,120 +466,5 @@ export function Settings({
         </code>
       </article>
     </div>
-  );
-}
-export function Sidebar({
-  items,
-  today,
-  go,
-  edit,
-  put,
-  help,
-  start,
-}: DailyProps & { start: (id?: number) => void }) {
-  const current = items.filter((x) => x.date === today),
-    logs = current.filter((x) => ["activity", "focus"].includes(x.kind)),
-    tasks = current.filter((x) => x.kind === "task");
-  const total = (kind: string) =>
-      logs
-        .filter((x) => x.kind === kind)
-        .reduce((n, x) => n + (x.data.minutes || 0), 0),
-    focus = total("focus"),
-    manual = total("activity"),
-    plan = tasks.reduce((n, x) => n + (x.data.minutes || 0), 0);
-  const habits = items.filter((x) => x.kind === "habit" && habitDue(x, today)),
-    planned = tasks
-      .filter((t) => !t.data.done && t.data.time && t.data.time >= timeNow())
-      .sort((a, b) => a.data.time!.localeCompare(b.data.time!));
-  return (
-    <aside className="review">
-      <div className="flex">
-        <h2>Day overview</h2>
-        <span className="grow" />
-        <button aria-label="Open insights" onClick={() => go("Insights")}>
-          <ArrowUpRight />
-        </button>
-      </div>
-      <div className="count">
-        {minutes(focus + manual)} <small>recorded today</small>
-      </div>
-      {[
-        [plan, "Planned", "#aaa4ee"],
-        [focus, "Focus", "#82dbbd"],
-        [manual, "Manual", "#efa970"],
-      ].map(([n, label, color]) => (
-        <div className="measure" key={label}>
-          <div className="flex">
-            {label}
-            <span className="grow" />
-            {minutes(Number(n))}
-          </div>
-          <div>
-            <div
-              style={{
-                width:
-                  (100 * Number(n)) / Math.max(plan, focus, manual, 1) + "%",
-                background: color,
-              }}
-            />
-          </div>
-        </div>
-      ))}
-      <button
-        className="secondary full"
-        onClick={() => edit(blank("activity", today))}
-      >
-        <Plus />
-        Log activity
-      </button>
-      <div className="callout">
-        <div className="flex">
-          <Timer />
-          Focus session
-        </div>
-        <p>{planned[0]?.title || "Pick one thing and give it 25 minutes."}</p>
-        <button className="primary" onClick={() => start(planned[0]?.id)}>
-          Open focus <ArrowUpRight />
-        </button>
-      </div>
-      <div className="split">
-        <div className="flex">
-          <h3>Habits</h3>
-          <span className="grow" />
-          <button onClick={() => go("Habits")} aria-label="Open habits">
-            <ArrowUpRight />
-          </button>
-        </div>
-        {habits.map((x) => (
-          <label className="flex dailyHabit" key={x.id}>
-            <input
-              type="checkbox"
-              checked={!!x.data.days?.includes(today)}
-              onChange={() =>
-                put(changeDay(x, today)).catch((e) => help(String(e), true))
-              }
-            />
-            {x.data.icon} {x.title}{" "}
-            {(x.data.goal || 1) > 1 && (
-              <small>
-                {habitCount(x, today)}/{x.data.goal}
-              </small>
-            )}
-          </label>
-        ))}
-        {!habits.length && (
-          <button onClick={() => edit(blank("habit", today))}>
-            <Plus />
-            Add a habit
-          </button>
-        )}
-      </div>
-      <div className="split">
-        <button onClick={() => go("Calendar")}>
-          <CalendarDays />
-          Calendar <ArrowUpRight />
-        </button>
-      </div>
-    </aside>
   );
 }

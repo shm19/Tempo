@@ -198,15 +198,7 @@ input[type="checkbox"]:checked:after {
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   min-height: 100dvh;
 }
-.withReview {
-  grid-template-columns: var(--sidebar-width) minmax(0, 1fr) clamp(
-      290px,
-      26vw,
-      390px
-    );
-}
-nav,
-.review {
+nav {
   position: sticky;
   top: 0;
   height: 100dvh;
@@ -273,6 +265,12 @@ nav > button.current small {
   border-top: 1px solid var(--line);
   padding: 16px 2px 0;
 }
+.connection > div {
+  flex: 1;
+}
+.connection button {
+  padding: 4px;
+}
 .connection span {
   width: 7px;
   height: 7px;
@@ -317,22 +315,11 @@ main {
 .top small {
   margin-left: 2px;
 }
-.search {
-  width: 140px;
-  color: var(--muted);
-  gap: 7px;
-  padding: 5px 9px;
-  border-radius: 8px;
-}
-.search input[type="search"],
 .capture input:not([type="checkbox"]) {
   background: none;
   border: 0;
   padding: 4px 0;
   color: var(--text);
-}
-.search input {
-  font-size: 13px;
 }
 .daily,
 .box,
@@ -393,16 +380,14 @@ main {
   padding: 5px 8px 5px 13px;
   margin: 18px 0;
 }
-.capture:focus-within,
-.search:focus-within {
+.capture:focus-within {
   box-shadow: 0 0 0 1px #79beab55;
 }
 .capture .flex {
   gap: 6px;
   color: var(--muted);
 }
-.capture input:focus,
-.search input:focus {
+.capture input:focus {
   outline: none;
 }
 .capture select {
@@ -483,66 +468,6 @@ main {
   color: var(--muted);
   text-decoration: line-through;
 }
-.review {
-  background: #1b1d22;
-  border-left: 1px solid var(--line);
-  padding: 30px clamp(18px, 2vw, 34px);
-}
-.review .count {
-  font-size: 32px;
-  font-weight: 580;
-  letter-spacing: -1px;
-  margin: 21px 0 19px;
-}
-.count small {
-  letter-spacing: 0;
-}
-.measure {
-  font-size: 13px;
-  margin-bottom: 16px;
-}
-.measure > div + div {
-  height: 6px;
-  border-radius: 5px;
-  background: #30343c;
-  margin-top: 7px;
-}
-.measure > div + div > div {
-  height: 100%;
-  border-radius: 5px;
-}
-.review .full {
-  margin-top: 5px;
-}
-.callout {
-  margin-top: 25px;
-  padding: 18px;
-  border-radius: 14px;
-  background: linear-gradient(130deg, #203730, #1b2927);
-  border: 1px solid #334c44;
-}
-.callout .flex {
-  color: var(--mint);
-  font-weight: 570;
-}
-.callout p {
-  margin: 9px 0 15px;
-  font-size: 13px;
-  color: #c0cdc9;
-}
-.split {
-  margin-top: 24px;
-  border-top: 1px solid var(--line);
-  padding-top: 16px;
-}
-.split button {
-  color: #bfc5d0;
-  font-size: 13px;
-}
-.dailyHabit {
-  padding: 10px 0;
-  overflow-wrap: anywhere;
-}
 .writing,
 .settings,
 .gate form {
@@ -616,19 +541,6 @@ main {
 }
 .gate form {
   width: min(93vw, 400px);
-}
-.quickShortcut {
-  color: var(--muted);
-  border: 1px solid var(--line);
-  padding: 6px 8px;
-}
-.quickShortcut kbd {
-  font: 12px system-ui;
-}
-@media (max-width: 1100px) {
-  .quickShortcut kbd {
-    display: none;
-  }
 }
 .quickDialog,
 .editor {
@@ -716,31 +628,6 @@ main {
 .attachment audio {
   max-width: 80%;
 }
-@media (min-width: 1450px) {
-  .withReview main {
-    max-width: 1100px;
-  }
-}
-@media (max-width: 1050px) {
-  .withReview {
-    --sidebar-width: 192px;
-    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-  }
-  .review {
-    grid-column: 2;
-    height: auto;
-    position: static;
-    border: none;
-    margin: 0 24px 30px;
-    border-radius: 15px;
-  }
-  .withReview main {
-    padding-bottom: 26px;
-  }
-  .shell nav {
-    grid-row: 1/3;
-  }
-}
 .toggleSidebar {
   color: var(--muted);
   margin-right: -8px;
@@ -793,8 +680,7 @@ main {
   .toggleSidebar {
     display: none;
   }
-  .shell,
-  .withReview {
+  .shell {
     display: block;
   }
   .shell nav {
@@ -828,14 +714,8 @@ main {
     margin-bottom: 16px;
     gap: 6px;
   }
-  .review {
-    margin: 4px 16px 20px;
-  }
   .top small {
     display: none;
-  }
-  .search {
-    width: 105px;
   }
   .editor input:not([type="checkbox"]),
   textarea,
@@ -899,9 +779,6 @@ main {
   }
   .editor {
     max-width: 96vw;
-  }
-  .top > .search {
-    width: 90px;
   }
   .editor .flex {
     gap: 6px;

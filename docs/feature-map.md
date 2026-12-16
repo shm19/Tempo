@@ -11,7 +11,7 @@ See BACKLOG.md for features under development.
 - Parsed schedule · Open the preview to edit the time fields or type a literal title with the wand disabled.
 
 ## Personal workspace
-- Today · Check mood, open a list, search, pin, complete tasks and add checklist items.
+- Today · Check mood, open a list, pin, complete tasks and add checklist items.
 - Tasks · Filter all tasks by list, set a date and store notes and media.
 - Journal · Select a day, rate it and write one entry with optional attachments.
 - Journal → Earlier notes · Access existing standalone notes and their media.
@@ -22,9 +22,8 @@ See BACKLOG.md for features under development.
 - Focus · Choose a task and use Pomo or Stopwatch. Pause, continue and finish to save whole focus minutes.
 - Insights · Compare estimates with recorded time and inspect daily moods, habits and task completion.
 
-## Day overview and settings
+## Settings
 - Activity · Add or edit manual entries and review recorded time by day.
-- Day overview · Compare plan, focus and manual totals. Open a suggested focus task.
 - Settings · Change break thresholds and journal prompts, check Telegram configuration and CLI commands.
 - Reminders · Open tasks or journal from the in-app banner, or dismiss for the session.
 
@@ -108,3 +107,5 @@ See BACKLOG.md for features under development.
 - Settings → Journal template · Prefill only new entries. Journal supports an optional title and mood, date picker, text and media. Earlier notes remain available without a separate Notes page.
 
 - Tasks · Description above the checklist. Enter to add a row. A note icon identifies tasks with descriptions.
+
+- Workspace · Refresh beside the sidebar status. Use ⌘/Ctrl + Shift + Enter for quick capture.

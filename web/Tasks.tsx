@@ -44,7 +44,7 @@ type TaskProps = Props &
     quickInput?: Ref<HTMLInputElement>;
     page: string;
     list?: string;
-    query: string;
+    query?: string;
   };
 export function QuickDialog({
   close,
@@ -458,7 +458,7 @@ const choices = (names: string[]) =>
 export function Tasks(props: TaskProps) {
   const [target, openActions] = useState<Target>();
 
-  const { items, today, page, list, query, edit } = props,
+  const { items, today, page, list, query = "", edit } = props,
     lists = getLists(items);
   const [filters, setFilters] = useState(initialFilters);
   const [shown, show] = useState(false);
