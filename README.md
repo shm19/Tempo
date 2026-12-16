@@ -10,6 +10,8 @@ Your data lives in `data/tempo.sqlite3` by default. Images and recordings live i
 
 ## Plan your day
 
+- Valid editor changes and Settings save automatically. Wait for Saved before quitting. If a write fails, keep the editor open and retry. Quick Capture submits on Enter.
+- **Settings → Task defaults** sets the priority, scheduled date and list for Quick Capture, detailed tasks, CLI add and Telegram /add. A selected list, calendar slot or explicit date takes precedence. No date leaves plain tasks unscheduled. A time, deadline or reminder needs a schedule, so Quick Capture uses today if no other date is available.
 - Type **Plan QA tomorrow at 3pm for 45m due Friday remind me 10m before**. Press Enter to save or click the preview to adjust. The wand turns English date recognition off. Task duration, start, due date and reminder are separate fields. A relative reminder follows a rescheduled task. Editing a reminder by hand fixes its timestamp.
 - Click a task to pin it, add steps, attach media or start a linked focus timer. Calendar offers day, week and month views. Drag on desktop or open the item to edit on any device.
 - Rate today on the five-point scale. Save an entry with optional writing, photos or voice recordings. Notes can be independent of mood. Attachments are limited to 20 MiB each, up to 32 per record and 160 MiB of pending uploads per server. Microphone input requires localhost or HTTPS and browser permission.

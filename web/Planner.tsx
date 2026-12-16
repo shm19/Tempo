@@ -29,6 +29,7 @@ import {
   dayKey,
   habitDue,
   getLists,
+  newTask,
   shift,
   faces,
   moods,
@@ -110,17 +111,12 @@ export function Calendar({
     setCursor(d);
     setView("Day");
   };
-  const add = (date: string, time?: string) =>
-    edit({
-      date,
-      title: "",
-      kind: "task",
-      data: {
-        list: "Inbox",
-        done: false,
-        ...(time ? { time } : {}),
-      },
-    });
+  const add = (date: string, time?: string) => {
+    const task = newTask(items, today);
+    task.date = date;
+    if (time) task.data.time = time;
+    edit(task);
+  };
   const first = Math.min(
     8,
     ...scheduled.map((x) => Math.floor(startOf(x) / 60)),

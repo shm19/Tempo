@@ -1007,3 +1007,11 @@ textarea:focus-visible,
   outline: none;
   box-shadow: 0 1px #86b5ac66;
 }
+.taskDefaults {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  gap: 12px;
+}
+.taskDefaults .dtField {
+  min-width: 0;
+}

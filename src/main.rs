@@ -91,11 +91,7 @@ async fn main() -> Result<()> {
         "export" => println!("{}", serde_json::to_string(&store::items(&db, None)?)?),
         "backup" => backup(&db, arg(1)?)?,
         "add" => {
-            let item = store::Item::task(
-                arg(1)?,
-                arg(2).unwrap_or(&today()),
-                arg(3).unwrap_or("Inbox"),
-            );
+            let item = store::new_task(&db, arg(1)?, &today(), arg(2).ok(), arg(3).ok())?;
             println!("{}", serde_json::to_string(&store::save(&db, None, item)?)?);
         }
         "done" => println!("{}", store::done(&db, arg(1)?.parse()?)?),

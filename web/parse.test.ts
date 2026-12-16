@@ -27,3 +27,30 @@ it("preserves literal numbers and unrecognized phrases", () => {
     "2026-12-15T09:00",
   );
 });
+it("respects explicit dates and keeps deadlines separate from defaults", () => {
+  const parse = (s: string, d = "2026-12-21") =>
+    recognize(s, "Work", new Date(2026, 11, 14, 10), d);
+  expect(parse("Read today at noon").date).toBe("2026-12-14");
+  expect(parse("Read at 3pm").date).toBe("2026-12-21");
+  expect(parse("Read due Friday")).toMatchObject({
+    date: "2026-12-21",
+    data: { due: "2026-12-18" },
+  });
+  expect(parse("Read", "").date).toBe("");
+  expect(parse("Read tomorrow", "").date).toBe("2026-12-15");
+});
+it("rolls past times forward when the default isn't a future date", () => {
+  for (const d of ["", "2026-12-14"]) {
+    expect(
+      recognize(
+        "Call at 8am remind me 10m before",
+        "Work",
+        new Date(2026, 11, 14, 20),
+        d,
+      ),
+    ).toMatchObject({
+      date: "2026-12-15",
+      data: { time: "08:00", reminder: "2026-12-15T07:50" },
+    });
+  }
+});

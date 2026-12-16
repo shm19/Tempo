@@ -4,8 +4,13 @@ function duration(n: string, u: string) {
   return Number(n) * (u.startsWith("h") ? 60 : 1);
 }
 const hm = (x: Date) => x.toTimeString().slice(0, 5);
-export function recognize(raw: string, list: string, now = new Date()) {
-  const task = taskDraft(raw.trim(), dayKey(now), list);
+export function recognize(
+  raw: string,
+  list: string,
+  now = new Date(),
+  defaultDate = dayKey(now),
+) {
+  const task = taskDraft(raw.trim(), defaultDate || dayKey(now), list);
   let text = raw,
     lead: number | undefined;
   const data = task.data;
@@ -55,7 +60,14 @@ export function recognize(raw: string, list: string, now = new Date()) {
     } else {
       if (scheduled || result.end) continue;
       scheduled = true;
-      task.date = dayKey(date);
+      if (
+        defaultDate <= dayKey(now) ||
+        !timed ||
+        result.start.isCertain("day") ||
+        result.start.isCertain("weekday") ||
+        /\b(in|ago)\b/i.test(result.text)
+      )
+        task.date = dayKey(date);
       if (timed) data.time = hm(date);
     }
     spans.push([
@@ -81,5 +93,6 @@ export function recognize(raw: string, list: string, now = new Date()) {
       .replace(/\s+/g, " ")
       .trim()
       .replace(/[,;]+$/, "") || raw.trim();
+  if (!defaultDate && !scheduled && !data.reminder && !data.due) task.date = "";
   return task;
 }

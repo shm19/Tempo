@@ -3,6 +3,9 @@ export type Kind =
 export type Data = {
   position?: string;
   priority?: number;
+  defaultPriority?: number;
+  defaultDate?: string;
+  defaultList?: string;
   repeat?: "daily" | "weekly" | "monthly";
   weekdays?: number[];
   monthDay?: number;
@@ -121,6 +124,31 @@ export function normalizeGoal(data: Data) {
 }
 export function taskDraft(title: string, date: string, list: string): Draft {
   return { kind: "task", title, date, data: { list, done: false } };
+}
+export function taskDefaults(items: Item[]) {
+  const prefs = items.find((x) => x.kind === "settings")?.data;
+  return {
+    defaultPriority: prefs?.defaultPriority ?? 0,
+    defaultDate: prefs?.defaultDate ?? "today",
+    defaultList:
+      prefs?.defaultList && getLists(items).includes(prefs.defaultList)
+        ? prefs.defaultList
+        : "Inbox",
+  };
+}
+export function newTask(items: Item[], today: string, list?: string) {
+  const { defaultDate, defaultPriority, defaultList } = taskDefaults(items);
+  const date =
+    defaultDate === "none"
+      ? ""
+      : defaultDate === "tomorrow"
+        ? shift(today, 1)
+        : defaultDate === "nextWeek"
+          ? shift(today, 7)
+          : today;
+  const task = taskDraft("", date, list || defaultList);
+  if (defaultPriority) task.data.priority = defaultPriority;
+  return task;
 }
 export function newJournal(date: string): Draft {
   return { kind: "journal", title: "Journal", date, data: { body: "" } };

@@ -36,6 +36,7 @@ import {
   getLists,
   minutes,
   taskDraft,
+  newTask,
   type Props,
   type Item,
 } from "./model";
@@ -130,10 +131,13 @@ export function Capture({
 }: TaskProps & { onSaved?: () => void }) {
   const [error, fail] = useState("");
   const cacheKey = list ?? "";
+  const defaults = newTask(items, today, list);
   const draft = draftCache?.get(cacheKey);
-  const [priority, setPriority] = useState(draft?.priority ?? 0),
+  const [priority, setPriority] = useState(
+      draft?.priority ?? defaults.data.priority ?? 0,
+    ),
     [title, type] = useState(draft?.title ?? ""),
-    [selected, choose] = useState(draft?.list || list || "Inbox"),
+    [selected, choose] = useState(draft?.list || defaults.data.list || "Inbox"),
     [smart, toggle] = useState(localStorage.getItem("tempo-parse") !== "off"),
     [saving, save] = useState(false);
   useEffect(() => {
@@ -143,9 +147,9 @@ export function Capture({
   const base = useMemo(
     () =>
       smart
-        ? recognize(title, selected)
-        : taskDraft(title.trim(), today, selected),
-    [smart, title, selected, today],
+        ? recognize(title, selected, new Date(), defaults.date)
+        : taskDraft(title.trim(), defaults.date, selected),
+    [smart, title, selected, defaults.date, today],
   );
   const parsed = priority
     ? { ...base, data: { ...base.data, priority } }
@@ -171,10 +175,12 @@ export function Capture({
           try {
             await put(parsed);
             draftCache?.delete(cacheKey);
-            setPriority(0);
+            setPriority(defaults.data.priority ?? 0);
+            choose(defaults.data.list || "Inbox");
             type("");
             onSaved?.();
-            if (parsed.date > today)
+            if (!parsed.date) help("Added to " + selected + " without a date");
+            else if (parsed.date > today)
               help("Scheduled for " + displayDate(parsed.date));
           } catch (e) {
             fail(String(e));
@@ -234,13 +240,14 @@ export function Capture({
           disabled={saving}
           onClick={() => {
             edit(parsed, () => {
-              setPriority(0);
+              setPriority(defaults.data.priority ?? 0);
+              choose(defaults.data.list || "Inbox");
               type("");
             });
           }}
         >
           <CalendarClock />
-          {displayDate(parsed.date)} {d.time}{" "}
+          {taskDate(parsed.date, today)} {d.time}{" "}
           {d.minutes && "· " + minutes(d.minutes)}{" "}
           {d.due && "· Due " + displayDate(d.due)}{" "}
           {d.reminder && "· Remind " + d.reminder.replace("T", " ")} <b>Edit</b>
@@ -554,7 +561,7 @@ export function Tasks(props: TaskProps) {
         </button>
         <button
           aria-label="Detailed task"
-          onClick={() => edit(taskDraft("", today, list || "Inbox"))}
+          onClick={() => edit(newTask(items, today, list))}
         >
           <CalendarClock />
           Schedule
@@ -643,7 +650,7 @@ export function Tasks(props: TaskProps) {
           {!query && !active && (
             <button
               className="secondary"
-              onClick={() => edit(taskDraft("", today, list || "Inbox"))}
+              onClick={() => edit(newTask(items, today, list))}
             >
               <Plus />
               New task

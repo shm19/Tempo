@@ -379,3 +379,23 @@ fn scheduled_habit_totals_and_validation() -> Result<()> {
     assert_eq!(store::summary(&db, "2026-12-14")?["habitsDone"], 1);
     Ok(())
 }
+
+#[test]
+fn task_defaults_follow_capture_day_and_allow_explicit_values() {
+    let db = database();
+    let mut prefs=store::save(&db,None,record("settings",json!({"reminder":"","lists":["Music"],"defaultPriority":3,"defaultDate":"tomorrow","defaultList":"Music"}))).unwrap();
+    let capture = |date, list| store::new_task(&db, "Read", "2026-12-31", date, list).unwrap();
+    let task = capture(None, None);
+    assert_eq!(task.date, "2027-01-01");
+    assert_eq!(task.data["list"], "Music");
+    assert_eq!(task.data["priority"], 3);
+    let other = capture(Some("2026-12-31"), Some("Work"));
+    assert_eq!(other.date, "2026-12-31");
+    assert_eq!(other.data["list"], "Work");
+    prefs.data["lists"] = json!([]);
+    prefs.data["defaultDate"] = json!("none");
+    store::save(&db, Some(prefs.id), prefs).unwrap();
+    let unscheduled = capture(None, None);
+    assert!(unscheduled.date.is_empty());
+    assert_eq!(unscheduled.data["list"], "Inbox");
+}

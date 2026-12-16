@@ -32,6 +32,53 @@ fn nonempty(v: &Value) -> bool {
     v.as_str().is_some_and(|s| !s.trim().is_empty())
 }
 
+pub fn new_task(
+    db: &Connection,
+    title: &str,
+    today: &str,
+    date: Option<&str>,
+    list: Option<&str>,
+) -> Result<Item> {
+    let settings = items(db, Some("settings"))?
+        .pop()
+        .map(|item| item.data)
+        .unwrap_or_default();
+    let preferred = settings["defaultList"].as_str().unwrap_or("Inbox");
+    let target = if let Some(name) = list {
+        name
+    } else if matches!(preferred, "Inbox" | "Work" | "Soul" | "Career" | "Hobbies")
+        || settings["lists"]
+            .as_array()
+            .is_some_and(|names| names.iter().any(|name| name == preferred))
+        || db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM items WHERE json_extract(data,'$.list')=?1)",
+            [preferred],
+            |row| row.get::<_, bool>(0),
+        )?
+    {
+        preferred
+    } else {
+        "Inbox"
+    };
+    let scheduled = if let Some(explicit) = date {
+        explicit.to_owned()
+    } else {
+        match settings["defaultDate"].as_str() {
+            Some("none") => String::new(),
+            Some(mode @ ("tomorrow" | "nextWeek")) => NaiveDate::parse_from_str(today, "%Y-%m-%d")?
+                .checked_add_days(chrono::Days::new(if mode == "tomorrow" { 1 } else { 7 }))
+                .ok_or_else(|| anyhow!("Date out of range"))?
+                .to_string(),
+            _ => today.to_owned(),
+        }
+    };
+    let mut task = Item::task(title, &scheduled, target);
+    if let Some(priority @ 1..=3) = settings["defaultPriority"].as_u64() {
+        task.data["priority"] = json!(priority);
+    }
+    Ok(task)
+}
+
 impl Item {
     pub fn task(title: &str, day: &str, list: &str) -> Self {
         Self {
@@ -201,6 +248,24 @@ impl Item {
                 }
             }
             "settings" => {
+                if let Some(priority) = d.get("defaultPriority") {
+                    ensure!(
+                        priority.as_u64().is_some_and(|p| p <= 3),
+                        "Invalid default priority"
+                    );
+                }
+                if let Some(date) = d.get("defaultDate") {
+                    ensure!(
+                        matches!(
+                            date.as_str(),
+                            Some("none" | "today" | "tomorrow" | "nextWeek")
+                        ),
+                        "Invalid default date"
+                    );
+                }
+                if let Some(list) = d.get("defaultList") {
+                    ensure!(nonempty(list), "Invalid default list");
+                }
                 ensure!(
                     d["reminder"]
                         .as_str()

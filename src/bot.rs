@@ -1,7 +1,4 @@
-use crate::{
-    store::{self, Item},
-    today,
-};
+use crate::{store, today};
 use anyhow::{anyhow, ensure, Result};
 use chrono::Local;
 use rusqlite::{Connection, OptionalExtension};
@@ -32,8 +29,12 @@ fn handle(db: &Connection, text: &str) -> Result<String> {
     let arg = arg.trim();
     match command {
         "/add" if !arg.is_empty() => {
-            let item = store::save_in(db, None, Item::task(arg, &today(), "Inbox"))?;
-            Ok(format!("Added #{} to Inbox", item.id))
+            let item = store::save_in(db, None, store::new_task(db, arg, &today(), None, None)?)?;
+            Ok(format!(
+                "Added #{} to {}",
+                item.id,
+                item.data["list"].as_str().unwrap_or("Inbox")
+            ))
         }
         "/list" => {
             let mut tasks = String::new();
@@ -233,7 +234,7 @@ mod tests {
     #[test]
     fn due_once_until_rescheduled() -> Result<()> {
         let db = store::open(":memory:".as_ref())?;
-        let mut task = Item::task("Focus", "2026-03-05", "Work");
+        let mut task = store::Item::task("Focus", "2026-03-05", "Work");
         task.data["reminder"] = "2026-03-05T10:30".into();
         let mut saved = store::save(&db, None, task)?;
         assert!(due_tasks(&db, "2026-03-05T10:29")?.is_empty());
@@ -249,6 +250,19 @@ mod tests {
         Ok(())
     }
 
+    #[test]
+    fn capture_uses_preferences() -> Result<()> {
+        let db = store::open(":memory:".as_ref())?;
+        let prefs = serde_json::from_value(
+            json!({"kind":"settings","date":today(),"title":"Preferences","data":{"reminder":"","defaultDate":"none","defaultList":"Career","defaultPriority":3}}),
+        )?;
+        store::save(&db, None, prefs)?;
+        assert!(handle(&db, "/add Read")?.ends_with("to Career"));
+        let task = store::items(&db, Some("task"))?.pop().unwrap();
+        assert_eq!(task.data["priority"], 3);
+        assert!(task.date.is_empty());
+        Ok(())
+    }
     #[test]
     fn private_and_idempotent() -> Result<()> {
         let bot = Bot {

@@ -1,5 +1,7 @@
 import { useAutosave, type SaveGuard } from "./Autosave";
 import { DateTimePicker } from "./DateTimePicker";
+import { Dropdown } from "./Dropdown";
+import { priorityOptions } from "./Priority";
 import { chime } from "./Reminder";
 import { Attention } from "./Attention";
 import { useState, useMemo, type ReactNode } from "react";
@@ -23,6 +25,8 @@ import {
 import { Mood } from "./Editor";
 import {
   byDate,
+  getLists,
+  taskDefaults,
   changeDay,
   habitCount,
   habitDue,
@@ -285,7 +289,11 @@ export function Settings({
   );
   const [reminder, remind] = useState(base.data.reminder || ""),
     [breaks, interval] = useState(String(base.data.breakMinutes ?? 90));
-  const revision = useMemo(() => ({ reminder, breaks }), [reminder, breaks]);
+  const [defaults, changeDefaults] = useState(() => taskDefaults(items));
+  const revision = useMemo(
+    () => ({ reminder, breaks, defaults }),
+    [reminder, breaks, defaults],
+  );
   const auto = useAutosave({
     revision,
     guard,
@@ -303,7 +311,12 @@ export function Settings({
       return put({
         ...current,
         date: today,
-        data: { ...current.data, reminder, breakMinutes: Number(breaks) },
+        data: {
+          ...current.data,
+          ...defaults,
+          reminder,
+          breakMinutes: Number(breaks),
+        },
       });
     },
   });
@@ -318,6 +331,57 @@ export function Settings({
       >
         <h2>
           <Settings2 />
+          Task defaults
+        </h2>
+        <div className="taskDefaults">
+          <div className="dtField">
+            Priority
+            <Dropdown
+              label="Default priority"
+              value={String(defaults.defaultPriority)}
+              options={priorityOptions}
+              onChange={(value) =>
+                changeDefaults({ ...defaults, defaultPriority: Number(value) })
+              }
+            />
+          </div>
+          <div className="dtField">
+            Scheduled date
+            <Dropdown
+              label="Default date"
+              value={defaults.defaultDate}
+              options={[
+                { value: "none", label: "No date" },
+                { value: "today", label: "Today" },
+                { value: "tomorrow", label: "Tomorrow" },
+                { value: "nextWeek", label: "In 7 days" },
+              ]}
+              onChange={(defaultDate) =>
+                changeDefaults({ ...defaults, defaultDate })
+              }
+            />
+          </div>
+          <div className="dtField">
+            List
+            <Dropdown
+              label="Default list"
+              value={defaults.defaultList}
+              options={getLists(items).map((value) => ({
+                value,
+                label: value,
+              }))}
+              onChange={(defaultList) =>
+                changeDefaults({ ...defaults, defaultList })
+              }
+            />
+          </div>
+        </div>
+        <small>
+          New tasks use these defaults unless you choose another value, type a
+          date or add a task inside a list.
+        </small>
+        <h2>
+          <Clock3 />
           Daily rhythm
         </h2>
         <label>

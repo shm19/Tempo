@@ -90,3 +90,5 @@ See BACKLOG.md for features under development.
 - Tasks · Drag rows before or after a task, onto list headers or sidebar lists. Option/Alt + arrow up or down reorders a focused task. Manual order persists.
 
 - Autosave · valid editor changes and settings save after a short pause and flush on navigation. Failed edits stay available for retry. Quick Capture keeps unsent text in the current session until submitted.
+
+- Settings → Task defaults · Choose priority, schedule (No date, Today, Tomorrow or In 7 days) and list. Explicit choices and parsed dates win. Missing lists fall back to Inbox.
