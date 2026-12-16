@@ -17,3 +17,14 @@ button,
     scroll-behavior: auto !important;
   }
 }
+button:not(:disabled) {
+  scale: 1;
+  transition:
+    background-color var(--tempo-speed) var(--tempo-ease),
+    color var(--tempo-speed) var(--tempo-ease),
+    scale 280ms cubic-bezier(0.2, 1.6, 0.38, 1);
+}
+button:not(:disabled):active {
+  scale: 0.96;
+  transition: scale 80ms ease-out;
+}

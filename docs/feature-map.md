@@ -131,3 +131,5 @@ See BACKLOG.md for features under development.
 - Color · Neutral work areas and cards use mint for actions and selections. Priority, warnings, calendar lists and comparison data retain distinct colors.
 
 - Motion · Interactive colors smoothly reverse. Reduced motion disables transitions, animations and smooth scrolling.
+
+- Motion · Buttons press to 96% and spring back on release.
