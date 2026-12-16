@@ -37,6 +37,24 @@ Use shared components throughout. Check keyboard and touch access, reduced motio
 - T75 BLOCKED · Local simulation passed for capture, listing, completion and a single timed reminder. Live server reported Telegram unconfigured on 2026-12-16. No messages sent. Telegram commands and reminders have automated coverage. With a configured private bot and permission to send, verify capture, list, completion and one timed reminder end to end. Record the result without chat IDs or tokens.
 - T76 BUILT · Structured CLI summaries are available. Document and test a weekly review with an external scheduler and agent using summaries only. Check that the report compares days and suggests one change. Scheduling and delivery remain opt-in.
 
+## Server deployment
+
+Owner goal: put Tempo on a server and use it daily. Rows T84–T95 come from the [2026-12-16 senior review](docs/reviews/2026-12-16-senior-review.md). Rust rows need a Rust toolchain on this Mac before they can be built, tested and committed.
+
+- T84 QUEUED · Off-host backups. A host script snapshots the live database through `tempo backup`, copies it out of the volume, keeps the newest N and optionally syncs to another machine. Document cron and a restore drill. Done: script tested with a fake docker, README updated.
+- T85 QUEUED · Clean shutdown. `init: true` in compose and graceful shutdown on SIGTERM in `serve`. Done: `docker stop` exits at once without losing in-flight requests.
+- T86 QUEUED · Treat empty TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID as unset so a blank `.env` line cannot crash-loop the server. Done: Rust test.
+- T87 QUEUED · Reverse proxy guide. Exact nginx and Caddy config that keeps the Host header, allows 20 MiB uploads, adds HSTS. Done: README section.
+- T88 QUEUED · Use IMMEDIATE write transactions so web, bot and CLI writes wait instead of failing with SQLITE_BUSY_SNAPSHOT. Done: Rust test with two connections.
+- T89 QUEUED · Auth hardening. Constant-time token compare, log failed authentication with IP and path. Done: Rust tests for right and wrong token.
+- T90 QUEUED · Security headers on static responses: CSP with frame-ancestors 'none'. Done: Rust test and the app still loads media.
+- T91 QUEUED · umask 077 for -wal and -shm files and `PRAGMA user_version` migrations. Done: Rust test on a fresh and an old database.
+- T92 QUEUED · Deployment polish. Unauthenticated /healthz with a compose healthcheck, pinned base images, TZ required, request logging. Done: `docker compose up` reports healthy.
+- T93 LATER · Incremental refresh instead of downloading every item every 30 s. Not needed for launch.
+- T94 QUEUED · A poisoned database mutex must not leave the server returning 500 forever. Done: Rust test.
+- T95 QUEUED · Tests for the internet-facing surface: correct and wrong Bearer token, Origin/Host mismatch, media download auth, concurrent writers, CLI backup and restore.
+- T83 QUEUED · Run the project-slim audit after the 2026-12-16 senior review findings are triaged. Report size, dead code, low-value tests, needless complexity, storage and performance waste with a cleanup plan. Read-only; cleanup steps become their own rows. Goal: a lean build to run on a server.
+
 ## Offline editing and calendar sharing
 
 - T77 BUILT · Keep pending editor changes and new attachments in the open tab during network loss. Retry on reconnect. Offer a separate task or journal copy on conflict without overwriting the other version.
