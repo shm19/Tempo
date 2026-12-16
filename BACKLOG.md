@@ -39,7 +39,7 @@
 - T60 BUILT · Share one calendar toolbar, place simultaneous entries side by side, soften dividers and remove the footer hint.
 - T61 BUILT · Habit setup with name, icon, daily count, weekly days and count, custom interval, optional reminder hour. Respect the schedule in check-ins and stats.
 - T63 BUILT · Day and week calendar blocks show start and duration. Drag the full rectangle, resize either edge and edit duration with start time.
-- T64 QUEUED after T63 · Drag tasks into order or another list, persist manual order and highlight the entire row on hover.
+- T64 BUILT · Drag tasks into order or another list, persist manual order and highlight the entire row on hover.
 
 ## Later journeys
 

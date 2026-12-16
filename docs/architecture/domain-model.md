@@ -1,7 +1,7 @@
 # Domain and API
 Item = {id:number, kind:string, date:string, title:string, data:object}. ISO local YYYY-MM-DD civil dates. IDs assigned by SQLite. GET /api/items returns Item[]. POST /api/items takes item without id and returns Item. PUT /api/items/{id} replaces, DELETE removes. Header X-Tempo: 1 and optional Authorization: Bearer TOKEN. POST /api/media raw image or audio body with Content-Type returns {id:number}. GET /api/media/{id} returns bytes with same auth. JSON errors {error:string}.
 Kinds and data fields
-- task {list:string,done:boolean,time?:string,minutes?:number,pinned?:boolean,steps?:{title:string,done:boolean}[],body?:string,media?:number[]}
+- task {list:string,done:boolean,position?:string,time?:string,minutes?:number,pinned?:boolean,steps?:{title:string,done:boolean}[],body?:string,media?:number[]}
 - journal {mood:number from 1 to 5,body:string,media?:number[]} one per date
 - note {body:string,media?:number[]}
 - Habit days contains unique completed dates. Optional progress maps dates to partial counts below goal (1–99 per scheduled day). Frequency defaults to daily. Weekly uses weekdays (0–6 starting Sunday). Interval uses a day count (1–365) anchored to the start date. Optional icon and habitReminder (local HH:mm) control display and in-app alerts. Changing the schedule recalculates eligible days while retaining completed dates.
@@ -17,3 +17,5 @@ Task priority is optional. Values 0 through 3 represent None, Low, Medium and Hi
 A task may repeat daily, weekly with weekdays 0–6 starting Sunday, or monthly with a monthDay anchor. A transactional marker keyed by the completed item prevents duplicate successors across the API, CLI and bot. Dates advance from the scheduled occurrence. Completion resets checklist items on the successor.
 
 An empty date on a task means unscheduled. Clearing the date removes scheduling fields including due date, reminders and recurrence, while retaining any estimate.
+
+Manual order uses a decimal position string on the moved task. Unmoved tasks use priority, date, time and ID. A move into another list updates list and position together in the existing versioned write.

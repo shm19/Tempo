@@ -1,6 +1,7 @@
 export type Kind =
   "task" | "journal" | "note" | "habit" | "focus" | "activity" | "settings";
 export type Data = {
+  position?: string;
   priority?: number;
   repeat?: "daily" | "weekly" | "monthly";
   weekdays?: number[];

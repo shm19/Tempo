@@ -1,3 +1,4 @@
+import { useTaskDrag } from "./taskDrag";
 import { Confirmations } from "./Feedback";
 import { Alert } from "./Feedback";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -256,6 +257,7 @@ function Workspace() {
     query,
     focusId,
   };
+  const taskDrag = useTaskDrag({ items, put, activeId, help, leave });
   const menuButton = (
     <button
       className="mobile"
@@ -445,6 +447,7 @@ function Workspace() {
         {lists.map((l, i) => (
           <button
             key={l}
+            {...taskDrag.listTarget(l)}
             title={l}
             aria-label={l}
             aria-current={selected === l ? "page" : undefined}
@@ -542,6 +545,7 @@ function Workspace() {
             key={selected || page}
             {...props}
             page={page}
+            taskDrag={taskDrag}
             quickInput={quickInput}
             list={selected}
             activeId={activeId}

@@ -86,3 +86,5 @@ See BACKLOG.md for features under development.
 - Feedback · Brief success notices, persistent error messages and shared Cancel, Discard and Delete dialogs. Quick Capture retains failed drafts.
 
 - Calendar · Drag timed blocks in Day or Week. Resize either edge in five-minute steps or enter exact minutes beside the start time.
+
+- Tasks · Drag rows before or after a task, onto list headers or sidebar lists. Option/Alt + arrow up or down reorders a focused task. Manual order persists.

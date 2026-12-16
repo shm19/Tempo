@@ -1,3 +1,4 @@
+import { manualOrder, type useTaskDrag } from "./taskDrag";
 import { useConfirm } from "./Feedback";
 import { Alert } from "./Feedback";
 import { TaskActions, type Target, type Controls } from "./TaskActions";
@@ -46,6 +47,7 @@ export function ListIcon({ index }: { index: number }) {
 }
 type TaskProps = Props &
   Controls & {
+    taskDrag?: ReturnType<typeof useTaskDrag>;
     quickInput?: Ref<HTMLInputElement>;
     page: string;
     list?: string;
@@ -255,6 +257,7 @@ function TaskGroup({
   idx,
   options,
   expandDone,
+  manual,
   openActions,
 }: {
   openActions: (target: Target) => void;
@@ -262,6 +265,7 @@ function TaskGroup({
   rows: Item[];
   idx: number;
   options: TaskProps;
+  manual: () => void;
   expandDone: boolean;
 }) {
   const { today, edit, put, help } = options;
@@ -286,6 +290,7 @@ function TaskGroup({
   return (
     <section className="taskGroup">
       <button
+        {...(idx >= 0 ? options.taskDrag?.listTarget(title) : {})}
         className="groupLabel"
         aria-expanded={!closed}
         onClick={() => collapse(!closed)}
@@ -302,7 +307,7 @@ function TaskGroup({
         <small>{rows.length}</small>
       </button>
       {!closed &&
-        rows.map((t) => {
+        rows.map((t, index) => {
           const d = t.data;
           function openAt(trigger: HTMLElement, left?: number, top?: number) {
             const rect = trigger.getBoundingClientRect();
@@ -317,6 +322,7 @@ function TaskGroup({
             <div
               key={t.id}
               className="taskRow"
+              {...options.taskDrag?.row(t, manual)}
               onContextMenu={(e) => {
                 e.preventDefault();
                 cancelPress();
@@ -355,7 +361,15 @@ function TaskGroup({
               />
               <button
                 className="taskName"
-                aria-keyshortcuts="Shift+F10"
+                aria-keyshortcuts="Shift+F10 Alt+ArrowUp Alt+ArrowDown"
+                onKeyDown={(e) => {
+                  if (!e.altKey || !["ArrowUp", "ArrowDown"].includes(e.key))
+                    return;
+                  e.preventDefault();
+                  const down = e.key === "ArrowDown";
+                  const target = rows[index + (down ? 1 : -1)];
+                  if (target) options.taskDrag?.place(t, target, down, manual);
+                }}
                 onPointerDown={(e) => {
                   held.current = false;
                   cancelPress();
@@ -443,7 +457,7 @@ const initialFilters = {
   priority: "",
   status: "",
   when: "",
-  order: "Priority",
+  order: "Manual",
   reverse: false,
 };
 const choices = (names: string[]) =>
@@ -461,7 +475,7 @@ export function Tasks(props: TaskProps) {
     priority,
     status,
     when,
-    order !== "Priority",
+    order !== "Manual",
     reverse,
   ].filter(Boolean).length;
   const tasks = items
@@ -497,6 +511,7 @@ export function Tasks(props: TaskProps) {
     )
     .sort((a, b) => {
       const sign = reverse ? -1 : 1;
+      if (order === "Manual") return sign * manualOrder(a, b);
       const byDate =
         (a.date || "z").localeCompare(b.date || "z") ||
         (a.data.time || "z").localeCompare(b.data.time || "z");
@@ -594,6 +609,7 @@ export function Tasks(props: TaskProps) {
             value={order}
             onChange={(order) => setFilters({ ...filters, order })}
             options={choices([
+              "Manual",
               "Priority",
               "Scheduled",
               "Deadline",
@@ -644,6 +660,9 @@ export function Tasks(props: TaskProps) {
             title={l}
             idx={idx}
             options={props}
+            manual={() =>
+              setFilters((f) => ({ ...f, order: "Manual", reverse: false }))
+            }
             openActions={openActions}
             expandDone={status === "Done" || !!query}
             rows={

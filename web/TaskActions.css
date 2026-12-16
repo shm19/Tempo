@@ -152,3 +152,62 @@
   flex: none;
   width: 16px;
 }
+.taskGroup .taskRow {
+  position: relative;
+  border-radius: 8px;
+  transition:
+    background-color 0.14s,
+    opacity 0.14s;
+}
+.taskRow[draggable="true"] .taskName {
+  cursor: grab;
+}
+.taskRow[draggable="true"] .taskName:hover {
+  background: transparent;
+}
+.taskRow[draggable="true"]:not([data-selected="true"]):is(
+    :hover,
+    :focus-within
+  ) {
+  background: #ffffff0b;
+}
+.taskRow[data-dragging="true"] {
+  opacity: 0.36;
+}
+.taskRow[data-insert]:after {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  content: "";
+  height: 2px;
+  background: var(--mint);
+  pointer-events: none;
+  border-radius: 4px;
+  z-index: 1;
+}
+.taskRow[data-insert="before"]:after {
+  top: -1px;
+}
+.taskRow[data-insert="after"]:after {
+  bottom: -1px;
+}
+nav button[data-destination="true"],
+.taskGroup .groupLabel[data-destination="true"] {
+  color: var(--mint);
+  background: #87e2c421;
+  box-shadow: inset 0 0 0 1px #87e2c469;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .taskRow > :is(input, .taskName, .picker) {
+    transition: translate 0.14s ease;
+  }
+  .taskRow[data-insert="before"] > :is(input, .taskName, .picker),
+  .taskRow[data-insert="after"] + .taskRow > :is(input, .taskName, .picker) {
+    translate: 0 4px;
+  }
+  .taskRow[data-insert="after"] > :is(input, .taskName, .picker),
+  .taskRow:has(+ .taskRow[data-insert="before"])
+    > :is(input, .taskName, .picker) {
+    translate: 0 -4px;
+  }
+}
