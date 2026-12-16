@@ -431,9 +431,31 @@ pub fn save_in(tx: &Connection, id: Option<i64>, mut item: Item) -> Result<Item>
             )
         }
     }
+    let old = id.map(|id| previous(tx, id)).transpose()?;
+    if item.kind == "task" {
+        let completed = if item.data["done"] == false {
+            None
+        } else if let Some(before) = &old {
+            if before["done"] == false {
+                Some(json!(crate::today()))
+            } else {
+                before.get("completedOn").cloned()
+            }
+        } else {
+            item.data.get("completedOn").cloned()
+        };
+        if let Some(date) = completed {
+            ensure!(
+                date.as_str().is_some_and(date_ok),
+                "Use YYYY-MM-DD for completion date"
+            );
+            item.data["completedOn"] = date;
+        } else if let Some(data) = item.data.as_object_mut() {
+            data.remove("completedOn");
+        }
+    }
     let data = item.data.to_string();
-    if let Some(id) = id {
-        let old = previous(tx, id)?;
+    if let (Some(id), Some(old)) = (id, old) {
         ensure!(tx.execute("UPDATE items SET date=?,title=?,data=?,version=version+1 WHERE id=? AND kind=? AND version=?",params![item.date,item.title,data,id,item.kind,item.version])?==1,"Version conflict. Refresh and reapply your changes.");
         item.version += 1;
         item.id = id;

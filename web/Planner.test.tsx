@@ -356,3 +356,90 @@ it("preserves a late task's minute when dragging its minimum-height rectangle ho
     }),
   );
 });
+it("filters linked time by priority without classing unlinked records as low or none", () => {
+  const high = { ...task, data: { ...task.data, priority: 3 } };
+  const linked = { ...example[1], data: { ...example[1].data, taskId: 7 } };
+  const items = [high, linked, ...example.slice(2)];
+  const filtered = summarize(items, today, "Hobbies", "3");
+  expect(filtered).toMatchObject({
+    planned: 25,
+    actual: 12,
+    rate: 100,
+    byList: [{ name: "Hobbies", planned: 25, actual: 12 }],
+  });
+  expect(summarize(items, today, "", "0")).toMatchObject({
+    actual: 0,
+    tasks: 0,
+    total: 1,
+  });
+  expect(summarize(items, today, "Work", "3").byList).toEqual([]);
+  render(<Insights {...props()} items={items} />);
+  fireEvent.click(screen.getByRole("combobox", { name: "Insights priority" }));
+  fireEvent.click(screen.getByRole("option", { name: "High" }));
+  expect(screen.getByText("Practice")).toBeTruthy();
+  expect(screen.queryByText("Walk")).toBeNull();
+  fireEvent.click(screen.getByText("Reset"));
+  expect(screen.getByText("Walk")).toBeTruthy();
+});
+it("shows completions on their actual date while retaining historical scheduled dates", () => {
+  const done = {
+    ...task,
+    title: "Checked today",
+    date: "2026-11-25",
+    data: { ...task.data, done: true, completedOn: today },
+  };
+  const legacy = {
+    ...task,
+    id: 30,
+    date: "2026-12-13",
+    title: "Earlier",
+    data: { ...task.data, done: true },
+  };
+  const items = [done, legacy];
+  const report = summarize(items, today);
+  expect(report.days[6].completed).toEqual([done]);
+  expect(report.days[5].completed).toEqual([legacy]);
+  expect(report.days[6].planned).toBe(0);
+  render(<Insights {...props()} items={items} />);
+  expect(screen.getByText("Checked today")).toBeTruthy();
+  click("Dec 13 · 25m planned · 0m recorded");
+  expect(
+    screen.getByText("Done · scheduled date").parentElement?.textContent,
+  ).toContain("Earlier");
+  expect(screen.getByText("Scheduled tasks (1)")).toBeTruthy();
+  expect(screen.getByText(/Older tasks/)).toBeTruthy();
+});
+it("compares scheduled habit goals, separates partial progress and does not mark today missed", () => {
+  const item: Item = {
+    ...task,
+    kind: "habit",
+    title: "Stretch",
+    date: "2026-12-01",
+    data: {
+      frequency: "weekly",
+      weekdays: [1, 3, 5],
+      goal: 2,
+      days: ["2026-12-02", "2026-12-04", "2026-12-09"],
+      progress: { "2026-12-11": 1, [today]: 1 },
+    },
+  };
+  const report = summarize([item], today);
+  expect(report).toMatchObject({
+    rate: 33,
+    total: 3,
+    checks: 1,
+    habits: [
+      {
+        pending: true,
+        missed: ["2026-12-11"],
+        previous: { checks: 2, total: 3 },
+      },
+    ],
+  });
+  expect(
+    summarize([item], "2026-12-07", "", "", today).habits[0].missed,
+  ).toEqual(["2026-12-07"]);
+  render(<Insights {...props()} items={[item]} />);
+  expect(screen.getByText(/Missed Dec 11 · Today 1 of 2/)).toBeTruthy();
+  expect(screen.getByText(/Previous week 2 of 3/)).toBeTruthy();
+});

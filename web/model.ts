@@ -14,6 +14,7 @@ export type Data = {
   reminder?: string;
   list?: string;
   done?: boolean;
+  completedOn?: string;
   time?: string;
   minutes?: number;
   pinned?: boolean;

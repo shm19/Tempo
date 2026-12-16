@@ -11,7 +11,14 @@ import {
   ActivityLog,
 } from "./Personal";
 import { Tasks } from "./Tasks";
-import { taskDraft, changeDay, shift, type Draft, type Item } from "./model";
+import {
+  dayKey,
+  taskDraft,
+  changeDay,
+  shift,
+  type Draft,
+  type Item,
+} from "./model";
 
 const today = "2026-12-14";
 const put = vi.fn(async (x: Draft) => ({ ...x, id: 12 }));
@@ -601,3 +608,28 @@ it.each(["task", "note", "habit", "focus", "activity", "journal"] as const)(
     expect(remove).toHaveBeenCalledTimes(1);
   },
 );
+it("dates a new task completed before its first autosave", async () => {
+  render(
+    <Editor
+      {...base}
+      lists={["Work"]}
+      value={taskDraft("Call", "", "Work")}
+      close={vi.fn()}
+      remove={vi.fn()}
+      start={vi.fn()}
+    />,
+  );
+  fireEvent.click(screen.getByLabelText("Task completed"));
+  fireEvent.click(screen.getByLabelText("Close editor"));
+  await waitFor(() =>
+    expect(put).toHaveBeenCalledWith(
+      expect.objectContaining({
+        date: "",
+        data: expect.objectContaining({
+          done: true,
+          completedOn: dayKey(new Date()),
+        }),
+      }),
+    ),
+  );
+});

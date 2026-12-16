@@ -50,7 +50,7 @@
 - T12 BUILT · Extend the task pane’s Delete placement to the remaining editors with a header overflow menu with a labeled action and confirmation.
 - T20 BUILT · Extend the shared task scheduling calendar to deadlines, Journal, Activity and Calendar navigation. Task details and the T13 menu already share it. Support keyboard and touch, clearing optional dates and local dates without timezone shifts. Replace native date and time fields everywhere including habits, settings and reminders.
 - T62 BUILT · Replace browser discard and delete prompts with a shared accessible confirmation dialog. Show consistent success and error alerts for changes.
-- T14 QUEUED after T20 · Insights by list and priority, daily activity detail, charts and per-habit eligible days, misses and comparison.
+- T14 BUILT · Insights by list and priority, daily activity detail, charts and per-habit eligible days, misses and comparison.
 - T16 QUEUED after T14 · Search titles across notes, tasks, habits and lists with ⌘K or Ctrl+K. Group matches by type, open the selection with Enter and dismiss with Escape.
 - T17 QUEUED after T16 · Add a Notes list view alongside cards. Show title, date and a note preview. Offer the same context actions in both views by right-click or a touch-friendly menu.
 - T18 BUILT via T59 · Open Notes in a right-hand writing pane alongside the list instead of a modal. Keep long text scrollable, attachments accessible and unsaved edits safe when switching entries.
@@ -68,7 +68,7 @@ Apply this to every row now. Check for an existing component first. Extract a sh
 
 - T11 BUILT · High, medium, low and none with distinct flags. Existing tasks default to none. Keep pinned tasks first.
 - T13 BUILT · Quick dates include today, tomorrow, next week and a date picker. Keep ordinary click for editing. Confirm deletion.
-- T14 · Select a day to see completed task titles, focus sessions and logged activities. Show time by list and clearly label which charts respond to filters. Explain habit percentages with check-ins out of eligible days, missed dates and the previous week.
+- T14 BUILT · Select a day to see completed task titles, focus sessions and logged activities. Show time by list and clearly label which charts respond to filters. Explain habit percentages with check-ins out of eligible days, missed dates and the previous week.
 - T15 BUILT · Seven selectable days with completion rings. Each habit row has an icon, total days, streak and separate check-in circle. Select the name to open the right pane. Show monthly count and rate, lifetime count, current streak and a log. Navigate to previous months and add or undo check-ins. Exclude future dates and days before tracking started.
 
 ## Final design pass

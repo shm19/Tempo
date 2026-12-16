@@ -1,0 +1,372 @@
+import { useState } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  CircleCheck,
+  Flame,
+  Target,
+} from "lucide-react";
+import { listOptions, ListIcon, TaskTitle } from "./EmojiPicker";
+import { priorityOptions } from "./Priority";
+import { Dropdown } from "./Dropdown";
+import {
+  getLists,
+  habitCount,
+  habitDue,
+  shift,
+  displayDate,
+  faces,
+  moods,
+  minutes,
+  type Props,
+} from "./model";
+import { summarize } from "./insightData";
+import "./Insights.css";
+const mins = (n: number) => minutes(n).trim();
+const pretty = (
+  date: string,
+  opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" },
+) => displayDate(date, opts);
+export function Insights({ items, today }: Props) {
+  const [offset, setOffset] = useState(0);
+  const end = shift(today, offset);
+  const [list, setList] = useState("");
+  const [priority, setPriority] = useState("");
+  const lists = getLists(items);
+  const {
+    days,
+    tasks,
+    done,
+    focus,
+    rate,
+    checks,
+    total,
+    byList,
+    habits,
+    actual,
+    planned,
+  } = summarize(items, end, list, priority, today);
+  const longest = Math.max(
+    1,
+    ...byList.flatMap((row) => [row.planned, row.actual]),
+  );
+  const max = Math.max(1, ...days.flatMap((d) => [d.planned, d.actual]));
+  const [selected, select] = useState(6);
+  const current = days[selected];
+  const highlights = [
+    {
+      title: "Tasks done",
+      hint: "Of scheduled tasks",
+      value: done + " / " + tasks,
+      icon: <CircleCheck size={18} />,
+    },
+    {
+      title: "Focus",
+      hint: mins(actual) + " recorded in total",
+      value: mins(focus),
+      icon: <Flame size={18} />,
+    },
+    {
+      title: "Habits",
+      hint: total ? checks + " of " + total + " daily goals" : "None scheduled",
+      value: rate === null ? "—" : rate + "%",
+      icon: <Target size={18} />,
+    },
+  ];
+  return (
+    <div className="pl insights">
+      <div className="pl-tools">
+        <h2>
+          {pretty(days[0].date)} –{" "}
+          {pretty(end, { month: "short", day: "numeric", year: "numeric" })}
+        </h2>
+        <div className="pl-line">
+          <button
+            className="secondary"
+            aria-label="Earlier week"
+            onClick={() => setOffset(offset - 7)}
+          >
+            <ChevronLeft size={16} />
+          </button>
+          <button
+            className="secondary"
+            onClick={() => {
+              setOffset(0);
+              select(6);
+            }}
+          >
+            Last 7 days
+          </button>
+          <button
+            className="secondary"
+            aria-label="Later week"
+            disabled={offset === 0}
+            onClick={() => setOffset(offset + 7)}
+          >
+            <ChevronRight size={16} />
+          </button>
+        </div>
+      </div>
+      <div className="insFilters">
+        <Dropdown
+          label="Insights list"
+          value={list}
+          onChange={setList}
+          options={[{ value: "", label: "All lists" }, ...listOptions(lists)]}
+        />
+        <Dropdown
+          label="Insights priority"
+          value={priority}
+          onChange={setPriority}
+          options={[{ value: "", label: "All priorities" }, ...priorityOptions]}
+        />
+        {(list || priority) && (
+          <button
+            onClick={() => {
+              setList("");
+              setPriority("");
+            }}
+          >
+            Reset
+          </button>
+        )}
+        <small>
+          Filters apply to tasks and time.{" "}
+          {priority &&
+            "Only records linked to a task with this priority are included."}
+        </small>
+      </div>
+      <div className="pl-stats">
+        {highlights.map((h) => (
+          <div className="pl-card" key={h.title}>
+            <small>
+              {h.icon}
+              {h.title}
+            </small>
+            <strong>{h.value}</strong>
+            <small>{h.hint}</small>
+          </div>
+        ))}
+      </div>
+      <div className="pl-card">
+        <div className="pl-tools">
+          <h3>Planned and recorded time</h3>
+          <div className="pl-key">
+            <span>Planned</span>
+            <span>Recorded</span>
+          </div>
+        </div>
+        <small>
+          {mins(planned)} estimated · {mins(actual)} logged across focus
+          sessions and activities. Overlaps count twice.
+        </small>
+        <div className="pl-bars">
+          {days.map((d, j) => {
+            const label =
+              pretty(d.date) +
+              " · " +
+              mins(d.planned) +
+              " planned · " +
+              mins(d.actual) +
+              " recorded";
+            return (
+              <button
+                key={d.date}
+                aria-label={label}
+                title={label}
+                aria-pressed={j === selected}
+                onClick={() => select(j)}
+              >
+                <span>
+                  <i style={{ height: (d.planned / max) * 100 + "%" }} />
+                  <i style={{ height: (d.actual / max) * 100 + "%" }} />
+                </span>
+                <small>{pretty(d.date, { weekday: "short" })}</small>
+              </button>
+            );
+          })}
+        </div>
+
+        <section className="insDay" aria-live="polite">
+          <div className="pl-tools">
+            <h3>{displayDate(current.date)}</h3>
+            <small>
+              {mins(current.planned)} planned · {mins(current.actual)} recorded
+            </small>
+          </div>
+          {!current.completed.length && !current.logs.length && (
+            <small>No completed tasks or time records for this day.</small>
+          )}
+          {current.completed.map((task) => (
+            <div className="insEntry" key={task.id}>
+              <CircleCheck size={16} />
+              <span>
+                <TaskTitle item={task} />
+              </span>
+              <small>
+                {task.data.completedOn ? "Completed" : "Done · scheduled date"}
+              </small>
+            </div>
+          ))}
+          {current.logs.map((log) => (
+            <div className="insEntry" key={log.id}>
+              <small>{log.data.time}</small>
+              <span>{log.title}</span>
+              <small>
+                {log.kind === "focus" ? "Focus" : "Activity"} ·{" "}
+                {mins(log.data.minutes ?? 0)}
+              </small>
+            </div>
+          ))}
+          {current.completed.some((t) => !t.data.completedOn) && (
+            <small>
+              Older tasks without a completion date appear on their scheduled
+              day.
+            </small>
+          )}
+          {current.scheduled.length > 0 && (
+            <details key={current.date} className="insSchedule">
+              <summary>Scheduled tasks ({current.scheduled.length})</summary>
+              {current.scheduled.map((t) => (
+                <div key={t.id} className="insEntry">
+                  <span>
+                    <TaskTitle item={t} />
+                  </span>
+                  <small>
+                    {t.data.minutes ? mins(t.data.minutes) : "No estimate"}
+                  </small>
+                </div>
+              ))}
+            </details>
+          )}
+        </section>
+      </div>
+      <div className="pl-card">
+        <div className="pl-tools">
+          <h3>Time by list</h3>
+          <div className="pl-key">
+            <span>Planned</span>
+            <span>Recorded</span>
+          </div>
+        </div>
+        {!byList.length && (
+          <small>No estimates or time records in this selection.</small>
+        )}
+        {byList.map((row) => (
+          <div className="insList" key={row.name}>
+            <div className="pl-tools">
+              <span className="pl-line">
+                <ListIcon index={lists.indexOf(row.name)} />
+                {row.name || "No list"}
+              </span>
+              <small>
+                {mins(row.planned)} planned · {mins(row.actual)} recorded
+              </small>
+            </div>
+            <div aria-hidden="true">
+              <i style={{ width: (row.planned / longest) * 100 + "%" }} />
+              <i style={{ width: (row.actual / longest) * 100 + "%" }} />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="pl-card">
+        <div className="pl-tools">
+          <h3>Mood and habits</h3>
+          <small>All lists and priorities</small>
+        </div>
+        <div className="pl-mood">
+          {days.map((d) => (
+            <div key={d.date}>
+              <small>{pretty(d.date, { weekday: "short" })}</small>
+              <span
+                role="img"
+                aria-label={d.mood ? moods[d.mood - 1] : "No mood"}
+              >
+                {d.mood ? faces[d.mood - 1] : "·"}
+              </span>
+              <small>{d.possible ? d.checks + "/" + d.possible : "—"}</small>
+            </div>
+          ))}
+        </div>
+
+        {habits.length === 0 ? (
+          <small>No habits scheduled in either week.</small>
+        ) : (
+          <>
+            <small>
+              Each scheduled day counts once when the full goal is met. Today
+              stays open until midnight.
+            </small>
+            {habits.map(
+              ({ item, checks, total, missed, pending, goal, previous }) => (
+                <section key={item.id} className="insHabit">
+                  <div className="pl-tools">
+                    <h3>
+                      {item.data.icon} {item.title}
+                    </h3>
+                    <small>
+                      {total
+                        ? checks + " of " + total + " days"
+                        : "Not scheduled"}{" "}
+                      · Previous week{" "}
+                      {previous.total
+                        ? previous.checks + " of " + previous.total
+                        : "—"}
+                    </small>
+                  </div>
+                  <div className="insTrack">
+                    {days.map(({ date }) => {
+                      const count = habitCount(item, date);
+                      const state = !habitDue(item, date)
+                        ? "Off"
+                        : count >= goal
+                          ? "Met"
+                          : date === today
+                            ? "Open"
+                            : "Missed";
+                      const label =
+                        displayDate(date) +
+                        " · " +
+                        state +
+                        (state === "Off" ? "" : " · " + count + " of " + goal);
+                      return (
+                        <span
+                          key={date}
+                          role="img"
+                          title={label}
+                          aria-label={label}
+                          data-state={state}
+                        >
+                          {pretty(date, { weekday: "short" })}{" "}
+                          {state === "Off"
+                            ? "–"
+                            : state === "Met"
+                              ? "✓"
+                              : count
+                                ? count + "/" + goal
+                                : state === "Open"
+                                  ? "○"
+                                  : "×"}
+                        </span>
+                      );
+                    })}
+                  </div>
+                  <small>
+                    {missed.length
+                      ? "Missed " + missed.map((d) => pretty(d)).join(", ")
+                      : total
+                        ? "No missed days"
+                        : "No goals this week"}
+                    {pending &&
+                      " · Today " + habitCount(item, today) + " of " + goal}
+                  </small>
+                </section>
+              ),
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -17,23 +17,17 @@ import { useEffect, useState, useRef } from "react";
 import {
   ChevronLeft,
   ChevronRight,
-  CircleCheck,
   Clock3,
-  Flame,
   Pause,
   Play,
   Plus,
   RotateCcw,
-  Target,
 } from "lucide-react";
 import {
   dayKey,
-  habitDue,
   getLists,
   newTask,
   shift,
-  faces,
-  moods,
   reschedule,
   type Item,
   type Props,
@@ -921,163 +915,5 @@ export function Focus({ items, edit, put, today, focusId }: Props) {
   );
 }
 
-export function summarize(items: Item[], end: string) {
-  const dates = range(shift(end, -6), 7);
-  const period = items.filter((x) => dates.includes(x.date));
-  const tasks = period.filter((x) => x.kind === "task");
-  const habits = items.filter((x) => x.kind === "habit");
-  const sum = (events: Item[]) =>
-    events.reduce((n, x) => n + (x.data.minutes ?? 0), 0);
-  const days = dates.map((date) => {
-    const daily = period.filter((x) => x.date === date);
-    return {
-      date,
-      planned: sum(daily.filter((x) => x.kind === "task")),
-      actual: sum(daily.filter(recorded)),
-      mood: daily.find((x) => x.kind === "journal")?.data.mood,
-      checks: habits.filter((x) => x.data.days?.includes(date)).length,
-      possible: habits.filter((x) => habitDue(x, date)).length,
-    };
-  });
-  const total = days.reduce((n, d) => n + d.possible, 0);
-  const checks = days.reduce((n, d) => n + d.checks, 0);
-  return {
-    days,
-    tasks: tasks.length,
-    done: tasks.filter((t) => t.data.done).length,
-    focus: sum(period.filter((x) => x.kind === "focus")),
-    rate: total ? Math.round((checks / total) * 100) : null,
-    checks,
-    total,
-  };
-}
-export function Insights({ items, today }: Props) {
-  const [offset, setOffset] = useState(0);
-  const end = shift(today, offset);
-  const { days, tasks, done, focus, rate, checks, total } = summarize(
-    items,
-    end,
-  );
-  const max = Math.max(1, ...days.flatMap((d) => [d.planned, d.actual]));
-  const [selected, select] = useState(6);
-  const current = days[selected];
-  const highlights = [
-    {
-      title: "Tasks done",
-      value: done + " / " + tasks,
-      icon: <CircleCheck size={18} />,
-    },
-    { title: "Focus", value: mins(focus), icon: <Flame size={18} /> },
-    {
-      title: "Habits",
-      value: rate === null ? "—" : rate + "%",
-      icon: <Target size={18} />,
-    },
-  ];
-  return (
-    <div className="pl">
-      <div className="pl-tools">
-        <h2>
-          {pretty(days[0].date)} –{" "}
-          {pretty(end, { month: "short", day: "numeric", year: "numeric" })}
-        </h2>
-        <div className="pl-line">
-          <button
-            className="secondary"
-            aria-label="Earlier week"
-            onClick={() => setOffset(offset - 7)}
-          >
-            <ChevronLeft size={16} />
-          </button>
-          <button className="secondary" onClick={() => setOffset(0)}>
-            Last 7 days
-          </button>
-          <button
-            className="secondary"
-            aria-label="Later week"
-            disabled={offset === 0}
-            onClick={() => setOffset(offset + 7)}
-          >
-            <ChevronRight size={16} />
-          </button>
-        </div>
-      </div>
-      <div className="pl-stats">
-        {highlights.map((h) => (
-          <div className="pl-card" key={h.title}>
-            <small>
-              {h.icon}
-              {h.title}
-            </small>
-            <strong>{h.value}</strong>
-          </div>
-        ))}
-      </div>
-      <div className="pl-card">
-        <div className="pl-tools">
-          <h3>Planned and recorded time</h3>
-          <div className="pl-key">
-            <span>Planned</span>
-            <span>Recorded</span>
-          </div>
-        </div>
-        <small>
-          Task estimates compared with focus sessions and manual activities.
-          Overlaps count twice.
-        </small>
-        <div className="pl-bars">
-          {days.map((d, j) => {
-            const label =
-              pretty(d.date) +
-              " · " +
-              mins(d.planned) +
-              " planned · " +
-              mins(d.actual) +
-              " recorded";
-            return (
-              <button
-                key={d.date}
-                aria-label={label}
-                title={label}
-                aria-pressed={j === selected}
-                onClick={() => select(j)}
-              >
-                <span>
-                  <i style={{ height: (d.planned / max) * 100 + "%" }} />
-                  <i style={{ height: (d.actual / max) * 100 + "%" }} />
-                </span>
-                <small>{pretty(d.date, { weekday: "short" })}</small>
-              </button>
-            );
-          })}
-        </div>
-        <div className="pl-row" aria-live="polite">
-          {pretty(current.date)} · {mins(current.planned)} planned ·{" "}
-          {mins(current.actual)} recorded
-        </div>
-      </div>
-      <div className="pl-card">
-        <div className="pl-tools">
-          <h3>Mood and habits</h3>
-          <small>
-            {checks} of {total} check-ins
-          </small>
-        </div>
-        <div className="pl-mood">
-          {days.map((d) => (
-            <div key={d.date}>
-              <small>{pretty(d.date, { weekday: "short" })}</small>
-              <span
-                role="img"
-                aria-label={d.mood ? moods[d.mood - 1] : "No mood"}
-              >
-                {d.mood ? faces[d.mood - 1] : "·"}
-              </span>
-              <small>{d.possible ? d.checks + "/" + d.possible : "—"}</small>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
+export { Insights } from "./Insights";
+export { summarize } from "./insightData";

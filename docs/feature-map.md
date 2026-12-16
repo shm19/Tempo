@@ -98,3 +98,5 @@ See BACKLOG.md for features under development.
 - Task details · Use the icon beside the title. Automatic removes it. Rows and Calendar display the emoji separately from searchable text.
 
 - Editor header · Open More actions for a labeled Delete action on saved tasks, notes, journal entries, habits, focus records and activities. Confirm before permanent removal.
+
+- Insights · Filter tasks and time by list and linked priority. Select a day for completions, estimates and logs. See scheduled habit days, misses, progress today and previous-week counts.

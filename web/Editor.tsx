@@ -12,6 +12,7 @@ import { Priority } from "./Priority";
 import { useRef, useState, useMemo, useEffect } from "react";
 import { Plus, Trash2, X, Pin, Play } from "lucide-react";
 import {
+  dayKey,
   reschedule,
   normalizeGoal,
   faces,
@@ -121,6 +122,7 @@ export function Editor({
     },
     write: async (previous) => {
       const data = { ...d };
+      if (task && !previous && data.done) data.completedOn = dayKey(new Date());
       if (task && step.trim())
         data.steps = [...steps, { title: step.trim(), done: false }];
       if (task || journal || note) {

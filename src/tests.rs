@@ -59,6 +59,10 @@ fn rejects_invalid_inputs() {
             "task",
             json!({"list":"Work","done":false,"due":"2026-02-29"}),
         ),
+        record(
+            "task",
+            json!({"list":"Work","done":true,"completedOn":"2026-02-29"}),
+        ),
         record("task", json!({"list":"Work","done":false,"priority":4})),
         record("task", json!({"list":"Work","done":false,"priority":-1})),
         record("focus", json!({"time":"25:00","minutes":90})),
@@ -301,6 +305,7 @@ fn weekly_completion_creates_one_successor() {
     store::done(&db, task.id).unwrap();
     let all = store::items(&db, None).unwrap();
     assert_eq!(all.len(), 2);
+    assert!(all[0].data.get("completedOn").is_none());
     assert_eq!(all[0].date, "2026-12-17");
     assert_eq!(all[0].data["reminder"], "2026-12-16T23:55");
     assert_eq!(all[0].data["due"], "2026-12-18");
@@ -398,4 +403,43 @@ fn task_defaults_follow_capture_day_and_allow_explicit_values() {
     let unscheduled = capture(None, None);
     assert!(unscheduled.date.is_empty());
     assert_eq!(unscheduled.data["list"], "Inbox");
+}
+
+#[test]
+fn completion_follows_the_server_day_and_clears_when_reopened() -> Result<()> {
+    let db = database();
+    let mut task = store::save(&db, None, store::Item::task("Read", "", "Work"))?;
+    task.data["done"] = true.into();
+    task.data["completedOn"] = "2001-01-01".into();
+    let before = today();
+    let mut saved = store::save(&db, Some(task.id), task)?;
+    assert!([json!(before), json!(today())].contains(&saved.data["completedOn"]));
+    saved.data["done"] = false.into();
+    let open = store::save(&db, Some(saved.id), saved)?;
+    assert!(open.data.get("completedOn").is_none());
+    let before = today();
+    store::done(&db, open.id)?;
+    let task = store::items(&db, Some("task"))?.remove(0);
+    assert!([json!(before), json!(today())].contains(&task.data["completedOn"]));
+    Ok(())
+}
+
+#[test]
+fn editing_completed_tasks_preserves_known_and_unknown_completion_dates() -> Result<()> {
+    let db = database();
+    for date in [None, Some("2024-02-29")] {
+        let mut task = record("task", json!({"done":true,"list":"Work"}));
+        if let Some(day) = date {
+            task.data["completedOn"] = day.into();
+        }
+        let mut saved = store::save(&db, None, task)?;
+        saved.title = "Retitled".into();
+        saved.data["completedOn"] = "2001-01-01".into();
+        let edited = store::save(&db, Some(saved.id), saved)?;
+        assert_eq!(
+            edited.data.get("completedOn"),
+            date.map(|day| json!(day)).as_ref()
+        );
+    }
+    Ok(())
 }
