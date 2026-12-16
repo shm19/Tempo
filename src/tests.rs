@@ -516,3 +516,42 @@ async fn calendar_namespace_is_stable_and_distinct() -> Result<()> {
     assert_ne!(id, calendar(&other).await?);
     Ok(())
 }
+
+fn temp_database_path(name: &str) -> std::path::PathBuf {
+    std::env::temp_dir().join(format!(
+        "tempo-{name}-{}-{}.db",
+        std::process::id(),
+        chrono::Local::now().timestamp_micros()
+    ))
+}
+
+fn remove_database(path: &std::path::Path) {
+    for suffix in ["", "-wal", "-shm"] {
+        let _ = std::fs::remove_file(format!("{}{suffix}", path.display()));
+    }
+}
+
+#[test]
+fn writer_waits_for_another_connection_instead_of_failing_busy() -> Result<()> {
+    let path = temp_database_path("busy");
+    let first = store::open(&path)?;
+    let second = store::open(&path)?;
+    let task = store::save(
+        &first,
+        None,
+        store::Item::task("Wait", "2026-12-14", "Work"),
+    )?;
+    let tx = store::immediate(&first)?;
+    store::save_in(&tx, None, store::Item::task("Other", "2026-12-14", "Work"))?;
+    let writer = std::thread::spawn(move || {
+        let mut edited = task;
+        edited.title = "Edited".into();
+        store::save(&second, Some(edited.id), edited)
+    });
+    std::thread::sleep(std::time::Duration::from_millis(300));
+    tx.commit()?;
+    assert_eq!(writer.join().unwrap()?.title, "Edited");
+    drop(first);
+    remove_database(&path);
+    Ok(())
+}

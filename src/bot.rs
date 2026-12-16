@@ -147,7 +147,7 @@ impl Bot {
         let id = update["update_id"]
             .as_i64()
             .ok_or_else(|| anyhow!("Missing update ID"))?;
-        let tx = db.transaction()?;
+        let tx = store::immediate(db)?;
         if id < get(&tx, "offset")?.unwrap_or_default().parse().unwrap_or(0) {
             return Ok(None);
         }

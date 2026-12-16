@@ -1,6 +1,6 @@
 use anyhow::{anyhow, bail, ensure, Result};
 use chrono::{NaiveDate, NaiveTime};
-use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::{params, Connection, OptionalExtension, Transaction, TransactionBehavior};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{collections::HashSet, path::Path, time::Duration};
@@ -303,11 +303,18 @@ impl Item {
     }
 }
 
+pub fn immediate(db: &Connection) -> Result<Transaction<'_>> {
+    Ok(Transaction::new_unchecked(
+        db,
+        TransactionBehavior::Immediate,
+    )?)
+}
+
 pub fn open(path: &Path) -> Result<Connection> {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)?
     }
-    let mut db = Connection::open(path)?;
+    let db = Connection::open(path)?;
     #[cfg(unix)]
     if path != Path::new(":memory:") {
         use std::os::unix::fs::PermissionsExt;
@@ -328,7 +335,7 @@ pub fn open(path: &Path) -> Result<Connection> {
     CREATE TABLE IF NOT EXISTS metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
     INSERT OR IGNORE INTO metadata VALUES('calendar',lower(hex(randomblob(16))));
     CREATE TABLE IF NOT EXISTS bot(key TEXT PRIMARY KEY, value TEXT NOT NULL);")?;
-    let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    let tx = immediate(&db)?;
     if !tx
         .prepare("SELECT 1 FROM pragma_table_info('items') WHERE name='version'")?
         .exists([])?
@@ -408,7 +415,7 @@ fn previous(db: &Connection, id: i64) -> Result<Value> {
 }
 
 pub fn remove(db: &mut Connection, id: i64, version: i64) -> Result<Value> {
-    let tx = db.transaction()?;
+    let tx = immediate(db)?;
     let data = previous(&tx, id)?;
     tx.execute("INSERT INTO deleted SELECT id,version,kind,date,title,data,unixepoch()+15 FROM items WHERE id=? AND version=?",[id,version])?;
     for media in media_ids(&data) {
@@ -438,7 +445,7 @@ pub fn forget(db: &Connection, id: i64, version: i64) -> Result<()> {
 }
 
 pub fn restore(db: &mut Connection, id: i64, version: i64) -> Result<Value> {
-    let tx = db.transaction()?;
+    let tx = immediate(db)?;
     ensure!(tx.execute("INSERT INTO items(id,version,kind,date,title,data) SELECT id,version+1,kind,date,title,data FROM deleted WHERE id=? AND version=? AND expires>unixepoch()",[id,version])?==1,"Undo expired or item already restored");
     tx.execute("INSERT OR IGNORE INTO media(id,mime,content) SELECT id,mime,content FROM deleted_media WHERE owner=?",[id])?;
     forget(&tx, id, version)?;
@@ -447,7 +454,7 @@ pub fn restore(db: &mut Connection, id: i64, version: i64) -> Result<Value> {
 }
 
 pub fn save(db: &Connection, id: Option<i64>, item: Item) -> Result<Item> {
-    let tx = db.unchecked_transaction()?;
+    let tx = immediate(db)?;
     let item = save_in(&tx, id, item)?;
     tx.commit()?;
     Ok(item)
@@ -517,7 +524,7 @@ pub fn save_in(tx: &Connection, id: Option<i64>, mut item: Item) -> Result<Item>
 
 pub fn done(db: &Connection, id: i64) -> Result<Value> {
     let tx = if db.is_autocommit() {
-        Some(db.unchecked_transaction()?)
+        Some(immediate(db)?)
     } else {
         None
     };
