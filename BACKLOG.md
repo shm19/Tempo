@@ -1,95 +1,29 @@
-# Tempo
-- T1 BUILT · Private SQLite store, Rust API, media, export, CLI and Telegram
-- T2 BUILT · Today, lists, tasks, habit check-ins, journal, notes, voice and images
-- T3 BUILT · Calendar, focus sessions and weekly insights
-- T4 BUILT · Manual activity, rules, reminders and device setup
-- T5 RETIRED by T69 · Foreground app tracking removed.
-- Later · Offline sync and external calendar feeds
-- T6 BUILT · Optional task text parsing with preview and editable dates, time, reminder, deadline and duration. Preserve literal text when disabled.
-- T7 BUILT · Package an Apple Silicon launch command and self-hostable build with database backup instructions.
-- T8 BUILT · Reject stale deletes and preserve newer recordings across devices.
-- T9 BUILT · Collapse the left sidebar into a desktop icon rail, remember preference and preserve the phone drawer.
-- T10 BUILT · Shared dropdown for all pickers with consistent styling, keyboard control and accessible labels.
+# Tempo backlog
 
-## First four journeys
+[Review and rate 18 journeys](docs/journeys/review.html) · [Feature map](docs/feature-map.md)
 
-- T47 BUILT · Fast capture anywhere in Tempo with ⌘/Ctrl+Shift+Enter. Focus Quick task or open it in place. Enter saves, Escape cancels without losing the underlying screen.
-- T48 BUILT · Keep unfinished past scheduled tasks and past deadlines on Today with Yesterday or dated overdue labels, including after reload. Preserve original dates and hide completed carryovers.
-- T11 BUILT · Task priority on capture, edit, task lists and calendar. Persist and validate values and sort within groups.
-- T49 BUILT · Filter Today, Tasks and individual lists by list, priority, status and date. Sort by date, priority, estimate or title and move a task directly between lists.
-- T50 BUILT · Optional in-app sound for task reminders. Preserve Telegram reminder delivery, avoid repeated chimes and respect mute.
-- T51 BUILT · Repeat tasks daily, weekly on selected weekdays or monthly. Completing an occurrence creates exactly one next task, preserving history and shifting scheduling fields. Keep this independent of habit tracking.
-- T22 BUILT · Calendar should fit the viewport without horizontal or vertical scrolling. Keep navigation and the entire grid visible on desktop and mobile. Use a “+N more” action for crowded days and verify six-week months and short screens. Follow the supplied calendar reference with list-colored rows, checkboxes and times, muted completions and a clear today marker.
-- T15 BUILT · Weekly strip, clean habit rows, right panel with editable monthly history, stats and log as shown in the supplied designs.
-- T52 BUILT · Update the tracked journey review with owner feedback and verified status for the first four journeys.
+## Next in the app
 
-## Task detail first
+Work in order, one row at a time. Search comes first. Finish Journal and audit shared controls before the design pass. External checks and later ideas are tracked separately.
 
-- T53 BUILT · Leave estimates unset on task creation and calendar moves. Preserve explicit estimates.
-- T54 BUILT · Click a task to replace the overview with a right-hand editor. Keep the title, notes and checklist accessible. Group time, deadline, reminder, repeat and optional duration in the date popover. Show an icon-only priority picker. Protect drafts when switching tasks.
-- T13 BUILT · Right-click or tap task actions to reschedule, set priority, move, pin, add checklist items, start focus, duplicate or delete. Match the supplied date actions and flag strip. Include keyboard and phone access.
+- T16 QUEUED · Open title search with ⌘K or Ctrl+K from any page. Group tasks, lists, habits, journal entries and earlier notes by type. Enter opens the selection, Escape restores focus. Keep the header clear.
+- T19 PARTIAL · Journal already has title, date and text previews, a side editor, optional mood, templates, attachments and autosave. Add a card/list switch and shared actions for right-click, keyboard and touch. Preserve selection and drafts across views. No standalone Notes page is required.
+- T21 QUEUED after T19 · Audit repeated menus, pickers, editor controls and feedback across desktop and mobile. Reuse existing components, extract remaining duplicates and check keyboard, touch and focus behavior.
 
-## Current layout revisions
+## Design pass
 
-- T55 BUILT · Stop selecting titles on open, soften field borders and retain keyboard focus cues.
-- T56 BUILT · Five date actions including custom date with time and a real clear date. Search lists in a side menu. Remove row ellipses and keep touch and keyboard access.
-- T57 BUILT · Show more habit days on wide screens with no selection.
-- T58 BUILT · Put Focus timer on the left with four overview totals and dated session history on the right.
-- T59 BUILT · Share a one-third list and two-thirds editor for Notes and Journal. Preserve writing, mood, dates, media and reminders.
-- T60 BUILT · Share one calendar toolbar, place simultaneous entries side by side, soften dividers and remove the footer hint.
-- T61 BUILT · Habit setup with name, icon, daily count, weekly days and count, custom interval, optional reminder hour. Respect the schedule in check-ins and stats.
-- T63 BUILT · Day and week calendar blocks show start and duration. Drag the full rectangle, resize either edge and edit duration with start time.
-- T64 BUILT · Drag tasks into order or another list, persist manual order and highlight the entire row on hover.
-- T65 BUILT · Autosave valid edits and settings, flush when switching records, keep failed drafts for retry and eliminate routine discard prompts.
+Use shared components throughout. Check keyboard and touch access, reduced motion and rapid reversals in the running app. Individual effects already present in a few places do not count as app-wide completion.
 
-## Later journeys
-
-- T44 BUILT · In Settings, let me choose the default priority, scheduled date and list for new tasks. Use shared controls. Persist preferences across restarts, resolve relative dates at capture time, and let explicit choices and parsed dates override defaults. Preserve existing tasks and due dates. If the preferred list disappears, fall back to Inbox. Verify quick capture and full creation.
-- T45 BUILT · Choose, change or clear an optional list emoji with a shared keyboard and touch picker. Show it in navigation and list selectors. Preserve the list name and existing task associations across reloads.
-- T46 BUILT · Use the same picker for tasks. Show the saved emoji in task rows, editor and Calendar. Support removal and keep titles searchable without the emoji.
-- T12 BUILT · Extend the task pane’s Delete placement to the remaining editors with a header overflow menu with a labeled action and confirmation.
-- T20 BUILT · Extend the shared task scheduling calendar to deadlines, Journal, Activity and Calendar navigation. Task details and the T13 menu already share it. Support keyboard and touch, clearing optional dates and local dates without timezone shifts. Replace native date and time fields everywhere including habits, settings and reminders.
-- T62 BUILT · Replace browser discard and delete prompts with a shared accessible confirmation dialog. Show consistent success and error alerts for changes.
-- T14 BUILT · Insights by list and priority, daily activity detail, charts and per-habit eligible days, misses and comparison.
-- T66 BUILT · Focus left pane with Pomo and Stopwatch, editable work and rest durations on the clock, Start, Pause, Continue, Finish and safe discard. Keep history on the right and exclude rests and pauses from time records.
-- T67 BUILT · Switch between Pomo and Stopwatch mid-session. Pause the outgoing clock and retain both timers independently through reloads without logging time on switch.
-- T68 BUILT · Replace the three Insights cards with daily focus durations. Retain time by list, daily detail, planned comparisons and habit history without percentages.
-- T69 BUILT · Remove Mac attention tracking and add optional hourly prompts for manual activity logging.
-- T70 BUILT · Journal with Notes-style title, date and editor, shared mood dropdown and configurable question template. Remove standalone Notes navigation and creation, preserving existing notes and task notes.
-- T71 BUILT · Task title, description and inline checklist with Enter to add a row, subtle dividers and note icons on task rows.
-- T72 BUILT · Remove global header search and add controls, move refresh beside sidebar status and remove Day overview. Preserve keyboard capture.
-- T73 BUILT · Remove the Today mood prompt and keep mood selection in Journal.
-- T16 QUEUED after T14 · Search titles across notes, tasks, habits and lists with ⌘K or Ctrl+K. Group matches by type, open the selection with Enter and dismiss with Escape.
-- T17 RETIRED by T70 · Add a Notes list view alongside cards. Show title, date and a note preview. Offer the same context actions in both views by right-click or a touch-friendly menu.
-- T18 BUILT via T59 · Open Notes in a right-hand writing pane alongside the list instead of a modal. Keep long text scrollable, attachments accessible and unsaved edits safe when switching entries.
-- T19 PARTIAL via T59, cards and context actions after T17 · Give Journal the same list and card views, date and text previews, right-click and touch actions, and side editor as Notes. Keep the entry date, mood, media and reminder workflow intact.
-- T21 QUEUED after T19 · Audit existing screens for repeated UI and consolidate remaining duplicates. Check appearance, keyboard use and mobile behavior across callers.
-- T23 BUILT · Record the outstanding requests and shared design rule. Work through queued rows one at a time in file order, verifying each before marking it built.
-
-- T43 BUILT · [Offline HTML review of 18 journeys](docs/journeys/review.html) with suggested priorities, editable ratings, flows, availability and export. Verified on desktop and mobile.
-
-## Shared UI rule
-
-Apply this to every row now. Check for an existing component first. Extract a shared component at the second use or sooner when reuse is planned. Keep styling, accessibility and interactions in one place. Reuse the action menu across tasks, notes and journal, and the writing pane across notes and journal.
-
-## Acceptance details for the queue
-
-- T11 BUILT · High, medium, low and none with distinct flags. Existing tasks default to none. Keep pinned tasks first.
-- T13 BUILT · Quick dates include today, tomorrow, next week and a date picker. Keep ordinary click for editing. Confirm deletion.
-- T14 BUILT · Select a day to see completed task titles, focus sessions and logged activities. Show time by list and clearly label which charts respond to filters. Explain habit percentages with check-ins out of eligible days, missed dates and the previous week.
-- T15 BUILT · Seven selectable days with completion rings. Each habit row has an icon, total days, streak and separate check-in circle. Select the name to open the right pane. Show monthly count and rate, lifetime count, current streak and a log. Navigate to previous months and add or undo check-ins. Exclude future dates and days before tracking started.
-
-## Final design pass
-
-- T24 BUILT · Record the 13 interaction rules and five visual rules below. Start implementation only after all preceding feature rows, through T22, are verified.
-
-Work in order through shared components. Each row gives the behavior to check in the running app. Respect reduced motion throughout and keep controls usable by keyboard and touch.
+### Visual consistency
 
 - T25 QUEUED after T21 · Concentric corners. Set the inner radius to max(0, outer radius − padding). Verify 24px around 16px padding produces 8px inside.
 - T26 QUEUED after T25 · Use shared spacing tokens in multiples of 4px for margins, gaps and padding.
 - T27 QUEUED after T26 · Give raised surfaces a soft ambient shadow, tight contact shadow and subtle top edge. Example shadow geometry is 0 24px 48px -12px, 0 2px 4px and inset 0 1px 0 with low-opacity white.
 - T28 QUEUED after T27 · Lighten dark surfaces as elevation rises. Reference colors are base #090909, primary #181818, elevated #27272A and overlay #3F3F46. Check text contrast on each.
 - T29 QUEUED after T28 · Aim for 60% background, 30% cards and structure, 10% accent for actions and selected states. Keep priority and status cues distinguishable.
+
+### Interaction and motion
+
 - T30 QUEUED after T29 · Make motion interruptible from the outset. Reversing or retargeting midway must continue immediately from the visible state without jumping or queuing. Repeat this check on every subsequent interaction.
 - T31 QUEUED after T30 · Buttons scale from 1 to 0.96 on press and spring back on release or cancellation.
 - T32 QUEUED after T31 · Slide the active tab highlight while animating its width. Test rapid switches between short and long labels.
@@ -101,5 +35,90 @@ Work in order through shared components. Each row gives the behavior to check in
 - T38 QUEUED after T37 · Reveal expanding button labels on hover and :focus-visible. Keep accessible names available throughout and provide a touch equivalent.
 - T39 QUEUED after T38 · Forward navigation enters from the right and backward navigation from the left. Check both directions in Calendar and habit history.
 - T40 QUEUED after T39 · Animate sorted rows from their old positions to their new ones. Track rows by identity and preserve keyboard focus.
-- T41 QUEUED after T40 · Move neighboring items aside during dragging, before drop. Restore the original order on cancellation.
-- T42 QUEUED after T41 · Animate deleted items out. Undo must restore the actual item and animate it back into its original position. Verify the restored data survives reload.
+- T41 QUEUED after T40 · T64 already saves manual order and list moves. Move neighboring items aside during dragging, before drop. Restore the original order on cancellation.
+- T42 QUEUED after T41 · T62 confirms deletion. Animate deleted items out. Undo must restore the actual item and animate it back into its original position. Verify the restored data survives reload.
+
+## Integration follow-ups
+
+- T75 UNVERIFIED · Telegram commands and reminders have automated coverage. With a configured private bot and permission to send, verify capture, list, completion and one timed reminder end to end. Record the result without chat IDs or tokens.
+- T76 PARTIAL · Structured CLI summaries are available. Document and test a weekly review with an external scheduler and agent using summaries only. Check that the report compares days and suggests one change. Scheduling and delivery remain opt-in.
+
+## Later ideas outside the active queue
+
+- T77 LATER · Offline sync. Define supported offline edits and conflict handling before implementation. Verify reconnects preserve both edits and attachments.
+- T78 LATER · External calendar feeds. Decide import or export direction and privacy scope before implementation. Check timezone handling and duplicate events.
+
+## Retired
+
+- T5 RETIRED by T69 · Foreground app tracking removed.
+- T17 RETIRED by T70 · Standalone Notes cards, list and context actions. Journal view options remain in T19.
+
+## Built · Workspace and infrastructure
+
+- T1 BUILT · Private SQLite store, Rust API, media, export, CLI and Telegram
+- T2 BUILT · Today, lists, tasks, habit check-ins, Journal, task descriptions, voice and images. Earlier standalone notes remain accessible through Journal.
+- T3 BUILT · Calendar, focus sessions and weekly insights
+- T4 BUILT · Manual activity, rules, reminders and device setup
+- T7 BUILT · Package an Apple Silicon launch command and self-hostable build with database backup instructions.
+- T8 BUILT · Reject stale deletes and preserve newer recordings across devices.
+- T9 BUILT · Collapse the left sidebar into a desktop icon rail, remember preference and preserve the phone drawer.
+- T10 BUILT · Shared dropdown for all pickers with consistent styling, keyboard control and accessible labels.
+- T20 BUILT · Extend the shared task scheduling calendar to deadlines, Journal, Activity and Calendar navigation. Task details and the T13 menu already share it. Support keyboard and touch, clearing optional dates and local dates without timezone shifts. Replace native date and time fields everywhere including habits, settings and reminders.
+- T62 BUILT · Replace browser discard and delete prompts with a shared accessible confirmation dialog. Show consistent success and error alerts for changes.
+- T65 BUILT · Autosave valid edits and settings, flush when switching records, keep failed drafts for retry and eliminate routine discard prompts.
+- T72 BUILT · Remove global header search and add controls, move refresh beside sidebar status and remove Day overview. Preserve keyboard capture.
+- T73 BUILT · Remove the Today mood prompt and keep mood selection in Journal.
+
+## Built · Tasks and capture
+
+- T6 BUILT · Optional task text parsing with preview and editable dates, time, reminder, deadline and duration. Preserve literal text when disabled.
+- T11 BUILT · Task priority on capture, edit, task lists and calendar. Persist and validate values and sort within groups. High, Medium, Low or None. Keep pinned tasks first.
+- T12 BUILT · Extend the task pane’s Delete placement to the remaining editors with a header overflow menu with a labeled action and confirmation.
+- T13 BUILT · Right-click or tap task actions to reschedule, set priority, move, pin, add checklist items, start focus, duplicate or delete. Match the supplied date actions and flag strip. Include keyboard and phone access. Ordinary click opens the editor. Confirm deletion.
+- T44 BUILT · In Settings, let me choose the default priority, scheduled date and list for new tasks. Use shared controls. Persist preferences across restarts, resolve relative dates at capture time, and let explicit choices and parsed dates override defaults. Preserve existing tasks and due dates. If the preferred list disappears, fall back to Inbox. Verify quick capture and full creation.
+- T45 BUILT · Choose, change or clear an optional list emoji with a shared keyboard and touch picker. Show it in navigation and list selectors. Preserve the list name and existing task associations across reloads.
+- T46 BUILT · Use the same picker for tasks. Show the saved emoji in task rows, editor and Calendar. Support removal and keep titles searchable without the emoji.
+- T47 BUILT · Fast capture anywhere in Tempo with ⌘/Ctrl+Shift+Enter. Focus Quick task or open it in place. Enter saves, Escape cancels without losing the underlying screen.
+- T48 BUILT · Keep unfinished past scheduled tasks and past deadlines on Today with Yesterday or dated overdue labels, including after reload. Preserve original dates and hide completed carryovers.
+- T49 BUILT · Filter Today, Tasks and individual lists by list, priority, status and date. Sort by date, priority, estimate or title and move a task directly between lists.
+- T50 BUILT · Optional in-app sound for task reminders. Preserve Telegram reminder delivery, avoid repeated chimes and respect mute.
+- T51 BUILT · Repeat tasks daily, weekly on selected weekdays or monthly. Completing an occurrence creates exactly one next task, preserving history and shifting scheduling fields. Keep this independent of habit tracking.
+- T53 BUILT · Leave estimates unset on task creation and calendar moves. Preserve explicit estimates.
+- T54 BUILT · Click a task to open a right-hand editor beside the list. Keep the title, notes and checklist accessible. Group time, deadline, reminder, repeat and optional duration in the date popover. Show an icon-only priority picker. Protect drafts when switching tasks.
+- T55 BUILT · Stop selecting titles on open, soften field borders and retain keyboard focus cues.
+- T56 BUILT · Five date actions including custom date with time and a real clear date. Search lists in a side menu. Remove row ellipses and keep touch and keyboard access.
+- T64 BUILT · Drag tasks into order or another list, persist manual order and highlight the entire row on hover.
+- T71 BUILT · Task title, description and inline checklist with Enter to add a row, subtle dividers and note icons on task rows.
+
+## Built · Calendar and habits
+
+- T22 BUILT · Calendar should fit the viewport without horizontal or vertical scrolling. Keep navigation and the entire grid visible on desktop and mobile. Use a “+N more” action for crowded days and verify six-week months and short screens. Follow the supplied calendar reference with list-colored rows, checkboxes and times, muted completions and a clear today marker.
+- T60 BUILT · Share one calendar toolbar, place simultaneous entries side by side, soften dividers and remove the footer hint.
+- T63 BUILT · Day and week calendar blocks show start and duration. Drag the full rectangle, resize either edge and edit duration with start time.
+- T15 BUILT · Selectable dates with completion rings, habit icons, streaks and check-in circles. Open a habit for monthly history, counts, rate and log. Correct past dates within the tracking period. T57 expands the strip when space allows.
+- T57 BUILT · Show more habit days on wide screens with no selection.
+- T61 BUILT · Habit setup with name, icon, daily count, weekly days and count, custom interval, optional reminder hour. Respect the schedule in check-ins and stats.
+
+## Built · Journal, activity, focus and insights
+
+- T18 BUILT · Open earlier notes beside the Journal list. Preserve long text, attachments and unsaved edits when switching records.
+- T59 BUILT · Journal uses a one-third list and two-thirds writing pane on desktop. T70 retained earlier notes in this layout.
+- T70 BUILT · Journal with Notes-style title, date and editor, shared mood dropdown and configurable question template. Remove standalone Notes navigation and creation, preserving existing notes and task notes.
+- T69 BUILT · Remove Mac attention tracking and add optional hourly prompts for manual activity logging.
+- T58 BUILT · Put Focus timer on the left with four overview totals and dated session history on the right.
+- T66 BUILT · Focus left pane with Pomo and Stopwatch, editable work and rest durations on the clock, Start, Pause, Continue, Finish and safe discard. Keep history on the right and exclude rests and pauses from time records.
+- T67 BUILT · Switch between Pomo and Stopwatch mid-session. Pause the outgoing clock and retain both timers independently through reloads without logging time on switch.
+- T14 BUILT · Insights filters by list and priority. Select a day for completed tasks, focus sessions and logged activities. Compare individual habit goals, eligible days, missed dates and the previous week. T68 removed percentages from Insights.
+- T68 BUILT · Replace the three Insights cards with daily focus durations. Retain time by list, daily detail, planned comparisons and habit history without percentages.
+
+## Built · Planning and review
+
+- T23 BUILT · Record the outstanding requests and shared design rule. Work through queued rows one at a time in file order, verifying each before marking it built.
+- T24 BUILT · Record five visual rules and thirteen interaction rules. Implementation is tracked separately in T25–T42.
+- T43 BUILT · [Offline HTML review of 18 journeys](docs/journeys/review.html) with suggested priorities, editable ratings, flows, availability and export. Verified on desktop and mobile.
+- T52 BUILT · Update the tracked journey review with owner feedback and verified status for the first four journeys.
+- T74 BUILT · Reconcile the queue with shipped changes and the journey review. Preserve original IDs and saved ratings.
+
+## Shared UI rule
+
+Check existing components first. Share controls on their second use or sooner when reuse is planned. Keep styling, accessibility and interactions together. Reuse the action menu for tasks and Journal and the writing pane for Journal and earlier notes.
