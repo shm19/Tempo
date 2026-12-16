@@ -6,7 +6,7 @@
   font-size: 13px;
 }
 .tsTrigger.red {
-  color: #ff928d;
+  color: var(--warning);
 }
 .tsTrigger span {
   overflow: hidden;
@@ -68,8 +68,8 @@
   color: var(--muted);
 }
 .tsTabs button[aria-pressed="true"] {
-  color: var(--text);
-  background: var(--overlay);
+  color: var(--mint);
+  background: var(--selected);
 }
 .tsQuick {
   color: var(--muted);
@@ -127,12 +127,12 @@
 }
 .tsGrid button[aria-current="date"] {
   color: var(--mint);
-  box-shadow: inset 0 0 0 1px #87e2c05c;
+  box-shadow: inset 0 0 0 1px var(--accent-line);
 }
 .tsGrid button[aria-pressed="true"],
 .tsGrid button[aria-pressed="true"]:hover {
   background: var(--mint);
-  color: #142c24;
+  color: var(--on-accent);
   font-weight: 650;
 }
 .tsLine {
@@ -178,7 +178,7 @@
 }
 .tsWeekdays button[aria-pressed="true"],
 .tsQuick button[aria-pressed="true"] {
-  background: #23463e;
+  background: var(--selected);
   color: var(--mint);
   opacity: 1;
 }

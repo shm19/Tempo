@@ -127,3 +127,5 @@ See BACKLOG.md for features under development.
 - Depth · Cards use a soft shadow and top highlight. Floating menus, dialogs, reminders and drawers use a stronger shadow with the same three layers.
 
 - Dark theme · The workspace, panels, raised dialogs and overlay menus use four progressively lighter neutral surfaces.
+
+- Color · Neutral work areas and cards use mint for actions and selections. Priority, warnings, calendar lists and comparison data retain distinct colors.

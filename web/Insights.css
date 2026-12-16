@@ -51,7 +51,7 @@
 }
 .insList i + i {
   margin-top: var(--space-4);
-  background: #b2adff;
+  background: var(--comparison);
 }
 .insList > div:last-child {
   background: #ffffff05;
@@ -71,12 +71,12 @@
   text-align: center;
 }
 .insTrack [data-state="Met"] {
-  background: #80e4c321;
+  background: var(--accent-soft);
   color: var(--mint);
 }
 .insTrack [data-state="Missed"] {
   background: #ffa89a12;
-  color: #ffb0a6;
+  color: var(--warning);
 }
 .insTrack [data-state="Open"] {
   box-shadow: inset 0 0 0 1px var(--mint);

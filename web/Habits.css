@@ -33,7 +33,7 @@
   border-radius: 12px;
 }
 .hbWeek button[aria-pressed="true"] {
-  background: #244238;
+  background: var(--selected);
   color: var(--mint);
 }
 .hbWeek i {
@@ -87,13 +87,13 @@
   margin-top: var(--space-4);
 }
 .hbName small svg {
-  color: #90b8ff;
+  color: var(--comparison);
   width: 14px;
   height: 14px;
 }
 .hbName small svg + svg {
   margin-left: var(--space-8);
-  color: #f4ae76;
+  color: var(--activity);
 }
 .hbIcon {
   display: grid;
@@ -102,7 +102,7 @@
   height: 36px;
   flex: none;
   border-radius: 50%;
-  color: #15221d;
+  color: var(--on-accent);
   background: #96e5bd;
 }
 .hbIcon.hb1 {
@@ -128,7 +128,7 @@
 .hb .hbCheck[aria-pressed="true"],
 .hbGrid button[aria-pressed="true"] {
   background: var(--mint);
-  color: #112c23;
+  color: var(--on-accent);
 }
 .hbStats {
   display: grid;
@@ -144,7 +144,7 @@
   border-radius: 12px;
   padding: var(--space-16);
   font-size: 13px;
-  color: #bfc4cd;
+  color: var(--muted);
 }
 .hbStats b {
   display: block;

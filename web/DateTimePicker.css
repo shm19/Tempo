@@ -26,14 +26,14 @@
   flex: none;
 }
 .dtTrigger[aria-expanded="true"] {
-  border-color: #87e2c06b;
+  border-color: var(--accent-line);
 }
 .dtField {
   display: grid;
   min-width: 0;
   gap: var(--space-8);
   font-size: 13px;
-  color: #b4bac6;
+  color: var(--muted);
 }
 .tsField .dtTrigger {
   width: 100%;

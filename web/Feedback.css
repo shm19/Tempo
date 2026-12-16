@@ -14,7 +14,7 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  background: #ff928d17;
+  background: color-mix(in srgb, var(--warning) 9%, transparent);
   color: #ffa39a;
 }
 .decisionIcon svg {
@@ -28,7 +28,7 @@
 .confirmation p {
   font-size: 14px;
   line-height: 1.55;
-  color: #bcc1cb;
+  color: var(--muted);
   overflow-wrap: anywhere;
   margin: 0;
   max-height: 30vh;
@@ -45,7 +45,7 @@
   font-weight: 600;
 }
 .decisionActions .destructive {
-  background: #ff9d95;
+  background: var(--warning);
   color: #411919;
 }
 .decisionActions .destructive:hover {
@@ -60,7 +60,7 @@
   padding: var(--space-12) var(--space-16);
   border-radius: 12px;
   border: 1px solid #87e2c02b;
-  background: #203932;
+  background: var(--selected);
   color: #dcfff3;
   text-align: left;
   overflow-wrap: anywhere;
@@ -81,7 +81,7 @@
   color: #ffd7d3;
 }
 .feedback[role="alert"] svg {
-  color: #ff9d95;
+  color: var(--warning);
 }
 .feedback.floating {
   position: fixed;

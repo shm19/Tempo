@@ -9,7 +9,7 @@
   gap: var(--space-16);
 }
 .workspaceSplit [data-phase="rest"] {
-  --timerColor: #b2adff;
+  --timerColor: var(--comparison);
 }
 .pl .pl-focus-box .pl-tabs {
   background: #ffffff08;

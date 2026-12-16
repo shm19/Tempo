@@ -18,7 +18,7 @@
   background: var(--control-hover);
 }
 .picker .pickerTrigger[aria-expanded="true"] {
-  border-color: #6db79e;
+  border-color: var(--accent-line);
 }
 .pickerValue {
   white-space: nowrap;
@@ -90,7 +90,7 @@
   color: var(--mint);
 }
 .pickerMenu .pickerActive[aria-selected="true"] {
-  background: #284038;
+  background: var(--selected);
 }
 .pickerCheck {
   width: 15px;

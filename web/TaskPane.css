@@ -166,7 +166,7 @@
   justify-content: start;
 }
 .taskRow[data-selected="true"] {
-  background: #282e32;
+  background: var(--accent-soft);
   box-shadow: inset 2px 0 var(--mint);
   border-radius: 6px;
 }

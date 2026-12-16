@@ -28,6 +28,17 @@
   --text: #f4f4f5;
   --muted: #bcbcc5;
   --mint: #87e2c0;
+  --selected: #233c35;
+  --accent-soft: #87e2c01c;
+  --accent-line: #87e2c070;
+  --on-accent: #102c23;
+  --accent-hover: #a1eed5;
+  --priority-high: #ff807b;
+  --priority-medium: #f7b954;
+  --priority-low: #84aaff;
+  --warning: #ff9d95;
+  --comparison: #b2adff;
+  --activity: #f5ba89;
   font:
     14px/1.5 -apple-system,
     BlinkMacSystemFont,
@@ -131,13 +142,13 @@ button[aria-pressed="true"],
 button.primary,
 .primary {
   background: var(--mint);
-  color: #102c23;
+  color: var(--on-accent);
   padding: var(--space-8) var(--space-16);
   font-weight: 600;
   font-size: 13px;
 }
 button.primary:hover:not(:disabled) {
-  background: #a1eed5;
+  background: var(--accent-hover);
 }
 .secondary {
   background: var(--control);
@@ -151,7 +162,7 @@ button.primary:hover:not(:disabled) {
 .red,
 [role="alert"],
 .danger {
-  color: #ff9e98;
+  color: var(--warning);
 }
 input[type="number"],
 select {
@@ -200,8 +211,8 @@ input[type="checkbox"]:checked:after {
   content: "";
   width: 7px;
   height: 4px;
-  border-left: 2px solid #163a31;
-  border-bottom: 2px solid #163a31;
+  border-left: 2px solid var(--on-accent);
+  border-bottom: 2px solid var(--on-accent);
   transform: translateY(-1px) rotate(-45deg);
 }
 :focus-visible,
@@ -250,7 +261,7 @@ nav {
   border-right: 1px solid var(--line);
 }
 nav > button {
-  color: #c3c8d1;
+  color: var(--muted);
   justify-content: flex-start;
   text-align: left;
   gap: var(--space-12);
@@ -258,7 +269,7 @@ nav > button {
 }
 nav > button.current {
   color: var(--mint);
-  background: #21352f;
+  background: var(--selected);
   font-weight: 550;
 }
 nav > button.current small {
@@ -274,7 +285,7 @@ nav > button.current small {
   margin: 0 var(--space-12) var(--space-24);
 }
 .brand > svg {
-  color: #103c2f;
+  color: var(--on-accent);
   background: var(--mint);
   padding: var(--space-4);
   width: 30px;
@@ -315,7 +326,7 @@ nav > button.current small {
   background: var(--mint);
 }
 .connection .offline {
-  background: #f28979;
+  background: var(--warning);
 }
 .c0 {
   color: #b4bfcd;
@@ -324,7 +335,7 @@ nav > button.current small {
   color: #c7a7ff;
 }
 .c2 {
-  color: #8be3c5;
+  color: var(--mint);
 }
 .c3 {
   color: #88b0ff;
@@ -376,7 +387,7 @@ main {
   display: flex;
   align-items: center;
   gap: var(--space-16);
-  color: #bcc3ce;
+  color: var(--muted);
   font-size: 13px;
 }
 .shortcuts svg,
@@ -405,7 +416,7 @@ main {
   border: none;
   padding: var(--space-4);
   max-width: 120px;
-  color: #c1c8d3;
+  color: var(--muted);
   font-size: 12px;
 }
 .capture .parsed {
@@ -417,7 +428,7 @@ main {
   margin: var(--space-24) 0 var(--space-12);
 }
 .sectionTitle button {
-  color: #bdc4ce;
+  color: var(--muted);
   font-size: 13px;
 }
 .empty {
@@ -521,7 +532,7 @@ main {
   color: var(--mint);
 }
 .box code {
-  color: #a6e8d3;
+  color: var(--mint);
   background: var(--bg);
   padding: var(--space-12);
   border-radius: 8px;
@@ -531,7 +542,7 @@ main {
 .formGrid label {
   display: grid;
   gap: var(--space-8);
-  color: #b4bac6;
+  color: var(--muted);
   font-size: 13px;
 }
 .settings input[type="number"] {
@@ -779,7 +790,7 @@ fieldset.fields {
   min-width: 0;
 }
 .reminder {
-  background: #263930;
+  background: var(--selected);
   color: var(--mint);
   padding: var(--space-8) var(--space-12);
   border-radius: 10px;
@@ -790,25 +801,25 @@ fieldset.fields {
   text-align: left;
 }
 .priorityFlag.level3 {
-  color: #ff807b;
+  color: var(--priority-high);
 }
 .priorityFlag.level2 {
-  color: #f7b954;
+  color: var(--priority-medium);
 }
 .priorityFlag.level1 {
-  color: #84aaff;
+  color: var(--priority-low);
 }
 .priorityFlag.level0 {
   color: var(--muted);
 }
 .taskRow[data-level="3"] input:not(:checked) {
-  border-color: #ff807b;
+  border-color: var(--priority-high);
 }
 .taskRow[data-level="2"] input:not(:checked) {
-  border-color: #f7b954;
+  border-color: var(--priority-medium);
 }
 .taskRow[data-level="1"] input:not(:checked) {
-  border-color: #84aaff;
+  border-color: var(--priority-low);
 }
 .pl-event .priorityFlag {
   width: 12px;
@@ -847,7 +858,7 @@ fieldset.fields {
   border: 1px solid var(--line);
 }
 .repeatDays button[aria-pressed="true"] {
-  background: #23463e;
+  background: var(--selected);
   color: var(--mint);
   opacity: 1;
 }
@@ -858,14 +869,14 @@ textarea:focus {
 }
 input[type="number"]:focus-visible,
 button[role="combobox"]:focus-visible {
-  outline: 1px solid #79beab88;
+  outline: 1px solid var(--accent-line);
   outline-offset: 0;
 }
 .editor .taskTitle:focus-visible,
 .editor .titleInput:focus-visible,
 .taskPane textarea[aria-label="Notes"]:focus-visible {
   outline: none;
-  box-shadow: 0 1px #86b5ac66;
+  box-shadow: 0 1px var(--accent-line);
 }
 .taskDefaults {
   display: grid;

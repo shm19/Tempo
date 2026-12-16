@@ -130,7 +130,7 @@ main:has(.library) {
   border-radius: 8px;
 }
 .libraryRow[aria-current="true"] {
-  background: #87ecd712;
+  background: var(--accent-soft);
   box-shadow: inset 3px 0 var(--mint);
 }
 .libraryRow h3,
@@ -246,7 +246,7 @@ main:has(.library) {
   font-size: 16px;
 }
 .writingPane .fields:focus-within .formGrid {
-  border-color: #87e2c052;
+  border-color: var(--accent-line);
 }
 .writingMedia {
   flex: 1;

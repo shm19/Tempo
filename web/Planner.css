@@ -54,7 +54,7 @@
 .pl .pl-line button[aria-pressed="true"],
 .pl .is-today {
   color: var(--mint);
-  background: #83e2c41c;
+  background: var(--accent-soft);
 }
 .pl input,
 .pl select {
@@ -95,10 +95,10 @@
   background: var(--mint);
 }
 .pl .pl-key span:nth-child(2):before {
-  background: #b2adff;
+  background: var(--comparison);
 }
 .pl .pl-key span:nth-child(3):before {
-  background: #f5ba89;
+  background: var(--activity);
 }
 .pl .pl-scroll {
   overflow: auto;
@@ -137,7 +137,7 @@
   border-radius: 0;
 }
 .pl .pl-schedule > .pl-date.is-today {
-  background: #23423a;
+  background: var(--selected);
 }
 .pl .pl-date:hover {
   color: var(--text);
@@ -187,8 +187,8 @@
   text-align: left;
   overflow-wrap: anywhere;
   padding: var(--space-8) var(--space-8);
-  background: #204035;
-  color: #a1edce;
+  background: var(--selected);
+  color: var(--mint);
   font-size: 12px;
   cursor: pointer;
   border-radius: 6px;
@@ -282,7 +282,7 @@
   background: var(--mint);
 }
 .pl .pl-bars i + i {
-  background: #b2adff;
+  background: var(--comparison);
 }
 .pl .pl-mood > div {
   display: grid;
@@ -377,7 +377,7 @@ main:has(.calendarGrid) .top {
 }
 .calendarGrid .pl-month .pl-date.is-today {
   background: var(--mint);
-  color: #10221e;
+  color: var(--on-accent);
   border-radius: 50%;
   width: 24px;
 }

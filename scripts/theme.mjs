@@ -35,3 +35,16 @@ for (const surface of ["bg", "panel", "elevated", "overlay"]) {
   }
   previous = background;
 }
+
+for (const [foreground, background] of [
+  ["mint", "selected"],
+  ["on-accent", "mint"],
+  ["warning", "elevated"],
+  ["priority-high", "panel"],
+  ["priority-medium", "panel"],
+  ["priority-low", "panel"],
+]) {
+  const pair = [luminance(foreground), luminance(background)];
+  if ((Math.max(...pair) + 0.05) / (Math.min(...pair) + 0.05) < 4.5)
+    throw Error("Insufficient contrast for " + foreground + " on " + background);
+}

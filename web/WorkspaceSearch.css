@@ -47,7 +47,7 @@
   background: #ffffff0a;
 }
 .workspaceSearch [role="option"][aria-selected="true"] {
-  background: #26443e;
+  background: var(--selected);
   color: var(--mint);
 }
 .workspaceSearch [role="option"] span {

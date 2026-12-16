@@ -14,7 +14,7 @@ Use shared components throughout. Check keyboard and touch access, reduced motio
 - T26 BUILT · Use shared spacing tokens in multiples of 4px for margins, gaps and padding.
 - T27 BUILT · Give raised surfaces a soft ambient shadow, tight contact shadow and subtle top edge. Example shadow geometry is 0 24px 48px -12px, 0 2px 4px and inset 0 1px 0 with low-opacity white.
 - T28 BUILT · Lighten dark surfaces as elevation rises. Reference colors are base #090909, primary #181818, elevated #27272A and overlay #3F3F46. Check text contrast on each.
-- T29 QUEUED after T28 · Aim for 60% background, 30% cards and structure, 10% accent for actions and selected states. Keep priority and status cues distinguishable.
+- T29 BUILT · Aim for 60% background, 30% cards and structure, 10% accent for actions and selected states. Keep priority and status cues distinguishable.
 
 ### Interaction and motion
 
