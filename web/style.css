@@ -923,16 +923,6 @@ fieldset.fields {
   justify-content: start;
   text-align: left;
 }
-.attention {
-  margin-top: 25px;
-}
-.attention .measure {
-  margin-bottom: 0;
-}
-.attention .caption {
-  margin: 0;
-}
-
 .priorityFlag.level3 {
   color: #ff807b;
 }

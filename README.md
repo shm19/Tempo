@@ -21,11 +21,9 @@ Your data lives in `data/tempo.sqlite3` by default. Images and recordings live i
 - The app checks for reminders while open. Settings lets you adjust or disable the 22:00 journal prompt. Use Telegram for delivery while the browser is closed. Keep the server running. Use the same timezone on the server and your devices for predictable results.
 - Records refresh about every 30 seconds while the page is visible and the editor is closed. On a version conflict, copy unsaved writing, close the editor, refresh and reapply changes. No offline write queue.
 
-## Optional Mac attention
+## Activity check-ins
 
-From the Tempo folder run `./bin/tempo observe` in a separate terminal. Use Control-C to stop. To check desktop access without saving samples use `TEMPO_DB=:memory: ./bin/tempo observe --probe`.
-
-The collector samples the foreground app every 15 seconds and skips samples after five idle minutes. Activity shows per-day estimates separately from logged time. Only app names, daily seconds and the latest sampling tick are stored. The command requires an active Mac desktop and the same local database. It does not sync samples to a remote Linux server or track your phone.
+Activity → Hourly check-in enables an optional in-app reminder for this browser. While Tempo is open, a prompt appears for five minutes at the top of each hour. Log opens an editable entry for the previous hour. Skip or ignore it to leave the log unchanged. Log last hour works at any time without reminders.
 
 ## CLI for scheduled agents
 
@@ -34,7 +32,6 @@ Run from this directory or set an absolute TEMPO_DB path. A new path creates a n
 ```sh
 ./bin/tempo summary
 ./bin/tempo summary 2026-12-15
-./bin/tempo attention 2026-12-15
 ./bin/tempo list task
 ./bin/tempo add "Review the replay" 2026-12-16 Career
 ./bin/tempo done 12
@@ -43,7 +40,7 @@ Run from this directory or set an absolute TEMPO_DB path. A new path creates a n
 
 For a daily agent job use only `summary` by default. It reports dated task counts, focus minutes, activity minutes, habit completion and whether you journaled. A daily summary counts tasks dated that day, while Today also brings forward open tasks. An example prompt is “Compare the last seven daily summaries. Identify one pattern and suggest one experiment. Say when there is too little data.” No AI schedule runs automatically. A process with full CLI access can read all private content. For isolated agents pass only the JSON summary.
 
-`list` accepts task, note, journal, focus, activity, habit or settings. `export` prints item JSON including private text and attachment IDs. It excludes binary media and sampled app totals. Use `backup` for a complete online snapshot. Restore by stopping Tempo and the collector, choosing a fresh path for the snapshot, and setting TEMPO_DB to that path before restarting. Do not overwrite a live database.
+`list` accepts task, note, journal, focus, activity, habit or settings. `export` prints item JSON including private text and attachment IDs. It excludes binary media. Use `backup` for a complete online snapshot. Restore by stopping Tempo, choosing a fresh path for the snapshot, and setting TEMPO_DB to that path before restarting. Do not overwrite a live database.
 
 ## Telegram
 

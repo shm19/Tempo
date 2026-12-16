@@ -4,7 +4,7 @@ import { DateTimePicker } from "./DateTimePicker";
 import { Dropdown } from "./Dropdown";
 import { priorityOptions } from "./Priority";
 import { chime } from "./Reminder";
-import { Attention } from "./Attention";
+import { ActivityCheckInOptions } from "./ActivityCheckIn";
 import { useState, useMemo, type ReactNode } from "react";
 import {
   Activity,
@@ -246,6 +246,7 @@ export function ActivityLog({ items, today, edit }: DailyProps) {
           Log activity
         </button>
       </div>
+      <ActivityCheckInOptions edit={edit} />
       <div className="sectionTitle flex">
         <h2>Recorded time</h2>
         <small>
@@ -272,7 +273,6 @@ export function ActivityLog({ items, today, edit }: DailyProps) {
         Manual and focus sessions are added together. Overlapping times count
         separately.
       </p>
-      <Attention date={date} />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { ActivityCheckIn } from "./ActivityCheckIn";
 import type { Proceed, SaveGuard } from "./Autosave";
 import { useTaskDrag } from "./taskDrag";
 import { Confirmations } from "./Feedback";
@@ -667,6 +668,9 @@ function Workspace() {
           <QuickDialog {...props} page={page} close={() => setQuick(false)} />
         )}
         {!writing && editorView}
+        {(!editor || writing || pane) && !quick && !message && (
+          <ActivityCheckIn edit={inspect} />
+        )}
         {message && (
           <Alert
             key={message.text}

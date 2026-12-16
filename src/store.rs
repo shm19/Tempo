@@ -319,7 +319,6 @@ pub fn open(path: &Path) -> Result<Connection> {
     CREATE TABLE IF NOT EXISTS media(id INTEGER PRIMARY KEY AUTOINCREMENT, mime TEXT NOT NULL, content BLOB NOT NULL);
     CREATE TABLE IF NOT EXISTS spawned(task INTEGER PRIMARY KEY);
     CREATE TABLE IF NOT EXISTS bot(key TEXT PRIMARY KEY, value TEXT NOT NULL);")?;
-    crate::attention::initialize(&db)?;
     let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
     if !tx
         .prepare("SELECT 1 FROM pragma_table_info('items') WHERE name='version'")?

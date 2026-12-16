@@ -28,10 +28,6 @@ See BACKLOG.md for features under development.
 - Settings · Change break thresholds and journal prompts, check Telegram configuration and CLI commands.
 - Reminders · Open tasks or journal from the in-app banner, or dismiss for the session.
 
-## Attention
-- Activity · Read daily Mac app totals from the local database separately from manual entries.
-- CLI · Run observe explicitly to sample app names, or attention to read aggregates. No background installation.
-
 ## Conflicts
 - Editor · A stale save or delete returns a conflict. The newer record and its attachments survive.
 
@@ -106,3 +102,5 @@ See BACKLOG.md for features under development.
 - Focus · Select either mode at any time. The other clock pauses without logging a record and can be continued after a reload.
 
 - Insights · Each daily bar shows saved focus time. Plan vs actual compares estimates and recorded time. Habit history shows individual goals and missed dates.
+
+- Activity · Log last hour opens a blank entry with 60 minutes prefilled. Hourly check-in is opt-in for this browser and can be ignored or skipped.
