@@ -197,13 +197,27 @@ nav button[data-destination="true"],
   .taskRow > :is(input, .taskName, .picker) {
     transition: translate 0.14s ease;
   }
-  .taskRow[data-insert="before"] > :is(input, .taskName, .picker),
-  .taskRow[data-insert="after"] + .taskRow > :is(input, .taskName, .picker) {
-    translate: 0 4px;
+
+  .taskGroup:has(.taskRow[data-insert]) .taskRow:has(~ .taskRow[data-insert]),
+  .taskRow[data-insert="after"] {
+    --preview-offset: -16px;
   }
-  .taskRow[data-insert="after"] > :is(input, .taskName, .picker),
-  .taskRow:has(+ .taskRow[data-insert="before"])
-    > :is(input, .taskName, .picker) {
-    translate: 0 -4px;
+  .taskRow[data-insert] ~ .taskRow,
+  .taskRow[data-insert="before"] {
+    --preview-offset: 16px;
   }
+  .taskGroup:has([data-insert]) .taskRow > :is(input, .taskName, .picker) {
+    translate: 0 var(--preview-offset, 0px);
+  }
+  .taskGroup:has([data-insert]) .taskRow {
+    border-color: transparent;
+  }
+  .taskGroup:has([data-insert]) .taskRow[data-dragging] {
+    opacity: 0;
+  }
+}
+.taskGroup:has([data-dragging]) .taskRow > *,
+.taskGroup:has([data-dragging]) ~ .taskGroup .taskRow > *,
+.taskGroup:has(~ .taskGroup [data-dragging]) .taskRow > * {
+  pointer-events: none;
 }
