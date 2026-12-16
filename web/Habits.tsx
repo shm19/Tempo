@@ -80,11 +80,12 @@ export function Habits({
   edit,
   put,
   help,
-}: Props & { help: (s: string, error?: boolean) => void }) {
+  initialId,
+}: Props & { initialId?: number; help: (s: string, error?: boolean) => void }) {
   const habits = items.filter((h) => h.kind === "habit");
   const [chosen, choose] = useState(today),
     [end, setEnd] = useState(today),
-    [id, select] = useState<number>(),
+    [id, select] = useState(initialId),
     [month, setMonth] = useState(monthStart(today));
   const selected = habits.find((h) => h.id === id);
   const summary = selected && stats(selected, month, today);

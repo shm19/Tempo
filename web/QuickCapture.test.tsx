@@ -216,3 +216,50 @@ it("reuses a journal saved while reopening the same date", async () => {
     .querySelector('button[aria-label="' + date + '"]');
   if (tomorrow) expect(tomorrow.hasAttribute("disabled")).toBe(true);
 });
+
+it("opens grouped title search, restores focus and opens a list from the keyboard", async () => {
+  const field = screen.getByLabelText("Quick task");
+  field.focus();
+  fireEvent.keyDown(field, { metaKey: true, key: "k" });
+  const search = screen.getByLabelText("Search titles");
+  expect(document.activeElement).toBe(search);
+  fireEvent(
+    screen.getByRole("dialog"),
+    new Event("cancel", { cancelable: true }),
+  );
+  expect(document.activeElement).toBe(field);
+  fireEvent.keyDown(window, { ctrlKey: true, key: "k" });
+  const query = screen.getByLabelText("Search titles");
+  fireEvent.change(query, { target: { value: "  WORk " } });
+  expect(screen.getByRole("option").textContent).toBe("Work");
+  fireEvent.keyDown(query, { key: "Enter" });
+  expect(await screen.findByRole("heading", { name: "Work" })).toBeTruthy();
+});
+
+it("searches saved titles across categories without exposing body matches or activities", async () => {
+  const items = ["task", "habit", "journal", "note", "activity"].map(
+    (kind, i) => ({
+      id: i + 1,
+      kind,
+      title: "Work " + kind,
+      date: "2026-12-12",
+      data: { list: "Work", body: "hidden words" },
+    }),
+  );
+  api.mockImplementationOnce(async () => Response.json(items));
+  fireEvent.click(screen.getByLabelText("Refresh workspace"));
+  await screen.findByTitle("Work");
+  fireEvent.click(screen.getByLabelText("Search workspace"));
+  const input = screen.getByLabelText("Search titles");
+  fireEvent.change(input, { target: { value: "hidden words" } });
+  expect(screen.getByText("No matching titles")).toBeTruthy();
+  fireEvent.change(input, { target: { value: "work" } });
+  await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(5));
+  expect(screen.queryByText("Work activity")).toBeNull();
+  fireEvent.keyDown(input, { key: "ArrowUp" });
+  expect(screen.getByRole("option", { selected: true }).textContent).toContain(
+    "Work note",
+  );
+  fireEvent.keyDown(input, { key: "Enter" });
+  expect(await screen.findByDisplayValue("hidden words")).toBeTruthy();
+});

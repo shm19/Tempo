@@ -111,3 +111,5 @@ See BACKLOG.md for features under development.
 - Workspace · Refresh beside the sidebar status. Use ⌘/Ctrl + Shift + Enter for quick capture.
 
 - Today · Habits and Activity shortcuts remain above quick capture. Choose a mood in Journal.
+
+- Search · Open from the sidebar or with ⌘K or Ctrl+K. Search titles across tasks, lists, habits, Journal and earlier notes. Use the arrows, Enter or Escape.

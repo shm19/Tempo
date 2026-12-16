@@ -4,9 +4,8 @@
 
 ## Next in the app
 
-Work in order, one row at a time. Search comes first. Finish Journal and audit shared controls before the design pass. External checks and later ideas are tracked separately.
+Work in order, one row at a time. Finish Journal and audit shared controls before the design pass. External checks and later ideas are tracked separately.
 
-- T16 QUEUED · Open title search with ⌘K or Ctrl+K from any page. Group tasks, lists, habits, journal entries and earlier notes by type. Enter opens the selection, Escape restores focus. Keep the header clear.
 - T19 PARTIAL · Journal already has title, date and text previews, a side editor, optional mood, templates, attachments and autosave. Add a card/list switch and shared actions for right-click, keyboard and touch. Preserve selection and drafts across views. No standalone Notes page is required.
 - T21 QUEUED after T19 · Audit repeated menus, pickers, editor controls and feedback across desktop and mobile. Reuse existing components, extract remaining duplicates and check keyboard, touch and focus behavior.
 
@@ -66,6 +65,7 @@ Use shared components throughout. Check keyboard and touch access, reduced motio
 - T20 BUILT · Extend the shared task scheduling calendar to deadlines, Journal, Activity and Calendar navigation. Task details and the T13 menu already share it. Support keyboard and touch, clearing optional dates and local dates without timezone shifts. Replace native date and time fields everywhere including habits, settings and reminders.
 - T62 BUILT · Replace browser discard and delete prompts with a shared accessible confirmation dialog. Show consistent success and error alerts for changes.
 - T65 BUILT · Autosave valid edits and settings, flush when switching records, keep failed drafts for retry and eliminate routine discard prompts.
+- T16 BUILT · Open title search with ⌘K or Ctrl+K from any page. Group tasks, lists, habits, journal entries and earlier notes by type. Enter opens the selection, Escape restores focus. Keep the header clear.
 - T72 BUILT · Remove global header search and add controls, move refresh beside sidebar status and remove Day overview. Preserve keyboard capture.
 - T73 BUILT · Remove the Today mood prompt and keep mood selection in Journal.
 

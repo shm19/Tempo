@@ -1,3 +1,4 @@
+import { useQuickDialog } from "./useQuickDialog";
 import { ListIcon, listOptions, TaskTitle } from "./EmojiPicker";
 import { manualOrder, type useTaskDrag } from "./taskDrag";
 
@@ -51,17 +52,10 @@ export function QuickDialog({
   ...props
 }: TaskProps & { close: () => void }) {
   const [pending, wait] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const input = useRef<HTMLInputElement>(null);
+  const { dialog, input } = useQuickDialog();
   function dismiss() {
     if (!pending) close();
   }
-  useEffect(() => {
-    const element = dialog.current!;
-    element.showModal();
-    input.current?.focus();
-    return () => element.close();
-  }, []);
   return (
     <dialog
       className="quickDialog"

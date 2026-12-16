@@ -1,3 +1,4 @@
+import { WorkspaceSearch } from "./WorkspaceSearch";
 import { ActivityCheckIn } from "./ActivityCheckIn";
 import type { Proceed, SaveGuard } from "./Autosave";
 import { useTaskDrag } from "./taskDrag";
@@ -23,6 +24,7 @@ import {
   Plus,
   X,
   RefreshCw,
+  Search,
   LockKeyhole,
   Check,
 } from "lucide-react";
@@ -80,6 +82,8 @@ function Workspace() {
     [page, setPage] = useState("Today"),
     [selected, select] = useState<string>(),
     [editor, edit] = useState<Draft | Item>(),
+    [searching, setSearching] = useState(false),
+    [habitTarget, setHabitTarget] = useState<{ id: number; key: number }>(),
     [quick, setQuick] = useState(false),
     [menu, open] = useState(false),
     [telegram, configured] = useState(false),
@@ -111,11 +115,9 @@ function Workspace() {
     else setQuick(true);
   }, []);
   useEffect(() => {
-    if (locked || !ready || editor || quick) return;
+    if (locked || !ready || quick || searching) return;
     function shortcut(event: KeyboardEvent) {
       if (
-        event.key !== "Enter" ||
-        !event.shiftKey ||
         !(event.metaKey || event.ctrlKey) ||
         event.altKey ||
         event.isComposing ||
@@ -123,12 +125,20 @@ function Workspace() {
         document.querySelector("dialog[open]")
       )
         return;
-      event.preventDefault();
-      if (!event.repeat) capture();
+      if (
+        !event.shiftKey &&
+        (event.key.toLowerCase() === "k" || event.code === "KeyK")
+      ) {
+        event.preventDefault();
+        if (!event.repeat) setSearching(true);
+      } else if (!editor && event.shiftKey && event.key === "Enter") {
+        event.preventDefault();
+        if (!event.repeat) capture();
+      }
     }
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
-  }, [locked, ready, editor, quick, capture]);
+  }, [locked, ready, editor, quick, searching, capture]);
   const refresh = useCallback(async () => {
     const id = ++version.current;
     try {
@@ -150,6 +160,7 @@ function Workspace() {
     function reset() {
       draftCache.clear();
       lock(true);
+      setSearching(false);
       setQuick(false);
       setItems([]);
       edit(undefined);
@@ -240,6 +251,7 @@ function Workspace() {
     leave(() => navigate(target, filter));
   }
   function navigate(target: string, filter?: string) {
+    setHabitTarget(undefined);
     setPage(target);
     select(filter);
     open(false);
@@ -427,6 +439,19 @@ function Workspace() {
               <X />
             </button>
           </div>
+          <button
+            title="Search (⌘/Ctrl + K)"
+            aria-label="Search workspace"
+            aria-keyshortcuts="Meta+K Control+K"
+            onClick={() => setSearching(true)}
+          >
+            <Search />
+            <span>Search</span>
+            <span className="grow" />
+            <small>
+              {/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"}
+            </small>
+          </button>
           {views.map(([v, Icon]) => (
             <button
               key={v}
@@ -615,7 +640,13 @@ function Workspace() {
           )}
           {page === "Focus" && <Focus {...props} />}
           {page === "Insights" && <Insights {...props} />}
-          {page === "Habits" && <Habits {...props} />}
+          {page === "Habits" && (
+            <Habits
+              key={habitTarget?.key}
+              initialId={habitTarget?.id}
+              {...props}
+            />
+          )}
           {page === "Activity" && <ActivityLog {...props} />}
           {page === "Settings" && (
             <Settings {...props} guard={guard} put={(x) => put(x, true)} />
@@ -629,6 +660,31 @@ function Workspace() {
             />
           )}
         </main>
+        {searching && (
+          <WorkspaceSearch
+            items={items}
+            lists={lists}
+            close={() => setSearching(false)}
+            select={(target) => {
+              setSearching(false);
+              open(false);
+              if (typeof target === "string") go("Tasks", target);
+              else if (target.kind === "habit")
+                leave(() => {
+                  navigate("Habits");
+                  setHabitTarget({
+                    id: target.id,
+                    key: (habitTarget?.key ?? 0) + 1,
+                  });
+                });
+              else
+                inspect(target, () => {
+                  if (target.kind === "task")
+                    navigate("Tasks", target.data.list);
+                });
+            }}
+          />
+        )}
         {quick && (
           <QuickDialog {...props} page={page} close={() => setQuick(false)} />
         )}
