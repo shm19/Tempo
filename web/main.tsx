@@ -382,6 +382,13 @@ function Workspace() {
       lists={lists}
       put={async (x) => {
         const saved = await put(x, true);
+        if (
+          ("id" in editor && editor.id !== saved.id) ||
+          editor.kind !== saved.kind
+        ) {
+          await refresh();
+          help("Saved a separate copy");
+        }
         edit(saved);
         return saved;
       }}

@@ -1,4 +1,6 @@
 import type { Item, Draft } from "./model";
+export class UploadInterrupted extends Error {}
+export class ConflictError extends Error {}
 export function token() {
   return sessionStorage.getItem("tempo-access") || "";
 }
@@ -14,6 +16,10 @@ export async function request(path: string, options: RequestInit = {}) {
   if (!response.ok) {
     if (response.status === 401) window.dispatchEvent(new Event("locked"));
     const info = await response.json().catch(() => null);
+    if (response.status === 409)
+      throw new ConflictError(
+        info?.error || "This item changed on another device.",
+      );
     throw new Error(info?.error || "Request failed (" + response.status + ")");
   }
   return response;

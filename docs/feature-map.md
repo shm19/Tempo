@@ -157,3 +157,5 @@ See BACKLOG.md for features under development.
 - Delete · Undo each deletion for 10 seconds. The server temporarily retains deleted records and attachments in memory and restores their IDs with a new version. Reload after restoring preserves the item.
 
 - Agent access · scripts/weekly.py compares seven completed days and suggests one change. External agents and scheduling are opt-in.
+
+- Open editors · Pending edits and attachments stay in memory until reconnect. Conflict copies preserve both versions in Tasks or Journal → Earlier notes.

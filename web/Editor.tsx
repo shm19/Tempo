@@ -22,7 +22,7 @@ import {
   type Draft,
   type Item,
 } from "./model";
-import { upload } from "./api";
+import { upload, UploadInterrupted } from "./api";
 import { Media, type AttachmentValue } from "./Media";
 type Options = {
   guard?: SaveGuard;
@@ -89,32 +89,68 @@ export function Editor({
         return "Check the highlighted fields before leaving.";
       return "";
     },
-    write: async (previous) => {
-      const data = { ...d };
-      if (task && !previous && data.done) data.completedOn = dayKey(new Date());
-      if (task && data.steps) data.steps = steps.filter((s) => s.title.trim());
-      if (task || journal || note) {
-        const ids: number[] = [];
-        for (const file of media) {
-          if (typeof file === "number") {
-            ids.push(file);
-            continue;
+    copyLabel: task
+      ? "Save separate task"
+      : journal || note
+        ? "Keep in Earlier notes"
+        : undefined,
+    write: async (previous, copy) => {
+      if (copy) save(true);
+      try {
+        const data = { ...d };
+        if (task && !previous && data.done)
+          data.completedOn = dayKey(new Date());
+        if (task && data.steps)
+          data.steps = steps.filter((s) => s.title.trim());
+        if (task || journal || note) {
+          const ids: number[] = [];
+          for (const file of media) {
+            if (typeof file === "number") {
+              ids.push(file);
+              continue;
+            }
+            let id = uploads.current.get(file);
+            if (id === undefined) {
+              try {
+                id = await upload(file);
+              } catch (e) {
+                if (e instanceof TypeError)
+                  throw new UploadInterrupted(
+                    "Upload interrupted. Keep this tab open and retry when connected.",
+                  );
+                throw e;
+              }
+              uploads.current.set(file, id);
+            }
+            ids.push(id);
           }
-          let id = uploads.current.get(file);
-          if (id === undefined) {
-            id = await upload(file);
-            uploads.current.set(file, id);
-          }
-          ids.push(id);
+          data.media = ids;
         }
-        data.media = ids;
+        if (copy) {
+          const title = (x.title.trim() || "Journal") + " (copy)";
+          if (task)
+            return await put({ kind: "task", title, date: x.date, data });
+          const mood = journal && d.mood ? "Mood " + d.mood + "/5\n" : "";
+          return await put({
+            kind: "note",
+            title,
+            date: x.date,
+            data: { body: mood + (d.body || ""), media: data.media },
+          });
+        }
+        return await put({
+          ...x,
+          ...(previous ? { id: previous.id, version: previous.version } : {}),
+          title: x.title.trim() || (journal ? "Journal" : "Untitled note"),
+          data: x.kind === "habit" ? normalizeGoal(data) : data,
+        });
+      } catch (e) {
+        if (e instanceof Error && e.message === "Attachment not found")
+          uploads.current = new WeakMap();
+        throw e;
+      } finally {
+        if (copy) save(false);
       }
-      return put({
-        ...x,
-        ...(previous ? { id: previous.id, version: previous.version } : {}),
-        title: x.title.trim() || (journal ? "Journal" : "Untitled note"),
-        data: x.kind === "habit" ? normalizeGoal(data) : data,
-      });
     },
   });
   const dismiss = () => void auto.flush(close);

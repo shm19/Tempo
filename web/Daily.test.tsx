@@ -1,3 +1,4 @@
+import { ConflictError } from "./api";
 import { Confirmations } from "./Feedback";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -740,4 +741,48 @@ it("shows a note indicator only on tasks with description text", () => {
   }));
   render(<Tasks {...base} items={tasks} page="Today" />);
   expect(screen.getAllByRole("img", { name: "Has note" })).toHaveLength(1);
+});
+it("retries an open draft after reconnect and preserves both task versions on conflict", async () => {
+  const connectivity = vi
+    .spyOn(window.navigator, "onLine", "get")
+    .mockReturnValue(false);
+  try {
+    const existing = {
+      ...taskDraft("Original", today, "Work"),
+      id: 1,
+      version: 2,
+    };
+    const writer = vi
+      .fn(async (x: Draft) => ({ ...x, id: 12 }))
+      .mockRejectedValueOnce(
+        new ConflictError("Another device changed this item"),
+      );
+    render(
+      <Confirmations>
+        <Editor
+          lists={["Work"]}
+          value={existing}
+          put={writer}
+          close={vi.fn()}
+          remove={vi.fn()}
+          start={vi.fn()}
+        />
+      </Confirmations>,
+    );
+    fireEvent.change(screen.getByLabelText("Title"), {
+      target: { value: "Local" },
+    });
+    fireEvent.click(screen.getByLabelText("Close editor"));
+    expect(await screen.findByText(/Offline\./)).toBeTruthy();
+    expect(writer).not.toHaveBeenCalled();
+    connectivity.mockReturnValue(true);
+    fireEvent(window, new Event("online"));
+    fireEvent.click(await screen.findByText("Save separate task"));
+    await waitFor(() => expect(writer).toHaveBeenCalledTimes(2));
+    expect(writer.mock.calls[0][0]).toMatchObject({ id: 1, version: 2 });
+    expect(writer.mock.calls[1][0]).not.toHaveProperty("id");
+    expect(writer.mock.calls[1][0].title).toBe("Local (copy)");
+  } finally {
+    connectivity.mockRestore();
+  }
 });

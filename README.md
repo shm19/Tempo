@@ -91,3 +91,9 @@ An example personal crontab entry runs on Mondays at 09:00 local time while the 
 ```
 
 Run `python3 tests/weekly.py` to exercise the scheduler and a test adapter with temporary data.
+
+## Working through a dropped connection
+
+Keep the editor and browser tab open. Pending edits and newly attached images or recordings stay in memory. When the browser reports it is online again, Tempo retries the pending save. If a request failed while the browser still appeared online, use Retry. When another device has edited the same task or entry, save a separate task or keep the journal draft under Journal → Earlier notes. The other version remains intact.
+
+This covers open editors. Loading the app, navigating away with pending changes, reloading, closing the tab, and quick actions outside the editor require a connection. Wait for Saved before leaving. No offline copy is written to browser storage.

@@ -1,3 +1,5 @@
+const offline = () => navigator.onLine === false;
+import { ConflictError, UploadInterrupted } from "./api";
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Check, LoaderCircle } from "lucide-react";
 import { Alert, useConfirm } from "./Feedback";
@@ -11,7 +13,8 @@ type Snapshot = {
   dirty?: boolean;
   blocked?: boolean;
   validate: () => string;
-  write: (previous?: Item) => Promise<Item>;
+  copyLabel?: string;
+  write: (previous?: Item, copy?: boolean) => Promise<Item>;
   guard?: SaveGuard;
 };
 export function useAutosave(snapshot: Snapshot) {
@@ -20,6 +23,8 @@ export function useAutosave(snapshot: Snapshot) {
   const committed = useRef<object | undefined>(
     snapshot.dirty ? undefined : snapshot.revision,
   );
+  const waiting = useRef(false);
+  const [conflict, setConflict] = useState(false);
   const running = useRef(false);
   const timeout = useRef<number | undefined>(undefined);
   const after = useRef<Proceed | undefined>(undefined);
@@ -35,7 +40,7 @@ export function useAutosave(snapshot: Snapshot) {
     after.current = undefined;
     next?.(saved.current);
   }
-  async function flush(next?: Proceed, create = false) {
+  async function flush(next?: Proceed, create = false, copy = false) {
     window.clearTimeout(timeout.current);
     if (next) after.current = next;
     if (running.current) return;
@@ -59,11 +64,22 @@ export function useAutosave(snapshot: Snapshot) {
       }
       return;
     }
+    if (offline()) {
+      waiting.current = true;
+      after.current = undefined;
+      fail(
+        "Offline. Keep this tab open. Changes will sync when you reconnect.",
+      );
+      setStatus("error");
+      return;
+    }
+    waiting.current = false;
+    setConflict(false);
     running.current = true;
     setStatus("saving");
     fail("");
     try {
-      const result = await current.write(saved.current);
+      const result = await current.write(saved.current, copy);
       if (!mounted.current) return;
       saved.current = result;
       committed.current = current.revision;
@@ -78,13 +94,23 @@ export function useAutosave(snapshot: Snapshot) {
       running.current = false;
       after.current = undefined;
       if (!mounted.current) return;
+      setConflict(e instanceof ConflictError);
+      waiting.current =
+        offline() &&
+        (!!saved.current || e instanceof UploadInterrupted) &&
+        !copy;
       fail(e instanceof Error ? e.message : String(e));
       setStatus("error");
     }
   }
   useLayoutEffect(() => {
     mounted.current = true;
+    function reconnect() {
+      if (waiting.current) void flush();
+    }
+    window.addEventListener("online", reconnect);
     return () => {
+      window.removeEventListener("online", reconnect);
       mounted.current = false;
     };
   }, []);
@@ -124,6 +150,14 @@ export function useAutosave(snapshot: Snapshot) {
           <button type="button" onClick={() => void flush()}>
             Retry
           </button>
+          {conflict && discard && snapshot.copyLabel && (
+            <button
+              type="button"
+              onClick={() => void flush(discard, false, true)}
+            >
+              {snapshot.copyLabel}
+            </button>
+          )}
           {discard && (
             <button
               type="button"

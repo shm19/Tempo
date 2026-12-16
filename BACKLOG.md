@@ -37,9 +37,9 @@ Use shared components throughout. Check keyboard and touch access, reduced motio
 - T75 BLOCKED · Local simulation passed for capture, listing, completion and a single timed reminder. Live server reported Telegram unconfigured on 2026-12-16. No messages sent. Telegram commands and reminders have automated coverage. With a configured private bot and permission to send, verify capture, list, completion and one timed reminder end to end. Record the result without chat IDs or tokens.
 - T76 BUILT · Structured CLI summaries are available. Document and test a weekly review with an external scheduler and agent using summaries only. Check that the report compares days and suggests one change. Scheduling and delivery remain opt-in.
 
-## Later ideas outside the active queue
+## Offline editing and calendar sharing
 
-- T77 LATER · Offline sync. Define supported offline edits and conflict handling before implementation. Verify reconnects preserve both edits and attachments.
+- T77 BUILT · Keep pending editor changes and new attachments in the open tab during network loss. Retry on reconnect. Offer a separate task or journal copy on conflict without overwriting the other version.
 - T78 LATER · External calendar feeds. Decide import or export direction and privacy scope before implementation. Check timezone handling and duplicate events.
 
 ## Retired
