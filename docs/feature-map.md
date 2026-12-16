@@ -147,3 +147,5 @@ See BACKLOG.md for features under development.
 - Motion · Sidebar, task groups, schedule sections and pickers rotate their existing arrows over 300ms.
 
 - Attachments · Voice, image and audio labels expand on hover and focus. Touch controls retain visible captions.
+
+- Calendar and habits · Later dates enter from the right and earlier dates from the left. Rapid navigation uses the current offset.

@@ -1,3 +1,4 @@
+import { useDirection } from "./direction";
 import { Counter } from "./Counter";
 import { useEffect, useState } from "react";
 import {
@@ -103,6 +104,8 @@ export function Habits({
   const span = size === 14 ? "fourteen days" : "seven days";
   const last = chosen < shift(end, 1 - size) ? shift(chosen, size - 1) : end;
   const week = dates(shift(last, 1 - size), size);
+  const strip = useDirection(last),
+    historyGrid = useDirection(month);
   const toggle = (h: Item, d: string, delta = 1) =>
     habitDue(h, d) &&
     d <= today &&
@@ -143,6 +146,7 @@ export function Habits({
           </button>
         </div>
         <div
+          ref={strip}
           className="hbWeek"
           style={{ gridTemplateColumns: "repeat(" + size + ", minmax(0,1fr))" }}
         >
@@ -331,7 +335,7 @@ export function Habits({
                 <ChevronRight />
               </button>
             </div>
-            <div className="hbGrid">
+            <div ref={historyGrid} className="hbGrid">
               {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => (
                 <small key={d}>{d}</small>
               ))}

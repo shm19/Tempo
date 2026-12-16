@@ -1,3 +1,4 @@
+import { useDirection } from "./direction";
 import { Counter } from "./Counter";
 import { useDialog } from "./useDialog";
 import { SegmentedControl } from "./SegmentedControl";
@@ -61,6 +62,7 @@ export function Calendar({
   const [drag, setDrag] = useState<number>();
   const [error, setError] = useState("");
   const grid = useRef<HTMLDivElement>(null);
+  useDirection(cursor, grid);
   const [height, measure] = useState(960);
   const [more, expand] = useState<Item[]>([]);
   const listNames = getLists(items);
