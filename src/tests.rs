@@ -144,6 +144,37 @@ async fn api_requires_authorization_and_local_host() -> Result<()> {
 }
 
 #[tokio::test]
+async fn bearer_token_must_match_exactly() -> Result<()> {
+    let token = "a".repeat(32);
+    let app = server::router(database(), false, Some(token.clone()));
+    let with = |credential: &str| {
+        Request::builder()
+            .uri("/api/items")
+            .header("host", "tempo.example")
+            .header("x-tempo", "1")
+            .header("authorization", credential.to_string())
+            .body(Body::empty())
+            .unwrap()
+    };
+    assert_eq!(
+        app.clone()
+            .oneshot(with(&format!("Bearer {token}")))
+            .await?
+            .status(),
+        200
+    );
+    for wrong in [
+        format!("Bearer {}b", &token[1..]),
+        format!("Bearer {token}a"),
+        "Bearer ".into(),
+        token.clone(),
+    ] {
+        assert_eq!(app.clone().oneshot(with(&wrong)).await?.status(), 401);
+    }
+    Ok(())
+}
+
+#[tokio::test]
 async fn snapshots_include_media_and_cannot_overwrite() -> Result<()> {
     let db = database();
     db.execute(

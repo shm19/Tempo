@@ -85,9 +85,12 @@ async fn main() -> Result<()> {
                 thread::spawn(move || bot.run(db));
             }
             eprintln!("Tempo listening on http://{}", listener.local_addr()?);
-            axum::serve(listener, app)
-                .with_graceful_shutdown(shutdown())
-                .await?;
+            axum::serve(
+                listener,
+                app.into_make_service_with_connect_info::<SocketAddr>(),
+            )
+            .with_graceful_shutdown(shutdown())
+            .await?;
         }
         "telegram" => Bot::config()?
             .ok_or_else(|| anyhow!("Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID"))?

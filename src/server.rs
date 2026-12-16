@@ -2,7 +2,7 @@ use crate::store::{self, Item};
 use anyhow::{ensure, Result};
 use axum::{
     body::Bytes,
-    extract::{DefaultBodyLimit, Path, Query, Request, State},
+    extract::{ConnectInfo, DefaultBodyLimit, Path, Query, Request, State},
     http::{header, HeaderMap, StatusCode},
     middleware::{self, Next},
     response::{IntoResponse, Response},
@@ -16,6 +16,7 @@ use std::{
     net::SocketAddr,
     sync::{Arc, Mutex},
 };
+use subtle::ConstantTimeEq;
 use tower_http::services::ServeDir;
 
 #[derive(Clone)]
@@ -102,7 +103,20 @@ async fn protect(State(app): State<App>, req: Request, next: Next) -> Response {
         return error(StatusCode::FORBIDDEN, "Missing X-Tempo: 1 header");
     }
     if let Some(token) = app.token {
-        if field(h, "authorization").strip_prefix("Bearer ") != Some(&token) {
+        let supplied = field(h, "authorization")
+            .strip_prefix("Bearer ")
+            .unwrap_or_default();
+        if !bool::from(supplied.as_bytes().ct_eq(token.as_bytes())) {
+            let peer = req
+                .extensions()
+                .get::<ConnectInfo<SocketAddr>>()
+                .map(|c| c.0.ip().to_string())
+                .unwrap_or_default();
+            eprintln!(
+                "Authentication failed ip={peer} forwarded={:?} path={:?}",
+                field(h, "x-forwarded-for"),
+                req.uri().path()
+            );
             return error(StatusCode::UNAUTHORIZED, "Authentication required");
         }
     }
