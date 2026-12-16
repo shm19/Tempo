@@ -546,13 +546,6 @@ export function Tasks(props: TaskProps) {
         >
           Filter{active ? " · " + active : ""}
         </button>
-        <button
-          aria-label="Detailed task"
-          onClick={() => edit(newTask(items, today, list))}
-        >
-          <CalendarClock />
-          Schedule
-        </button>
       </div>
       {shown && (
         <div className="taskFilters">

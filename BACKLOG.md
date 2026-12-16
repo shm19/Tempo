@@ -69,6 +69,7 @@ Use shared components throughout. Check keyboard and touch access, reduced motio
 
 ## Built · Tasks and capture
 
+- T81 BUILT · Remove the Schedule button beside Filter in Today and task lists.
 - T6 BUILT · Optional task text parsing with preview and editable dates, time, reminder, deadline and duration. Preserve literal text when disabled.
 - T11 BUILT · Task priority on capture, edit, task lists and calendar. Persist and validate values and sort within groups. High, Medium, Low or None. Keep pinned tasks first.
 - T12 BUILT · Extend the task pane’s Delete placement to the remaining editors with a header overflow menu with a labeled action and confirmation.

@@ -161,3 +161,5 @@ See BACKLOG.md for features under development.
 - Open editors · Pending edits and attachments stay in memory until reconnect. Conflict copies preserve both versions in Tasks or Journal → Earlier notes.
 
 - Settings · Download open scheduled tasks as a private .ics snapshot. Local times, durations and all-day dates are preserved. No personal logs or attachments are exported.
+
+- Today and Tasks · Filter remains in the list header. Use the quick-add date preview or open a task to edit its schedule.

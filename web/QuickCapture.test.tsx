@@ -38,11 +38,12 @@ it("focuses the existing draft and leaves editor shortcuts alone", () => {
   expect(document.activeElement).toBe(input);
   expect(screen.getByDisplayValue("Plan a walk")).toBe(input);
   expect(screen.queryByRole("dialog")).toBeNull();
-  fireEvent.click(screen.getByLabelText("Detailed task"));
+  fireEvent.click(screen.getByRole("button", { name: "New task" }));
   expect(shortcut()).toBe(true);
   expect(document.activeElement).not.toBe(input);
 });
 it("keeps refresh with workspace status and clears the task header", async () => {
+  expect(screen.queryByText("Schedule")).toBeNull();
   const refresh = screen.getByLabelText("Refresh workspace");
   expect(refresh.closest("nav")?.textContent).toMatch(
     /Local workspace|Self-hosted/,
@@ -124,7 +125,7 @@ it("does not let a delayed save dismiss a new draft or open a duplicate editor",
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 it("flushes the current edit before opening another draft", async () => {
-  fireEvent.click(screen.getByLabelText("Detailed task"));
+  fireEvent.click(screen.getByRole("button", { name: "New task" }));
   fireEvent.change(screen.getByLabelText("Title"), {
     target: { value: "Current draft" },
   });
