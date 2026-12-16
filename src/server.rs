@@ -14,16 +14,16 @@ use serde::Deserialize;
 use serde_json::json;
 use std::{
     net::SocketAddr,
-    sync::{Arc, Mutex},
+    sync::{Arc, Mutex, PoisonError},
 };
 use subtle::ConstantTimeEq;
 use tower_http::services::ServeDir;
 
 #[derive(Clone)]
-struct App {
-    db: Arc<Mutex<Connection>>,
-    telegram: bool,
-    token: Option<String>,
+pub(crate) struct App {
+    pub(crate) db: Arc<Mutex<Connection>>,
+    pub(crate) telegram: bool,
+    pub(crate) token: Option<String>,
 }
 
 fn error(code: StatusCode, message: &str) -> Response {
@@ -56,12 +56,16 @@ fn failure(err: anyhow::Error) -> Response {
 }
 
 impl App {
-    async fn run<T: IntoResponse + Send + 'static>(
+    pub(crate) async fn run<T: IntoResponse + Send + 'static>(
         &self,
         f: impl FnOnce(&mut Connection) -> Result<T> + Send + 'static,
     ) -> Response {
         let db = self.db.clone();
-        match tokio::task::spawn_blocking(move || f(&mut db.lock().expect("db lock"))).await {
+        match tokio::task::spawn_blocking(move || {
+            f(&mut db.lock().unwrap_or_else(PoisonError::into_inner))
+        })
+        .await
+        {
             Ok(Ok(v)) => v.into_response(),
             Ok(Err(e)) => failure(e),
             Err(_) => error(StatusCode::INTERNAL_SERVER_ERROR, "Server unavailable"),

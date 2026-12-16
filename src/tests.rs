@@ -661,3 +661,22 @@ fn database_from_a_newer_tempo_is_refused() {
     assert!(store::open(&path).is_err());
     remove_database(&path);
 }
+
+#[tokio::test]
+async fn poisoned_database_lock_does_not_break_later_requests() -> Result<()> {
+    let app = server::App {
+        db: std::sync::Arc::new(std::sync::Mutex::new(database())),
+        telegram: false,
+        token: None,
+    };
+    let db = app.db.clone();
+    let _ = std::thread::spawn(move || {
+        let _guard = db.lock().unwrap();
+        panic!("poison the lock");
+    })
+    .join();
+    assert!(app.db.is_poisoned());
+    let response = app.run(|db| Ok(axum::Json(store::items(db, None)?))).await;
+    assert_eq!(response.status(), 200);
+    Ok(())
+}
