@@ -325,6 +325,8 @@ pub fn open(path: &Path) -> Result<Connection> {
     CREATE UNIQUE INDEX IF NOT EXISTS singleton_settings ON items(kind) WHERE kind='settings';
     CREATE TABLE IF NOT EXISTS media(id INTEGER PRIMARY KEY AUTOINCREMENT, mime TEXT NOT NULL, content BLOB NOT NULL);
     CREATE TABLE IF NOT EXISTS spawned(task INTEGER PRIMARY KEY);
+    CREATE TABLE IF NOT EXISTS metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+    INSERT OR IGNORE INTO metadata VALUES('calendar',lower(hex(randomblob(16))));
     CREATE TABLE IF NOT EXISTS bot(key TEXT PRIMARY KEY, value TEXT NOT NULL);")?;
     let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
     if !tx

@@ -501,3 +501,18 @@ fn undo_preserves_identity_media_order_and_versions() -> Result<()> {
     assert!(!db.prepare("SELECT 1 FROM deleted_media")?.exists([])?);
     Ok(())
 }
+
+#[tokio::test]
+async fn calendar_namespace_is_stable_and_distinct() -> Result<()> {
+    let app = server::router(database(), false, None);
+    let other = server::router(database(), false, None);
+    async fn calendar(app: &Router) -> Result<Value> {
+        let (_, bytes) = request(app, "GET", "/api/status", "", "").await;
+        Ok(serde_json::from_slice::<Value>(&bytes)?["calendar"].clone())
+    }
+    let id = calendar(&app).await?;
+    assert_eq!(id.as_str().unwrap().len(), 32);
+    assert_eq!(id, calendar(&app).await?);
+    assert_ne!(id, calendar(&other).await?);
+    Ok(())
+}

@@ -97,3 +97,7 @@ Run `python3 tests/weekly.py` to exercise the scheduler and a test adapter with 
 Keep the editor and browser tab open. Pending edits and newly attached images or recordings stay in memory. When the browser reports it is online again, Tempo retries the pending save. If a request failed while the browser still appeared online, use Retry. When another device has edited the same task or entry, save a separate task or keep the journal draft under Journal → Earlier notes. The other version remains intact.
 
 This covers open editors. Loading the app, navigating away with pending changes, reloading, closing the tab, and quick actions outside the editor require a connection. Wait for Saved before leaving. No offline copy is written to browser storage.
+
+## Private calendar export
+
+In Settings → Calendar export, download Tempo.ics for a one-time import into another calendar. Only open scheduled tasks are included. Event titles are readable by anyone with the file. Dates without times become all-day events. Times float in the importing calendar’s local zone, as Tempo stores wall times without zone IDs. A timed task with an estimate includes that duration. Recurring tasks export their current occurrence only. Each task has a stable ID within the workspace. Some clients duplicate repeated imports, so import into a separate calendar you can replace. No public feed or external writes are enabled.

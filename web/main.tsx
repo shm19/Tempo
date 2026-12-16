@@ -97,6 +97,7 @@ function Workspace() {
     [habitTarget, setHabitTarget] = useState<{ id: number; key: number }>(),
     [quick, setQuick] = useState(false),
     [menu, open] = useState(false),
+    [calendarId, setCalendarId] = useState(""),
     [telegram, configured] = useState(false),
     [focusId, choose] = useState<number>(),
     [locked, lock] = useState(false),
@@ -164,6 +165,7 @@ function Workspace() {
       if (id !== version.current) return;
       setItems(data);
       configured(status.telegram);
+      setCalendarId(status.calendar || "");
       lock(false);
       loaded(true);
       fail("");
@@ -691,7 +693,12 @@ function Workspace() {
           )}
           {page === "Activity" && <ActivityLog {...props} />}
           {page === "Settings" && (
-            <Settings {...props} guard={guard} put={(x) => put(x, true)} />
+            <Settings
+              calendarId={calendarId}
+              {...props}
+              guard={guard}
+              put={(x) => put(x, true)}
+            />
           )}
           {page === "Journal" && (
             <Writing

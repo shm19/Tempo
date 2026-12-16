@@ -40,7 +40,7 @@ Use shared components throughout. Check keyboard and touch access, reduced motio
 ## Offline editing and calendar sharing
 
 - T77 BUILT · Keep pending editor changes and new attachments in the open tab during network loss. Retry on reconnect. Offer a separate task or journal copy on conflict without overwriting the other version.
-- T78 LATER · External calendar feeds. Decide import or export direction and privacy scope before implementation. Check timezone handling and duplicate events.
+- T78 BUILT · Private outbound iCalendar snapshot for open scheduled tasks. Preserve floating wall times, unique event IDs and all-day dates. Exclude descriptions and personal logs.
 
 ## Retired
 

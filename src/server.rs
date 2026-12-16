@@ -11,7 +11,7 @@ use axum::{
 };
 use rusqlite::{Connection, OptionalExtension};
 use serde::Deserialize;
-use serde_json::{json, Value};
+use serde_json::json;
 use std::{
     net::SocketAddr,
     sync::{Arc, Mutex},
@@ -181,8 +181,16 @@ async fn summary(State(app): State<App>, Query(q): Query<Summary>) -> Response {
     .await
 }
 
-async fn status(State(app): State<App>) -> Json<Value> {
-    Json(json!({"telegram":app.telegram}))
+async fn status(State(app): State<App>) -> Response {
+    let telegram = app.telegram;
+    app.run(move |db| {
+        let calendar: String =
+            db.query_row("SELECT value FROM metadata WHERE key='calendar'", [], |r| {
+                r.get(0)
+            })?;
+        Ok(Json(json!({"telegram":telegram,"calendar":calendar})))
+    })
+    .await
 }
 
 async fn upload(State(app): State<App>, h: HeaderMap, body: Bytes) -> Response {

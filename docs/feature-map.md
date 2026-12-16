@@ -159,3 +159,5 @@ See BACKLOG.md for features under development.
 - Agent access · scripts/weekly.py compares seven completed days and suggests one change. External agents and scheduling are opt-in.
 
 - Open editors · Pending edits and attachments stay in memory until reconnect. Conflict copies preserve both versions in Tasks or Journal → Earlier notes.
+
+- Settings · Download open scheduled tasks as a private .ics snapshot. Local times, durations and all-day dates are preserved. No personal logs or attachments are exported.

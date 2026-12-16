@@ -1,3 +1,4 @@
+import { downloadCalendar } from "./calendarExport";
 import { listOptions } from "./EmojiPicker";
 import { useAutosave, type SaveGuard } from "./Autosave";
 import { DateTimePicker } from "./DateTimePicker";
@@ -18,6 +19,7 @@ import {
   Target,
   Send,
   Terminal,
+  CalendarDays,
   Settings2,
 } from "lucide-react";
 import {
@@ -242,13 +244,14 @@ export function ActivityLog({ items, today, edit }: DailyProps) {
   );
 }
 export function Settings({
+  calendarId = "",
   today,
   items,
   telegram,
   put,
   help,
   guard,
-}: DailyProps & { guard?: SaveGuard }) {
+}: DailyProps & { guard?: SaveGuard; calendarId?: string }) {
   const base = preference(items, today);
   const [sound, setSound] = useState(
     localStorage.getItem("tempo-chime") === "on",
@@ -422,6 +425,33 @@ export function Settings({
         </label>
         {auto.indicator()}
       </form>
+      <article className="box">
+        <h2>
+          <CalendarDays /> Calendar export
+        </h2>
+        <p>
+          Download open scheduled tasks with their titles, dates and times.
+          Times stay local to the calendar you import into. Notes and
+          attachments stay in Tempo.
+        </p>
+        <button
+          type="button"
+          className="secondary"
+          disabled={
+            !items.some((x) => x.kind === "task" && x.date && !x.data.done)
+          }
+          onClick={() => {
+            try {
+              downloadCalendar(items, calendarId);
+              help("Calendar download started");
+            } catch {
+              help("Could not download the calendar.", true);
+            }
+          }}
+        >
+          Download .ics
+        </button>
+      </article>
       <article className="box">
         <h2>
           <Send />
