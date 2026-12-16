@@ -2,12 +2,12 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-12);
   background: #25282e;
   border: 1px solid #ffffff12;
   color: var(--text);
   border-radius: 8px;
-  padding: 8px 12px;
+  padding: var(--space-8) var(--space-12);
   min-height: 40px;
   font-size: 14px;
   font-weight: 400;
@@ -31,7 +31,7 @@
 .dtField {
   display: grid;
   min-width: 0;
-  gap: 6px;
+  gap: var(--space-8);
   font-size: 13px;
   color: #b4bac6;
 }
@@ -41,8 +41,8 @@
 .dtClock {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  padding: 4px;
+  gap: var(--space-8);
+  padding: var(--space-4);
 }
 .dtClock > span:not(.picker) {
   color: var(--muted);
@@ -64,7 +64,7 @@
   height: 32px;
 }
 .dtPopup .tsQuick button {
-  padding: 4px;
+  padding: var(--space-4);
 }
 .dtPopup .tsGrid button:focus-visible {
   outline: 2px solid var(--mint);

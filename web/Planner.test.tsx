@@ -1,3 +1,4 @@
+import { monthRowCapacity } from "./calendarLayout";
 import { Confirmations } from "./Feedback";
 import { afterEach, expect, it, vi } from "vitest";
 import {
@@ -633,4 +634,11 @@ it("selects the focused first option on Home even if another view was active", (
   day.focus();
   fireEvent.keyDown(day, { key: "Home" });
   expect(day.getAttribute("aria-pressed")).toBe("true");
+});
+
+it("reserves space for dates, cell padding and gaps before adding a month row", () => {
+  expect(monthRowCapacity(28 + 6 * 56)).toBe(0);
+  expect(monthRowCapacity(28 + 6 * 57)).toBe(1);
+  expect(monthRowCapacity(28 + 6 * 80)).toBe(1);
+  expect(monthRowCapacity(28 + 6 * 81)).toBe(2);
 });

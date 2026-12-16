@@ -1,4 +1,18 @@
 :root {
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-32: 32px;
+  --space-36: 36px;
+  --space-44: 44px;
+  --space-52: 52px;
+  --space-56: 56px;
+  --space-60: 60px;
+  --space-100: 100px;
   color-scheme: dark;
   --bg: #16181c;
   --panel: #1e2025;
@@ -78,9 +92,9 @@ button,
   cursor: pointer;
   background: transparent;
   border-radius: 8px;
-  padding: 8px;
+  padding: var(--space-8);
   display: inline-flex;
-  gap: 8px;
+  gap: var(--space-8);
   align-items: center;
   justify-content: center;
   overflow-wrap: anywhere;
@@ -102,7 +116,7 @@ button.primary,
 .primary {
   background: var(--mint);
   color: #102c23;
-  padding: 9px 15px;
+  padding: var(--space-8) var(--space-16);
   font-weight: 600;
   font-size: 13px;
 }
@@ -111,7 +125,7 @@ button.primary:hover:not(:disabled) {
 }
 .secondary {
   background: #2b2e35;
-  padding: 9px 13px;
+  padding: var(--space-8) var(--space-12);
   font-size: 13px;
   font-weight: 500;
 }
@@ -128,7 +142,7 @@ select {
   background: #25282e;
   border: 1px solid #ffffff12;
   border-radius: 8px;
-  padding: 9px 11px;
+  padding: var(--space-8) var(--space-12);
 }
 input:not([type="checkbox"]),
 textarea {
@@ -140,7 +154,7 @@ textarea {
   border: 0;
   border-bottom: 1px solid #ffffff26;
   border-radius: 0;
-  padding: 8px 4px;
+  padding: var(--space-8) var(--space-4);
 }
 input::placeholder,
 textarea::placeholder {
@@ -181,7 +195,7 @@ input[type="checkbox"]:checked:after {
 }
 .flex {
   display: flex;
-  gap: 10px;
+  gap: var(--space-8);
   align-items: center;
 }
 .wrap {
@@ -215,16 +229,16 @@ nav {
 nav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 22px 12px 16px;
+  gap: var(--space-4);
+  padding: var(--space-24) var(--space-12) var(--space-16);
   border-right: 1px solid var(--line);
 }
 nav > button {
   color: #c3c8d1;
   justify-content: flex-start;
   text-align: left;
-  gap: 12px;
-  padding: 9px 13px;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-12);
 }
 nav > button.current {
   color: var(--mint);
@@ -237,16 +251,16 @@ nav > button.current small {
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-8);
   font-size: 21px;
   font-weight: 680;
   letter-spacing: -0.8px;
-  margin: 0 12px 24px;
+  margin: 0 var(--space-12) var(--space-24);
 }
 .brand > svg {
   color: #103c2f;
   background: var(--mint);
-  padding: 4px;
+  padding: var(--space-4);
   width: 30px;
   height: 30px;
   stroke-width: 2.5;
@@ -257,26 +271,26 @@ nav > button.current small {
   text-transform: uppercase;
   letter-spacing: 1.5px;
   color: var(--muted);
-  margin: 17px 3px 2px 13px;
+  margin: var(--space-16) var(--space-4) var(--space-4) var(--space-12);
 }
 .settingsLink {
-  margin-top: 25px;
+  margin-top: var(--space-24);
 }
 .connection {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: var(--space-8);
   font-size: 12px;
   color: var(--muted);
-  margin: 10px 10px 0;
+  margin: var(--space-8) var(--space-8) 0;
   border-top: 1px solid var(--line);
-  padding: 16px 2px 0;
+  padding: var(--space-16) var(--space-4) 0;
 }
 .connection > div {
   flex: 1;
 }
 .connection button {
-  padding: 4px;
+  padding: var(--space-4);
 }
 .connection span {
   width: 7px;
@@ -312,25 +326,27 @@ nav > button.current small {
   }
 }
 main {
-  padding: 29px clamp(22px, 3vw, 52px) 60px;
+  padding: var(--space-28)
+    clamp(var(--space-24), round(nearest, 3vw, var(--space-4)), var(--space-52))
+    var(--space-60);
   margin: 0 auto;
   width: 100%;
   max-width: 1490px;
   min-width: 0;
 }
 .top {
-  margin-bottom: 24px;
+  margin-bottom: var(--space-24);
 }
 .top h1 {
   max-width: 100%;
 }
 .top small {
-  margin-left: 2px;
+  margin-left: var(--space-4);
 }
 .capture input:not([type="checkbox"]) {
   background: none;
   border: 0;
-  padding: 4px 0;
+  padding: var(--space-4) 0;
   color: var(--text);
 }
 .box,
@@ -338,12 +354,12 @@ main {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 14px;
-  padding: 18px;
+  padding: var(--space-16);
 }
 .shortcuts {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-16);
   color: #bcc3ce;
   font-size: 13px;
 }
@@ -355,14 +371,14 @@ main {
 }
 .capture {
   border-bottom: 1px solid #ffffff26;
-  padding: 4px 0;
-  margin: 16px 0;
+  padding: var(--space-4) 0;
+  margin: var(--space-16) 0;
 }
 .capture:focus-within {
   border-bottom-color: var(--mint);
 }
 .capture .flex {
-  gap: 6px;
+  gap: var(--space-8);
   color: var(--muted);
 }
 .capture input:focus {
@@ -371,7 +387,7 @@ main {
 .capture select {
   background: #2a2d34;
   border: none;
-  padding: 6px;
+  padding: var(--space-4);
   max-width: 120px;
   color: #c1c8d3;
   font-size: 12px;
@@ -382,40 +398,40 @@ main {
   text-align: left;
 }
 .sectionTitle {
-  margin: 26px 0 13px;
+  margin: var(--space-24) 0 var(--space-12);
 }
 .sectionTitle button {
   color: #bdc4ce;
   font-size: 13px;
 }
 .empty {
-  padding: 44px 18px;
+  padding: var(--space-44) var(--space-16);
   background: #1b1e23;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-8);
 }
 .empty > svg {
   width: 30px;
   height: 30px;
-  margin-bottom: 7px;
+  margin-bottom: var(--space-8);
   color: var(--mint);
 }
 .empty p {
   font-size: 13px;
-  margin-bottom: 10px;
+  margin-bottom: var(--space-8);
 }
 .empty .flex {
   justify-content: center;
 }
 .taskGroup {
-  margin-top: 15px;
+  margin-top: var(--space-16);
 }
 .groupLabel {
   font-weight: 600;
-  padding: 6px 2px;
+  padding: var(--space-4);
 }
 .groupLabel svg:first-child {
   color: var(--muted);
@@ -423,13 +439,13 @@ main {
 .taskRow {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding-left: 23px;
+  gap: var(--space-12);
+  padding-left: var(--space-24);
   border-bottom: 1px solid #282b31;
 }
 .taskRow button {
   flex: 1;
-  padding: 13px 6px 13px 0;
+  padding: var(--space-12) var(--space-8) var(--space-12) 0;
   text-align: left;
   justify-content: space-between;
   flex-wrap: wrap;
@@ -437,7 +453,7 @@ main {
 .taskRow .meta {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--space-8);
   color: var(--muted);
   font-size: 12px;
   flex-wrap: wrap;
@@ -450,14 +466,14 @@ main {
 .settings,
 .gate form {
   display: grid;
-  gap: 18px;
+  gap: var(--space-16);
 }
 .writing,
 .settings {
   max-width: 780px;
 }
 .writing {
-  padding: 22px;
+  padding: var(--space-24);
 }
 .writing .secondary {
   justify-self: start;
@@ -467,21 +483,21 @@ main {
   grid-template-columns: 24px 60px 1fr auto auto;
   text-align: left;
   width: 100%;
-  padding: 15px 4px;
+  padding: var(--space-16) var(--space-4);
   border-bottom: 1px solid var(--line);
   border-radius: 0;
 }
 .caption {
-  margin-top: 16px;
+  margin-top: var(--space-16);
 }
 .box {
   display: grid;
-  gap: 16px;
-  padding: 23px;
+  gap: var(--space-16);
+  padding: var(--space-24);
 }
 .box h2 {
   display: flex;
-  gap: 10px;
+  gap: var(--space-8);
   align-items: center;
 }
 .box svg {
@@ -490,14 +506,14 @@ main {
 .box code {
   color: #a6e8d3;
   background: #131519;
-  padding: 13px;
+  padding: var(--space-12);
   border-radius: 8px;
   overflow-wrap: anywhere;
 }
 .box label,
 .formGrid label {
   display: grid;
-  gap: 6px;
+  gap: var(--space-8);
   color: #b4bac6;
   font-size: 13px;
 }
@@ -524,7 +540,7 @@ main {
   box-shadow: 0 20px 90px #0007;
 }
 .quickDialog .capture {
-  margin: 12px 0;
+  margin: var(--space-12) 0;
 }
 .quickDialog::backdrop,
 .editor::backdrop {
@@ -536,7 +552,7 @@ main {
   position: sticky;
   z-index: 2;
   background: #1c1e23;
-  padding: 13px 21px;
+  padding: var(--space-12) var(--space-20);
   border-bottom: 1px solid var(--line);
   top: 0;
 }
@@ -553,21 +569,21 @@ main {
 }
 .fields {
   display: grid;
-  padding: 22px;
-  gap: 17px;
+  padding: var(--space-24);
+  gap: var(--space-16);
   grid-template-columns: minmax(0, 1fr);
 }
 .fields input.titleInput {
   font-weight: 580;
   font-size: 20px;
   border: none;
-  padding: 5px 0;
+  padding: var(--space-4) 0;
   background: none;
 }
 .formGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: var(--space-16);
 }
 .formGrid :is(input, select) {
   color: var(--text);
@@ -585,7 +601,7 @@ main {
 }
 .attachment {
   justify-content: space-between;
-  margin-top: 12px;
+  margin-top: var(--space-12);
 }
 .attachment img {
   max-width: 100%;
@@ -597,7 +613,7 @@ main {
 }
 .toggleSidebar {
   color: var(--muted);
-  margin-right: -8px;
+  margin-right: calc(-1 * var(--space-8));
 }
 .toggleSidebar:hover {
   color: var(--text);
@@ -607,7 +623,7 @@ main {
     --sidebar-width: 64px;
   }
   .compactNav nav {
-    padding-inline: 9px;
+    padding-inline: var(--space-8);
     scrollbar-width: thin;
   }
   .compactNav .brand > :not(.toggleSidebar),
@@ -617,7 +633,7 @@ main {
     display: none;
   }
   .compactNav nav > button {
-    padding: 11px 0;
+    padding: var(--space-12) 0;
     justify-content: center;
   }
   .compactNav .brand,
@@ -632,7 +648,7 @@ main {
   }
   .compactNav .navLabel {
     border-top: 1px solid var(--line);
-    padding-top: 8px;
+    padding-top: var(--space-8);
   }
   .compactNav .connection {
     flex-direction: column;
@@ -675,11 +691,11 @@ main {
     background: #08090bc9;
   }
   main {
-    padding: 20px 16px;
+    padding: var(--space-20) var(--space-16);
   }
   .top {
-    margin-bottom: 16px;
-    gap: 6px;
+    margin-bottom: var(--space-16);
+    gap: var(--space-8);
   }
   .top small {
     display: none;
@@ -702,17 +718,17 @@ main {
     justify-content: space-between;
   }
   .shortcuts button {
-    padding: 6px;
-    gap: 5px;
+    padding: var(--space-4);
+    gap: var(--space-4);
   }
   .capture {
-    padding: 5px;
+    padding: var(--space-4);
   }
   .capture select {
     max-width: 74px;
   }
   .capture .flex {
-    gap: 3px;
+    gap: var(--space-4);
   }
   .capture input:not([type="checkbox"]) {
     font-size: 16px;
@@ -721,13 +737,13 @@ main {
     display: none;
   }
   .taskRow {
-    padding-left: 5px;
+    padding-left: var(--space-4);
   }
   .formGrid {
     grid-template-columns: 1fr;
   }
   .fields {
-    padding: 17px;
+    padding: var(--space-16);
   }
   .top h1 {
     font-size: 23px;
@@ -736,7 +752,7 @@ main {
     max-width: 96vw;
   }
   .editor .flex {
-    gap: 6px;
+    gap: var(--space-8);
   }
 }
 fieldset.fields {
@@ -747,9 +763,9 @@ fieldset.fields {
 .reminder {
   background: #263930;
   color: var(--mint);
-  padding: 7px 11px;
+  padding: var(--space-8) var(--space-12);
   border-radius: 10px;
-  margin-bottom: 18px;
+  margin-bottom: var(--space-16);
 }
 .reminder .grow {
   justify-content: start;
@@ -780,14 +796,14 @@ fieldset.fields {
   width: 12px;
   height: 12px;
   vertical-align: middle;
-  margin-right: 4px;
+  margin-right: var(--space-4);
 }
 
 .taskFilters {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 12px 0;
+  gap: var(--space-8);
+  padding: var(--space-12) 0;
 }
 .taskFilters .picker {
   width: auto;
@@ -799,17 +815,17 @@ fieldset.fields {
 }
 .taskRow button[role="combobox"] {
   flex: none;
-  padding: 8px;
+  padding: var(--space-8);
 }
 .sectionTitle {
   flex-wrap: wrap;
 }
 .repeatDays {
   grid-column: 1/-1;
-  gap: 4px;
+  gap: var(--space-4);
 }
 .repeatDays button {
-  padding: 8px;
+  padding: var(--space-8);
   border: 1px solid var(--line);
 }
 .repeatDays button[aria-pressed="true"] {
@@ -836,7 +852,7 @@ button[role="combobox"]:focus-visible {
 .taskDefaults {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
-  gap: 12px;
+  gap: var(--space-12);
 }
 .taskDefaults .dtField {
   min-width: 0;
@@ -856,7 +872,7 @@ nav form input.grow {
   min-width: 0;
 }
 .media .mediaTools {
-  gap: 4px;
+  gap: var(--space-4);
   color: var(--muted);
 }
 .mediaTools :is(button, .file) {

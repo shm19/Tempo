@@ -1,4 +1,16 @@
 import { reschedule, type Item } from "./model";
+export function monthRowCapacity(height: number) {
+  const weekdayHeader = 28,
+    cellPadding = 4,
+    divider = 1,
+    dateHeight = 24;
+  const eventHeight = 20,
+    gap = 4;
+  const cellHeight = Math.floor((height - weekdayHeader) / 6);
+  const available = cellHeight - 2 * cellPadding - divider - dateHeight;
+  return Math.max(0, Math.floor(available / (eventHeight + gap)));
+}
+
 export function minuteOf(time: string) {
   const [hour, minute] = time.split(":").map(Number);
   return hour * 60 + minute;

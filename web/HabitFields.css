@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: 44px 1fr;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-12);
 }
 .habitName .picker .pickerTrigger {
   background: #23463e;
@@ -13,7 +13,7 @@
   border-radius: 12px;
 }
 .formGrid.habitSetup {
-  gap: 16px;
+  gap: var(--space-16);
 }
 .habitSetup .tsWeekdays,
 .habitInterval,
@@ -21,7 +21,7 @@
   grid-column: 1 / -1;
 }
 .habitSetup .tsWeekdays {
-  gap: 4px;
+  gap: var(--space-4);
   margin: 0;
 }
 .habitSetup .tsWeekdays button {

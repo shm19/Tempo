@@ -19,6 +19,22 @@ for (const f of files) {
     throw Error(
       f + " Remove code comments and express intent with names or tests.",
     );
+  if (f.endsWith(".css")) {
+    for (const [, key, value] of source.matchAll(
+      /(?:^|[;{])\s*(--surface-padding|(?:margin|padding)(?:-[\w-]+)?|(?:column-|row-)?gap)\s*:\s*([^;}]+)/gm,
+    )) {
+      if (/\d(?:px|rem|em)\b/.test(value))
+        throw Error(f + " Use shared 4px spacing tokens for " + key + ".");
+    }
+    for (const [, name, value] of source.matchAll(
+      /--space-(\d+):\s*(\d+)px/g,
+    )) {
+      if (name !== value || Number(value) % 4)
+        throw Error(
+          f + " Spacing tokens must match their name and use multiples of 4px.",
+        );
+    }
+  }
   if (!/\.tsx?$/.test(f)) continue;
   const file = ts.createSourceFile(f, source, ts.ScriptTarget.Latest);
   function visit(n) {

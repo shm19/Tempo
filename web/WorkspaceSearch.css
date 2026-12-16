@@ -1,13 +1,13 @@
 .quickDialog.workspaceSearch {
-  margin: min(14dvh, 100px) auto auto;
+  margin: min(round(nearest, 14dvh, var(--space-4)), var(--space-100)) auto auto;
   padding: 0;
   height: min(420px, 78dvh);
   overflow: hidden;
 }
 .workspaceSearch > .flex {
-  margin: 0 12px;
-  padding: 8px 0;
-  gap: 8px;
+  margin: 0 var(--space-12);
+  padding: var(--space-8) 0;
+  gap: var(--space-8);
   color: var(--muted);
   border-bottom: 1px solid var(--line);
 }
@@ -29,17 +29,17 @@
   overscroll-behavior: contain;
 }
 .workspaceSearch [role="group"] {
-  padding: 8px;
+  padding: var(--space-8);
 }
 .workspaceSearch [role="group"] > small {
   display: block;
-  padding: 4px 12px;
+  padding: var(--space-4) var(--space-12);
 }
 .workspaceSearch [role="option"] {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
+  gap: var(--space-12);
+  padding: var(--space-12);
   border-radius: 8px;
   cursor: pointer;
 }
@@ -67,8 +67,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  padding: 0 20px 24px;
+  gap: var(--space-16);
+  padding: 0 var(--space-20) var(--space-24);
 }
 .workspaceSearch .searchEmpty svg {
   width: 160px;

@@ -1,7 +1,7 @@
 .checkInOptions {
-  margin-top: 16px;
-  padding-block: 12px;
-  gap: 12px;
+  margin-top: var(--space-16);
+  padding-block: var(--space-12);
+  gap: var(--space-12);
   border-block: 1px solid var(--line);
 }
 .checkInOptions label.flex {
@@ -17,7 +17,7 @@
   right: 20px;
   max-width: calc(100vw - 40px);
   display: flex;
-  gap: 12px;
+  gap: var(--space-12);
   background: #27292f;
   color: var(--text);
   border: 1px solid #ffffff12;
@@ -32,8 +32,8 @@
 }
 .activityCheckIn small {
   display: block;
-  margin: 4px 0 12px;
+  margin: var(--space-4) 0 var(--space-12);
 }
 .activityCheckIn button {
-  padding: 8px 16px;
+  padding: var(--space-8) var(--space-16);
 }

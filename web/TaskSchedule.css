@@ -1,8 +1,8 @@
 .tsTrigger {
   color: var(--muted);
   min-width: 0;
-  gap: 6px;
-  padding: 6px 8px;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-8);
   font-size: 13px;
 }
 .tsTrigger.red {
@@ -42,7 +42,7 @@
 .tsPopup:not([popover]) {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-8);
 }
 .tsBody {
   overflow: auto;
@@ -55,7 +55,7 @@
 .tsMonth {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-4);
 }
 .tsTabs {
   background: #191b20;
@@ -64,7 +64,7 @@
 .tsActions button,
 .tsQuick button {
   flex: 1;
-  padding: 5px 8px;
+  padding: var(--space-4) var(--space-8);
   font-size: 13px;
 }
 .tsTabs button {
@@ -76,7 +76,7 @@
 }
 .tsQuick {
   color: var(--muted);
-  margin: 4px 0;
+  margin: var(--space-4) 0;
 }
 .tsQuick button {
   min-height: 36px;
@@ -89,15 +89,15 @@
   color: var(--mint);
 }
 .tsMonth {
-  margin: 4px 0;
+  margin: var(--space-4) 0;
 }
 .tsMonth b {
   font-weight: 550;
   flex: 1;
-  padding-left: 8px;
+  padding-left: var(--space-8);
 }
 .tsMonth button {
-  padding: 6px;
+  padding: var(--space-8);
   color: var(--muted);
 }
 .tsGrid,
@@ -105,17 +105,17 @@
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   justify-items: center;
-  gap: 2px;
+  gap: var(--space-4);
 }
 .tsGrid {
-  padding-bottom: 8px;
-  margin-bottom: 4px;
+  padding-bottom: var(--space-8);
+  margin-bottom: var(--space-4);
   border-bottom: 1px solid var(--line);
 }
 .tsGrid > span {
   font-size: 11px;
   color: var(--muted);
-  padding: 2px;
+  padding: var(--space-4);
 }
 .tsGrid button {
   height: 28px;
@@ -140,8 +140,8 @@
 }
 .tsLine {
   width: 100%;
-  padding: 8px;
-  gap: 8px;
+  padding: var(--space-8);
+  gap: var(--space-8);
   white-space: nowrap;
 }
 .tsLine span {
@@ -162,22 +162,22 @@
 }
 .tsField,
 .tsDuration {
-  padding: 4px;
+  padding: var(--space-4);
 }
 .tsField input:not([type="checkbox"]),
 .tsDuration input:not([type="checkbox"]) {
   font-size: 14px;
   min-height: 36px;
   max-width: 100%;
-  padding: 6px 8px;
+  padding: var(--space-8) var(--space-8);
 }
 .tsWeekdays {
-  margin: 8px 0 0;
+  margin: var(--space-8) 0 0;
 }
 .tsWeekdays button {
   font-size: 11px;
   width: 100%;
-  padding: 8px 0;
+  padding: var(--space-8) 0;
 }
 .tsWeekdays button[aria-pressed="true"],
 .tsQuick button[aria-pressed="true"] {
@@ -187,11 +187,11 @@
 }
 .tsDuration label {
   display: grid;
-  gap: 8px;
+  gap: var(--space-8);
 }
 .tsActions {
-  gap: 8px;
-  padding-top: 4px;
+  gap: var(--space-8);
+  padding-top: var(--space-4);
 }
 .tsActions button {
   min-height: 32px;
@@ -213,19 +213,19 @@
 .tsRange {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
-  gap: 8px;
+  gap: var(--space-8);
 }
 .tsRange .dtField,
 .tsDuration .tsRange label {
   min-width: 0;
-  gap: 4px;
+  gap: var(--space-4);
   font-size: 12px;
   color: var(--muted);
 }
 .tsRange .dtTrigger,
 .tsRange input[type="number"] {
-  gap: 4px;
-  padding: 8px;
+  gap: var(--space-4);
+  padding: var(--space-8);
   height: 40px;
   color: var(--text);
   font-weight: 400;

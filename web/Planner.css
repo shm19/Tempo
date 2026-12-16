@@ -1,7 +1,7 @@
 .pl {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 19px;
+  gap: var(--space-20);
   container-type: inline-size;
   min-width: 0;
 }
@@ -30,12 +30,12 @@
 .pl .pl-shelf {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-8);
   flex-wrap: wrap;
 }
 .pl .pl-tools {
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-12);
 }
 .pl .pl-tabs {
   display: flex;
@@ -43,7 +43,7 @@
 }
 .pl .pl-tabs button,
 .pl .pl-date {
-  padding: 7px 11px;
+  padding: var(--space-8) var(--space-12);
   border-radius: 7px;
   background: transparent;
   color: var(--muted);
@@ -58,7 +58,7 @@
 }
 .pl input,
 .pl select {
-  padding: 8px 10px;
+  padding: var(--space-8) var(--space-8);
   border-radius: 8px;
   background: var(--panel);
   border: 1px solid var(--line);
@@ -70,20 +70,20 @@
 .pl .pl-shelf {
   background: var(--panel);
   border-radius: 10px;
-  padding: 12px;
+  padding: var(--space-12);
   font-size: 13px;
 }
 .pl .pl-shelf strong {
-  margin-right: 5px;
+  margin-right: var(--space-4);
 }
 .pl .pl-shelf .pl-event {
   width: auto;
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--space-8);
 }
 .pl .pl-key {
-  gap: 18px;
+  gap: var(--space-16);
   color: var(--muted);
   font-size: 12px;
 }
@@ -126,7 +126,7 @@
 .pl .pl-month > small,
 .pl .pl-schedule > .pl-date,
 .pl .pl-schedule > .pl-line {
-  padding: 12px 2px;
+  padding: var(--space-12) var(--space-4);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -145,14 +145,14 @@
 .pl .pl-month > div,
 .pl .pl-slot,
 .pl .pl-hour > small {
-  padding: 4px;
+  padding: var(--space-4);
   border-top: 1px solid var(--line);
   border-right: 1px solid var(--line);
   min-height: 58px;
 }
 .pl .pl-hour > small {
   text-align: center;
-  padding-top: 8px;
+  padding-top: var(--space-8);
   font-variant-numeric: tabular-nums;
 }
 .pl .pl-month > div {
@@ -186,7 +186,7 @@
   border: 0;
   text-align: left;
   overflow-wrap: anywhere;
-  padding: 6px 8px;
+  padding: var(--space-8) var(--space-8);
   background: #204035;
   color: #a1edce;
   font-size: 12px;
@@ -206,7 +206,7 @@
 }
 .pl .pl-slot .pl-event + .pl-event,
 .pl .pl-month .pl-event {
-  margin-top: 3px;
+  margin-top: var(--space-4);
 }
 .pl .pl-focus {
   background: #342f54;
@@ -224,13 +224,13 @@
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 15px;
-  padding: 20px;
+  padding: var(--space-20);
   display: grid;
-  gap: 14px;
+  gap: var(--space-16);
 }
 .pl .pl-row {
   border-top: 1px solid var(--line);
-  padding-top: 13px;
+  padding-top: var(--space-12);
   font-size: 13px;
   overflow-wrap: anywhere;
 }
@@ -241,16 +241,16 @@
 .pl .pl-mood {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
+  gap: var(--space-8);
 }
 .pl .pl-bars button {
   border: 0;
-  padding: 4px;
+  padding: var(--space-4);
   background: none;
   cursor: pointer;
   border-radius: 8px;
   display: grid;
-  gap: 9px;
+  gap: var(--space-8);
   justify-items: stretch;
 }
 .pl .pl-bars button:hover,
@@ -263,7 +263,7 @@
 .pl .pl-bars span {
   height: 180px;
   display: flex;
-  gap: 3px;
+  gap: var(--space-4);
   justify-content: center;
   align-items: end;
   border-bottom: 1px solid var(--line);
@@ -286,36 +286,36 @@
 .pl .pl-mood > div {
   display: grid;
   text-align: center;
-  gap: 9px;
+  gap: var(--space-8);
   font-size: 22px;
 }
 @container (max-width:575px) {
   .pl .pl-card {
-    padding: 14px 10px;
+    padding: var(--space-16) var(--space-8);
   }
   .pl .pl-bars button {
-    padding: 4px 0;
+    padding: var(--space-4) 0;
   }
   .pl .pl-bars,
   .pl .pl-mood {
-    gap: 2px;
+    gap: var(--space-4);
   }
   .pl .pl-mood > div {
     font-size: 18px;
   }
   .pl .pl-line {
-    gap: 5px;
+    gap: var(--space-4);
   }
   .pl .pl-month {
     min-width: 0;
   }
   .pl .pl-month > div {
     min-height: 66px;
-    padding: 2px;
+    padding: 0 var(--space-4);
   }
   .pl .pl-month .pl-event {
     font-size: 11px;
-    padding: 2px;
+    padding: 0 var(--space-4);
     text-overflow: ellipsis;
     overflow: hidden;
     white-space: nowrap;
@@ -324,7 +324,7 @@
     display: none;
   }
   .pl .pl-month .pl-date {
-    padding: 5px;
+    padding: var(--space-4);
     font-size: 12px;
   }
 }
@@ -332,17 +332,17 @@ main:has(.calendarGrid) {
   height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding-block: 16px;
+  padding-block: var(--space-16);
 }
 main:has(.calendarGrid) .top {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-12);
 }
 .calendarGrid.pl {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
-  gap: 8px;
+  gap: var(--space-8);
 }
 .calendarGrid .pl-scroll {
   flex: 1;
@@ -362,7 +362,7 @@ main:has(.calendarGrid) .top {
 .calendarGrid .pl-slot,
 .calendarGrid .pl-hour > small {
   min-height: 0;
-  padding: 2px;
+  padding: var(--space-4);
   min-width: 0;
   overflow: hidden;
 }
@@ -370,7 +370,7 @@ main:has(.calendarGrid) .top {
 .calendarGrid .pl-schedule > .pl-date,
 .calendarGrid .pl-schedule > .pl-line,
 .calendarGrid .pl-month > small {
-  padding: 2px 4px;
+  padding: 0 var(--space-4);
   height: 24px;
   font-size: 12px;
 }
@@ -386,7 +386,7 @@ main:has(.calendarGrid) .top {
   min-width: 0;
   position: relative;
   border-radius: 4px;
-  gap: 4px;
+  gap: var(--space-4);
   background: var(--tint, transparent);
   color: var(--ink, inherit);
 }
@@ -416,10 +416,10 @@ main:has(.calendarGrid) .top {
 .calendarGrid .calEntry .pl-event {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-4);
   min-width: 0;
   flex: 1;
-  padding: 2px 4px;
+  padding: 0 var(--space-4);
   margin: 0;
   font-size: 12px;
   height: 20px;
@@ -444,16 +444,47 @@ main:has(.calendarGrid) .top {
   padding: 0;
   width: 14px;
   height: 14px;
-  margin: 0 0 0 4px;
+  margin: 0 0 0 var(--space-4);
   flex: none;
 }
 .pl-month .calEntry {
-  margin-top: 2px;
+  margin-top: var(--space-4);
+}
+.calendarGrid .pl-month button.pl-date {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.calendarGrid .pl-month button.calMore {
+  display: flex;
+  height: 20px;
+  margin-top: var(--space-4);
+}
+@container (max-width: 480px) {
+  .calendarGrid .pl-month > div {
+    padding-inline: 0;
+  }
+  .calendarGrid .pl-month .calEntry .pl-event {
+    padding-inline: 0;
+  }
+}
+.calendarGrid .pl-month[data-compact="true"] > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 0;
+}
+.calendarGrid .pl-month[data-compact="true"] button.calMore {
+  margin: 0;
+  padding: 0;
+}
+.pl-month[data-compact="true"] .calMore span {
+  display: none;
 }
 .calendarGrid .calMore,
 .calendarGrid .moreAt {
   font-size: 11px;
-  padding: 2px 4px;
+  padding: 0 var(--space-4);
   color: var(--mint);
   position: relative;
   max-width: 100%;
@@ -461,7 +492,7 @@ main:has(.calendarGrid) .top {
   overflow: hidden;
 }
 .calendarGrid .pl-shelf {
-  padding: 4px 8px;
+  padding: var(--space-4) var(--space-8);
   flex-wrap: nowrap;
   min-height: 28px;
 }
@@ -470,7 +501,7 @@ main:has(.calendarGrid) .top {
 }
 .calendarGrid .pl-shelf button {
   white-space: nowrap;
-  padding: 4px;
+  padding: var(--space-4);
 }
 .calendarGrid .pl-shelf strong {
   white-space: nowrap;
@@ -486,8 +517,8 @@ main:has(.calendarGrid) .top {
   background: #0008;
 }
 .calOverflow .calEntry {
-  margin-top: 8px;
-  padding: 6px;
+  margin-top: var(--space-8);
+  padding: var(--space-8);
 }
 .calOverflow .calEntry .pl-event {
   height: auto;
@@ -522,7 +553,7 @@ main:has(.calendarGrid) .top {
   }
   .calendarGrid .pl-shelf {
     font-size: 11px;
-    gap: 4px;
+    gap: var(--space-4);
   }
   .calendarGrid .pl-shelf .calEntry {
     flex: 1;
@@ -532,16 +563,16 @@ main:has(.calendarGrid) .top {
     font-size: 10px;
   }
   .calendarGrid .pl-tools {
-    gap: 4px;
+    gap: var(--space-4);
   }
   .calendarGrid .pl-tools h2 {
     font-size: 15px;
   }
   .calendarGrid .pl-line {
-    gap: 4px;
+    gap: var(--space-4);
   }
   .calendarGrid .pl-tools button {
-    padding: 6px 8px;
+    padding: var(--space-8) var(--space-8);
   }
   .calendarGrid .pl-tools .pl-tabs {
     width: 100%;
@@ -559,13 +590,13 @@ main:has(.calendarGrid) .top {
     display: none;
   }
   main:has(.calendarGrid) {
-    padding-block: 8px;
+    padding-block: var(--space-8);
   }
   .calendarGrid.pl {
-    gap: 4px;
+    gap: var(--space-4);
   }
   main:has(.calendarGrid) .top {
-    margin-bottom: 4px;
+    margin-bottom: var(--space-4);
   }
 }
 @container (max-width:900px) {
@@ -578,15 +609,15 @@ main:has(.calendarGrid) .top {
 }
 .calendarGrid .calTools {
   justify-content: flex-end;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: var(--space-8);
+  margin-bottom: var(--space-8);
 }
 .calTools h2 {
   margin-right: auto;
 }
 .calendarGrid .pl-slot {
   display: flex;
-  gap: 2px;
+  gap: var(--space-4);
   align-items: start;
 }
 .pl-slot .calEntry {
@@ -612,7 +643,7 @@ main:has(.calendarGrid) .top {
 }
 @container (max-width:940px) {
   .calendarGrid .calTools button {
-    padding: 8px;
+    padding: var(--space-8);
   }
 }
 @container (max-width:740px) {
@@ -621,22 +652,22 @@ main:has(.calendarGrid) .top {
   }
   .calendarGrid .calTools {
     justify-content: space-between;
-    gap: 4px;
+    gap: var(--space-4);
   }
   .calendarGrid .calTools .pl-tabs {
     width: auto;
   }
   .calendarGrid .calTools button {
-    padding: 6px;
+    padding: var(--space-4);
     font-size: 12px;
   }
 }
 @container (max-width:480px) {
   .calendarGrid .pl-schedule:not(.pl-day) .pl-slot {
-    padding: 1px;
+    padding: 0;
   }
   .calendarGrid .pl-schedule:not(.pl-day) .pl-slot .pl-event {
-    padding: 1px;
+    padding: 0;
   }
   .calendarGrid
     .pl-schedule:not(.pl-day)
@@ -657,16 +688,16 @@ main:has(.calendarGrid) .top {
     display: none;
   }
   .calTools .dtTrigger {
-    padding: 8px;
+    padding: var(--space-8);
     min-height: 32px;
   }
 }
 @container (max-width:440px) {
   .calTools .dtTrigger {
-    padding: 4px;
+    padding: var(--space-4);
   }
   .calendarGrid .calTools button {
-    padding: 5px;
+    padding: var(--space-4);
   }
 }
 .calendarGrid .calTools .pl-tabs button {
@@ -711,7 +742,7 @@ main:has(.calendarGrid) .top {
   pointer-events: none;
   font-size: 12px;
   font-weight: 600;
-  padding: 0 8px;
+  padding: 0 var(--space-8);
   line-height: 16px;
   color: #cbffed;
   background: #245546e6;
@@ -745,7 +776,7 @@ main:has(.calendarGrid) .top {
   border-radius: 4px;
 }
 .pl-slot .calEntry input {
-  margin-left: 4px;
+  margin-left: var(--space-4);
 }
 @container (max-width:750px) {
   .calendarGrid .pl-schedule:not(.pl-day) .calEntry input {

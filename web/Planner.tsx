@@ -3,6 +3,7 @@ import { SegmentedControl } from "./SegmentedControl";
 import { TaskTitle } from "./EmojiPicker";
 import {
   clockAt,
+  monthRowCapacity,
   startOf,
   spanOf,
   minuteOf,
@@ -70,7 +71,7 @@ export function Calendar({
     observer.observe(grid.current);
     return () => observer.disconnect();
   }, []);
-  const monthRows = Math.max(0, Math.floor(((height - 28) / 6 - 30) / 22));
+  const monthRows = monthRowCapacity(height);
   const month = cursor.slice(0, 7);
   const monthStart = month + "-01";
   const week = view === "Week",
@@ -482,7 +483,7 @@ export function Calendar({
             ))}
           </div>
         ) : (
-          <div className="pl-month">
+          <div className="pl-month" data-compact={monthRows === 0}>
             {dates.slice(0, 7).map((d) => (
               <small key={d}>{pretty(d, { weekday: "short" })}</small>
             ))}

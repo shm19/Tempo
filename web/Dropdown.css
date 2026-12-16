@@ -9,7 +9,7 @@
   background: #25282e;
   border: 1px solid #ffffff12;
   border-radius: 8px;
-  padding: 9px 11px;
+  padding: var(--space-8) var(--space-12);
   justify-content: flex-start;
   font-weight: 400;
   text-align: left;
@@ -40,12 +40,12 @@
 .pickerSmall .pickerTrigger {
   background: #2a2d34;
   border: none;
-  padding: 7px 8px;
+  padding: var(--space-8) var(--space-8);
   font-size: 12px;
-  gap: 6px;
+  gap: var(--space-8);
 }
 .pickerIcon .pickerTrigger {
-  padding: 8px;
+  padding: var(--space-8);
   background: transparent;
   border: 0;
 }
@@ -74,8 +74,8 @@
 .pickerMenu [role="option"] {
   display: flex;
   align-items: center;
-  padding: 9px 10px;
-  gap: 9px;
+  padding: var(--space-8) var(--space-8);
+  gap: var(--space-8);
   cursor: pointer;
   overflow-wrap: anywhere;
 }
@@ -101,8 +101,8 @@
     max-width: 84px;
   }
   .pickerSmall .pickerTrigger {
-    padding: 7px 5px;
-    gap: 3px;
+    padding: var(--space-8) var(--space-4);
+    gap: var(--space-4);
   }
   .pickerSmall .pickerTrigger > svg:not(.pickerArrow) {
     display: none;

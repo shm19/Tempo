@@ -1,12 +1,12 @@
 .insights .pl-card {
-  gap: 16px;
+  gap: var(--space-16);
   border-radius: 16px;
 }
 .insFilters,
 .insEntry {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-12);
   flex-wrap: wrap;
 }
 .insFilters .picker {
@@ -20,18 +20,18 @@
 .insHabit,
 .insList {
   display: grid;
-  gap: 8px;
+  gap: var(--space-8);
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .insDay,
 .insHabit {
   border-top: 1px solid var(--line);
-  padding-top: 16px;
+  padding-top: var(--space-16);
 }
 .insEntry {
   font-size: 13px;
-  padding: 4px 0;
+  padding: var(--space-4) 0;
 }
 .insEntry span {
   flex: 1;
@@ -50,7 +50,7 @@
   background: var(--mint);
 }
 .insList i + i {
-  margin-top: 4px;
+  margin-top: var(--space-4);
   background: #b2adff;
 }
 .insList > div:last-child {
@@ -60,14 +60,14 @@
 .insTrack {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--space-8);
 }
 .insTrack span {
   border-radius: 8px;
   background: #ffffff06;
   color: var(--muted);
   font-size: 12px;
-  padding: 8px 4px;
+  padding: var(--space-8) var(--space-4);
   text-align: center;
 }
 .insTrack [data-state="Met"] {
@@ -84,11 +84,11 @@
 }
 @container (max-width:575px) {
   .insTrack {
-    gap: 4px;
+    gap: var(--space-4);
   }
   .insTrack span {
     font-size: 11px;
-    padding: 8px 0;
+    padding: var(--space-8) 0;
   }
   .insFilters .picker {
     flex: 1;
@@ -102,7 +102,7 @@
   font-size: 13px;
   color: var(--mint);
   cursor: pointer;
-  padding-block: 8px;
+  padding-block: var(--space-8);
 }
 .insights .pl-bars .focusAmount {
   font-size: clamp(11px, 2.6cqw, 14px);

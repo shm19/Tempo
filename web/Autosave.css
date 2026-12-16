@@ -1,7 +1,7 @@
 .autoState {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-4);
   color: var(--muted);
   font-size: 12px;
   white-space: nowrap;
@@ -26,7 +26,7 @@
 .feedback span button {
   color: inherit;
   text-decoration: underline;
-  margin-right: 8px;
+  margin-right: var(--space-8);
 }
 @media (prefers-reduced-motion: no-preference) {
   .autoState .lucide-loader-circle {

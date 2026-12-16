@@ -1,5 +1,5 @@
 .taskRow {
-  gap: 8px;
+  gap: var(--space-8);
 }
 .taskRow > button {
   min-width: 0;
@@ -24,28 +24,28 @@
 .moveTask {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-8);
   width: 100%;
-  padding: 9px 10px;
+  padding: var(--space-8) var(--space-12);
   justify-content: flex-start;
 }
 .taskActionMenu small {
   display: block;
-  padding: 6px 10px 0;
+  padding: var(--space-8) var(--space-8) 0;
   color: var(--muted);
   font-size: 12px;
 }
 .actionStrip {
   display: flex;
   justify-content: space-between;
-  padding: 4px;
+  padding: var(--space-4);
 }
 .actionStrip > button {
   display: grid;
   place-items: center;
   width: 36px;
   height: 32px;
-  padding: 4px;
+  padding: var(--space-4);
 }
 .actionStrip > button[aria-pressed="true"] {
   background: #39414d;
@@ -64,7 +64,7 @@
 .taskActionMenu hr {
   border: none;
   border-top: 1px solid #3a3e46;
-  margin: 4px;
+  margin: var(--space-4);
 }
 .taskActionMenu form input {
   min-width: 0;
@@ -72,7 +72,7 @@
 @media (max-width: 780px) {
   .taskRow {
     padding-left: 0;
-    gap: 4px;
+    gap: var(--space-4);
   }
   .taskActionMenu {
     width: min(264px, calc(100vw - 16px));
@@ -110,14 +110,14 @@
 .moveFlyout label {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 8px 8px;
+  gap: var(--space-8);
+  padding: var(--space-4) var(--space-8) var(--space-8);
   color: var(--muted);
   border-bottom: 1px solid #ffffff12;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-4);
 }
 .moveFlyout input[type="search"] {
-  padding: 4px 0;
+  padding: var(--space-4) 0;
   min-width: 0;
   outline: none;
   background: none;
@@ -136,7 +136,7 @@
   display: flex;
   width: 100%;
   justify-content: start;
-  gap: 8px;
+  gap: var(--space-8);
   text-align: left;
 }
 .moveFlyout button span {
