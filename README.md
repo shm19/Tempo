@@ -77,3 +77,17 @@ The included Compose service builds from source and persists SQLite in the tempo
 Use a private tunnel or an HTTPS reverse proxy to reach it from other devices. Preserve the original Host header including any nonstandard port. Allow at least 20 MiB per upload. Enter the token in the browser. All devices using this endpoint share one workspace. The app has no multi-user isolation. Do not expose unauthenticated HTTP.
 
 Run `docker compose exec -T tempo tempo summary` for agent access on the host. To migrate existing records, take a CLI snapshot and copy it into an empty persistent volume before first start, readable and writable by UID 10001. For a native Linux service set TEMPO_DB and TEMPO_WEB to absolute paths, and use TEMPO_BIND to choose the listener. Keep database files outside the web directory.
+
+## Optional weekly review
+
+Run `python3 scripts/weekly.py` from the project directory with Python 3.9+ for a local comparison of the last seven complete days. Set TEMPO_DB to an absolute database path if using a custom location. The default report uses a simple focus-time comparison. Missing logs appear as zero recorded minutes.
+
+For an agent, append `--agent /absolute/path/to/trusted-adapter`. It receives instructions and seven daily summaries as JSON on stdin. Return a JSON object with string fields `comparison` and `change` on stdout. The adapter runs with your user permissions. Only use one you trust. A remote adapter can transmit these totals. No schedule or delivery is enabled by default.
+
+An example personal crontab entry runs on Mondays at 09:00 local time while the machine is awake. Replace both paths and add the agent option at the end if desired. The report stays in a private file.
+
+```cron
+0 9 * * 1 umask 077 && cd "/absolute/path/to/Tempo" && /usr/bin/python3 scripts/weekly.py --output "$HOME/tempo-weekly.txt"
+```
+
+Run `python3 tests/weekly.py` to exercise the scheduler and a test adapter with temporary data.

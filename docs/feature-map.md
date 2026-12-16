@@ -155,3 +155,5 @@ See BACKLOG.md for features under development.
 - Task drag · A gap opens before drop while targets stay fixed. Escape restores the original order.
 
 - Delete · Undo each deletion for 10 seconds. The server temporarily retains deleted records and attachments in memory and restores their IDs with a new version. Reload after restoring preserves the item.
+
+- Agent access · scripts/weekly.py compares seven completed days and suggests one change. External agents and scheduling are opt-in.
