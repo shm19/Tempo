@@ -45,3 +45,17 @@ fn version_is_available_without_opening_a_database() {
         concat!("Tempo ", env!("CARGO_PKG_VERSION"))
     );
 }
+
+#[test]
+fn blank_telegram_variables_count_as_unset() {
+    let output = Command::new(env!("CARGO_BIN_EXE_tempo"))
+        .arg("telegram")
+        .env("TEMPO_DB", ":memory:")
+        .env("TELEGRAM_BOT_TOKEN", "")
+        .env("TELEGRAM_CHAT_ID", "")
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr)
+        .contains("Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID"));
+}

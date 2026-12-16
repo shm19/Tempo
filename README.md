@@ -78,7 +78,7 @@ The standalone CLI server defaults to 127.0.0.1:3000. The Mac launcher uses 4300
 
 ## Host on your server
 
-The included Compose service builds from source and persists SQLite in the tempo_data volume. It listens only on host loopback port 4300. Provide TEMPO_TOKEN as a secret with at least 32 printable non-space ASCII characters. Set TZ to your local zone, then run `docker compose up -d --build`. The default zone is Europe/Berlin. Keep the same token across restarts. To generate a random value use `openssl rand -hex 32` and store it in a password manager.
+The included Compose service builds from source and persists SQLite in the tempo_data volume. It listens only on host loopback port 4300. Provide TEMPO_TOKEN as a secret with at least 32 printable non-space ASCII characters. Set TZ to your IANA time zone, such as Europe/Berlin, then run `docker compose up -d --build`. Compose refuses to start without it, because the zone decides completion dates and Telegram reminder times. Keep the same token across restarts. To generate a random value use `openssl rand -hex 32` and store it in a password manager.
 
 Use a private tunnel or an HTTPS reverse proxy to reach it from other devices. Tempo rejects writes whose Origin does not match the Host header, so the proxy must pass the original Host, including any nonstandard port. A proxy that rewrites Host loads the app but every save fails with 403 Cross-origin access denied. Allow at least 20 MiB per upload.
 

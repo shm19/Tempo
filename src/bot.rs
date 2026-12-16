@@ -105,9 +105,10 @@ fn due_tasks(db: &Connection, now: &str) -> Result<Vec<(String, String, String)>
 
 impl Bot {
     pub fn config() -> Result<Option<Self>> {
-        match (env::var("TELEGRAM_BOT_TOKEN"), env::var("TELEGRAM_CHAT_ID")) {
-            (Err(_), Err(_)) => Ok(None),
-            (Ok(token), Ok(chat)) => {
+        let set = |name| env::var(name).ok().filter(|v| !v.is_empty());
+        match (set("TELEGRAM_BOT_TOKEN"), set("TELEGRAM_CHAT_ID")) {
+            (None, None) => Ok(None),
+            (Some(token), Some(chat)) => {
                 let chat = chat.parse()?;
                 ensure!(
                     chat > 0

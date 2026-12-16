@@ -42,14 +42,14 @@ Use shared components throughout. Check keyboard and touch access, reduced motio
 Owner goal: put Tempo on a server and use it daily. Rows T84–T95 come from the [2026-12-16 senior review](docs/reviews/2026-12-16-senior-review.md). Rust rows need a Rust toolchain on this Mac before they can be built, tested and committed.
 
 - T84 BUILT · Off-host backups. `scripts/backup.sh`, `tests/backup.py`, README Backups. Verified 2026-12-16 with a real throwaway compose project: snapshot, rotation, restore drill, file ownership. A host script snapshots the live database through `tempo backup`, copies it out of the volume, keeps the newest N and optionally syncs to another machine. Document cron and a restore drill. Done: script tested with a fake docker, README updated.
-- T85 QUEUED · Clean shutdown. `init: true` in compose and graceful shutdown on SIGTERM in `serve`. Done: `docker stop` exits at once without losing in-flight requests.
-- T86 QUEUED · Treat empty TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID as unset so a blank `.env` line cannot crash-loop the server. Done: Rust test.
+- T85 IN PROGRESS · Clean shutdown. `init: true` added to compose; graceful shutdown in `serve` still to do. `init: true` in compose and graceful shutdown on SIGTERM in `serve`. Done: `docker stop` exits at once without losing in-flight requests.
+- T86 BUILT · Blank Telegram variables are treated as unset in `Bot::config`; CLI test in tests/cli.rs. Treat empty TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID as unset so a blank `.env` line cannot crash-loop the server. Done: Rust test.
 - T87 BUILT · Reverse proxy guide. README has Caddy and nginx config; the requirement of a correct Host header is explained. Exact nginx and Caddy config that keeps the Host header, allows 20 MiB uploads, adds HSTS. Done: README section.
 - T88 QUEUED · Use IMMEDIATE write transactions so web, bot and CLI writes wait instead of failing with SQLITE_BUSY_SNAPSHOT. Done: Rust test with two connections.
 - T89 QUEUED · Auth hardening. Constant-time token compare, log failed authentication with IP and path. Done: Rust tests for right and wrong token.
 - T90 QUEUED · Security headers on static responses: CSP with frame-ancestors 'none'. Done: Rust test and the app still loads media.
 - T91 QUEUED · umask 077 for -wal and -shm files and `PRAGMA user_version` migrations. Done: Rust test on a fresh and an old database.
-- T92 QUEUED · Deployment polish. Unauthenticated /healthz with a compose healthcheck, pinned base images, TZ required, request logging. Done: `docker compose up` reports healthy.
+- T92 IN PROGRESS · Deployment polish. TZ is now required in compose; healthz, image pins and request logging still to do. Unauthenticated /healthz with a compose healthcheck, pinned base images, TZ required, request logging. Done: `docker compose up` reports healthy.
 - T93 LATER · Incremental refresh instead of downloading every item every 30 s. Not needed for launch.
 - T94 QUEUED · A poisoned database mutex must not leave the server returning 500 forever. Done: Rust test.
 - T95 QUEUED · Tests for the internet-facing surface: correct and wrong Bearer token, Origin/Host mismatch, media download auth, concurrent writers, CLI backup and restore.
