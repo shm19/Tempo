@@ -26,7 +26,7 @@ Use shared components throughout. Check keyboard and touch access, reduced motio
 - T35 BUILT · On desktop with a mouse, let magnetic buttons lean toward the pointer by at most 10px. Return to rest on exit and keep the hit area stable.
 - T36 BUILT · Center the spotlight precisely under the cursor, including after scrolling. Clear it on pointer exit.
 - T37 BUILT · Morph icons between states. Use a ±45° rotation over 300ms where appropriate and verify reversal.
-- T38 QUEUED after T37 · Reveal expanding button labels on hover and :focus-visible. Keep accessible names available throughout and provide a touch equivalent.
+- T38 BUILT · Reveal expanding button labels on hover and :focus-visible. Keep accessible names available throughout and provide a touch equivalent.
 - T39 QUEUED after T38 · Forward navigation enters from the right and backward navigation from the left. Check both directions in Calendar and habit history.
 - T40 QUEUED after T39 · Animate sorted rows from their old positions to their new ones. Track rows by identity and preserve keyboard focus.
 - T41 QUEUED after T40 · T64 already saves manual order and list moves. Move neighboring items aside during dragging, before drop. Restore the original order on cancellation.

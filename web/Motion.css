@@ -118,3 +118,39 @@ button:not(:disabled):active {
 .toggleSidebar[aria-expanded="false"] svg path:last-child {
   transform: rotate(180deg);
 }
+.media .mediaTools :is(button, .file) {
+  width: auto;
+  min-width: 32px;
+  gap: 0;
+  padding-inline: var(--space-8);
+}
+.mediaTools :is(button, .file)::after {
+  content: attr(data-caption);
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 0;
+  font-size: 12px;
+  opacity: 0;
+  transition:
+    max-width var(--tempo-speed) var(--tempo-ease),
+    opacity var(--tempo-speed);
+}
+.mediaTools
+  :is(button, .file):is(:hover, :focus-visible, :has(:focus-visible))::after {
+  max-width: 64px;
+  opacity: 1;
+  text-indent: var(--space-4);
+}
+@media (pointer: coarse) {
+  .media .mediaTools :is(button, .file) {
+    min-width: 44px;
+    flex-direction: column;
+  }
+  .mediaTools :is(button, .file)::after {
+    content: attr(data-caption);
+    opacity: 1;
+    max-width: 64px;
+    font-size: 11px;
+  }
+}

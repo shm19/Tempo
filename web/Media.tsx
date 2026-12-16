@@ -127,6 +127,7 @@ export function Media({
           className={record ? "danger" : ""}
           title={action}
           aria-label={action}
+          data-caption={record ? "Stop" : "Voice"}
           disabled={pending}
           onClick={capture}
         >
@@ -138,6 +139,7 @@ export function Media({
         ].map((accept, i) => (
           <label
             className="file"
+            data-caption={i ? "Audio" : "Image"}
             title={i ? "Attach audio" : "Attach image"}
             key={accept}
           >

@@ -145,3 +145,5 @@ See BACKLOG.md for features under development.
 - Cards · A soft spotlight follows the cursor across tasks, habits, journal entries and overview cards, including during scroll.
 
 - Motion · Sidebar, task groups, schedule sections and pickers rotate their existing arrows over 300ms.
+
+- Attachments · Voice, image and audio labels expand on hover and focus. Touch controls retain visible captions.
