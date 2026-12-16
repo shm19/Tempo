@@ -6,7 +6,7 @@ import type { Proceed, SaveGuard } from "./Autosave";
 import { useTaskDrag } from "./taskDrag";
 import { Confirmations } from "./Feedback";
 import { Alert } from "./Feedback";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Reminder } from "./Reminder";
 import { createRoot } from "react-dom/client";
 import {
@@ -119,7 +119,7 @@ function Workspace() {
     if (quickInput.current) quickInput.current.focus();
     else setQuick(true);
   }, []);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (locked || !ready || quick || searching) return;
     function shortcut(event: KeyboardEvent) {
       if (
