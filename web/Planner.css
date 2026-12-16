@@ -621,7 +621,7 @@ main:has(.calendarGrid) .top {
 }
 @container (max-width:740px) {
   .calendarGrid .calTools h2 {
-    width: calc(100% - 52px);
+    flex: 1 0 calc(100% - 84px);
   }
   .calendarGrid .calTools {
     justify-content: space-between;

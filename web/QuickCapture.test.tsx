@@ -220,7 +220,14 @@ it("reuses a journal saved while reopening the same date", async () => {
 it("opens grouped title search, restores focus and opens a list from the keyboard", async () => {
   const field = screen.getByLabelText("Quick task");
   field.focus();
+  expect(
+    screen
+      .getByRole("navigation")
+      .querySelector('[aria-label="Search workspace"]'),
+  ).toBeNull();
   fireEvent.keyDown(field, { metaKey: true, key: "k" });
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(fireEvent.keyDown(field, { metaKey: true, key: "f" })).toBe(false);
   const search = screen.getByLabelText("Search titles");
   expect(document.activeElement).toBe(search);
   fireEvent(
@@ -228,7 +235,7 @@ it("opens grouped title search, restores focus and opens a list from the keyboar
     new Event("cancel", { cancelable: true }),
   );
   expect(document.activeElement).toBe(field);
-  fireEvent.keyDown(window, { ctrlKey: true, key: "k" });
+  fireEvent.keyDown(window, { ctrlKey: true, key: "f" });
   const query = screen.getByLabelText("Search titles");
   fireEvent.change(query, { target: { value: "  WORk " } });
   expect(screen.getByRole("option").textContent).toBe("Work");

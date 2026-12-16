@@ -127,7 +127,7 @@ function Workspace() {
         return;
       if (
         !event.shiftKey &&
-        (event.key.toLowerCase() === "k" || event.code === "KeyK")
+        (event.key.toLowerCase() === "f" || event.code === "KeyF")
       ) {
         event.preventDefault();
         if (!event.repeat) setSearching(true);
@@ -321,13 +321,22 @@ function Workspace() {
   };
   const taskDrag = useTaskDrag({ items, put, activeId, help, leave });
   const menuButton = (
-    <button
-      className="mobile"
-      aria-label="Open menu"
-      onClick={() => open(true)}
-    >
-      <Menu />
-    </button>
+    <>
+      <button
+        className="mobile"
+        aria-label="Open menu"
+        onClick={() => open(true)}
+      >
+        <Menu />
+      </button>
+      <button
+        className="mobile touchSearch"
+        aria-label="Search workspace"
+        onClick={() => setSearching(true)}
+      >
+        <Search />
+      </button>
+    </>
   );
   const editorView = editor && (
     <Editor
@@ -439,19 +448,6 @@ function Workspace() {
               <X />
             </button>
           </div>
-          <button
-            title="Search (⌘/Ctrl + K)"
-            aria-label="Search workspace"
-            aria-keyshortcuts="Meta+K Control+K"
-            onClick={() => setSearching(true)}
-          >
-            <Search />
-            <span>Search</span>
-            <span className="grow" />
-            <small>
-              {/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"}
-            </small>
-          </button>
           {views.map(([v, Icon]) => (
             <button
               key={v}

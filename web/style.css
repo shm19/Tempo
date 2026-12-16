@@ -123,8 +123,7 @@ button.primary:hover:not(:disabled) {
 .danger {
   color: #ff9e98;
 }
-input:not([type="checkbox"]),
-textarea,
+input[type="number"],
 select {
   background: #25282e;
   border: 1px solid #ffffff12;
@@ -134,6 +133,14 @@ select {
 input:not([type="checkbox"]),
 textarea {
   width: 100%;
+}
+input:not([type="checkbox"], [type="number"], [type="file"]),
+textarea {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #ffffff26;
+  border-radius: 0;
+  padding: 8px 4px;
 }
 input::placeholder,
 textarea::placeholder {
@@ -299,6 +306,11 @@ nav > button.current small {
 .scrim {
   display: none;
 }
+@media (pointer: coarse) {
+  .touchSearch {
+    display: inline-flex;
+  }
+}
 main {
   padding: 29px clamp(22px, 3vw, 52px) 60px;
   margin: 0 auto;
@@ -342,14 +354,12 @@ main {
   height: 15px;
 }
 .capture {
-  background: #202329;
-  border: 1px solid #32363e;
-  border-radius: 10px;
-  padding: 5px 8px 5px 13px;
-  margin: 18px 0;
+  border-bottom: 1px solid #ffffff26;
+  padding: 4px 0;
+  margin: 16px 0;
 }
 .capture:focus-within {
-  box-shadow: 0 0 0 1px #79beab55;
+  border-bottom-color: var(--mint);
 }
 .capture .flex {
   gap: 6px;
@@ -810,9 +820,13 @@ fieldset.fields {
   color: var(--mint);
   opacity: 1;
 }
-input:not([type="checkbox"]):focus-visible,
-textarea:focus-visible,
-[role="combobox"]:focus-visible {
+input:not([type="checkbox"], [type="number"], [type="file"]):focus,
+textarea:focus {
+  outline: none;
+  border-bottom-color: var(--mint);
+}
+input[type="number"]:focus-visible,
+button[role="combobox"]:focus-visible {
   outline: 1px solid #79beab88;
   outline-offset: 0;
 }

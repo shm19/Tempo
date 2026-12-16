@@ -106,7 +106,7 @@ export function WorkspaceSearch({
           aria-autocomplete="list"
           aria-activedescendant={active >= 0 ? "match-" + active : undefined}
           autoComplete="off"
-          placeholder="Search titles…"
+          placeholder="Search"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -160,11 +160,63 @@ export function WorkspaceSearch({
         )}
       </div>
       {active < 0 && (
-        <p role="status">
-          {query.trim()
-            ? "No matching titles"
-            : "Tasks, lists, habits, journal entries and earlier notes"}
-        </p>
+        <div className="searchEmpty">
+          <svg aria-hidden="true" viewBox="0 0 164 136" fill="none">
+            <path
+              fill="#34373e"
+              d="M18 73C9 49 67 14 112 8c28-4 5 27 20 33 39 16 16 39-9 48-30 10-54 46-81 35-20-8 7-33-15-40Z"
+            />
+            <path
+              stroke="#777f8c"
+              strokeDasharray="2 3"
+              d="M94 57c5 41 28 56 14 66-12 8-37-5-32-46"
+            />
+            <g stroke="#777f8c" strokeLinecap="round">
+              <path d="M40 93h8m-4-4v8m78-70h6m-3-3v6M52 32l4-4m-4 0 4 4" />
+              <circle cx="88" cy="24" r="2" />
+            </g>
+            {[0, 1].map((side) => (
+              <g
+                key={side}
+                transform={side ? "translate(164 0) scale(-1 1)" : undefined}
+              >
+                <path fill="#69ccad" d="m16 86 10-14 21 12-7 15z" />
+                <path
+                  fill="#d5dae2"
+                  stroke="#34373e"
+                  d="M24 76c8-9 3-21 16-30l15-9c4-2 6 1 4 4l-8 7 15 14-15 16-7 11Z"
+                />
+                <path stroke="#636976" d="m35 61 6-9 10-7m-12 20 6-8 10-8" />
+                <path fill="#10141a" d="M55 49h27v15H55z" />
+                <circle
+                  cx="64"
+                  cy="54"
+                  r="17"
+                  fill="#22262d"
+                  stroke="#e4e8ed"
+                  strokeWidth="3"
+                />
+                <circle
+                  cx="64"
+                  cy="54"
+                  r="13"
+                  fill={side ? "#68ceae" : "#434951"}
+                />
+                <path
+                  d="m55 60 16-15m-9 19 12-12"
+                  stroke="white"
+                  opacity={side ? ".72" : ".18"}
+                  strokeWidth="2"
+                />
+              </g>
+            ))}
+          </svg>
+          <p role="status">
+            {query.trim()
+              ? "No matching titles"
+              : "Search tasks, lists, habits, journal entries and notes"}
+          </p>
+        </div>
       )}
     </dialog>
   );

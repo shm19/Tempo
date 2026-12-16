@@ -65,7 +65,8 @@ Use shared components throughout. Check keyboard and touch access, reduced motio
 - T20 BUILT · Extend the shared task scheduling calendar to deadlines, Journal, Activity and Calendar navigation. Task details and the T13 menu already share it. Support keyboard and touch, clearing optional dates and local dates without timezone shifts. Replace native date and time fields everywhere including habits, settings and reminders.
 - T62 BUILT · Replace browser discard and delete prompts with a shared accessible confirmation dialog. Show consistent success and error alerts for changes.
 - T65 BUILT · Autosave valid edits and settings, flush when switching records, keep failed drafts for retry and eliminate routine discard prompts.
-- T16 BUILT · Open title search with ⌘K or Ctrl+K from any page. Group tasks, lists, habits, journal entries and earlier notes by type. Enter opens the selection, Escape restores focus. Keep the header clear.
+- T79 BUILT · Switch workspace search to ⌘F or Ctrl+F, remove the sidebar entry, add an illustrated empty state and underline ordinary text fields.
+- T16 BUILT · Open title search with ⌘F or Ctrl+F from any page. Group tasks, lists, habits, journal entries and earlier notes by type. Enter opens the selection, Escape restores focus. Keep the header clear.
 - T72 BUILT · Remove global header search and add controls, move refresh beside sidebar status and remove Day overview. Preserve keyboard capture.
 - T73 BUILT · Remove the Today mood prompt and keep mood selection in Journal.
 

@@ -112,4 +112,6 @@ See BACKLOG.md for features under development.
 
 - Today · Habits and Activity shortcuts remain above quick capture. Choose a mood in Journal.
 
-- Search · Open from the sidebar or with ⌘K or Ctrl+K. Search titles across tasks, lists, habits, Journal and earlier notes. Use the arrows, Enter or Escape.
+- Search · Use the touchscreen search icon or ⌘F or Ctrl+F. Search titles across tasks, lists, habits, Journal and earlier notes. Use the arrows, Enter or Escape.
+
+- Text fields · Search and quick capture use a single focus line. Search shows an illustrated empty state before typing.
