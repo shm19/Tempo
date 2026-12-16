@@ -129,3 +129,5 @@ See BACKLOG.md for features under development.
 - Dark theme · The workspace, panels, raised dialogs and overlay menus use four progressively lighter neutral surfaces.
 
 - Color · Neutral work areas and cards use mint for actions and selections. Priority, warnings, calendar lists and comparison data retain distinct colors.
+
+- Motion · Interactive colors smoothly reverse. Reduced motion disables transitions, animations and smooth scrolling.

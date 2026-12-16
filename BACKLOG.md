@@ -18,7 +18,7 @@ Use shared components throughout. Check keyboard and touch access, reduced motio
 
 ### Interaction and motion
 
-- T30 QUEUED after T29 · Make motion interruptible from the outset. Reversing or retargeting midway must continue immediately from the visible state without jumping or queuing. Repeat this check on every subsequent interaction.
+- T30 BUILT · Make motion interruptible from the outset. Reversing or retargeting midway must continue immediately from the visible state without jumping or queuing. Repeat this check on every subsequent interaction.
 - T31 QUEUED after T30 · Buttons scale from 1 to 0.96 on press and spring back on release or cancellation.
 - T32 QUEUED after T31 · Slide the active tab highlight while animating its width. Test rapid switches between short and long labels.
 - T33 QUEUED after T32 · Count from the displayed number to the new value on changes, including decreases. Verify the exact final value after rapid updates.

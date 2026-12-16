@@ -125,7 +125,6 @@ button,
   align-items: center;
   justify-content: center;
   overflow-wrap: anywhere;
-  transition: background 0.12s;
 }
 button:hover:not(:disabled),
 .file:hover {

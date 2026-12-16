@@ -1,0 +1,19 @@
+:root {
+  --tempo-speed: 220ms;
+  --tempo-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+button,
+.file {
+  transition:
+    background-color var(--tempo-speed) var(--tempo-ease),
+    color var(--tempo-speed) var(--tempo-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

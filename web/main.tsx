@@ -51,6 +51,7 @@ import { Tasks, QuickDialog } from "./Tasks";
 import { Editor } from "./Editor";
 import { list, request, token, write } from "./api";
 import "./Corners.css";
+import "./Motion.css";
 const views = [
   ["Today", CalendarDays],
   ["Tasks", ListChecks],
