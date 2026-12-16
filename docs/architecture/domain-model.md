@@ -1,5 +1,5 @@
 # Domain and API
-Item = {id:number, kind:string, date:string, title:string, data:object}. ISO local YYYY-MM-DD civil dates. IDs assigned by SQLite. GET /api/items returns Item[]. POST /api/items takes item without id and returns Item. PUT /api/items/{id} replaces, DELETE removes. Header X-Tempo: 1 and optional Authorization: Bearer TOKEN. POST /api/media raw image or audio body with Content-Type returns {id:number}. GET /api/media/{id} returns bytes with same auth. JSON errors {error:string}.
+Item = {id:number, version:number, kind:string, date:string, title:string, data:object}. ISO local YYYY-MM-DD civil dates. IDs assigned by SQLite. GET /api/items returns Item[]. POST /api/items takes item without id and returns Item. PUT /api/items/{id} replaces, DELETE removes. Header X-Tempo: 1 and optional Authorization: Bearer TOKEN. POST /api/media raw image or audio body with Content-Type returns {id:number}. GET /api/media/{id} returns bytes with same auth. JSON errors {error:string}.
 Kinds and data fields
 - task {list:string,done:boolean,completedOn?:string,icon?:string,position?:string,time?:string,minutes?:number,pinned?:boolean,steps?:{title:string,done:boolean}[],body?:string,media?:number[]}
 - journal {mood?:number from 1 to 5,body:string,media?:number[]} one per date
@@ -21,3 +21,9 @@ An empty date on a task means unscheduled. Clearing the date removes scheduling 
 Manual order uses a decimal position string on the moved task. Unmoved tasks use priority, date, time and ID. A move into another list updates list and position together in the existing versioned write.
 
 Completing an open task records the server’s local day in completedOn. Reopening clears it. A new task already checked in the editor supplies the device’s local day on its first save. Completed imports can supply a valid date or leave it unknown. Historical completions without a date remain unchanged.
+
+## Recovery and calendar identity in 1.0.0
+
+A successful deletion copies the item and associated media to temporary in-memory SQLite tables. The web client offers Undo for 10 seconds. POST `/api/items/{id}/restore?version={version}` takes the deleted version. The API allows a short transport buffer until the 15-second expiry. It restores the same ID, advances its version and respects uniqueness constraints. Restarting the process clears pending recoveries. Backups exclude this temporary state.
+
+GET `/api/status` returns the Telegram configuration flag and a stable calendar namespace generated once per database. Calendar exports combine this namespace with the item ID. Restoring a backup preserves the namespace. Calendar generation runs in the browser without publishing a feed.

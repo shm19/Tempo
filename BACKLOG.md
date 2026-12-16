@@ -113,6 +113,8 @@ Use shared components throughout. Check keyboard and touch access, reduced motio
 
 ## Built · Planning and review
 
+- T82 BUILT · Verify, document, package and tag the first stable release, v1.0.0.
+
 - T23 BUILT · Record the outstanding requests and shared design rule. Work through queued rows one at a time in file order, verifying each before marking it built.
 - T24 BUILT · Record five visual rules and thirteen interaction rules. Implementation is tracked separately in T25–T42.
 - T43 BUILT · [Offline HTML review of 18 journeys](docs/journeys/review.html) with suggested priorities, editable ratings, flows, availability and export. Verified on desktop and mobile.

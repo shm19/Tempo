@@ -31,3 +31,17 @@ fn across_processes_tasks_are_stored_and_summaries_remain_private() {
     assert_eq!(run(&["export"])[0]["data"]["done"], true);
     std::fs::remove_file(path).unwrap();
 }
+
+#[test]
+fn version_is_available_without_opening_a_database() {
+    let output = Command::new(env!("CARGO_BIN_EXE_tempo"))
+        .arg("--version")
+        .env("TEMPO_DB", env::temp_dir())
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    assert_eq!(
+        String::from_utf8(output.stdout).unwrap().trim(),
+        concat!("Tempo ", env!("CARGO_PKG_VERSION"))
+    );
+}

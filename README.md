@@ -1,4 +1,6 @@
-# Tempo
+# Tempo 1.0.0
+
+[Release notes and upgrade guide](CHANGELOG.md) · [Feature map](docs/feature-map.md) · [Journey review](docs/journeys/review.html) · [Backlog](BACKLOG.md)
 
 A personal task planner, journal and activity log. One Rust process serves the React client and opens a SQLite database. No account or paid API is required for local use.
 
@@ -10,6 +12,8 @@ Your data lives in `data/tempo.sqlite3` by default. Images and recordings live i
 
 ## Plan your day
 
+- Press **⌘⇧Enter or Ctrl+Shift+Enter** for Quick Capture. The header beside Filter no longer has a separate Schedule button. Open an existing task and click its date, or edit the date preview while capturing a task.
+- Right-click a task for quick date, priority and list changes. Drag between rows or onto a list to move it. After deleting an item, choose **Undo** within 10 seconds to restore the original item and media. Reloading or restarting closes this opportunity.
 - Press **⌘F or Ctrl+F** or tap the search icon on touchscreens. Type part of a task, list, habit, journal entry or earlier note title. Use ↑ and ↓ to select, Enter to open and Escape to return.
 - Valid editor changes and Settings save automatically. Wait for Saved before quitting. If a write fails, keep the editor open and retry. Quick Capture submits on Enter.
 - **Settings → Task defaults** sets the priority, scheduled date and list for Quick Capture, detailed tasks, CLI add and Telegram /add. A selected list, calendar slot or explicit date takes precedence. No date leaves plain tasks unscheduled. A time, deadline or reminder needs a schedule, so Quick Capture uses today if no other date is available.
@@ -20,7 +24,7 @@ Your data lives in `data/tempo.sqlite3` by default. Images and recordings live i
 - In Insights, select a day to review completed tasks and logged time. Focus time per day includes only saved focus records. Switch to Plan vs actual to include manual activities and task estimates. Older completions without a known date appear on their scheduled day when available. Overlapping manual and focus sessions add together.
 - Filter by recorded list or the current priority of a linked task. Priority filters omit unlinked time. Mood and habits always cover all lists. A habit earns one check per scheduled day when the full goal is met. The denominator includes today if scheduled, but today cannot be missed until midnight.
 - The app checks for reminders while open. Settings lets you adjust or disable the 22:00 journal prompt. Use Telegram for delivery while the browser is closed. Keep the server running. Use the same timezone on the server and your devices for predictable results.
-- Records refresh about every 30 seconds while the page is visible and the editor is closed. On a version conflict, copy unsaved writing, close the editor, refresh and reapply changes. No offline write queue.
+- Records refresh about every 30 seconds while the page is visible and the editor is closed. If another device edits the same record, see [working through a dropped connection](#working-through-a-dropped-connection).
 
 ## Activity check-ins
 
@@ -54,17 +58,19 @@ Create a dedicated bot with BotFather, send it a private message and get your po
 /done 12
 ```
 
-Bot capture uses literal text in Inbox for the server's current day. Use web capture for date recognition. No real bot credentials are included.
+Bot capture uses literal text and the configured task defaults. Use web capture for date recognition. No real bot credentials are included.
 
 ## Build from source
 
-Use Node 22.12+ and Rust stable with rustfmt and Clippy. Linux builds need a C compiler, make, CMake and Perl. From the project root run the following.
+Use Node 22.12+ and Rust stable with rustfmt and Clippy. Linux builds need a C compiler, make, CMake and Perl. With Node 26, set `export NODE_OPTIONS=--no-experimental-webstorage` in your test shell so jsdom supplies browser storage. From the project root run the following.
 
 ```sh
 npm ci
 npm run ci
 mkdir -p bin
 cp "${CARGO_TARGET_DIR:-target}/release/tempo" bin/tempo
+./bin/tempo --version
+python3 tests/weekly.py
 ./bin/tempo serve
 ```
 

@@ -13,7 +13,7 @@ fn today() -> String {
     Local::now().format("%Y-%m-%d").to_string()
 }
 
-const USAGE:&str="tempo serve | list [kind] | add TITLE [YYYY-MM-DD] [LIST] | done ID | summary [YYYY-MM-DD] | export | backup DEST | telegram";
+const USAGE:&str="tempo --version | serve | list [kind] | add TITLE [YYYY-MM-DD] [LIST] | done ID | summary [YYYY-MM-DD] | export | backup DEST | telegram";
 
 fn backup(db: &Connection, dest: &str) -> Result<()> {
     let mut options = OpenOptions::new();
@@ -32,6 +32,10 @@ fn backup(db: &Connection, dest: &str) -> Result<()> {
 async fn main() -> Result<()> {
     let args: Vec<_> = env::args().skip(1).collect();
     let command = args.first().map(String::as_str).unwrap_or("serve");
+    if matches!(command, "-V" | "--version") {
+        println!("Tempo {}", env!("CARGO_PKG_VERSION"));
+        return Ok(());
+    }
     if matches!(command, "-h" | "--help" | "help") {
         println!("{USAGE}");
         return Ok(());

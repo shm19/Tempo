@@ -163,3 +163,5 @@ See BACKLOG.md for features under development.
 - Settings · Download open scheduled tasks as a private .ics snapshot. Local times, durations and all-day dates are preserved. No personal logs or attachments are exported.
 
 - Today and Tasks · Filter remains in the list header. Use the quick-add date preview or open a task to edit its schedule.
+
+- Release · Run ./bin/tempo --version to check the binary. See CHANGELOG.md for release notes, verification, upgrade and rollback.
