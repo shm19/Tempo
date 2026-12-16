@@ -4,10 +4,9 @@
 
 ## Next in the app
 
-Work in order, one row at a time. Finish Journal and audit shared controls before the design pass. External checks and later ideas are tracked separately.
+Work in order, one row at a time. Audit shared controls before the design pass. External checks and later ideas are tracked separately.
 
-- T19 PARTIAL · Journal already has title, date and text previews, a side editor, optional mood, templates, attachments and autosave. Add a card/list switch and shared actions for right-click, keyboard and touch. Preserve selection and drafts across views. No standalone Notes page is required.
-- T21 QUEUED after T19 · Audit repeated menus, pickers, editor controls and feedback across desktop and mobile. Reuse existing components, extract remaining duplicates and check keyboard, touch and focus behavior.
+- T21 QUEUED · Audit repeated menus, pickers, editor controls and feedback across desktop and mobile. Reuse existing components, extract remaining duplicates and check keyboard, touch and focus behavior.
 
 ## Design pass
 
@@ -50,7 +49,8 @@ Use shared components throughout. Check keyboard and touch access, reduced motio
 ## Retired
 
 - T5 RETIRED by T69 · Foreground app tracking removed.
-- T17 RETIRED by T70 · Standalone Notes cards, list and context actions. Journal view options remain in T19.
+- T19 RETIRED · Keep the current Journal list and editor. No card switch, view preference or additional context menu. T70 provides the editable template for new entries.
+- T17 RETIRED by T70 · Standalone Notes cards, list and context actions.
 
 ## Built · Workspace and infrastructure
 
