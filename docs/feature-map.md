@@ -141,3 +141,5 @@ See BACKLOG.md for features under development.
 - Disclosures · Earlier notes and scheduled tasks open from their current bounds and reverse on collapse in supporting browsers.
 
 - Primary buttons · Desktop surfaces follow a mouse up to 9px while labels and hit areas stay fixed.
+
+- Cards · A soft spotlight follows the cursor across tasks, habits, journal entries and overview cards, including during scroll.

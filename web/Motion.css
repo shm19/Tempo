@@ -89,3 +89,18 @@ button:not(:disabled):active {
     background: var(--accent-hover);
   }
 }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(
+    .taskRow,
+    .hbRow,
+    .libraryRow,
+    .focusTotals > div,
+    .hbStats > div
+  )[style*="--spot"] {
+    background-image: radial-gradient(
+      140px circle at var(--spot),
+      rgba(255, 255, 255, 0.07),
+      transparent
+    ) !important;
+  }
+}

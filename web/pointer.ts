@@ -2,6 +2,45 @@ import { useEffect } from "react";
 
 export function usePointer() {
   useEffect(() => {
+    let card: HTMLElement | null = null;
+    let point: { x: number; y: number } | undefined;
+    function light() {
+      const target =
+        point &&
+        document
+          .elementFromPoint(point.x, point.y)
+          ?.closest<HTMLElement>(
+            ".taskRow,.hbRow,.libraryRow,.focusTotals>div,.hbStats>div",
+          );
+      if (card !== target) {
+        card?.style.removeProperty("--spot");
+        card = target ?? null;
+      }
+      if (!card || !point) return;
+      const box = card.getBoundingClientRect();
+      card.style.setProperty(
+        "--spot",
+        point.x -
+          box.left -
+          card.clientLeft +
+          "px " +
+          (point.y - box.top - card.clientTop) +
+          "px",
+      );
+    }
+    function extinguish() {
+      point = undefined;
+      light();
+    }
+    function illuminate(e: PointerEvent) {
+      point =
+        e.pointerType === "mouse" ? { x: e.clientX, y: e.clientY } : undefined;
+      light();
+    }
+    document.addEventListener("pointermove", illuminate);
+    document.addEventListener("pointerleave", extinguish);
+    document.addEventListener("scroll", light, true);
+    window.addEventListener("blur", extinguish);
     let active: HTMLElement | null = null;
     const clear = () => {
       active?.style.removeProperty("--lean-x");
@@ -36,6 +75,11 @@ export function usePointer() {
     document.addEventListener("scroll", clear, true);
     window.addEventListener("blur", clear);
     return () => {
+      extinguish();
+      document.removeEventListener("pointermove", illuminate);
+      document.removeEventListener("pointerleave", extinguish);
+      document.removeEventListener("scroll", light, true);
+      window.removeEventListener("blur", extinguish);
       clear();
       document.removeEventListener("pointermove", track);
       document.removeEventListener("pointerout", out);
