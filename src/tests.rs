@@ -725,12 +725,17 @@ fn current_schema_without_user_version_is_stamped_not_altered() {
 }
 
 #[test]
-fn database_from_a_newer_tempo_is_refused() {
+fn database_from_a_newer_tempo_is_refused_without_any_change() {
     let path = temp_database_path("newer");
-    let db = store::open(&path).unwrap();
-    db.pragma_update(None, "user_version", 99).unwrap();
+    let db = Connection::open(&path).unwrap();
+    db.execute_batch("CREATE TABLE marker(x); PRAGMA user_version=99;")
+        .unwrap();
     drop(db);
-    assert!(store::open(&path).is_err());
+    let before = std::fs::read(&path).unwrap();
+    let error = store::open(&path).unwrap_err();
+    assert!(error.to_string().contains("newer Tempo"), "{error}");
+    assert_eq!(std::fs::read(&path).unwrap(), before);
+    assert!(!std::path::Path::new(&format!("{}-wal", path.display())).exists());
     remove_database(&path);
 }
 

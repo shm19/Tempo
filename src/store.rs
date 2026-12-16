@@ -313,12 +313,27 @@ pub fn immediate(db: &Connection) -> Result<Transaction<'_>> {
 const SCHEMA_VERSION: i64 = 1;
 
 fn migrate(db: &Connection) -> Result<()> {
-    let tx = immediate(db)?;
-    let version: i64 = tx.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+    let version: i64 = db.query_row("PRAGMA user_version", [], |r| r.get(0))?;
     ensure!(
         version <= SCHEMA_VERSION,
         "This database was written by a newer Tempo"
     );
+    db.execute_batch("PRAGMA journal_mode=WAL;")?;
+    if version == SCHEMA_VERSION {
+        return Ok(());
+    }
+    let tx = immediate(db)?;
+    tx.execute_batch(
+        "CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTOINCREMENT, version INTEGER NOT NULL DEFAULT 1, kind TEXT NOT NULL, date TEXT NOT NULL, title TEXT NOT NULL, data TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS by_kind_date ON items(kind,date);
+    CREATE UNIQUE INDEX IF NOT EXISTS journal_date ON items(date) WHERE kind='journal';
+    CREATE UNIQUE INDEX IF NOT EXISTS singleton_settings ON items(kind) WHERE kind='settings';
+    CREATE TABLE IF NOT EXISTS media(id INTEGER PRIMARY KEY AUTOINCREMENT, mime TEXT NOT NULL, content BLOB NOT NULL);
+    CREATE TABLE IF NOT EXISTS spawned(task INTEGER PRIMARY KEY);
+    CREATE TABLE IF NOT EXISTS metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+    INSERT OR IGNORE INTO metadata VALUES('calendar',lower(hex(randomblob(16))));
+    CREATE TABLE IF NOT EXISTS bot(key TEXT PRIMARY KEY, value TEXT NOT NULL);",
+    )?;
     if version < 1
         && !tx
             .prepare("SELECT 1 FROM pragma_table_info('items') WHERE name='version'")?
@@ -344,20 +359,10 @@ pub fn open(path: &Path) -> Result<Connection> {
         std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))?;
     }
     db.busy_timeout(Duration::from_secs(5))?;
-    db.execute_batch("PRAGMA journal_mode=WAL;
-    PRAGMA temp_store=MEMORY;
+    db.execute_batch("PRAGMA temp_store=MEMORY;
     CREATE TEMP TABLE deleted(id INTEGER PRIMARY KEY, version INTEGER, kind TEXT, date TEXT, title TEXT, data TEXT, expires INTEGER);
     CREATE TEMP TABLE deleted_media(owner INTEGER,id INTEGER,mime TEXT,content BLOB,PRIMARY KEY(owner,id));
-    CREATE TEMP TABLE staging(id INTEGER PRIMARY KEY, mime TEXT NOT NULL, content BLOB NOT NULL, created INTEGER DEFAULT(unixepoch()));
-    CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTOINCREMENT, version INTEGER NOT NULL DEFAULT 1, kind TEXT NOT NULL, date TEXT NOT NULL, title TEXT NOT NULL, data TEXT NOT NULL);
-    CREATE INDEX IF NOT EXISTS by_kind_date ON items(kind,date);
-    CREATE UNIQUE INDEX IF NOT EXISTS journal_date ON items(date) WHERE kind='journal';
-    CREATE UNIQUE INDEX IF NOT EXISTS singleton_settings ON items(kind) WHERE kind='settings';
-    CREATE TABLE IF NOT EXISTS media(id INTEGER PRIMARY KEY AUTOINCREMENT, mime TEXT NOT NULL, content BLOB NOT NULL);
-    CREATE TABLE IF NOT EXISTS spawned(task INTEGER PRIMARY KEY);
-    CREATE TABLE IF NOT EXISTS metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
-    INSERT OR IGNORE INTO metadata VALUES('calendar',lower(hex(randomblob(16))));
-    CREATE TABLE IF NOT EXISTS bot(key TEXT PRIMARY KEY, value TEXT NOT NULL);")?;
+    CREATE TEMP TABLE staging(id INTEGER PRIMARY KEY, mime TEXT NOT NULL, content BLOB NOT NULL, created INTEGER DEFAULT(unixepoch()));")?;
     migrate(&db)?;
     Ok(db)
 }

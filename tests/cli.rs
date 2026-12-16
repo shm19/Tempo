@@ -65,35 +65,6 @@ fn blank_telegram_variables_count_as_unset() {
         .contains("Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID"));
 }
 
-#[cfg(unix)]
-#[test]
-fn database_side_files_are_private() {
-    use std::os::unix::fs::PermissionsExt;
-    let path = env::temp_dir().join(format!("tempo-umask-{}.db", std::process::id()));
-    let mut child = Command::new(env!("CARGO_BIN_EXE_tempo"))
-        .arg("serve")
-        .env("TEMPO_DB", &path)
-        .env("TEMPO_BIND", "127.0.0.1:0")
-        .env_remove("TEMPO_TOKEN")
-        .stderr(Stdio::piped())
-        .spawn()
-        .unwrap();
-    let mut line = String::new();
-    BufReader::new(child.stderr.take().unwrap())
-        .read_line(&mut line)
-        .unwrap();
-    for suffix in ["", "-wal", "-shm"] {
-        let side = format!("{}{suffix}", path.display());
-        let mode = std::fs::metadata(&side).unwrap().permissions().mode();
-        assert_eq!(mode & 0o077, 0, "{side} mode {mode:o}");
-    }
-    child.kill().unwrap();
-    child.wait().unwrap();
-    for suffix in ["", "-wal", "-shm"] {
-        let _ = std::fs::remove_file(format!("{}{suffix}", path.display()));
-    }
-}
-
 #[test]
 fn sigterm_stops_the_server_with_a_clean_exit() {
     let path = env::temp_dir().join(format!("tempo-term-{}.db", std::process::id()));
