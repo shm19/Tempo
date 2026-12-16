@@ -82,6 +82,24 @@ The included Compose service builds from source and persists SQLite in the tempo
 
 Use a private tunnel or an HTTPS reverse proxy to reach it from other devices. Preserve the original Host header including any nonstandard port. Allow at least 20 MiB per upload. Enter the token in the browser. All devices using this endpoint share one workspace. The app has no multi-user isolation. Do not expose unauthenticated HTTP.
 
+### Backups
+
+The database holds every record and attachment, so keep snapshots on another machine. `scripts/backup.sh` takes a consistent online snapshot with `tempo backup`, copies it out of the volume into TEMPO_BACKUP_DIR, keeps the newest TEMPO_BACKUP_KEEP files (14 by default) and, when TEMPO_BACKUP_REMOTE is set, mirrors that folder with rsync, for example to `user@other-host:tempo-backups/`. Never copy the live volume files directly while Tempo runs. An example root crontab entry for a daily 03:30 snapshot:
+
+```cron
+30 3 * * * cd /srv/tempo && TEMPO_BACKUP_DIR=/srv/tempo-backups TEMPO_BACKUP_REMOTE=backup@other-host:tempo-backups/ sh scripts/backup.sh >> /var/log/tempo-backup.log 2>&1
+```
+
+Restore drill, once after setup and after upgrades. Replace SNAPSHOT with a file name from the backup folder. The old database and its `-wal` and `-shm` files move to `/data/old-<time>`. Then open Tempo and check that recent records appear.
+
+```sh
+docker compose stop tempo
+docker compose run --rm --no-deps --user 0 -v /srv/tempo-backups:/restore:ro --entrypoint sh tempo -c 'old=/data/old-$(date +%s) && mkdir "$old" && mv /data/tempo.sqlite3* "$old"/ && cp /restore/SNAPSHOT /data/tempo.sqlite3 && chown -R 10001:10001 /data'
+docker compose start tempo
+```
+
+Run `python3 tests/backup.py` to test the script with a fake Docker and temporary data.
+
 Run `docker compose exec -T tempo tempo summary` for agent access on the host. To migrate existing records, take a CLI snapshot and copy it into an empty persistent volume before first start, readable and writable by UID 10001. For a native Linux service set TEMPO_DB and TEMPO_WEB to absolute paths, and use TEMPO_BIND to choose the listener. Keep database files outside the web directory.
 
 ## Optional weekly review

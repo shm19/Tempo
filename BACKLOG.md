@@ -41,7 +41,7 @@ Use shared components throughout. Check keyboard and touch access, reduced motio
 
 Owner goal: put Tempo on a server and use it daily. Rows T84–T95 come from the [2026-12-16 senior review](docs/reviews/2026-12-16-senior-review.md). Rust rows need a Rust toolchain on this Mac before they can be built, tested and committed.
 
-- T84 QUEUED · Off-host backups. A host script snapshots the live database through `tempo backup`, copies it out of the volume, keeps the newest N and optionally syncs to another machine. Document cron and a restore drill. Done: script tested with a fake docker, README updated.
+- T84 BUILT · Off-host backups. `scripts/backup.sh`, `tests/backup.py`, README Backups. Verified 2026-12-16 with a real throwaway compose project: snapshot, rotation, restore drill, file ownership. A host script snapshots the live database through `tempo backup`, copies it out of the volume, keeps the newest N and optionally syncs to another machine. Document cron and a restore drill. Done: script tested with a fake docker, README updated.
 - T85 QUEUED · Clean shutdown. `init: true` in compose and graceful shutdown on SIGTERM in `serve`. Done: `docker stop` exits at once without losing in-flight requests.
 - T86 QUEUED · Treat empty TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID as unset so a blank `.env` line cannot crash-loop the server. Done: Rust test.
 - T87 QUEUED · Reverse proxy guide. Exact nginx and Caddy config that keeps the Host header, allows 20 MiB uploads, adds HSTS. Done: README section.
