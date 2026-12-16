@@ -186,7 +186,6 @@ it("tracks planned versus recorded minutes and counts only active habit days", (
     tasks: 1,
     done: 0,
     focus: 12,
-    rate: 100,
     total: 1,
   });
   expect(report.days.at(-1)).toMatchObject({
@@ -196,12 +195,19 @@ it("tracks planned versus recorded minutes and counts only active habit days", (
   });
   const { container } = render(<Insights {...props()} />);
   expect(
+    screen.getByRole("button", { name: "Dec 14 · 12m focus" }).textContent,
+  ).toContain("12m");
+  expect(container.querySelector(".pl-stats")).toBeNull();
+  expect(screen.queryByText(/%/)).toBeNull();
+  click("Plan vs actual");
+  expect(
     within(container).getByRole("button", {
       name: "Dec 14 · 25m planned · 42m recorded",
     }),
   ).toBeTruthy();
   click("Earlier week");
-  expect(screen.getByText("0 / 0")).toBeTruthy();
+  click("Focus");
+  expect(screen.getByRole("button", { name: "Dec 7 · 0m focus" })).toBeTruthy();
 });
 it("resets the monthly anchor when moving to another day", () => {
   const p = props();
@@ -367,7 +373,6 @@ it("filters linked time by priority without classing unlinked records as low or 
   expect(filtered).toMatchObject({
     planned: 25,
     actual: 12,
-    rate: 100,
     byList: [{ name: "Hobbies", planned: 25, actual: 12 }],
   });
   expect(summarize(items, today, "", "0")).toMatchObject({
@@ -405,7 +410,7 @@ it("shows completions on their actual date while retaining historical scheduled 
   expect(report.days[6].planned).toBe(0);
   render(<Insights {...props()} items={items} />);
   expect(screen.getByText("Checked today")).toBeTruthy();
-  click("Dec 13 · 25m planned · 0m recorded");
+  click("Dec 13 · 0m focus");
   expect(
     screen.getByText("Done · scheduled date").parentElement?.textContent,
   ).toContain("Earlier");
@@ -428,7 +433,6 @@ it("compares scheduled habit goals, separates partial progress and does not mark
   };
   const report = summarize([item], today);
   expect(report).toMatchObject({
-    rate: 33,
     total: 3,
     checks: 1,
     habits: [

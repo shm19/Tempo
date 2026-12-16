@@ -67,6 +67,7 @@ export function summarize(
       ),
       planned: sum(scheduled),
       scheduled,
+      focus: sum(logs.filter((x) => x.kind === "focus")),
       actual: sum(logs),
       mood: items.find((x) => x.kind === "journal" && x.date === date)?.data
         .mood,
@@ -100,6 +101,5 @@ export function summarize(
     focus: sum(records.filter((x) => x.kind === "focus")),
     actual: sum(records),
     planned: sum(tasks),
-    rate: total ? Math.round((checks / total) * 100) : null,
   };
 }

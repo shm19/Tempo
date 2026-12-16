@@ -1,11 +1,5 @@
 import { useState } from "react";
-import {
-  ChevronLeft,
-  ChevronRight,
-  CircleCheck,
-  Flame,
-  Target,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleCheck } from "lucide-react";
 import { listOptions, ListIcon, TaskTitle } from "./EmojiPicker";
 import { priorityOptions } from "./Priority";
 import { Dropdown } from "./Dropdown";
@@ -33,46 +27,24 @@ export function Insights({ items, today }: Props) {
   const [list, setList] = useState("");
   const [priority, setPriority] = useState("");
   const lists = getLists(items);
-  const {
-    days,
-    tasks,
-    done,
-    focus,
-    rate,
-    checks,
-    total,
-    byList,
-    habits,
-    actual,
-    planned,
-  } = summarize(items, end, list, priority, today);
+  const { days, byList, habits, actual, planned } = summarize(
+    items,
+    end,
+    list,
+    priority,
+    today,
+  );
+  const [compare, setCompare] = useState(false);
   const longest = Math.max(
     1,
     ...byList.flatMap((row) => [row.planned, row.actual]),
   );
-  const max = Math.max(1, ...days.flatMap((d) => [d.planned, d.actual]));
+  const max = Math.max(
+    1,
+    ...days.flatMap((d) => (compare ? [d.planned, d.actual] : [d.focus])),
+  );
   const [selected, select] = useState(6);
   const current = days[selected];
-  const highlights = [
-    {
-      title: "Tasks done",
-      hint: "Of scheduled tasks",
-      value: done + " / " + tasks,
-      icon: <CircleCheck size={18} />,
-    },
-    {
-      title: "Focus",
-      hint: mins(actual) + " recorded in total",
-      value: mins(focus),
-      icon: <Flame size={18} />,
-    },
-    {
-      title: "Habits",
-      hint: total ? checks + " of " + total + " daily goals" : "None scheduled",
-      value: rate === null ? "—" : rate + "%",
-      icon: <Target size={18} />,
-    },
-  ];
   return (
     <div className="pl insights">
       <div className="pl-tools">
@@ -136,39 +108,42 @@ export function Insights({ items, today }: Props) {
             "Only records linked to a task with this priority are included."}
         </small>
       </div>
-      <div className="pl-stats">
-        {highlights.map((h) => (
-          <div className="pl-card" key={h.title}>
-            <small>
-              {h.icon}
-              {h.title}
-            </small>
-            <strong>{h.value}</strong>
-            <small>{h.hint}</small>
-          </div>
-        ))}
-      </div>
       <div className="pl-card">
         <div className="pl-tools">
-          <h3>Planned and recorded time</h3>
-          <div className="pl-key">
-            <span>Planned</span>
-            <span>Recorded</span>
+          <h3>
+            {compare ? "Planned and recorded time" : "Focus time per day"}
+          </h3>
+          <div className="pl-tabs" role="group" aria-label="Time chart">
+            <button aria-pressed={!compare} onClick={() => setCompare(false)}>
+              Focus
+            </button>
+            <button aria-pressed={compare} onClick={() => setCompare(true)}>
+              Plan vs actual
+            </button>
           </div>
         </div>
-        <small>
-          {mins(planned)} estimated · {mins(actual)} logged across focus
-          sessions and activities. Overlaps count twice.
-        </small>
+        {compare && (
+          <div className="pl-tools">
+            <div className="pl-key">
+              <span>Planned</span>
+              <span>Recorded</span>
+            </div>
+            <small>
+              {mins(planned)} estimated · {mins(actual)} logged across focus
+              sessions and activities. Overlaps count twice.
+            </small>
+          </div>
+        )}
         <div className="pl-bars">
           {days.map((d, j) => {
-            const label =
-              pretty(d.date) +
-              " · " +
-              mins(d.planned) +
-              " planned · " +
-              mins(d.actual) +
-              " recorded";
+            const label = !compare
+              ? pretty(d.date) + " · " + mins(d.focus) + " focus"
+              : pretty(d.date) +
+                " · " +
+                mins(d.planned) +
+                " planned · " +
+                mins(d.actual) +
+                " recorded";
             return (
               <button
                 key={d.date}
@@ -177,9 +152,18 @@ export function Insights({ items, today }: Props) {
                 aria-pressed={j === selected}
                 onClick={() => select(j)}
               >
+                {!compare && (
+                  <strong className="focusAmount">{mins(d.focus)}</strong>
+                )}
                 <span>
-                  <i style={{ height: (d.planned / max) * 100 + "%" }} />
-                  <i style={{ height: (d.actual / max) * 100 + "%" }} />
+                  {!compare ? (
+                    <i style={{ height: (d.focus / max) * 100 + "%" }} />
+                  ) : (
+                    <>
+                      <i style={{ height: (d.planned / max) * 100 + "%" }} />
+                      <i style={{ height: (d.actual / max) * 100 + "%" }} />
+                    </>
+                  )}
                 </span>
                 <small>{pretty(d.date, { weekday: "short" })}</small>
               </button>
@@ -191,7 +175,8 @@ export function Insights({ items, today }: Props) {
           <div className="pl-tools">
             <h3>{displayDate(current.date)}</h3>
             <small>
-              {mins(current.planned)} planned · {mins(current.actual)} recorded
+              {mins(current.focus)} focus · {mins(current.planned)} planned ·{" "}
+              {mins(current.actual)} recorded
             </small>
           </div>
           {!current.completed.length && !current.logs.length && (

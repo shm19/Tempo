@@ -27,8 +27,7 @@
 .pl .pl-key,
 .pl .pl-key span,
 .pl .pl-row,
-.pl .pl-shelf,
-.pl .pl-stats small {
+.pl .pl-shelf {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -240,17 +239,6 @@
 .pl .pl-row strong {
   margin-left: auto;
 }
-.pl .pl-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-.pl .pl-stats strong {
-  font-size: clamp(19px, 3.6cqw, 30px);
-  font-weight: 550;
-  letter-spacing: -0.8px;
-  color: var(--mint);
-}
 .pl .pl-bars,
 .pl .pl-mood {
   display: grid;
@@ -306,19 +294,6 @@
 @container (max-width:575px) {
   .pl .pl-card {
     padding: 14px 10px;
-  }
-  .pl .pl-stats {
-    gap: 6px;
-  }
-  .pl .pl-stats .pl-card {
-    padding: 12px 6px;
-    gap: 6px;
-  }
-  .pl .pl-stats small {
-    gap: 4px;
-  }
-  .pl .pl-stats svg {
-    display: none;
   }
   .pl .pl-bars button {
     padding: 4px 0;

@@ -53,6 +53,8 @@
 - T14 BUILT · Insights by list and priority, daily activity detail, charts and per-habit eligible days, misses and comparison.
 - T66 BUILT · Focus left pane with Pomo and Stopwatch, editable work and rest durations on the clock, Start, Pause, Continue, Finish and safe discard. Keep history on the right and exclude rests and pauses from time records.
 - T67 BUILT · Switch between Pomo and Stopwatch mid-session. Pause the outgoing clock and retain both timers independently through reloads without logging time on switch.
+- T68 BUILT · Replace the three Insights cards with daily focus durations. Retain time by list, daily detail, planned comparisons and habit history without percentages.
+- T69 QUEUED after T68 · Remove Mac attention tracking and add optional hourly prompts for manual activity logging.
 - T16 QUEUED after T14 · Search titles across notes, tasks, habits and lists with ⌘K or Ctrl+K. Group matches by type, open the selection with Enter and dismiss with Escape.
 - T17 QUEUED after T16 · Add a Notes list view alongside cards. Show title, date and a note preview. Offer the same context actions in both views by right-click or a touch-friendly menu.
 - T18 BUILT via T59 · Open Notes in a right-hand writing pane alongside the list instead of a modal. Keep long text scrollable, attachments accessible and unsaved edits safe when switching entries.

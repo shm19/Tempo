@@ -2,10 +2,6 @@
   gap: 16px;
   border-radius: 16px;
 }
-.insights .pl-stats .pl-card {
-  gap: 8px;
-  align-content: start;
-}
 .insFilters,
 .insEntry {
   display: flex;
@@ -101,13 +97,23 @@
   .insFilters small {
     min-width: 100%;
   }
-  .insights .pl-stats .pl-card {
-    overflow-wrap: anywhere;
-  }
 }
 .insSchedule summary {
   font-size: 13px;
   color: var(--mint);
   cursor: pointer;
   padding-block: 8px;
+}
+.insights .pl-bars .focusAmount {
+  font-size: clamp(11px, 2.6cqw, 14px);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  align-self: end;
+}
+.insights .pl-bars [aria-pressed="true"] .focusAmount {
+  color: var(--mint);
+}
+.insights .pl-bars button {
+  grid-template-columns: minmax(0, 1fr);
 }

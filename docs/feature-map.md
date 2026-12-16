@@ -104,3 +104,5 @@ See BACKLOG.md for features under development.
 - Focus · Click the countdown to set work and rest durations. Start or skip rest after finishing a full Pomodoro. Rest and pauses are excluded from the record.
 
 - Focus · Select either mode at any time. The other clock pauses without logging a record and can be continued after a reload.
+
+- Insights · Each daily bar shows saved focus time. Plan vs actual compares estimates and recorded time. Habit history shows individual goals and missed dates.
