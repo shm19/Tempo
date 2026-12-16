@@ -94,3 +94,5 @@ See BACKLOG.md for features under development.
 - Settings → Task defaults · Choose priority, schedule (No date, Today, Tomorrow or In 7 days) and list. Explicit choices and parsed dates win. Missing lists fall back to Inbox.
 
 - Lists · Choose an emoji beside the name when creating or viewing a list. Automatic restores the original icon. List selectors and collapsed navigation use the same icon.
+
+- Task details · Use the icon beside the title. Automatic removes it. Rows and Calendar display the emoji separately from searchable text.

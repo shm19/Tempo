@@ -1,4 +1,4 @@
-import { listOptions } from "./EmojiPicker";
+import { EmojiPicker, listOptions } from "./EmojiPicker";
 import { useAutosave, type SaveGuard } from "./Autosave";
 import { useConfirm } from "./Feedback";
 import { Alert } from "./Feedback";
@@ -277,6 +277,12 @@ export function Editor({
       <fieldset disabled={saving} className="fields">
         {task && (
           <div className="taskHeading">
+            <EmojiPicker
+              label="Task icon"
+              value={d.icon}
+              onChange={(icon) => update({ icon: icon || undefined })}
+              disabled={busy}
+            />
             <textarea
               className="taskTitle"
               rows={1}

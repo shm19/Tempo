@@ -179,3 +179,17 @@
 .taskPane:focus {
   outline: none;
 }
+.taskHeading .pickerIcon {
+  flex: none;
+  color: var(--muted);
+  font-size: 18px;
+}
+.taskHeading .pickerTrigger {
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+}
+.taskEmoji {
+  font-style: normal;
+  margin-inline-end: 4px;
+}

@@ -1,3 +1,4 @@
+import type { Item } from "./model";
 import { createContext, useContext, type ReactNode } from "react";
 import {
   Inbox,
@@ -106,3 +107,16 @@ export const listOptions = (names: string[]) =>
     value: label,
     icon: <ListIcon index={index} />,
   }));
+
+export function TaskTitle({ item }: { item: Item }) {
+  return (
+    <>
+      {item.kind === "task" && item.data.icon && (
+        <i className="taskEmoji" aria-hidden="true">
+          {item.data.icon}
+        </i>
+      )}
+      {item.title}
+    </>
+  );
+}

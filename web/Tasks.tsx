@@ -1,4 +1,4 @@
-import { ListIcon, listOptions } from "./EmojiPicker";
+import { ListIcon, listOptions, TaskTitle } from "./EmojiPicker";
 import { manualOrder, type useTaskDrag } from "./taskDrag";
 
 import { Alert } from "./Feedback";
@@ -380,7 +380,9 @@ function TaskGroup({
                   edit(t);
                 }}
               >
-                <span className={d.done ? "completed" : ""}>{t.title}</span>
+                <span className={d.done ? "completed" : ""}>
+                  <TaskTitle item={t} />
+                </span>
                 <span className="meta">
                   {!!d.priority && <PriorityFlag level={d.priority} />}
                   {!!d.steps?.length && (

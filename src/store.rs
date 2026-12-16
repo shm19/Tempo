@@ -128,6 +128,14 @@ impl Item {
         if let Some(v) = d.get("list") {
             ensure!(nonempty(v), "Enter a list name")
         }
+        if matches!(self.kind.as_str(), "task" | "habit") {
+            if let Some(v) = d.get("icon") {
+                ensure!(
+                    v.as_str().is_some_and(|s| s.chars().count() <= 16),
+                    "Invalid icon"
+                );
+            }
+        }
         if let Some(v) = d.get("body") {
             ensure!(v.is_string(), "Invalid body")
         }
@@ -213,12 +221,6 @@ impl Item {
                     ensure!(
                         v.as_str().is_some_and(time_ok),
                         "Use HH:mm for habit reminders"
-                    );
-                }
-                if let Some(v) = d.get("icon") {
-                    ensure!(
-                        v.as_str().is_some_and(|s| s.chars().count() <= 16),
-                        "Invalid habit icon"
                     );
                 }
                 let mut unique = HashSet::new();

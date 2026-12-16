@@ -520,3 +520,33 @@ it("commits an untouched manual focus session only on Done", async () => {
   fireEvent.click(screen.getByText("Done"));
   await waitFor(() => expect(put).toHaveBeenCalledWith(value));
 });
+it("stores and removes a task icon separately from the title", async () => {
+  const value = { ...taskDraft("Listen to podcast", today, "Work"), id: 12 };
+  render(
+    <Editor
+      {...base}
+      lists={["Work"]}
+      value={value}
+      close={vi.fn()}
+      remove={vi.fn()}
+      start={vi.fn()}
+    />,
+  );
+  const pick = (name: string) => {
+    fireEvent.click(screen.getByRole("combobox", { name: "Task icon" }));
+    fireEvent.click(screen.getByRole("option", { name }));
+  };
+  pick("Headphones");
+  await waitFor(() =>
+    expect(put).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: value.title,
+        data: expect.objectContaining({ icon: "🎧" }),
+      }),
+    ),
+  );
+  pick("Automatic");
+  await waitFor(() => expect(put).toHaveBeenCalledTimes(2));
+  expect(put.mock.calls[1][0].data.icon).toBeUndefined();
+  expect(put.mock.calls[1][0].title).toBe(value.title);
+});

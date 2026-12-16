@@ -1,3 +1,4 @@
+import { TaskTitle } from "./EmojiPicker";
 import {
   clockAt,
   startOf,
@@ -335,7 +336,7 @@ export function Calendar({
           )}
           <span>
             {!!t.data.priority && <PriorityFlag level={t.data.priority} />}
-            {t.title}
+            <TaskTitle item={t} />
           </span>
         </button>
         {slot && t.kind === "task" && handles(t)}
