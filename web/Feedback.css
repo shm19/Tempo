@@ -3,10 +3,7 @@
   color: var(--text);
   background: #22252b;
   border: 1px solid #ffffff14;
-  box-shadow:
-    0 24px 48px -12px #0009,
-    0 2px 4px #0004,
-    inset 0 1px #ffffff0a;
+  box-shadow: var(--shadow-floating);
 }
 .confirmation::backdrop {
   background: #0506099c;
@@ -94,8 +91,5 @@
   transform: translateX(-50%);
   max-width: min(440px, calc(100vw - 32px));
   width: max-content;
-  box-shadow:
-    0 24px 48px -12px #0006,
-    0 2px 4px #0004,
-    inset 0 1px #ffffff0a;
+  box-shadow: var(--shadow-floating);
 }

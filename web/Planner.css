@@ -220,6 +220,7 @@
   text-decoration: line-through;
 }
 .pl .pl-card {
+  box-shadow: var(--shadow-card);
   min-width: 0;
   background: var(--panel);
   border: 1px solid var(--line);
@@ -507,6 +508,7 @@ main:has(.calendarGrid) .top {
   white-space: nowrap;
 }
 .calOverflow {
+  box-shadow: var(--shadow-floating);
   background: #1b1d22;
   border: 1px solid var(--line);
   color: inherit;
@@ -737,6 +739,7 @@ main:has(.calendarGrid) .top {
   opacity: 0.35;
 }
 .calPreview {
+  box-shadow: var(--shadow-floating);
   overflow: hidden;
   white-space: nowrap;
   pointer-events: none;

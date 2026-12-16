@@ -123,3 +123,5 @@ See BACKLOG.md for features under development.
 - Nested controls · Menus, segmented controls, pickers and dialogs calculate inner corners from the outer radius and padding, with a minimum of zero.
 
 - Layout · Shared 4px spacing for margins, padding and gaps. On short screens Calendar places the overflow count alongside the date.
+
+- Depth · Cards use a soft shadow and top highlight. Floating menus, dialogs, reminders and drawers use a stronger shadow with the same three layers.

@@ -151,9 +151,7 @@
 .taskActionMenu {
   background: #23252b;
   border: 1px solid #393c43;
-  box-shadow:
-    0 18px 44px #0005,
-    0 2px 6px #0004;
+  box-shadow: var(--shadow-floating);
   color: var(--text);
 }
 .taskMorePanel {
@@ -181,7 +179,7 @@
     inset: 0 0 0 auto;
     z-index: 6;
     width: min(100%, 420px);
-    box-shadow: -12px 0 32px #0003;
+    box-shadow: var(--shadow-floating);
   }
 }
 @media (max-width: 780px) {

@@ -103,9 +103,7 @@
   flex-direction: column;
   border: 1px solid #ffffff12;
   background: #23252b;
-  box-shadow:
-    0 12px 36px #0004,
-    0 2px 4px #0003;
+  box-shadow: var(--shadow-floating);
 }
 .moveFlyout label {
   display: flex;

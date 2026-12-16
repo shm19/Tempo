@@ -1,4 +1,8 @@
 :root {
+  --shadow-card:
+    0 8px 20px -12px #0006, 0 2px 4px #0002, inset 0 1px 0 #ffffff08;
+  --shadow-floating:
+    0 24px 48px -12px #0009, 0 2px 4px #0004, inset 0 1px 0 #ffffff0a;
   --space-4: 4px;
   --space-8: 8px;
   --space-12: 12px;
@@ -491,6 +495,7 @@ main {
   margin-top: var(--space-16);
 }
 .box {
+  box-shadow: var(--shadow-card);
   display: grid;
   gap: var(--space-16);
   padding: var(--space-24);
@@ -537,7 +542,7 @@ main {
   color: var(--text);
   width: min(560px, 95vw);
   max-height: 93dvh;
-  box-shadow: 0 20px 90px #0007;
+  box-shadow: var(--shadow-floating);
 }
 .quickDialog .capture {
   margin: var(--space-12) 0;
@@ -673,6 +678,7 @@ main {
     display: inline-flex;
   }
   .menuOpen nav {
+    box-shadow: var(--shadow-floating);
     display: flex;
     position: fixed;
     inset: 0 auto 0 0;

@@ -106,10 +106,7 @@
   width: min(232px, 94cqw);
   background: #27292f;
   border: 1px solid #ffffff12;
-  box-shadow:
-    0 24px 48px -12px #0008,
-    0 2px 4px #0004,
-    inset 0 1px #ffffff08;
+  box-shadow: var(--shadow-floating);
   display: grid;
   gap: var(--space-8);
 }

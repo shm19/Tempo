@@ -66,7 +66,7 @@
   background: #24272e;
   color: var(--text);
   border: 1px solid #3b4049;
-  box-shadow: 0 10px 32px #0007;
+  box-shadow: var(--shadow-floating);
   font-size: 13px;
   line-height: 1.4;
   text-align: left;

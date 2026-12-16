@@ -30,10 +30,7 @@
   z-index: 30;
   color: var(--text);
   background: #212329;
-  box-shadow:
-    0 24px 48px -12px #0009,
-    0 2px 4px #0003,
-    inset 0 1px 0 #ffffff06;
+  box-shadow: var(--shadow-floating);
   font-size: 13px;
   outline: none;
   text-align: left;

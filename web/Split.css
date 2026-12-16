@@ -30,6 +30,7 @@
   margin: var(--space-16) 0 var(--space-32);
 }
 .focusTotals > div {
+  box-shadow: var(--shadow-card);
   background: var(--panel);
   border-radius: 12px;
   padding: var(--space-16);
