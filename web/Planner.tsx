@@ -41,8 +41,7 @@ const mins = (n: number) =>
     ? n + "m"
     : Math.floor(n / 60) + "h" + (n % 60 ? " " + (n % 60) + "m" : "");
 const pad = (n: number) => String(n).padStart(2, "0");
-const recorded = (item: Item) =>
-  item.kind === "activity" || item.kind === "focus";
+const recorded = (item: Item) => item.kind === "focus";
 const byTime = (a: Item, b: Item) =>
   (a.data.time || "").localeCompare(b.data.time || "");
 export function Calendar({
@@ -429,7 +428,6 @@ export function Calendar({
       <div className="pl-key">
         <span>Tasks by list</span>
         <span>Focus</span>
-        <span>Activity</span>
       </div>
       <div ref={grid} className="pl-scroll">
         {day || week ? (

@@ -866,7 +866,7 @@ pub fn summary(db: &Connection, date: &str) -> Result<Value> {
         ELSE 1 END)
     GROUP BY kind")?;
     let mut rows = stmt.query([date])?;
-    let mut output = json!({"date":date,"tasks":0,"done":0,"focusMinutes":0,"activityMinutes":0,"habits":0,"habitsDone":0,"journaled":false});
+    let mut output = json!({"date":date,"tasks":0,"done":0,"focusMinutes":0,"habits":0,"habitsDone":0,"journaled":false});
     while let Some(r) = rows.next()? {
         match r.get::<_, String>(0)?.as_str() {
             "task" => {
@@ -878,7 +878,6 @@ pub fn summary(db: &Connection, date: &str) -> Result<Value> {
                 output["habitsDone"] = r.get::<_, i64>(4)?.into()
             }
             "focus" => output["focusMinutes"] = r.get::<_, i64>(3)?.into(),
-            "activity" => output["activityMinutes"] = r.get::<_, i64>(3)?.into(),
             "journal" => output["journaled"] = true.into(),
             _ => (),
         }

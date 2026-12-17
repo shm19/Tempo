@@ -9,7 +9,6 @@ import { deletionMotion, restoreItem } from "./deletion";
 import { usePointer } from "./pointer";
 import { Counter } from "./Counter";
 import { WorkspaceSearch } from "./WorkspaceSearch";
-import { ActivityCheckIn } from "./ActivityCheckIn";
 import type { Proceed, SaveGuard } from "./Autosave";
 import { useTaskDrag } from "./taskDrag";
 import { Confirmations } from "./Feedback";
@@ -33,7 +32,6 @@ import {
   CalendarRange,
   BookHeart,
   Target,
-  Activity,
   ChartNoAxesCombined,
   ListChecks,
   Timer,
@@ -50,14 +48,7 @@ import {
 import "./style.css";
 import { Calendar, Focus, Insights, useFocusClock } from "./Planner";
 import { onToday, dayKey, getLists, type Draft, type Item } from "./model";
-import {
-  Daily,
-  Writing,
-  Habits,
-  ActivityLog,
-  Settings,
-  preference,
-} from "./Personal";
+import { Daily, Writing, Habits, Settings, preference } from "./Personal";
 import { EmojiPicker, ListIcon, ListEmojis } from "./EmojiPicker";
 import { Tasks, QuickDialog } from "./Tasks";
 import { Editor } from "./Editor";
@@ -69,7 +60,6 @@ const views = [
   ["Tasks", ListChecks],
   ["Calendar", CalendarRange],
   ["Focus", Timer],
-  ["Activity", Activity],
   ["Insights", ChartNoAxesCombined],
 ] as const;
 const reflectViews = [
@@ -829,7 +819,6 @@ function Workspace() {
                 {...props}
               />
             )}
-            {page === "Activity" && <ActivityLog {...props} />}
             {page === "Settings" && (
               <Settings
                 calendarId={calendarId}
@@ -876,9 +865,6 @@ function Workspace() {
             <QuickDialog {...props} page={page} close={() => setQuick(false)} />
           )}
           {!writing && editorView}
-          {(!editor || writing || pane) && !quick && !message && (
-            <ActivityCheckIn edit={inspect} />
-          )}
           <div className="alerts">
             {deleted.map((x) => (
               <Alert key={x.id} dismiss={() => dismissUndo(x)}>

@@ -38,7 +38,6 @@ See BACKLOG.md for features under development.
 - Purchase insights · Weekly spending by day and category, By item totals with a unit-price chart from the sixth purchase, and searchable All purchases.
 
 ## Settings
-- Activity · Add or edit manual entries and review recorded time by day.
 - Settings · Change break thresholds and journal prompts, check Telegram configuration and CLI commands.
 - Reminders · Open tasks or journal from the in-app banner, or dismiss for the session.
 
@@ -116,9 +115,7 @@ See BACKLOG.md for features under development.
 
 - Focus · Select either mode at any time. The other clock pauses without logging a record and can be continued after a reload.
 
-- Insights · Each daily bar shows saved focus time. Plan vs actual compares estimates and recorded time. Habit history shows individual goals and missed dates.
-
-- Activity · Log last hour opens a blank entry with 60 minutes prefilled. Hourly check-in is opt-in for this browser and can be ignored or skipped.
+- Insights · Each daily bar shows saved focus time. Habit history shows individual goals and missed dates.
 
 - Settings → Journal template · Prefill only new entries. Journal supports an optional title and mood, date picker, text and media. Earlier notes remain available without a separate Notes page.
 
@@ -126,7 +123,7 @@ See BACKLOG.md for features under development.
 
 - Workspace · Refresh beside the sidebar status. Use ⌘/Ctrl + Shift + Enter for quick capture.
 
-- Today · Habits and Activity shortcuts remain above quick capture. Choose a mood in Journal.
+- Today · Habits shortcut remains above quick capture. Choose a mood in Journal.
 
 - Search · Use the touchscreen search icon or ⌘F or Ctrl+F. Search titles across tasks, lists, habits, Journal and earlier notes. Use the arrows, Enter or Escape.
 

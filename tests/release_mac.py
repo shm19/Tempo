@@ -46,7 +46,7 @@ with tempfile.TemporaryDirectory() as folder,zipfile.ZipFile(sys.argv[1]) as z:
    p.get_by_text("Date",exact=True).first.wait_for()
    p.keyboard.press("Escape")
    p.get_by_label("Close editor",exact=True).first.click()
-   for name in ["Calendar","Journal","Habits","Focus","Activity","Insights","Settings"]:
+   for name in ["Calendar","Journal","Habits","Focus","Insights","Settings"]:
     p.get_by_role("button",name=name,exact=True).first.click()
     p.wait_for_function("name=>document.title.startsWith(name)",arg=name)
    p.set_viewport_size(dict(width=390,height=820))

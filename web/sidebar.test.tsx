@@ -45,6 +45,13 @@ it("starts expanded, remembers the compact rail and restores the full sidebar", 
   fireEvent.click(expand);
   expect(next.container.querySelector(".compactNav")).toBeNull();
 });
+it("has no Activity entry or check-in prompt", async () => {
+  render(<App />);
+  await screen.findByRole("button", { name: "Collapse sidebar" });
+  const nav = within(screen.getByRole("navigation"));
+  expect(nav.queryByText("Activity")).toBeNull();
+  expect(screen.queryByRole("status")).toBeNull();
+});
 it("temporarily expands the rail for list creation and keeps the draft on collapse", async () => {
   const { container } = render(<App />);
   fireEvent.click(

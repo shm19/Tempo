@@ -6,16 +6,11 @@ import { DateTimePicker } from "./DateTimePicker";
 import { Dropdown } from "./Dropdown";
 import { priorityOptions } from "./Priority";
 import { chime } from "./Reminder";
-import { ActivityCheckInOptions } from "./ActivityCheckIn";
 import { useState, useMemo, type ReactNode } from "react";
 import {
-  Activity,
   BookHeart,
   Clock3,
-  HeartPulse,
   Paperclip,
-  Plus,
-  Timer,
   SquarePen,
   Target,
   Send,
@@ -29,10 +24,8 @@ import {
   taskDefaults,
   habitDue,
   faces,
-  minutes,
   moods,
   journalFor,
-  timeNow,
   type Draft,
   type Item,
   type Props,
@@ -45,17 +38,6 @@ export type DailyProps = Props & {
   help: (s: string, error?: boolean) => void;
   query?: string;
 };
-export function blank(kind: "activity" | "habit", date: string): Draft {
-  return {
-    kind,
-    date,
-    title: "",
-    data:
-      kind === "activity"
-        ? { time: timeNow(), minutes: 30, list: "Inbox" }
-        : { days: [] },
-  };
-}
 export const preference = (items: Item[], today: string): Item | Draft =>
   items.find((x) => x.kind === "settings") || {
     kind: "settings",
@@ -63,7 +45,7 @@ export const preference = (items: Item[], today: string): Item | Draft =>
     date: today,
     data: { reminder: "22:00", breakMinutes: 90 },
   };
-export function Daily({ items, today, edit, go }: DailyProps) {
+export function Daily({ items, today, go }: DailyProps) {
   const habits = items.filter((x) => x.kind === "habit" && habitDue(x, today));
   return (
     <div className="shortcuts">
@@ -76,10 +58,6 @@ export function Daily({ items, today, edit, go }: DailyProps) {
             " "
           : ""}
         Habits
-      </button>
-      <button onClick={() => edit(blank("activity", today))}>
-        <Plus />
-        Activity
       </button>
     </div>
   );
@@ -186,64 +164,6 @@ export function Writing({
         )}
       </div>
     </div>
-  );
-}
-export function ActivityLog({ items, today, edit }: DailyProps) {
-  const [date, select] = useState(today);
-  const rows = items
-    .filter((x) => ["activity", "focus"].includes(x.kind) && x.date === date)
-    .sort((a, b) => (b.data.time || "").localeCompare(a.data.time || ""));
-  return (
-    <>
-      <div className="flex wrap">
-        <DateTimePicker
-          kind="date"
-          label="Activity date"
-          value={date}
-          onChange={select}
-        />
-        <span className="grow" />
-        <button
-          className="primary"
-          onClick={() => edit(blank("activity", date))}
-        >
-          <Plus />
-          Log activity
-        </button>
-      </div>
-      <ActivityCheckInOptions edit={edit} />
-      <div className="sectionTitle flex">
-        <h2>Recorded time</h2>
-        <small>
-          {minutes(rows.reduce((s, x) => s + (x.data.minutes || 0), 0))}
-        </small>
-      </div>
-      {rows.map((t) => (
-        <button
-          className="log"
-          data-record={t.id}
-          key={t.id}
-          onClick={() => edit(t)}
-        >
-          {t.kind === "focus" ? <Timer /> : <Activity />}
-          <small>{t.data.time}</small>
-          <span>{t.title}</span>
-          <small>{t.data.list}</small>
-          <small>{minutes(t.data.minutes || 0)}</small>
-        </button>
-      ))}
-      {!rows.length && (
-        <div className="empty">
-          <HeartPulse />
-          <h3>No time logged</h3>
-          <p>Log a walk, a meeting or a finished focus session.</p>
-        </div>
-      )}
-      <p className="caption">
-        Manual and focus sessions are added together. Overlapping times count
-        separately.
-      </p>
-    </>
   );
 }
 export function Settings({

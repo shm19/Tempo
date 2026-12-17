@@ -31,7 +31,6 @@ fn unique_journal_and_private_summary() -> Result<()> {
     for item in [
         store::Item::task("Review", "2026-12-14", "Work"),
         record("habit", json!({"days":["2026-12-14"]})),
-        record("activity", json!({"time":"09:01","minutes":35})),
         record("focus", json!({"time":"12:00","minutes":25})),
         record("note", json!({"body":"Secret"})),
     ] {
@@ -40,7 +39,7 @@ fn unique_journal_and_private_summary() -> Result<()> {
     store::done(&db, 2)?;
     assert_eq!(
         store::summary(&db, "2026-12-14")?,
-        json!({"date":"2026-12-14","tasks":1,"done":1,"focusMinutes":25,"activityMinutes":35,"habits":1,"habitsDone":1,"journaled":true})
+        json!({"date":"2026-12-14","tasks":1,"done":1,"focusMinutes":25,"habits":1,"habitsDone":1,"journaled":true})
     );
     assert_eq!(store::summary(&db, "2026-12-15")?["habitsDone"], 0);
     Ok(())

@@ -10,7 +10,6 @@
 }
 :is(
   .confirmation,
-  .activityCheckIn,
   .calOverflow,
   .quickDialog:not(.workspaceSearch)
 ) {
@@ -38,7 +37,6 @@
   .lengthPicker,
   .tsPopup,
   .confirmation,
-  .activityCheckIn,
   .calOverflow,
   .quickDialog:not(.workspaceSearch)
 ) {
@@ -63,7 +61,6 @@
   > button,
 .moveFlyout button,
 .pickerMenu [role="option"],
-.activityCheckIn button,
 .confirmation .decisionIcon,
 .pl .lengthPicker input,
 .calOverflow .calEntry {

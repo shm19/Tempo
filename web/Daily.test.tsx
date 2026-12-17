@@ -3,14 +3,7 @@ import { Confirmations } from "./Feedback";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Editor } from "./Editor";
-import {
-  preference,
-  Habits,
-  Daily,
-  Writing,
-  Settings,
-  ActivityLog,
-} from "./Personal";
+import { preference, Habits, Daily, Writing, Settings } from "./Personal";
 import { Tasks } from "./Tasks";
 import {
   dayKey,
@@ -58,10 +51,7 @@ it("keeps Today shortcuts without a journal prompt or mood buttons", () => {
   expect(screen.queryByText("How are you feeling?")).toBeNull();
   expect(screen.queryByLabelText("Great")).toBeNull();
   expect(screen.getByText("Habits")).toBeTruthy();
-  fireEvent.click(screen.getByText("Activity"));
-  expect(edit).toHaveBeenCalledWith(
-    expect.objectContaining({ kind: "activity" }),
-  );
+  expect(screen.queryByText("Activity")).toBeNull();
 });
 it("opens the existing journal and edits the selected day instead of inserting a duplicate", () => {
   const item: Item = {
@@ -136,19 +126,6 @@ it("can disable parsing and leave times in the original task title", async () =>
     expect(put).toHaveBeenCalledWith(
       taskDraft("Read tomorrow at 3pm", today, "Inbox"),
     ),
-  );
-});
-it("keeps manual sessions separate from planned tasks", () => {
-  render(
-    <ActivityLog
-      {...base}
-      items={[{ ...taskDraft("Planning", today, "Work"), id: 2 }]}
-    />,
-  );
-  expect(screen.queryByText("Planning")).toBeNull();
-  fireEvent.click(screen.getByText("Log activity"));
-  expect(edit).toHaveBeenCalledWith(
-    expect.objectContaining({ kind: "activity" }),
   );
 });
 it("keeps list names when turning off reminders", async () => {
@@ -553,7 +530,7 @@ it("stores and removes a task icon separately from the title", async () => {
   expect(put.mock.calls[1][0].data.icon).toBeUndefined();
   expect(put.mock.calls[1][0].title).toBe(value.title);
 });
-it.each(["task", "note", "habit", "focus", "activity", "journal"] as const)(
+it.each(["task", "note", "habit", "focus", "journal"] as const)(
   "protects %s deletion behind a header menu and confirmation",
   async (kind) => {
     const value: Item = {

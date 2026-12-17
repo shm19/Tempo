@@ -49,12 +49,7 @@ export function summarize(
     (t) => t.data.done && dates.includes(t.data.completedOn || t.date),
   );
   const records = items
-    .filter(
-      (x) =>
-        (x.kind === "focus" || x.kind === "activity") &&
-        dates.includes(x.date) &&
-        matches(x),
-    )
+    .filter((x) => x.kind === "focus" && dates.includes(x.date) && matches(x))
     .sort((a, b) => (a.data.time || "").localeCompare(b.data.time || ""));
   const days = dates.map((date) => {
     const scheduled = tasks.filter((t) => t.date === date);
@@ -67,8 +62,7 @@ export function summarize(
       ),
       planned: sum(scheduled),
       scheduled,
-      focus: sum(logs.filter((x) => x.kind === "focus")),
-      actual: sum(logs),
+      focus: sum(logs),
       mood: items.find((x) => x.kind === "journal" && x.date === date)?.data
         .mood,
       checks: habits.filter((h) => habitCount(h.item, date) >= h.goal).length,
@@ -98,8 +92,7 @@ export function summarize(
     total,
     tasks: tasks.length,
     done: tasks.filter((x) => x.data.done).length,
-    focus: sum(records.filter((x) => x.kind === "focus")),
-    actual: sum(records),
+    focus: sum(records),
     planned: sum(tasks),
   };
 }

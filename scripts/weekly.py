@@ -7,7 +7,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-fields = ("tasks", "done", "focusMinutes", "activityMinutes", "habits", "habitsDone")
+fields = ("tasks", "done", "focusMinutes", "habits", "habitsDone")
 
 
 def summary(day):

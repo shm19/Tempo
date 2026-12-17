@@ -1,5 +1,4 @@
 import { Counter } from "./Counter";
-import { SegmentedControl } from "./SegmentedControl";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, CircleCheck } from "lucide-react";
 import { listOptions, ListIcon, TaskTitle } from "./EmojiPicker";
@@ -31,22 +30,12 @@ export function Insights({ items, today }: Props) {
   const [list, setList] = useState("");
   const [priority, setPriority] = useState("");
   const lists = getLists(items);
-  const { days, byList, habits, actual, planned } = summarize(
-    items,
-    end,
-    list,
-    priority,
-    today,
-  );
-  const [compare, setCompare] = useState(false);
+  const { days, byList, habits } = summarize(items, end, list, priority, today);
   const longest = Math.max(
     1,
     ...byList.flatMap((row) => [row.planned, row.actual]),
   );
-  const max = Math.max(
-    1,
-    ...days.flatMap((d) => (compare ? [d.planned, d.actual] : [d.focus])),
-  );
+  const max = Math.max(1, ...days.map((d) => d.focus));
   const [selected, select] = useState(6);
   const current = days[selected];
   return (
@@ -114,42 +103,11 @@ export function Insights({ items, today }: Props) {
       </div>
       <div className="pl-card">
         <div className="pl-tools">
-          <h3>
-            {compare ? "Planned and recorded time" : "Focus time per day"}
-          </h3>
-          <SegmentedControl
-            label="Time chart"
-            value={compare ? "compare" : "focus"}
-            options={[
-              { value: "focus", label: "Focus" },
-              { value: "compare", label: "Plan vs actual" },
-            ]}
-            onChange={(v) => setCompare(v === "compare")}
-          />
+          <h3>Focus time per day</h3>
         </div>
-        {compare && (
-          <div className="pl-tools">
-            <div className="pl-key">
-              <span>Planned</span>
-              <span>Recorded</span>
-            </div>
-            <small>
-              <Counter value={planned} format={mins} /> estimated ·{" "}
-              <Counter value={actual} format={mins} /> logged across focus
-              sessions and activities. Overlaps count twice.
-            </small>
-          </div>
-        )}
         <div className="pl-bars">
           {days.map((d, j) => {
-            const label = !compare
-              ? pretty(d.date) + " · " + mins(d.focus) + " focus"
-              : pretty(d.date) +
-                " · " +
-                mins(d.planned) +
-                " planned · " +
-                mins(d.actual) +
-                " recorded";
+            const label = pretty(d.date) + " · " + mins(d.focus) + " focus";
             return (
               <button
                 key={d.date}
@@ -158,20 +116,11 @@ export function Insights({ items, today }: Props) {
                 aria-pressed={j === selected}
                 onClick={() => select(j)}
               >
-                {!compare && (
-                  <strong className="focusAmount">
-                    <Counter value={d.focus} format={mins} />
-                  </strong>
-                )}
+                <strong className="focusAmount">
+                  <Counter value={d.focus} format={mins} />
+                </strong>
                 <span>
-                  {!compare ? (
-                    <i style={{ height: (d.focus / max) * 100 + "%" }} />
-                  ) : (
-                    <>
-                      <i style={{ height: (d.planned / max) * 100 + "%" }} />
-                      <i style={{ height: (d.actual / max) * 100 + "%" }} />
-                    </>
-                  )}
+                  <i style={{ height: (d.focus / max) * 100 + "%" }} />
                 </span>
                 <small>{pretty(d.date, { weekday: "short" })}</small>
               </button>
@@ -184,8 +133,7 @@ export function Insights({ items, today }: Props) {
             <h3>{displayDate(current.date)}</h3>
             <small>
               <Counter value={current.focus} format={mins} /> focus ·{" "}
-              <Counter value={current.planned} format={mins} /> planned ·{" "}
-              <Counter value={current.actual} format={mins} /> recorded
+              <Counter value={current.planned} format={mins} /> planned
             </small>
           </div>
           {!current.completed.length && !current.logs.length && (
@@ -206,10 +154,7 @@ export function Insights({ items, today }: Props) {
             <div className="insEntry" key={log.id}>
               <small>{log.data.time}</small>
               <span>{log.title}</span>
-              <small>
-                {log.kind === "focus" ? "Focus" : "Activity"} ·{" "}
-                {mins(log.data.minutes ?? 0)}
-              </small>
+              <small>Focus · {mins(log.data.minutes ?? 0)}</small>
             </div>
           ))}
           {current.completed.some((t) => !t.data.completedOn) && (
