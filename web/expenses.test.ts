@@ -14,7 +14,10 @@ import {
   limitState,
   matches,
   parseQuickAdd,
+  topDescriptions,
   total,
+  trend,
+  verdict,
 } from "./expenseData";
 import type { ExpenseCategory, Item } from "./model";
 import type { Order } from "./purchases";
@@ -162,7 +165,14 @@ it("maps order groups to categories by name, Everyday to Groceries, else Other",
   expect(groupCategory("Health", defaultCategories)).toBe("Health");
   expect(groupCategory("health", defaultCategories)).toBe("Health");
   expect(groupCategory("Everyday", defaultCategories)).toBe("Groceries");
-  expect(groupCategory("Electronics", defaultCategories)).toBe("Electronics");
+  expect(groupCategory("Electronics", defaultCategories)).toBe("Big purchases");
+  expect(groupCategory("Electronics", [{ name: "Electronics" }])).toBe(
+    "Electronics",
+  );
+  expect(groupCategory("Electronics", [{ name: "Fun" }])).toBe("Other");
+  expect(defaultCategories.find((c) => c.name === "Big purchases")?.icon).toBe(
+    "🛍️",
+  );
   expect(groupCategory("Toys", defaultCategories)).toBe("Other");
   expect(groupCategory("Everyday", [{ name: "Fun" }])).toBe("Other");
 });
@@ -289,4 +299,105 @@ it("matches Persian keywords as whole words with Arabic letter variants", () => 
   expect(guessCategory("کباب", [{ name: "Food", keywords: ["كباب"] }])).toBe(
     "Food",
   );
+});
+
+it("builds monthly totals, an average and an on-pace projection per category", () => {
+  const rows = ledger(
+    expense("a", "2026-08-10", 2000, "Eating out"),
+    expense("b", "2026-10-10", 4000, "Eating out"),
+    expense("c", "2026-11-10", 6000, "Eating out"),
+    expense("d", "2026-11-10", 9999, "Bills"),
+    expense("e", "2026-12-03", 3000, "Eating out"),
+    order("Eating out", [{ date: "2026-12-10", qty: 1, unit: 500 }]),
+  );
+  const now = trend(rows, "2026-12", today, "Eating out");
+  expect(now.series.map((s) => [s.month, s.total, s.buying])).toEqual([
+    ["2026-07", 0, 0],
+    ["2026-08", 2000, 0],
+    ["2026-09", 0, 0],
+    ["2026-10", 4000, 0],
+    ["2026-11", 6000, 0],
+    ["2026-12", 3500, 500],
+  ]);
+  expect(now.average).toBe(3000);
+  expect(now.projected).toBe(6382);
+  expect(now.percent).toBe(113);
+  expect(verdict(now, "2026-12")).toBe(
+    "On pace for 63.82 this month, 113% above your average.",
+  );
+  const all = trend(rows, "2026-12", today);
+  expect(all.series[4].total).toBe(15999);
+  const past = trend(rows, "2026-11", today, "Eating out");
+  expect([past.average, past.projected, past.current]).toEqual([
+    2000,
+    6000,
+    false,
+  ]);
+  expect(verdict(past, "2026-11")).toMatch(
+    /^Spent 60 in .*, 200% above your average\.$/,
+  );
+});
+
+it("leaves the verdict without a comparison when there is no earlier data", () => {
+  const rows = ledger(expense("a", "2026-12-03", 1700, "Eating out"));
+  const now = trend(rows, "2026-12", today, "Eating out");
+  expect(now.average).toBeUndefined();
+  expect(verdict(now, "2026-12")).toBe("On pace for 31 this month.");
+  const flat = trend(
+    ledger(
+      expense("a", "2026-11-03", 3100, "Eating out"),
+      expense("b", "2026-12-03", 1700, "Eating out"),
+    ),
+    "2026-12",
+    today,
+    "Eating out",
+  );
+  expect(verdict(flat, "2026-12")).toBe(
+    "On pace for 31 this month, about your average.",
+  );
+});
+
+it("keeps the window on today's month and leaves the partial month out of the average", () => {
+  const rows = ledger(
+    expense("a", "2026-10-10", 4000, "Eating out"),
+    expense("b", "2026-11-10", 6000, "Eating out"),
+    expense("c", "2026-12-03", 90000, "Eating out"),
+    expense("d", "2027-01-05", 90000, "Eating out"),
+  );
+  const past = trend(rows, "2026-10", today, "Eating out");
+  expect(past.series.map((s) => s.month)).toEqual([
+    "2026-07",
+    "2026-08",
+    "2026-09",
+    "2026-10",
+    "2026-11",
+    "2026-12",
+  ]);
+  expect(past.average).toBe(6000);
+  expect(past.spent).toBe(4000);
+  expect(trend(rows, "2026-12", today, "Eating out").average).toBe(5000);
+});
+
+it("starts a category's average at its own first month", () => {
+  const rows = ledger(
+    expense("x", "2026-08-02", 100, "Bills"),
+    expense("a", "2026-10-10", 4000, "Eating out"),
+    expense("b", "2026-11-10", 6000, "Eating out"),
+  );
+  expect(trend(rows, "2026-12", today, "Eating out").average).toBe(5000);
+  expect(trend(rows, "2026-12", today).average).toBe(2525);
+});
+
+it("ranks repeated descriptions by total", () => {
+  const rows = ledger(
+    expense("Lunch", "2026-12-01", 1000, "Eating out"),
+    expense("lunch ", "2026-12-02", 1500, "Eating out"),
+    expense("Taxi", "2026-12-03", 2000, "Transport"),
+  );
+  expect(
+    topDescriptions(rows).map((g) => [g.row.description, g.count, g.total]),
+  ).toEqual([
+    ["Lunch", 2, 2500],
+    ["Taxi", 1, 2000],
+  ]);
 });

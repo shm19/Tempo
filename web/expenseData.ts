@@ -101,7 +101,7 @@ export const defaultCategories: ExpenseCategory[] = [
     keywords: ["pharmacy", "pharma", "doctor", "dentist", "gym", "دارو"],
   },
   { name: "Entertainment", icon: "🎬" },
-  { name: "Electronics", icon: "🔌" },
+  { name: "Big purchases", icon: "🛍️" },
   { name: otherCategory, icon: "📦" },
 ];
 export const categoriesOf = (saved?: ExpenseCategory[]) =>
@@ -120,7 +120,9 @@ export function groupCategory(
   const named = categories.find((c) => same(c.name, group));
   if (named) return named.name;
   const groceries = categories.find((c) => same(c.name, "Groceries"));
-  return same(group, "Everyday") && groceries ? groceries.name : otherCategory;
+  if (same(group, "Everyday") && groceries) return groceries.name;
+  const big = categories.find((c) => same(c.name, "Big purchases"));
+  return same(group, "Electronics") && big ? big.name : otherCategory;
 }
 export function expenseRows(
   items: Item[],
@@ -311,6 +313,17 @@ export const categoryTotals = (rows: Row[], categories: ExpenseCategory[]) => {
 };
 
 export type LimitState = "none" | "ok" | "near" | "over";
+export function stateFor(spent: number, category?: ExpenseCategory) {
+  const limit = category?.limit;
+  const state: LimitState = !limit
+    ? "none"
+    : spent > limit
+      ? "over"
+      : spent * 100 >= limit * (category.warnAt ?? 80)
+        ? "near"
+        : "ok";
+  return state;
+}
 export function limitState(
   rows: Row[],
   category: ExpenseCategory,
@@ -319,15 +332,7 @@ export function limitState(
   const spent = total(
     inMonth(rows, month).filter((r) => r.category === category.name),
   );
-  const limit = category.limit;
-  const state: LimitState = !limit
-    ? "none"
-    : spent > limit
-      ? "over"
-      : spent * 100 >= limit * (category.warnAt ?? 80)
-        ? "near"
-        : "ok";
-  return { state, spent, limit };
+  return { state: stateFor(spent, category), spent, limit: category.limit };
 }
 export const buyingGroups = (items: Item[], saved: string[] = []) => [
   ...new Set([
@@ -339,3 +344,79 @@ export const buyingGroups = (items: Item[], saved: string[] = []) => [
       .map((x) => (x as Order).data.group),
   ]),
 ];
+export const monthsEnding = (month: string, n: number) => {
+  const list = [month];
+  while (list.length < n) list.unshift(previousMonth(list[0]));
+  return list;
+};
+export function trend(
+  rows: Row[],
+  month: string,
+  today: string,
+  category = "",
+  n = 6,
+) {
+  const now = today.slice(0, 7);
+  const scoped = category ? rows.filter((r) => r.category === category) : rows;
+  const first = scoped.reduce<string | undefined>(
+    (m, r) => (!m || r.date < m ? r.date : m),
+    undefined,
+  );
+  const series = monthsEnding(now, n).map((m) => {
+    const monthly = inMonth(scoped, m);
+    return {
+      month: m,
+      total: total(monthly),
+      buying: total(monthly.filter((r) => r.order)),
+    };
+  });
+  const complete = series.filter(
+    (s) =>
+      first !== undefined &&
+      s.month >= first.slice(0, 7) &&
+      s.month < now &&
+      s.month !== month,
+  );
+  const average = complete.length
+    ? Math.round(
+        complete.reduce((sum, s) => sum + s.total, 0) / complete.length,
+      )
+    : undefined;
+  const spent = total(inMonth(scoped, month));
+  const cover = coverage(month, today, spent);
+  const projected = cover.current
+    ? Math.round((spent * cover.length) / cover.days)
+    : spent;
+  return {
+    series,
+    average,
+    spent,
+    projected,
+    current: cover.current,
+    percent: average
+      ? Math.round(((projected - average) * 100) / average)
+      : undefined,
+  };
+}
+export function verdict(t: ReturnType<typeof trend>, month: string) {
+  const lead = t.current
+    ? "On pace for " + money(t.projected) + " this month"
+    : "Spent " + money(t.projected) + " in " + monthName(month);
+  if (t.percent === undefined) return lead + ".";
+  const gap =
+    Math.abs(t.percent) <= 5
+      ? "about"
+      : Math.abs(t.percent) + "% " + (t.percent > 0 ? "above" : "below");
+  return lead + ", " + gap + " your average.";
+}
+export function topDescriptions(rows: Row[], n = 6) {
+  const groups = new Map<string, { row: Row; count: number; total: number }>();
+  for (const row of rows) {
+    const key = row.description.trim().toLocaleLowerCase();
+    const group = groups.get(key) ?? { row, count: 0, total: 0 };
+    group.count++;
+    group.total += row.amount;
+    groups.set(key, group);
+  }
+  return [...groups.values()].sort((a, b) => b.total - a.total).slice(0, n);
+}

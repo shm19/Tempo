@@ -62,7 +62,8 @@ function setup(items: Item[], gate?: () => Promise<void>) {
     Parameters<typeof Expenses>[0]["put"];
   const help = vi.fn(),
     remove = vi.fn(async (_: Item) => {}),
-    openOrder = vi.fn();
+    openOrder = vi.fn(),
+    openSpending = vi.fn();
   render(
     <Confirmations>
       <Expenses
@@ -74,10 +75,11 @@ function setup(items: Item[], gate?: () => Promise<void>) {
         help={help}
         menuButton={null}
         openOrder={openOrder}
+        openSpending={openSpending}
       />
     </Confirmations>,
   );
-  return { put, help, remove, openOrder };
+  return { put, help, remove, openOrder, openSpending };
 }
 const click = (name: string | RegExp) =>
   fireEvent.click(screen.getByRole("button", { name }));
@@ -656,4 +658,14 @@ it("keeps a category with no keywords left empty", async () => {
   click("Remove keyword ikea from Home");
   await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
   expect(categoryOf(lastWrite(put), "Home")?.keywords).toEqual([]);
+});
+
+it("links to the Spending page from the header", () => {
+  const { openSpending } = setup([
+    expense("Shop", "2026-12-12", 4460),
+    expense("Old", "2026-11-12", 1000),
+  ]);
+  click("Previous month");
+  click("Spending");
+  expect(openSpending).toHaveBeenCalledWith("2026-11");
 });

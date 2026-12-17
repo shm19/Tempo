@@ -1,5 +1,6 @@
 import { BuyingList } from "./BuyingList";
 import { Expenses } from "./Expenses";
+import { Spending } from "./Spending";
 import { isOrder, remaining } from "./purchases";
 import { deletionMotion, restoreItem } from "./deletion";
 import { usePointer } from "./pointer";
@@ -21,6 +22,7 @@ import { Reminder } from "./Reminder";
 import { createRoot } from "react-dom/client";
 import {
   ShoppingBag,
+  ChartColumn,
   Wallet,
   AudioLines,
   CalendarDays,
@@ -98,6 +100,7 @@ function Workspace() {
   const [items, setItems] = useState<Item[]>([]),
     [today, day] = useState(dayKey(new Date())),
     [page, setPage] = useState("Today"),
+    [spendingMonth, setSpendingMonth] = useState<string>(),
     [selected, select] = useState<string>(),
     [orderId, setOrderId] = useState<number>(),
     [editor, edit] = useState<Draft | Item>(),
@@ -653,6 +656,19 @@ function Workspace() {
               <Counter value={items.filter(isOrder).filter(remaining).length} />
             </small>
           </button>
+          <button
+            title="Spending"
+            aria-label="Spending"
+            aria-current={page === "Spending" ? "page" : undefined}
+            className={page === "Spending" ? "current" : ""}
+            onClick={() => {
+              setSpendingMonth(undefined);
+              go("Spending");
+            }}
+          >
+            <ChartColumn />
+            <span className="grow ellipsis">Spending</span>
+          </button>
           <div className="grow" />
           <button
             className={"settingsLink " + (page === "Settings" ? "current" : "")}
@@ -690,7 +706,8 @@ function Workspace() {
         <main>
           {page !== "Calendar" &&
             page !== "Buying list" &&
-            page !== "Expenses" && (
+            page !== "Expenses" &&
+            page !== "Spending" && (
               <div className="top flex wrap">
                 {menuButton}{" "}
                 {selected && (
@@ -717,6 +734,17 @@ function Workspace() {
               guard={guard}
               menuButton={menuButton}
               openOrder={openOrder}
+              openSpending={(month) => {
+                setSpendingMonth(month);
+                go("Spending");
+              }}
+            />
+          )}
+          {page === "Spending" && (
+            <Spending
+              {...props}
+              menuButton={menuButton}
+              initialMonth={spendingMonth}
             />
           )}
           {page === "Buying list" && (

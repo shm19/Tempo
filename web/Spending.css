@@ -1,0 +1,195 @@
+.spCard {
+  background: var(--panel);
+  border-radius: 12px;
+  padding: var(--space-16);
+  margin-bottom: var(--space-16);
+  box-shadow: var(--shadow-card);
+}
+.spHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-12);
+  flex-wrap: wrap;
+}
+.spVerdict {
+  color: var(--mint);
+  font-size: 14px;
+}
+.spPlot {
+  --spBar: 140px;
+  --spLabel: 22px;
+}
+.spLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+  margin-top: var(--space-8);
+  color: var(--muted);
+  font-size: 12px;
+}
+.spLegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.spLegend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--mint);
+}
+.spLegend i.buying,
+.spBars b i {
+  background: var(--comparison);
+}
+.spLegend .average i,
+.spLegend .limit i,
+.spLegend .pace i {
+  height: 0;
+  border-top: 2px dashed var(--muted);
+  background: none;
+  border-radius: 0;
+}
+.spLegend .limit i,
+.spBars u.limit {
+  border-color: var(--warning);
+}
+.spBars {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-8);
+  margin-top: var(--space-12);
+}
+.spBars u {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed var(--muted);
+  pointer-events: none;
+}
+.spBars button {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: calc(var(--spBar) + var(--spLabel) + 20px);
+  padding: 0;
+  color: var(--muted);
+  font-size: 12px;
+  min-width: 0;
+}
+.spBars button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--mint);
+}
+.spBars button > span {
+  color: var(--text);
+  font-size: 11px;
+  height: 20px;
+}
+.spBars button > small {
+  height: var(--spLabel);
+  line-height: var(--spLabel);
+}
+.spBars b {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 54%;
+  max-width: 44px;
+  border-radius: 6px 6px 2px 2px;
+  background: var(--mint);
+  overflow: hidden;
+}
+.spCats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-4) var(--space-16);
+  margin-top: var(--space-8);
+}
+.spCat {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: var(--space-12);
+  width: 100%;
+  padding: var(--space-8);
+  text-align: left;
+}
+.spCatMain {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+.spCatMain small {
+  color: var(--muted);
+}
+@container (max-width: 520px) {
+  .spCats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.spBars b.near {
+  background: var(--priority-medium);
+}
+.spBars b.over {
+  background: var(--warning);
+}
+.spBars em {
+  width: 54%;
+  max-width: 44px;
+  border: 2px dashed var(--mint);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  opacity: 0.6;
+}
+.spGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: var(--space-16);
+}
+.spTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-4);
+}
+.spTop > .spCatMain {
+  flex: 1;
+}
+.buyCards.spFour {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.spEach {
+  align-items: center;
+}
+.spEach .spCatMain {
+  flex: 1;
+}
+.spSpark {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+  height: 28px;
+}
+.spSpark i {
+  width: 8px;
+  border-radius: 2px;
+  background: var(--muted);
+  opacity: 0.6;
+}
+.spSpark i.on {
+  background: var(--mint);
+  opacity: 1;
+}
+.spEachValue {
+  display: grid;
+  justify-items: end;
+  min-width: 110px;
+}
+.spEachValue small {
+  color: var(--muted);
+}

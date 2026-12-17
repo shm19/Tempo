@@ -1,21 +1,15 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import {
   AlignLeft,
-  CalendarDays,
-  ChevronLeft,
-  ChevronRight,
+  ChartColumn,
   Paperclip,
   Plus,
-  ReceiptText,
   Settings2,
   ShoppingBag,
-  TrendingDown,
-  TrendingUp,
   Wallet,
 } from "lucide-react";
 import { displayDate, type Draft, type Item } from "./model";
 import { preference } from "./Personal";
-import { Dropdown } from "./Dropdown";
 import { Alert } from "./Feedback";
 import { SearchBox } from "./SearchBox";
 import type { Proceed, SaveGuard } from "./Autosave";
@@ -25,8 +19,6 @@ import {
   categoriesOf,
   categoryIcon,
   categoryTotals,
-  comparison,
-  coverage,
   dayLabel,
   expenseRows,
   inMonth,
@@ -40,6 +32,7 @@ import {
   type Row,
 } from "./expenseData";
 import { Limits } from "./Limits";
+import { MonthPicker, SpendingTiles, count } from "./SpendingParts";
 import { money } from "./purchases";
 import "./BuyingList.css";
 import "./Expenses.css";
@@ -53,9 +46,8 @@ type Props = {
   help: (text: string, error?: boolean) => void;
   menuButton: ReactNode;
   openOrder: (id: number) => void;
+  openSpending: (month: string) => void;
 };
-const count = (n: number, word: string) =>
-  n + " " + word + (n === 1 ? "" : "s");
 
 export function Expenses({
   items,
@@ -66,6 +58,7 @@ export function Expenses({
   help,
   menuButton,
   openOrder,
+  openSpending,
 }: Props) {
   const [month, setMonth] = useState(today.slice(0, 7)),
     [query, search] = useState(""),
@@ -91,14 +84,10 @@ export function Expenses({
   const searched = q ? rows.filter((r) => matches(r, q)) : monthly;
   const shown = searched.filter((r) => !category || r.category === category);
   const viewed = monthName(month);
-  const spent = total(monthly);
-  const versus = comparison(rows, month, today);
-  const cover = coverage(month, today, spent);
   const current = pane?.id
     ? ((items.find((x) => x.id === pane.id && isExpense(x)) as
         ExpenseDraft | undefined) ?? pane)
     : pane;
-  const at = months.indexOf(month);
   function leave(next: Proceed) {
     if (guard.current) guard.current(next);
     else next();
@@ -171,7 +160,6 @@ export function Expenses({
       else if (row.expense) setPane(row.expense);
     });
   }
-  const percent = versus.percent;
   if (limits)
     return (
       <Limits
@@ -228,98 +216,24 @@ export function Expenses({
             <span>Add expense</span>
           </button>
         </div>
-        <div className="buyCards">
-          <div>
-            <small>
-              <ReceiptText />
-              {cover.current
-                ? "Spent this month"
-                : "Spent in " + monthName(month)}
-            </small>
-            <strong>{money(spent)}</strong>
-            <em>{count(monthly.length, "expense")}</em>
-          </div>
-          <div>
-            <small>
-              {percent !== undefined && percent < 0 ? (
-                <TrendingDown />
-              ) : (
-                <TrendingUp />
-              )}
-              vs {monthName(versus.previous)}
-            </small>
-            <strong>
-              {percent === undefined
-                ? "—"
-                : (percent > 0 ? "+" : percent < 0 ? "−" : "") +
-                  Math.abs(percent) +
-                  "%"}
-            </strong>
-            <em>
-              {versus.current
-                ? displayDate(month + "-01", { month: "short" }) +
-                  " 1–" +
-                  cover.days +
-                  ": "
-                : ""}
-              {money(versus.now)} vs {money(versus.before)}
-            </em>
-          </div>
-          <div>
-            <small>
-              <CalendarDays />
-              Days covered
-            </small>
-            <strong>
-              {cover.days} of {cover.length} days
-            </strong>
-            <progress
-              aria-label="Days covered"
-              value={cover.days}
-              max={cover.length}
-            />
-            <em>
-              {cover.current ? cover.left + " days left" : "Whole month"} ·{" "}
-              {money(cover.perDay)} a day
-            </em>
-          </div>
-        </div>
+        <SpendingTiles rows={rows} month={month} today={today} />
         <div className="buyTools">
-          <div className="expenseMonth">
-            <button
-              aria-label="Previous month"
-              disabled={q !== "" || at >= months.length - 1}
-              onClick={() => pick(months[at + 1])}
-            >
-              <ChevronLeft />
-            </button>
-            {q ? (
-              <span>All months</span>
-            ) : (
-              <Dropdown
-                label="Month"
-                value={month}
-                options={months.map((value) => ({
-                  value,
-                  label: monthName(value),
-                }))}
-                onChange={pick}
-              />
-            )}
-            <button
-              aria-label="Next month"
-              disabled={q !== "" || at <= 0}
-              onClick={() => pick(months[at - 1])}
-            >
-              <ChevronRight />
-            </button>
-          </div>
+          <MonthPicker
+            months={months}
+            month={month}
+            pick={pick}
+            all={q !== ""}
+          />
           <SearchBox
             label="Search all months"
             placeholder="Search all months"
             value={query}
             set={search}
           />
+          <button onClick={() => leave(() => openSpending(month))}>
+            <ChartColumn />
+            <span>Spending</span>
+          </button>
         </div>
         <div
           className="expenseChips"

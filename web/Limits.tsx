@@ -29,6 +29,7 @@ type Props = {
   help: (text: string, error?: boolean) => void;
   menuButton: ReactNode;
   back: () => void;
+  backLabel?: string;
 };
 type Patch = Partial<ExpenseCategory>;
 type Change = Patch | ((current: ExpenseCategory) => Patch);
@@ -49,6 +50,7 @@ export function Limits({
   help,
   menuButton,
   back,
+  backLabel = "Expenses",
 }: Props) {
   const [creating, create] = useState(false),
     [name, setName] = useState(""),
@@ -123,7 +125,7 @@ export function Limits({
           <h1>Limits</h1>
           <button onClick={back}>
             <ChevronLeft />
-            <span>Expenses</span>
+            <span>{backLabel}</span>
           </button>
           <button
             className="primary"
