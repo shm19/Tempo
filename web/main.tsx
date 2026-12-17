@@ -67,11 +67,13 @@ const views = [
   ["Today", CalendarDays],
   ["Tasks", ListChecks],
   ["Calendar", CalendarRange],
-  ["Journal", BookHeart],
-  ["Habits", Target],
   ["Focus", Timer],
   ["Activity", Activity],
   ["Insights", ChartNoAxesCombined],
+] as const;
+const reflectViews = [
+  ["Journal", BookHeart],
+  ["Habits", Target],
 ] as const;
 const sidebarKey = "tempo.sidebar.compact";
 export function App() {
@@ -361,6 +363,33 @@ function Workspace() {
     focusId,
   };
   const taskDrag = useTaskDrag({ items, put, activeId, help, leave });
+  const viewButton = ([v, Icon]: (
+    typeof views | typeof reflectViews
+  )[number]) => (
+    <button
+      key={v}
+      title={v}
+      aria-label={v}
+      aria-current={!selected && page === v ? "page" : undefined}
+      aria-describedby={v === "Today" || v === "Focus" ? "nav-" + v : undefined}
+      className={!selected && page === v ? "current" : ""}
+      onClick={() => go(v)}
+    >
+      <Icon />
+      <span>{v}</span>
+      <span className="grow" />
+      {v === "Focus" && <small id="nav-Focus">{clock}</small>}
+      {v === "Today" && (
+        <small id="nav-Today">
+          <Counter
+            value={
+              items.filter((x) => !x.data.done && onToday(x, today)).length
+            }
+          />
+        </small>
+      )}
+    </button>
+  );
   const menuButton = (
     <>
       <button
@@ -496,34 +525,7 @@ function Workspace() {
               <X />
             </button>
           </div>
-          {views.map(([v, Icon]) => (
-            <button
-              key={v}
-              title={v}
-              aria-label={v}
-              aria-current={!selected && page === v ? "page" : undefined}
-              aria-describedby={
-                v === "Today" || v === "Focus" ? "nav-" + v : undefined
-              }
-              className={!selected && page === v ? "current" : ""}
-              onClick={() => go(v)}
-            >
-              <Icon />
-              <span>{v}</span>
-              <span className="grow" />
-              {v === "Focus" && <small id="nav-Focus">{clock}</small>}
-              {v === "Today" && (
-                <small id="nav-Today">
-                  <Counter
-                    value={
-                      items.filter((x) => !x.data.done && onToday(x, today))
-                        .length
-                    }
-                  />
-                </small>
-              )}
-            </button>
-          ))}
+          {views.map(viewButton)}
           <div className="navLabel flex">
             <span>Lists</span>
             <span className="grow" />
@@ -585,19 +587,6 @@ function Workspace() {
               </button>
             </form>
           )}
-          <button
-            title="Buying list"
-            aria-label="Buying list"
-            aria-current={page === "Buying list" ? "page" : undefined}
-            className={page === "Buying list" ? "current" : ""}
-            onClick={() => go("Buying list")}
-          >
-            <ShoppingBag />
-            <span className="grow ellipsis">Buying list</span>
-            <small>
-              <Counter value={items.filter(isOrder).filter(remaining).length} />
-            </small>
-          </button>
           {lists.map((l, i) => (
             <button
               key={l}
@@ -623,6 +612,26 @@ function Workspace() {
               </small>
             </button>
           ))}
+          <div className="navLabel flex">
+            <span>Reflect</span>
+          </div>
+          {reflectViews.map(viewButton)}
+          <div className="navLabel flex">
+            <span>Money</span>
+          </div>
+          <button
+            title="Buying list"
+            aria-label="Buying list"
+            aria-current={page === "Buying list" ? "page" : undefined}
+            className={page === "Buying list" ? "current" : ""}
+            onClick={() => go("Buying list")}
+          >
+            <ShoppingBag />
+            <span className="grow ellipsis">Buying list</span>
+            <small>
+              <Counter value={items.filter(isOrder).filter(remaining).length} />
+            </small>
+          </button>
           <div className="grow" />
           <button
             className={"settingsLink " + (page === "Settings" ? "current" : "")}

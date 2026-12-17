@@ -42,6 +42,7 @@ See BACKLOG.md for features under development.
 - Start Tempo.command · Run the packaged Apple Silicon build locally on port 4300.
 - Compose · Self-host the single-user app with a persistent data volume. Verified authentication, CLI writes and persistence across container replacement on Docker Desktop.
 
+- Sidebar sections · Core views and task Lists, then Reflect (Journal, Habits), then Money (Buying list).
 - Desktop sidebar · Toggle icon-only navigation at the wordmark. The browser remembers the preference. Phones keep a full-width drawer.
 
 - Dropdown · Quick capture, editor list selection and focus use the same keyboard and touch picker.

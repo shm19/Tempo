@@ -60,3 +60,25 @@ it("temporarily expands the rail for list creation and keeps the draft on collap
   fireEvent.click(screen.getByLabelText("Create a list"));
   expect(screen.getByDisplayValue("Music")).toBeTruthy();
 });
+it("groups the nav into core, Reflect and Money with Buying list under Money", async () => {
+  render(<App />);
+  const nav = await screen.findByRole("navigation", { name: "Workspace" });
+  const labels = [...nav.querySelectorAll(".navLabel span:first-child")];
+  expect(labels.map((x) => x.textContent)).toEqual([
+    "Lists",
+    "Reflect",
+    "Money",
+  ]);
+  const [lists, reflect, money] = labels;
+  const buying = within(nav).getByLabelText("Buying list");
+  const after = (a: Element, b: Element) =>
+    Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+  expect(after(within(nav).getByLabelText("Insights"), lists)).toBe(true);
+  expect(after(lists, within(nav).getByLabelText("Journal"))).toBe(true);
+  expect(after(within(nav).getByLabelText("Habits"), money)).toBe(true);
+  expect(
+    after(reflect.parentElement!, within(nav).getByLabelText("Journal")),
+  ).toBe(true);
+  expect(after(money.parentElement!, buying)).toBe(true);
+  expect(after(buying, within(nav).getByLabelText("Settings"))).toBe(true);
+});
