@@ -1,6 +1,14 @@
 export type Kind =
-  "task" | "journal" | "note" | "habit" | "focus" | "activity" | "settings";
+  | "purchase"
+  | "task"
+  | "journal"
+  | "note"
+  | "habit"
+  | "focus"
+  | "activity"
+  | "settings";
 export type Data = {
+  buyingGroups?: string[];
   position?: string;
   priority?: number;
   defaultPriority?: number;

@@ -4,6 +4,10 @@
 
 Work through the design pass in order, one row at a time. External checks and later ideas are tracked separately.
 
+## Design review
+
+- T101 BUILT · [Buying list preview](docs/design/mockups/purchases.html) and [Purchase insights](docs/design/mockups/purchases.html#insights) · Open on Weekly, followed by By item and All purchases. Item links open By item directly. Search all transactions by item, date or price. Compare spending by item and plot unit price by purchase date from the sixth transaction. [Saved items](docs/design/mockups/purchases.html#saved) link repeat orders by product ID. Details show only the current order. [Purchased](docs/design/mockups/purchases.html#purchased) groups completed orders by day within a month, 20 per page, with all-month search. Tier L · Implement approved design in React and Rust with versioned orders, stable product IDs, integer minor units, partial payments, archive and Insights. Verify on isolated SQLite and run CI. Owner defaults 2026-12-17 in decision 8. Senior review fixes applied 2026-12-17: linked saved items with Change, fresh version on row edits, exact-match Enter, shared SearchBox and NewGroupForm, stricter server checks. Checked on an isolated SQLite against the mockup. Known difference: with the order pane open the due date wraps under the title instead of keeping its column.
+
 ## Design pass
 
 Use shared components throughout. Check keyboard and touch access, reduced motion and rapid reversals in the running app. Individual effects already present in a few places do not count as app-wide completion.

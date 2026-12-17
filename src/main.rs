@@ -135,7 +135,14 @@ async fn main() -> Result<()> {
             ensure!(
                 matches!(
                     kind,
-                    "task" | "activity" | "focus" | "habit" | "journal" | "note" | "settings"
+                    "task"
+                        | "activity"
+                        | "focus"
+                        | "habit"
+                        | "journal"
+                        | "note"
+                        | "settings"
+                        | "purchase"
                 ),
                 "Unknown item kind"
             );

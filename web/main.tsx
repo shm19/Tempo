@@ -1,3 +1,5 @@
+import { BuyingList } from "./BuyingList";
+import { isOrder, remaining } from "./purchases";
 import { deletionMotion, restoreItem } from "./deletion";
 import { usePointer } from "./pointer";
 import { Counter } from "./Counter";
@@ -17,6 +19,7 @@ import {
 import { Reminder } from "./Reminder";
 import { createRoot } from "react-dom/client";
 import {
+  ShoppingBag,
   AudioLines,
   CalendarDays,
   CalendarRange,
@@ -288,6 +291,7 @@ function Workspace() {
     if (saved.kind === "task" && saved.data.done && saved.data.repeat)
       await refresh();
     const noun = {
+      purchase: "Purchase",
       task: "Task",
       habit: "Habit",
       activity: "Activity",
@@ -581,6 +585,19 @@ function Workspace() {
               </button>
             </form>
           )}
+          <button
+            title="Buying list"
+            aria-label="Buying list"
+            aria-current={page === "Buying list" ? "page" : undefined}
+            className={page === "Buying list" ? "current" : ""}
+            onClick={() => go("Buying list")}
+          >
+            <ShoppingBag />
+            <span className="grow ellipsis">Buying list</span>
+            <small>
+              <Counter value={items.filter(isOrder).filter(remaining).length} />
+            </small>
+          </button>
           {lists.map((l, i) => (
             <button
               key={l}
@@ -641,7 +658,7 @@ function Workspace() {
           </div>
         </nav>
         <main>
-          {page !== "Calendar" && (
+          {page !== "Calendar" && page !== "Buying list" && (
             <div className="top flex wrap">
               {menuButton}{" "}
               {selected && (
@@ -661,6 +678,14 @@ function Workspace() {
           )}
           {error && <Alert error>{error}</Alert>}
           {page !== "Focus" && <Reminder {...props} />}
+          {page === "Buying list" && (
+            <BuyingList
+              {...props}
+              remove={remove}
+              guard={guard}
+              menuButton={menuButton}
+            />
+          )}
           {page === "Today" && <Daily {...props} />}
           {taskPage && (
             <Tasks

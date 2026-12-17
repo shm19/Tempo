@@ -32,6 +32,85 @@ fn nonempty(v: &Value) -> bool {
     v.as_str().is_some_and(|s| !s.trim().is_empty())
 }
 
+fn buying_group(v: &Value) -> bool {
+    v.as_str()
+        .is_some_and(|name| !name.trim().is_empty() && name.chars().count() <= 80)
+}
+
+fn product_id(id: &str) -> bool {
+    id.len() == 36
+        && id.bytes().enumerate().all(|(i, c)| match i {
+            8 | 13 | 18 | 23 => c == b'-',
+            _ => matches!(c, b'0'..=b'9' | b'a'..=b'f'),
+        })
+}
+
+fn valid_price(v: &Value) -> bool {
+    v.as_u64().is_some_and(|n| n <= 90_000_000_000)
+}
+
+fn validate_purchase(d: &Value) -> Result<()> {
+    ensure!(
+        d.as_object()
+            .is_some_and(|fields| fields.keys().all(|key| matches!(
+                key.as_str(),
+                "productId"
+                    | "group"
+                    | "quantity"
+                    | "estimate"
+                    | "priority"
+                    | "icon"
+                    | "body"
+                    | "due"
+                    | "payments"
+            ))),
+        "Unknown purchase field"
+    );
+    ensure!(
+        d["productId"].as_str().is_some_and(product_id),
+        "Provide a product UUID"
+    );
+    ensure!(
+        d.get("body").is_none_or(Value::is_string),
+        "Description must be text"
+    );
+    ensure!(
+        buying_group(&d["group"]),
+        "Enter a group of at most 80 characters"
+    );
+    ensure!(
+        d["priority"].as_u64().is_some_and(|p| p <= 3),
+        "Use priority 0 to 3"
+    );
+    ensure!(
+        d.get("estimate").is_none_or(valid_price),
+        "Enter an estimated unit price in whole cents"
+    );
+    let mut remaining = d["quantity"]
+        .as_u64()
+        .filter(|q| (1..=99_999).contains(q))
+        .ok_or_else(|| anyhow!("Enter a quantity from 1 to 99999"))?;
+    let payments = d["payments"]
+        .as_array()
+        .ok_or_else(|| anyhow!("Provide a payments array"))?;
+    for payment in payments {
+        ensure!(
+            payment.as_object().is_some_and(|fields| fields.len() == 3)
+                && payment["date"].as_str().is_some_and(date_ok)
+                && valid_price(&payment["unit"]),
+            "Provide purchase date, quantity and unit price in whole cents"
+        );
+        let qty = payment["qty"]
+            .as_u64()
+            .filter(|q| (1..=remaining).contains(q))
+            .ok_or_else(|| {
+                anyhow!("Purchase quantity must be positive and fit the remaining order")
+            })?;
+        remaining -= qty;
+    }
+    Ok(())
+}
+
 pub fn new_task(
     db: &Connection,
     title: &str,
@@ -128,7 +207,7 @@ impl Item {
         if let Some(v) = d.get("list") {
             ensure!(nonempty(v), "Enter a list name")
         }
-        if matches!(self.kind.as_str(), "task" | "habit") {
+        if matches!(self.kind.as_str(), "task" | "habit" | "purchase") {
             if let Some(v) = d.get("icon") {
                 ensure!(
                     v.as_str().is_some_and(|s| s.chars().count() <= 16),
@@ -147,7 +226,16 @@ impl Item {
                 "Invalid attachment IDs or more than 32 attachments"
             );
         }
+        if matches!(self.kind.as_str(), "task" | "purchase") {
+            if let Some(t) = d.get("due") {
+                ensure!(
+                    t.as_str().is_some_and(|s| s.is_empty() || date_ok(s)),
+                    "Use YYYY-MM-DD for due date"
+                )
+            }
+        }
         match self.kind.as_str() {
+            "purchase" => validate_purchase(d)?,
             "task" => {
                 ensure!(
                     d["done"].is_boolean() && nonempty(&d["list"]),
@@ -159,12 +247,6 @@ impl Item {
                         priority.as_u64().is_some_and(|p| p <= 3),
                         "Use priority 0 to 3"
                     );
-                }
-                if let Some(t) = d.get("due") {
-                    ensure!(
-                        t.as_str().is_some_and(|s| s.is_empty() || date_ok(s)),
-                        "Use YYYY-MM-DD for due date"
-                    )
                 }
                 if let Some(t) = d.get("reminder") {
                     ensure!(
@@ -252,6 +334,14 @@ impl Item {
                 }
             }
             "settings" => {
+                if let Some(groups) = d.get("buyingGroups") {
+                    ensure!(
+                        groups
+                            .as_array()
+                            .is_some_and(|a| a.iter().all(buying_group)),
+                        "Invalid buying groups"
+                    );
+                }
                 if let Some(template) = d.get("journalTemplate") {
                     ensure!(template.is_string(), "Journal template must be text");
                 }
@@ -516,6 +606,12 @@ pub fn save_in(tx: &Connection, id: Option<i64>, mut item: Item) -> Result<Item>
     }
     let data = item.data.to_string();
     if let (Some(id), Some(old)) = (id, old) {
+        if item.kind == "purchase" {
+            ensure!(
+                old["productId"] == item.data["productId"],
+                "The product of a saved order cannot change"
+            );
+        }
         ensure!(tx.execute("UPDATE items SET date=?,title=?,data=?,version=version+1 WHERE id=? AND kind=? AND version=?",params![item.date,item.title,data,id,item.kind,item.version])?==1,"Version conflict. Refresh and reapply your changes.");
         item.version += 1;
         item.id = id;

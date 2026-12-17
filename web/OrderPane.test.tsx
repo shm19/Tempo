@@ -1,0 +1,143 @@
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { expect, it, vi } from "vitest";
+import { OrderPane } from "./OrderPane";
+import { Confirmations } from "./Feedback";
+import { type Order } from "./purchases";
+import { ConflictError } from "./api";
+
+const order: Order = {
+  id: 1,
+  version: 3,
+  kind: "purchase",
+  title: "Tuna",
+  date: "2026-12-15",
+  data: {
+    productId: "d221797e-2221-467d-9a89-bfdb1ed0ac73",
+    priority: 1,
+    group: "Everyday",
+    quantity: 6,
+    estimate: 15045,
+    body: "https://example.org/detail",
+    payments: [{ date: "2026-12-15", qty: 1, unit: 13000 }],
+  },
+};
+function setup(current = order, index?: number) {
+  const save = vi.fn(async (o: Order) => ({
+    ...o,
+    version: (o.version ?? 0) + 1,
+  }));
+  const close = vi.fn(),
+    remove = vi.fn(async () => {});
+  render(
+    <Confirmations>
+      <OrderPane
+        order={current}
+        today="2026-12-17"
+        groups={["Everyday"]}
+        close={close}
+        remove={remove}
+        save={save}
+        insights={vi.fn()}
+        addGroup={vi.fn()}
+        paymentIndex={index}
+      />
+    </Confirmations>,
+  );
+  return { save, close, remove };
+}
+function change(label: string, value: string) {
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+}
+function click(name: string) {
+  fireEvent.click(screen.getByRole("button", { name }));
+}
+it("starts fresh orders explicitly, preserving product identity and price precision", async () => {
+  const { save } = setup({
+    ...order,
+    id: 0,
+    data: { ...order.data, payments: [] },
+  });
+  change("Target quantity", "4");
+  change("Est. unit price", "2.25k");
+  expect(save).not.toHaveBeenCalled();
+  click("Add purchase");
+  expect(save).toHaveBeenCalledWith(
+    expect.objectContaining({
+      data: expect.objectContaining({
+        quantity: 4,
+        estimate: 225000,
+        payments: [],
+        productId: order.data.productId,
+      }),
+    }),
+  );
+  await waitFor(() =>
+    expect(screen.getByText("Add purchase").closest("fieldset")?.disabled).toBe(
+      false,
+    ),
+  );
+});
+it("records only units still needed, keeps the estimate and flushes navigation edits with the latest version", async () => {
+  const { save, close } = setup(order, -1);
+  change("Quantity purchased", "6");
+  expect(
+    (screen.getByText("Record purchase") as HTMLButtonElement).disabled,
+  ).toBe(true);
+  change("Quantity purchased", "2");
+  change("Paid per unit", "99.95");
+  click("Record purchase");
+  await screen.findByText("Saved");
+  expect(save.mock.calls[0][0].data).toMatchObject({
+    estimate: 15045,
+    payments: [
+      ...order.data.payments,
+      { date: "2026-12-17", qty: 2, unit: 9995 },
+    ],
+  });
+  expect(screen.getByText("3 of 6 bought")).toBeTruthy();
+  change("Item name", "Skipjack tuna");
+  click("Close details");
+  await waitFor(() => expect(close).toHaveBeenCalled());
+  expect(save.mock.calls[1][0]).toMatchObject({
+    version: 4,
+    title: "Skipjack tuna",
+  });
+});
+it("updates one payment without adding a second, and protects a conflicting draft", async () => {
+  const { save, close } = setup(order, 0);
+  save.mockRejectedValueOnce(new ConflictError("Order was updated"));
+  change("Paid per unit", "100");
+  click("Update purchase");
+  await screen.findByText("Order was updated");
+  expect(close).not.toHaveBeenCalled();
+  click("Retry");
+  await screen.findByText("Saved");
+  expect(save.mock.calls[1][0].data.payments).toEqual([
+    { date: "2026-12-15", qty: 1, unit: 10000 },
+  ]);
+});
+it("uses shared confirmation before reversing a payment", async () => {
+  const { save } = setup(order, 0);
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
+  click("Remove");
+  expect(save).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("Delete"));
+  await screen.findByText("Saved");
+  expect(save.mock.calls[0][0].data.payments).toEqual([]);
+});
+it("renders web links in an order description", () => {
+  setup();
+  expect(screen.getByRole("link").getAttribute("href")).toBe(
+    "https://example.org/detail",
+  );
+});
+it("opens description editing from a named button", () => {
+  setup();
+  fireEvent.click(screen.getByRole("button", { name: "Description" }));
+  expect(screen.getByRole("textbox", { name: "Description" })).toBeTruthy();
+});

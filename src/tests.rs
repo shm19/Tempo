@@ -757,3 +757,152 @@ async fn poisoned_database_lock_does_not_break_later_requests() -> Result<()> {
     assert_eq!(response.status(), 200);
     Ok(())
 }
+
+fn purchase_order() -> store::Item {
+    record(
+        "purchase",
+        json!({
+            "productId":"4caefacd-74e1-4b46-8efa-b761019fe2bf",
+            "group":"Groceries", "quantity":6, "estimate":14995, "icon":"🐟",
+            "priority":3, "due":"2026-12-21", "body":"In olive oil", "payments":[]
+        }),
+    )
+}
+
+#[tokio::test]
+async fn purchases_keep_separate_versioned_orders_for_one_product() -> Result<()> {
+    let db = database();
+    let summary = store::summary(&db, "2026-12-14")?;
+    let order = store::save(&db, None, purchase_order())?;
+    assert_eq!(summary, store::summary(&db, "2026-12-14")?);
+    assert!(store::done(&db, order.id).is_err());
+    let app = server::router(db, true, None);
+    let path = format!("/api/items/{}", order.id);
+    let mut partial = order.clone();
+    partial.data["payments"] = json!([{"date":"2026-12-14","qty":2,"unit":15499}]);
+    let update = serde_json::to_string(&partial)?;
+    let (status, response) = request(&app, "PUT", &path, "application/json", update.clone()).await;
+    assert_eq!(status, StatusCode::OK);
+    let saved: store::Item = serde_json::from_slice(&response)?;
+    assert_eq!(saved.version, order.version + 1);
+    assert_eq!(
+        request(&app, "PUT", &path, "application/json", update)
+            .await
+            .0,
+        StatusCode::CONFLICT
+    );
+    let mut changed = saved.clone();
+    changed.data["productId"] = json!("865ade0b-d2b8-4cd6-a831-35dfcb041848");
+    assert_eq!(
+        request(
+            &app,
+            "PUT",
+            &path,
+            "application/json",
+            serde_json::to_string(&changed)?
+        )
+        .await
+        .0,
+        StatusCode::BAD_REQUEST
+    );
+    assert_eq!(
+        request(
+            &app,
+            "POST",
+            "/api/items",
+            "application/json",
+            serde_json::to_string(&order)?
+        )
+        .await
+        .0,
+        StatusCode::OK
+    );
+    let rows: Vec<store::Item> =
+        serde_json::from_slice(&request(&app, "GET", "/api/items", "", "").await.1)?;
+    assert_eq!(rows.len(), 2);
+    assert_ne!(rows[0].id, rows[1].id);
+    assert_eq!(rows[0].data, order.data);
+    assert_eq!(rows[1].data, partial.data);
+    Ok(())
+}
+
+#[test]
+fn purchase_constraints_protect_quantities_and_exact_prices() -> Result<()> {
+    let db = database();
+    let mut order = purchase_order();
+    order.data["payments"] =
+        json!([{"date":"2026-12-14","qty":2,"unit":0},{"date":"2026-12-14","qty":4,"unit":15000}]);
+    for (key, value) in [
+        ("group", json!(" ")),
+        ("group", json!("a".repeat(81))),
+        ("productId", json!("Milk")),
+        ("productId", json!("4CAEFACD-74E1-4B46-8EFA-B761019FE2BF")),
+        ("body", json!(5)),
+        ("priority", json!(4)),
+        ("due", json!("2026-02-29")),
+        ("quantity", json!(5)),
+        ("quantity", json!(6.5)),
+        ("quantity", json!(100000)),
+        ("estimate", json!(null)),
+        ("estimate", json!(-1)),
+        ("estimate", json!(90000000001u64)),
+        ("done", json!(true)),
+        ("payments", json!({})),
+    ] {
+        let mut invalid = order.clone();
+        invalid.data[key] = value;
+        assert!(store::save(&db, None, invalid).is_err(), "{key}");
+    }
+    for (key, value) in [
+        ("date", json!("2026-12-32")),
+        ("qty", json!(0)),
+        ("qty", json!(-1)),
+        ("qty", json!(u64::MAX)),
+        ("qty", json!(1.5)),
+        ("unit", json!(-1)),
+        ("unit", json!(1.5)),
+        ("unit", json!(90000000001u64)),
+        ("extra", json!("field")),
+    ] {
+        let mut invalid = order.clone();
+        invalid.data["payments"][1][key] = value;
+        assert!(store::save(&db, None, invalid).is_err(), "{key}");
+    }
+    assert!(store::items(&db, Some("purchase"))?.is_empty());
+    order.data.as_object_mut().unwrap().remove("estimate");
+    store::save(&db, None, order)?;
+    for groups in [json!([""]), json!(["x".repeat(81)]), json!("Groceries")] {
+        assert!(store::save(
+            &db,
+            None,
+            record("settings", json!({"reminder":"","buyingGroups":groups}))
+        )
+        .is_err());
+    }
+    store::save(
+        &db,
+        None,
+        record(
+            "settings",
+            json!({"reminder":"","buyingGroups":["Groceries"]}),
+        ),
+    )?;
+    Ok(())
+}
+
+#[test]
+fn purchases_survive_undo_and_cannot_shrink_below_bought_units() -> Result<()> {
+    let mut db = database();
+    let mut order = purchase_order();
+    order.data["payments"] = json!([{"date":"2026-12-14","qty":4,"unit":15000}]);
+    let saved = store::save(&db, None, order)?;
+    let mut shrunk = saved.clone();
+    shrunk.data["quantity"] = json!(3);
+    assert!(store::save(&db, Some(saved.id), shrunk).is_err());
+    store::remove(&mut db, saved.id, saved.version)?;
+    assert!(store::items(&db, Some("purchase"))?.is_empty());
+    store::restore(&mut db, saved.id, saved.version)?;
+    let back = store::items(&db, Some("purchase"))?.remove(0);
+    assert_eq!((back.id, back.data), (saved.id, saved.data));
+    Ok(())
+}

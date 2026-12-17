@@ -22,6 +22,14 @@ See BACKLOG.md for features under development.
 - Focus · Choose a task and use Pomo or Stopwatch. Pause, continue and finish to save whole focus minutes.
 - Insights · Compare estimates with recorded time and inspect daily moods, habits and task completion.
 
+## Buying list
+- Buying list · Sidebar page with a count of orders still to buy. Tiles for estimated remaining, spent this month and unpriced items.
+- To buy · Orders grouped by Group, Due date, Priority or Highest total. Quick-log a purchase with + and create groups with New group.
+- Add item · Search saved items to start a repeat order linked by product, or create a new item. Enter picks only an exact match.
+- Purchase details · Quantity, estimated unit price, due date, priority, group, description and this order's purchases. Log partial purchases. Remove asks for confirmation and offers Undo.
+- Purchased · Completed orders grouped by day within a month, 20 per page. Search covers all months.
+- Purchase insights · Weekly spending by day and group, By item totals with a unit-price chart from the sixth purchase, and searchable All purchases.
+
 ## Settings
 - Activity · Add or edit manual entries and review recorded time by day.
 - Settings · Change break thresholds and journal prompts, check Telegram configuration and CLI commands.
