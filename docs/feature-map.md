@@ -48,7 +48,7 @@ See BACKLOG.md for features under development.
 - Start Tempo.command · Run the packaged Apple Silicon build locally on port 4300.
 - Compose · Self-host the single-user app with a persistent data volume. Verified authentication, CLI writes and persistence across container replacement on Docker Desktop.
 
-- Sidebar sections · Core views and task Lists, then Reflect (Journal, Habits), then Money (Buying list).
+- Sidebar sections · Today, Tasks with the task lists nested beneath it (+ New list), Calendar, Focus, Insights, then Reflect (Journal, Habits) and Money (Expenses, Buying list, Spending), then Settings. Lists, Reflect and Money collapse and remember it; opening a page inside a collapsed section expands it, and dragging a task shows the lists.
 - Desktop sidebar · Toggle icon-only navigation at the wordmark. The browser remembers the preference. Phones keep a full-width drawer.
 
 - Dropdown · Quick capture, editor list selection and focus use the same keyboard and touch picker.

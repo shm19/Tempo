@@ -160,5 +160,5 @@ export function useTaskDrag({ items, put, activeId, help, leave }: Options) {
       manual,
     );
   }
-  return { row, listTarget, place };
+  return { row, listTarget, place, dragging: !!drag };
 }

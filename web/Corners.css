@@ -8,11 +8,7 @@
 .tsPopup:has(> .tsTabs) {
   --surface-radius: 24px;
 }
-:is(
-  .confirmation,
-  .calOverflow,
-  .quickDialog:not(.workspaceSearch)
-) {
+:is(.confirmation, .calOverflow, .quickDialog:not(.workspaceSearch)) {
   --surface-radius: 24px;
   --surface-padding: var(--space-16);
 }

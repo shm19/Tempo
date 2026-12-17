@@ -1,3 +1,4 @@
+import { Disclosure } from "./Disclosure";
 import { SortedGroup } from "./SortedGroup";
 import { Counter } from "./Counter";
 import { useQuickDialog } from "./useQuickDialog";
@@ -20,7 +21,6 @@ import {
   Bell,
   Paperclip,
   FileText,
-  ChevronRight,
   ListChecks,
   Clock3,
   WandSparkles,
@@ -272,13 +272,12 @@ function TaskGroup({
   if (!rows.length) return null;
   return (
     <SortedGroup sequence={rows.map((t) => t.id).join(",")}>
-      <button
+      <Disclosure
         {...(idx >= 0 ? options.taskDrag?.listTarget(title) : {})}
         className="groupLabel"
-        aria-expanded={!closed}
+        open={!closed}
         onClick={() => collapse(!closed)}
       >
-        <ChevronRight />
         {idx === -1 ? (
           <Pin />
         ) : idx === -2 ? (
@@ -290,7 +289,7 @@ function TaskGroup({
         <small>
           <Counter value={rows.length} />
         </small>
-      </button>
+      </Disclosure>
       {!closed &&
         rows.map((t, index) => {
           const d = t.data;
