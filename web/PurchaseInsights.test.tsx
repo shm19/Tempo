@@ -101,13 +101,13 @@ it("isolates lookalike products, links repeat orders by ID and graphs six purcha
   rerender(view([next, other, old], "milk"));
   expect(metric("Total spent")).toBe("14");
   expect(metric("Avg. unit price")).toBe("1.75");
-  expect(metric("Latest price")).toBe("2.5");
+  expect(metric("Latest price")).toBe("2.50");
   const chart = screen.getByRole("group", {
     name: "Unit price by purchase date",
   });
   expect(within(chart).getAllByRole("button")).toHaveLength(5);
   expect(
-    within(chart).getByRole("button", { name: /2 × 1.5 = 3, 2 × 2.5 = 5/ }),
+    within(chart).getByRole("button", { name: /2 × 1.50 = 3, 2 × 2.50 = 5/ }),
   ).toBeTruthy();
   expect(screen.getAllByTitle("View or edit this purchase")).toHaveLength(6);
   click("Newest first");
@@ -121,7 +121,7 @@ it("finds past purchases by item, date and price, counts quantities and opens th
   click("All purchases");
   const search = screen.getByLabelText("Search item, date or price");
   fireEvent.change(search, { target: { value: "milk 2025-10 98.1" } });
-  expect(metric("Total spent")).toBe("196.2");
+  expect(metric("Total spent")).toBe("196.20");
   expect(metric("Purchases")).toBe("1");
   expect(metric("Units bought")).toBe("2");
   fireEvent.click(screen.getByTitle("View or edit this purchase"));

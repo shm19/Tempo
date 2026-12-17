@@ -153,7 +153,11 @@ function Progress({ order }: { order: Order }) {
   );
 }
 const decimal = (value?: number) =>
-  value === undefined ? "" : String(value / 100);
+  value === undefined
+    ? ""
+    : value % 100
+      ? (value / 100).toFixed(2)
+      : String(value / 100);
 function PaymentEditor({
   order,
   index,

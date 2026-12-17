@@ -13,8 +13,13 @@ export type OrderData = {
 };
 export type Order = Item & { kind: "purchase"; data: OrderData };
 export const isOrder = (x: Item): x is Order => x.kind === "purchase";
-const formatter = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
-export const money = (cents: number) => formatter.format(cents / 100);
+const whole = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const fraction = new Intl.NumberFormat("en-US", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+export const money = (cents: number) =>
+  (Number.isInteger(cents / 100) ? whole : fraction).format(cents / 100);
 export function parsePrice(text: string) {
   const v = text.trim();
   const match = /^(\d+|\d{1,3}(?:,\d{3})+)(?:\.(\d{1,2}))?([Kk])?$/.exec(v);

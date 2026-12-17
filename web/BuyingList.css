@@ -221,7 +221,7 @@
     box-shadow: var(--shadow-floating);
   }
 }
-@container (max-width:610px) {
+@container (max-width:520px) {
   .buyHeader > svg,
   .buyHeader button span,
   .buyCards svg {

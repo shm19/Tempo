@@ -141,3 +141,17 @@ it("opens description editing from a named button", () => {
   fireEvent.click(screen.getByRole("button", { name: "Description" }));
   expect(screen.getByRole("textbox", { name: "Description" })).toBeTruthy();
 });
+it("shows a fractional estimate with two decimals", () => {
+  setup({ ...order, data: { ...order.data, estimate: 1450 } });
+  expect(screen.getByLabelText("Est. unit price")).toHaveProperty(
+    "value",
+    "14.50",
+  );
+});
+it("shows a whole estimate without decimals", () => {
+  setup({ ...order, data: { ...order.data, estimate: 2900 } });
+  expect(screen.getByLabelText("Est. unit price")).toHaveProperty(
+    "value",
+    "29",
+  );
+});
