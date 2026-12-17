@@ -1,4 +1,5 @@
 import { BuyingList } from "./BuyingList";
+import { Expenses } from "./Expenses";
 import { isOrder, remaining } from "./purchases";
 import { deletionMotion, restoreItem } from "./deletion";
 import { usePointer } from "./pointer";
@@ -20,6 +21,7 @@ import { Reminder } from "./Reminder";
 import { createRoot } from "react-dom/client";
 import {
   ShoppingBag,
+  Wallet,
   AudioLines,
   CalendarDays,
   CalendarRange,
@@ -97,6 +99,7 @@ function Workspace() {
     [today, day] = useState(dayKey(new Date())),
     [page, setPage] = useState("Today"),
     [selected, select] = useState<string>(),
+    [orderId, setOrderId] = useState<number>(),
     [editor, edit] = useState<Draft | Item>(),
     [searching, setSearching] = useState(false),
     [habitTarget, setHabitTarget] = useState<{ id: number; key: number }>(),
@@ -278,9 +281,16 @@ function Workspace() {
     setHabitTarget(undefined);
     setPage(target);
     select(filter);
+    setOrderId(undefined);
     open(false);
     choose(undefined);
     window.scrollTo(0, 0);
+  }
+  function openOrder(id: number) {
+    leave(() => {
+      navigate("Buying list");
+      setOrderId(id);
+    });
   }
   async function put(x: Draft | Item, quiet = false) {
     const saved = await write(x);
@@ -294,6 +304,7 @@ function Workspace() {
       await refresh();
     const noun = {
       purchase: "Purchase",
+      expense: "Expense",
       task: "Task",
       habit: "Habit",
       activity: "Activity",
@@ -620,6 +631,16 @@ function Workspace() {
             <span>Money</span>
           </div>
           <button
+            title="Expenses"
+            aria-label="Expenses"
+            aria-current={page === "Expenses" ? "page" : undefined}
+            className={page === "Expenses" ? "current" : ""}
+            onClick={() => go("Expenses")}
+          >
+            <Wallet />
+            <span className="grow ellipsis">Expenses</span>
+          </button>
+          <button
             title="Buying list"
             aria-label="Buying list"
             aria-current={page === "Buying list" ? "page" : undefined}
@@ -667,29 +688,41 @@ function Workspace() {
           </div>
         </nav>
         <main>
-          {page !== "Calendar" && page !== "Buying list" && (
-            <div className="top flex wrap">
-              {menuButton}{" "}
-              {selected && (
-                <EmojiPicker
-                  label="List icon"
-                  value={emojis[lists.indexOf(selected)]}
-                  fallback={
-                    <ListIcon index={lists.indexOf(selected)} automatic />
-                  }
-                  disabled={savingIcon}
-                  onChange={(icon) => changeIcon(selected, icon)}
-                />
-              )}{" "}
-              <h1>{selected || page}</h1>
-              {page === "Today" && <small>{displayDate(today)}</small>}
-            </div>
-          )}
+          {page !== "Calendar" &&
+            page !== "Buying list" &&
+            page !== "Expenses" && (
+              <div className="top flex wrap">
+                {menuButton}{" "}
+                {selected && (
+                  <EmojiPicker
+                    label="List icon"
+                    value={emojis[lists.indexOf(selected)]}
+                    fallback={
+                      <ListIcon index={lists.indexOf(selected)} automatic />
+                    }
+                    disabled={savingIcon}
+                    onChange={(icon) => changeIcon(selected, icon)}
+                  />
+                )}{" "}
+                <h1>{selected || page}</h1>
+                {page === "Today" && <small>{displayDate(today)}</small>}
+              </div>
+            )}
           {error && <Alert error>{error}</Alert>}
           {page !== "Focus" && <Reminder {...props} />}
+          {page === "Expenses" && (
+            <Expenses
+              {...props}
+              remove={remove}
+              guard={guard}
+              menuButton={menuButton}
+              openOrder={openOrder}
+            />
+          )}
           {page === "Buying list" && (
             <BuyingList
               {...props}
+              orderId={orderId}
               remove={remove}
               guard={guard}
               menuButton={menuButton}

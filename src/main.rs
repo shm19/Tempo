@@ -143,6 +143,7 @@ async fn main() -> Result<()> {
                         | "note"
                         | "settings"
                         | "purchase"
+                        | "expense"
                 ),
                 "Unknown item kind"
             );

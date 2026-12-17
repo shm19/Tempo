@@ -1,0 +1,280 @@
+import { displayDate, shift, type ExpenseCategory, type Item } from "./model";
+import { money, parsePrice, productIcon, type Order } from "./purchases";
+
+export type Expense = Item & {
+  kind: "expense";
+  data: { amount: number; category: string; note?: string; media?: number[] };
+};
+export const isExpense = (x: Item): x is Expense => x.kind === "expense";
+export type Row = {
+  key: string;
+  seq: number;
+  date: string;
+  description: string;
+  icon: string;
+  category: string;
+  amount: number;
+  note?: string;
+  receipt?: boolean;
+  expense?: Expense;
+  order?: Order;
+  qty?: number;
+  unit?: number;
+};
+export const otherCategory = "Other";
+export const defaultCategories: ExpenseCategory[] = [
+  { name: "Groceries", icon: "🛒" },
+  { name: "Eating out", icon: "🍽️" },
+  { name: "Bills", icon: "🧾" },
+  { name: "Rent", icon: "🏠" },
+  { name: "Transport", icon: "🚌" },
+  { name: "Home", icon: "🛋️" },
+  { name: "Health", icon: "💊" },
+  { name: otherCategory, icon: "📦" },
+];
+export const categoriesOf = (saved?: ExpenseCategory[]) =>
+  saved?.length ? saved : defaultCategories;
+export const categoryIcon = (categories: ExpenseCategory[], name: string) =>
+  categories.find((c) => c.name === name)?.icon || "🏷️";
+const same = (a: string, b: string) =>
+  a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
+export function groupCategory(group: string, categories: ExpenseCategory[]) {
+  const named = categories.find((c) => same(c.name, group));
+  if (named) return named.name;
+  const groceries = categories.find((c) => same(c.name, "Groceries"));
+  return same(group, "Everyday") && groceries ? groceries.name : otherCategory;
+}
+export function expenseRows(
+  items: Item[],
+  categories: ExpenseCategory[],
+): Row[] {
+  const rows: Row[] = [];
+  for (const x of items) {
+    if (isExpense(x))
+      rows.push({
+        key: "e" + x.id,
+        seq: x.id * 1000,
+        date: x.date,
+        description: x.title,
+        icon: categoryIcon(categories, x.data.category),
+        category: x.data.category,
+        amount: x.data.amount,
+        note: x.data.note,
+        receipt: !!x.data.media?.length,
+        expense: x,
+      });
+    else if (x.kind === "purchase") {
+      const order = x as Order;
+      order.data.payments.forEach((p, i) =>
+        rows.push({
+          key: "p" + order.id + "-" + i,
+          seq: order.id * 1000 + i,
+          date: p.date,
+          description: order.title,
+          icon: productIcon(order),
+          category: groupCategory(order.data.group, categories),
+          amount: p.qty * p.unit,
+          order,
+          qty: p.qty,
+          unit: p.unit,
+        }),
+      );
+    }
+  }
+  return rows;
+}
+export const total = (rows: Row[]) => rows.reduce((n, r) => n + r.amount, 0);
+export const inMonth = (rows: Row[], month: string) =>
+  rows.filter((r) => r.date.startsWith(month));
+export const monthsOf = (rows: Row[], today: string, picked = today) =>
+  [
+    ...new Set([
+      today.slice(0, 7),
+      picked.slice(0, 7),
+      ...rows.map((r) => r.date.slice(0, 7)),
+    ]),
+  ]
+    .sort()
+    .reverse();
+export const monthName = (month: string, opts = { month: "long" } as const) =>
+  displayDate(month + "-01", { year: "numeric", ...opts });
+export const daysIn = (month: string) =>
+  new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0).getDate();
+export const previousMonth = (month: string) =>
+  shift(month + "-01", -1).slice(0, 7);
+export function comparison(rows: Row[], month: string, today: string) {
+  const previous = previousMonth(month);
+  const current = month === today.slice(0, 7);
+  const cut = current ? Number(today.slice(8)) : daysIn(month);
+  const upTo = (m: string) =>
+    rows.filter(
+      (r) =>
+        r.date.startsWith(m) && (!current || Number(r.date.slice(8)) <= cut),
+    );
+  const now = total(upTo(month)),
+    before = total(upTo(previous));
+  return {
+    now,
+    before,
+    previous,
+    current,
+    percent: before ? Math.round(((now - before) * 100) / before) : undefined,
+  };
+}
+export function coverage(month: string, today: string, spent: number) {
+  const length = daysIn(month);
+  const current = month === today.slice(0, 7);
+  const days = current ? Number(today.slice(8)) : length;
+  return {
+    days,
+    length,
+    left: length - days,
+    perDay: Math.round(spent / days),
+    current,
+  };
+}
+const hints: [string, string[]][] = [
+  [
+    "Groceries",
+    [
+      "grocery",
+      "groceries",
+      "supermarket",
+      "market",
+      "milk",
+      "bread",
+      "fruit",
+      "rice",
+      "نان",
+      "رب",
+      "میوه",
+      "شیر",
+    ],
+  ],
+  [
+    "Eating out",
+    [
+      "pizza",
+      "پیتزا",
+      "lunch",
+      "dinner",
+      "coffee",
+      "cafe",
+      "sushi",
+      "falafel",
+      "restaurant",
+      "رستوران",
+    ],
+  ],
+  [
+    "Bills",
+    [
+      "bill",
+      "bills",
+      "قبض",
+      "internet",
+      "phone",
+      "electric",
+      "electricity",
+      "gas",
+      "water",
+    ],
+  ],
+  ["Rent", ["rent", "اجاره"]],
+  ["Transport", ["taxi", "uber", "bus", "metro", "train", "fuel", "اسنپ"]],
+  ["Health", ["pharmacy", "pharma", "doctor", "dentist", "gym", "دارو"]],
+  ["Home", ["ikea", "clean", "cleaning", "bulb", "plant", "furniture"]],
+];
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const wholeWords = (words: string[]) =>
+  new RegExp(
+    "(?<![\\p{L}\\p{N}])(?:" +
+      words.map(escape).join("|") +
+      ")(?![\\p{L}\\p{N}])",
+    "iu",
+  );
+export function guessCategory(text: string, categories: ExpenseCategory[]) {
+  const named = categories.find((c) => wholeWords([c.name]).test(text));
+  if (named) return named.name;
+  const hint = hints.find(
+    ([name, words]) =>
+      categories.some((c) => same(c.name, name)) &&
+      wholeWords(words).test(text),
+  );
+  return hint
+    ? (categories.find((c) => same(c.name, hint[0]))?.name ?? otherCategory)
+    : otherCategory;
+}
+export function parseQuickAdd(text: string, categories: ExpenseCategory[]) {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return;
+  const at = words.findIndex((w) => !!parsePrice(w));
+  const amount = at < 0 ? undefined : parsePrice(words[at]);
+  const description = words
+    .filter((_, i) => i !== at)
+    .join(" ")
+    .slice(0, 120);
+  const category = guessCategory(description, categories);
+  return { amount, description: description || category, category };
+}
+export const dateName = (date: string) =>
+  displayDate(date, { year: "numeric", month: "short", day: "numeric" });
+export function matches(row: Row, query: string) {
+  const text = [
+    row.description,
+    row.category,
+    row.note ?? "",
+    row.date,
+    dateName(row.date),
+    money(row.amount),
+  ]
+    .join(" ")
+    .replaceAll(",", "")
+    .toLocaleLowerCase();
+  return query
+    .replaceAll(",", "")
+    .toLocaleLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((term) => text.includes(term));
+}
+export function byDay(rows: Row[]) {
+  const sorted = [...rows].sort(
+    (a, b) => b.date.localeCompare(a.date) || b.seq - a.seq,
+  );
+  const days: { date: string; rows: Row[]; total: number }[] = [];
+  for (const row of sorted) {
+    const last = days[days.length - 1];
+    if (last?.date === row.date) {
+      last.rows.push(row);
+      last.total += row.amount;
+    } else days.push({ date: row.date, rows: [row], total: row.amount });
+  }
+  return days;
+}
+export function dayLabel(date: string, today: string, year = false) {
+  const text = displayDate(date, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    ...(year ? { year: "numeric" } : {}),
+  });
+  return date === today
+    ? "Today · " + text
+    : date === shift(today, -1)
+      ? "Yesterday · " + text
+      : text;
+}
+export const categoryTotals = (rows: Row[], categories: ExpenseCategory[]) => {
+  const names = [
+    ...new Set([
+      ...categories.map((c) => c.name),
+      ...rows.map((r) => r.category),
+    ]),
+  ];
+  return names.map((name) => ({
+    name,
+    icon: categoryIcon(categories, name),
+    total: total(rows.filter((r) => r.category === name)),
+  }));
+};

@@ -906,3 +906,167 @@ fn purchases_survive_undo_and_cannot_shrink_below_bought_units() -> Result<()> {
     assert_eq!((back.id, back.data), (saved.id, saved.data));
     Ok(())
 }
+
+fn expense() -> store::Item {
+    let mut item = record(
+        "expense",
+        json!({"amount":4460,"category":"Groceries","note":"Weekly shop"}),
+    );
+    item.title = "Supermarket".into();
+    item.date = "2026-12-16".into();
+    item
+}
+
+#[test]
+fn expenses_validate_and_stay_out_of_the_daily_summary() -> Result<()> {
+    let db = database();
+    let before = store::summary(&db, "2026-12-16")?;
+    let mut ok = expense();
+    ok.data["media"] = json!([]);
+    let saved = store::save(&db, None, ok)?;
+    assert_eq!(saved.version, 1);
+    assert_eq!(before, store::summary(&db, "2026-12-16")?);
+    assert!(store::done(&db, saved.id).is_err());
+    for (key, value) in [
+        ("amount", json!(0)),
+        ("amount", json!(-5)),
+        ("amount", json!(4.5)),
+        ("amount", json!("44.60")),
+        ("amount", json!(90000000001u64)),
+        ("amount", json!(null)),
+        ("category", json!("")),
+        ("category", json!(" ")),
+        ("category", json!("c".repeat(81))),
+        ("category", json!(5)),
+        ("note", json!(5)),
+        ("media", json!([0])),
+        ("media", json!("1")),
+        ("icon", json!("🛒")),
+        ("payments", json!([])),
+    ] {
+        let mut invalid = expense();
+        invalid.data[key] = value;
+        assert!(store::save(&db, None, invalid).is_err(), "{key}");
+    }
+    for (title, date) in [("", "2026-12-16"), (" ", "2026-12-16")] {
+        let mut invalid = expense();
+        invalid.title = title.into();
+        invalid.date = date.into();
+        assert!(store::save(&db, None, invalid).is_err());
+    }
+    let mut long = expense();
+    long.title = "d".repeat(121);
+    assert!(store::save(&db, None, long).is_err());
+    for date in ["", "2026-02-30", "16-12-2026"] {
+        let mut invalid = expense();
+        invalid.date = date.into();
+        assert!(store::save(&db, None, invalid).is_err(), "{date}");
+    }
+    let mut missing = expense();
+    missing.data.as_object_mut().unwrap().remove("amount");
+    assert!(store::save(&db, None, missing).is_err());
+    let mut edge = expense();
+    edge.title = "é".repeat(120);
+    edge.data["amount"] = json!(90000000000u64);
+    store::save(&db, None, edge)?;
+    assert_eq!(store::items(&db, Some("expense"))?.len(), 2);
+    Ok(())
+}
+
+#[tokio::test]
+async fn expenses_reject_stale_versions_and_survive_undo() -> Result<()> {
+    let mut db = database();
+    let saved = store::save(&db, None, expense())?;
+    let app = server::router(db, true, None);
+    let path = format!("/api/items/{}", saved.id);
+    let mut edited = saved.clone();
+    edited.data["amount"] = json!(5000);
+    let body = serde_json::to_string(&edited)?;
+    let (status, response) = request(&app, "PUT", &path, "application/json", body.clone()).await;
+    assert_eq!(status, StatusCode::OK);
+    let updated: store::Item = serde_json::from_slice(&response)?;
+    assert_eq!(updated.version, saved.version + 1);
+    assert_eq!(
+        request(&app, "PUT", &path, "application/json", body)
+            .await
+            .0,
+        StatusCode::CONFLICT
+    );
+    drop(app);
+    db = database();
+    let kept = store::save(&db, None, expense())?;
+    store::remove(&mut db, kept.id, kept.version)?;
+    assert!(store::items(&db, Some("expense"))?.is_empty());
+    store::restore(&mut db, kept.id, kept.version)?;
+    let back = store::items(&db, Some("expense"))?.remove(0);
+    assert_eq!(
+        (back.id, back.title, back.data),
+        (kept.id, kept.title, kept.data)
+    );
+    Ok(())
+}
+
+#[test]
+fn expense_categories_in_settings_are_validated() -> Result<()> {
+    let db = database();
+    for categories in [
+        json!("Groceries"),
+        json!(["Groceries"]),
+        json!([{"name":""}]),
+        json!([{"name":"x".repeat(81)}]),
+        json!([{"name":"Food","icon":"i".repeat(17)}]),
+        json!([{"name":"Food","icon":5}]),
+        json!([{"name":"Food","limit":5}]),
+        json!([{"icon":"🍽️"}]),
+    ] {
+        assert!(store::save(
+            &db,
+            None,
+            record(
+                "settings",
+                json!({"reminder":"","expenseCategories":categories})
+            )
+        )
+        .is_err());
+    }
+    store::save(
+        &db,
+        None,
+        record(
+            "settings",
+            json!({"reminder":"","expenseCategories":[{"name":"Food","icon":"🍽️"},{"name":"Other"}]}),
+        ),
+    )?;
+    Ok(())
+}
+
+fn media_exists(db: &Connection, id: i64) -> bool {
+    db.prepare("SELECT 1 FROM media WHERE id=?")
+        .unwrap()
+        .exists([id])
+        .unwrap()
+}
+
+#[test]
+fn expense_attachments_are_pruned_on_edit_and_return_on_restore() -> Result<()> {
+    let mut db = database();
+    let kept = store::stage(&db, "audio/webm", b"kept")?;
+    let dropped = store::stage(&db, "audio/webm", b"dropped")?;
+    let mut item = expense();
+    item.data["media"] = json!([kept, dropped]);
+    let saved = store::save(&db, None, item)?;
+    assert!(media_exists(&db, kept) && media_exists(&db, dropped));
+    let mut edited = saved.clone();
+    edited.data["media"] = json!([kept]);
+    let edited = store::save(&db, Some(saved.id), edited)?;
+    assert!(media_exists(&db, kept) && !media_exists(&db, dropped));
+    store::remove(&mut db, edited.id, edited.version)?;
+    assert!(!media_exists(&db, kept));
+    store::restore(&mut db, edited.id, edited.version)?;
+    assert!(media_exists(&db, kept) && !media_exists(&db, dropped));
+    assert_eq!(
+        store::items(&db, Some("expense"))?[0].data["media"],
+        json!([kept])
+    );
+    Ok(())
+}

@@ -46,6 +46,7 @@ type Props = {
   guard: SaveGuard;
   help: (text: string, error?: boolean) => void;
   menuButton: ReactNode;
+  orderId?: number;
 };
 type Selection = { order: Order; paymentIndex?: number } | { target?: string };
 const options = (values: string[]) =>
@@ -287,10 +288,18 @@ export function BuyingList({
   guard,
   help,
   menuButton,
+  orderId,
 }: Props) {
-  const [selection, select] = useState<Selection>(),
-    [history, setHistory] = useState(false),
-    [month, setMonth] = useState(today.slice(0, 7));
+  const target = items.find((x): x is Order => isOrder(x) && x.id === orderId);
+  const [selection, select] = useState<Selection | undefined>(
+      target && { order: target },
+    ),
+    [history, setHistory] = useState(!!target && !remaining(target)),
+    [month, setMonth] = useState(
+      target && !remaining(target)
+        ? lastDay(target).slice(0, 7)
+        : today.slice(0, 7),
+    );
   const [sort, sortBy] = useState("By group"),
     [fold, setFold] = useState<string[]>([]),
     [group, nameGroup] = useState<string>(),

@@ -23,6 +23,10 @@ See BACKLOG.md for features under development.
 - Insights · Compare estimates with recorded time and inspect daily moods, habits and task completion.
 
 ## Buying list
+- Expenses · Money spent, grouped by day within a month, with month picker, search across months and category chips. Tiles for spent this month, the percent change from the same days last month and days covered with a daily average.
+- Quick add · Type an amount and description anywhere in one line, e.g. "lunch 9.80". The category is guessed from words; Undo follows. No amount opens the editor.
+- Expense details · Amount, description, date, category, note and receipt media. Delete asks first and offers Undo.
+- Buying list in Expenses · Each Buying list purchase shows as a tagged row and opens its order; it is never entered twice.
 - Buying list · Sidebar page with a count of orders still to buy. Tiles for estimated remaining, spent this month and unpriced items.
 - To buy · Orders grouped by Group, Due date, Priority or Highest total. Quick-log a purchase with + and create groups with New group.
 - Add item · Search saved items to start a repeat order linked by product, or create a new item. Enter picks only an exact match.

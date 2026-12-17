@@ -1,5 +1,6 @@
 export type Kind =
   | "purchase"
+  | "expense"
   | "task"
   | "journal"
   | "note"
@@ -7,7 +8,12 @@ export type Kind =
   | "focus"
   | "activity"
   | "settings";
+export type ExpenseCategory = { name: string; icon?: string };
 export type Data = {
+  amount?: number;
+  category?: string;
+  note?: string;
+  expenseCategories?: ExpenseCategory[];
   buyingGroups?: string[];
   position?: string;
   priority?: number;

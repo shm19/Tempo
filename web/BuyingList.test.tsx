@@ -37,7 +37,7 @@ const order = (
 });
 const done = (title: string, date: string, unit = 100) =>
   order(title, {}, [{ date, qty: 1, unit }]);
-function setup(items: Item[]) {
+function setup(items: Item[], orderId?: number) {
   const put = vi.fn(async (o: Item | Omit<Item, "id">) => ({
     ...o,
     id: (o as Item).id || 999,
@@ -56,6 +56,7 @@ function setup(items: Item[]) {
         guard={{ current: null }}
         help={help}
         menuButton={null}
+        orderId={orderId}
       />
     </Confirmations>,
   );
@@ -243,4 +244,14 @@ it("sends the freshly saved version when a row edit flushes pending pane edits",
     title: "Green apples",
     data: { priority: 3 },
   });
+});
+
+it("opens the requested order, including a purchased one, when the page is entered from Expenses", () => {
+  const soap = order("Soap");
+  const zinc = done("Zinc", "2026-03-05");
+  setup([soap, zinc], zinc.id);
+  expect(screen.getByLabelText("Item name")).toHaveProperty("value", "Zinc");
+  expect(
+    screen.getByText("Purchased", { selector: "[aria-pressed=true]" }),
+  ).toBeTruthy();
 });

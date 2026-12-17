@@ -111,6 +111,48 @@ fn validate_purchase(d: &Value) -> Result<()> {
     Ok(())
 }
 
+fn validate_expense(title: &str, d: &Value) -> Result<()> {
+    ensure!(
+        d.as_object().is_some_and(|fields| fields
+            .keys()
+            .all(|key| matches!(key.as_str(), "amount" | "category" | "note" | "media"))),
+        "Unknown expense field"
+    );
+    ensure!(
+        title.chars().count() <= 120,
+        "Enter a description of at most 120 characters"
+    );
+    ensure!(
+        d["amount"]
+            .as_u64()
+            .is_some_and(|n| (1..=90_000_000_000).contains(&n)),
+        "Enter an amount in whole cents above zero"
+    );
+    ensure!(
+        buying_group(&d["category"]),
+        "Enter a category of at most 80 characters"
+    );
+    ensure!(
+        d.get("note").is_none_or(Value::is_string),
+        "Note must be text"
+    );
+    Ok(())
+}
+
+fn validate_expense_categories(v: &Value) -> Result<()> {
+    ensure!(
+        v.as_array().is_some_and(|a| a.len() <= 100
+            && a.iter().all(|c| c.as_object().is_some_and(|fields| fields
+                .keys()
+                .all(|key| matches!(key.as_str(), "name" | "icon"))
+                && buying_group(&c["name"])
+                && c.get("icon")
+                    .is_none_or(|icon| icon.as_str().is_some_and(|s| s.chars().count() <= 16))))),
+        "Invalid expense categories"
+    );
+    Ok(())
+}
+
 pub fn new_task(
     db: &Connection,
     title: &str,
@@ -236,6 +278,7 @@ impl Item {
         }
         match self.kind.as_str() {
             "purchase" => validate_purchase(d)?,
+            "expense" => validate_expense(&self.title, d)?,
             "task" => {
                 ensure!(
                     d["done"].is_boolean() && nonempty(&d["list"]),
@@ -334,6 +377,9 @@ impl Item {
                 }
             }
             "settings" => {
+                if let Some(categories) = d.get("expenseCategories") {
+                    validate_expense_categories(categories)?;
+                }
                 if let Some(groups) = d.get("buyingGroups") {
                     ensure!(
                         groups
