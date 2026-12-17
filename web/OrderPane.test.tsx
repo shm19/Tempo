@@ -159,3 +159,8 @@ it("focuses the item name when creating a new item", () => {
   setup({ ...order, id: 0, title: "", data: { ...order.data, payments: [] } });
   expect(document.activeElement).toBe(screen.getByLabelText("Item name"));
 });
+it("names the purchase action Add purchase, never Log", () => {
+  setup();
+  expect(screen.getByRole("button", { name: "Add purchase" })).toBeTruthy();
+  expect(screen.queryByText(/log purchase/i)).toBeNull();
+});

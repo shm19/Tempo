@@ -424,7 +424,7 @@ export function BuyingList({
       >
         <button
           className="buyLog"
-          aria-label={"Log purchase for " + o.title}
+          aria-label={"Add purchase for " + o.title}
           onClick={() => open(o, -1)}
         >
           <Plus />

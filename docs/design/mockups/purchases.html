@@ -174,7 +174,7 @@ return '<div class="brand flex"><span class="logo">'+icon('AudioLines')+'</span>
 function row(x){
  const i=x.id
  return '<div class="purchase '+(i===active?'picked ':'')+(x.done?'bought':'')+'" onclick="openItem('+i+')">'+
- btn((x.done?'View ':'Log purchase for ')+x.name,'event.stopPropagation();quickLog('+i+')',x.done?mark(true):icon('Plus'),'tick')+
+ btn((x.done?'View ':'Add purchase for ')+x.name,'event.stopPropagation();quickLog('+i+')',x.done?mark(true):icon('Plus'),'tick')+
  '<button class="what">'+art(x)+'<span><strong>'+esc(x.name)+'</strong><small><span class="mobileDue">'+due(x.due)+'</span>'+(x.qty>1?'<span class="accent">'+purchased(x)+' / '+x.qty+' bought</span>':'<span class="metaLink">'+(sort?esc(x.group):x.description?icon('AlignLeft')+' Notes':'')+'</span>')+'</small></span></button>'+
  btn('Due date for '+x.name,'event.stopPropagation();dateMenu(this,'+i+')',due(x.due),'when '+(x.due===offset(0)?'today':x.due&&x.due<offset(0)?'late':''))+
  btn('Priority for '+x.name+' · '+flag[x.priority],'event.stopPropagation();priorityMenu(this,'+i+')',tag(x.priority))+
@@ -250,7 +250,7 @@ function panel(){
  '<div><h3 class="flex"><span class="grow">Description</span>'+btn('Edit description','writeNote()',icon('Pencil'),'miniBtn')+'</h3>'+description(x)+'</div>'+
  (!draft&&!x.history.length&&archives().some(r=>product(r.item)===product(x))?btn('View spending','itemView('+x.id+')',icon('ChartNoAxesCombined')+' All purchases in Insights','savedLink'):'')+
  (x.history.length?'<div class="hist"><h3 class="flex"><span class="grow">This order</span>'+btn('View spending','itemView('+x.id+')',icon('ChartNoAxesCombined')+' Insights','miniBtn accent')+'</h3>'+x.history.map((h,i)=>({h,i})).sort((a,b)=>b.h.date.localeCompare(a.h.date)||b.i-a.i).map(({h,i})=>'<button class="eventRow" onclick="payment('+i+')">'+icon('ReceiptText')+'<span class="grow">'+due(h.date)+'</span><small>'+h.qty+' × '+money(h.unit)+'</small><b>'+money(h.qty*h.unit)+'</b>'+icon('ChevronRight')+'</button>').join('')+'</div>':'')+
- '<div class="foot">'+(draft?btn('Add purchase','commitDraft()',icon('Plus')+' Add purchase'): (remaining(x)?btn('Log purchase','payment()',icon('Plus')+' Log purchase'):btn('View spending','itemView('+x.id+')',icon('Check')+' Purchased · View spending'))+btn('Remove item','removeItem(this)',icon('Trash2'),'del'))+'</div>'
+ '<div class="foot">'+(draft?btn('Add purchase','commitDraft()',icon('Plus')+' Add purchase'): (remaining(x)?btn('Add purchase','payment()',icon('Plus')+' Add purchase'):btn('View spending','itemView('+x.id+')',icon('Check')+' Purchased · View spending'))+btn('Remove item','removeItem(this)',icon('Trash2'),'del'))+'</div>'
  updateStats()
 }
 function quickLog(id){openItem(id);if(remaining(current()))payment()}
@@ -258,7 +258,7 @@ function payment(i){
  const x=current(), prior=x.history[i],limit=remaining(x)+(prior?.qty||0)
  const el=$('.foot')||$('.pay')
  let date=prior?.date||offset(0)
- el.outerHTML='<form class="pay"><h3 class="flex"><span class="grow">'+(prior?'Edit purchase':'Log purchase')+'</span>'+btn('Cancel','panel()',icon('X'))+'</h3><div class="paygrid"><label>Quantity<input aria-label="Quantity purchased" type="number" id="amount" min="1" max="'+limit+'" required value="'+(prior?.qty||1)+'"></label><label>Paid per unit<input aria-label="Paid per unit" id="unit" type="number" step="0.01" min="0" max="999999999999" value="'+(prior?.unit??x.price??'')+'" placeholder="Required" required></label></div><div class="flex"><button type="button" id="paidDate">'+icon('CalendarDays')+due(date)+'</button><span class="grow"></span><strong id="actual"></strong></div><div class="flex">'+(prior?btn('Remove purchase','erasePayment('+i+')','Remove','late'):'')+'<button class="add grow" type="submit">'+(prior?'Update purchase':'Record purchase')+'</button></div></form>'
+ el.outerHTML='<form class="pay"><h3 class="flex"><span class="grow">'+(prior?'Edit purchase':'Add purchase')+'</span>'+btn('Cancel','panel()',icon('X'))+'</h3><div class="paygrid"><label>Quantity<input aria-label="Quantity purchased" type="number" id="amount" min="1" max="'+limit+'" required value="'+(prior?.qty||1)+'"></label><label>Paid per unit<input aria-label="Paid per unit" id="unit" type="number" step="0.01" min="0" max="999999999999" value="'+(prior?.unit??x.price??'')+'" placeholder="Required" required></label></div><div class="flex"><button type="button" id="paidDate">'+icon('CalendarDays')+due(date)+'</button><span class="grow"></span><strong id="actual"></strong></div><div class="flex">'+(prior?btn('Remove purchase','erasePayment('+i+')','Remove','late'):'')+'<button class="add grow" type="submit">'+(prior?'Update purchase':'Record purchase')+'</button></div></form>'
  const form=$('.pay')
  $('#paidDate').onclick=()=>dateMenu($('#paidDate'),x.id,date,v=>{date=v;$('#paidDate').innerHTML=icon('CalendarDays')+due(date)})
  form.oninput=()=>$('#actual').textContent=$('#unit').value!==''?'Total  '+money(Number($('#amount').value)*Number($('#unit').value)):''

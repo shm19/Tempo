@@ -203,7 +203,7 @@ function PaymentEditor({
       }}
     >
       <div className="orderLine">
-        <b>{prior ? "Edit purchase" : "Log purchase"}</b>
+        <b>{prior ? "Edit purchase" : "Add purchase"}</b>
         <button type="button" aria-label="Cancel payment" onClick={close}>
           <X />
         </button>
@@ -670,7 +670,7 @@ export function OrderPane({
                     disabled={!!problem}
                     onClick={() => pay(-1)}
                   >
-                    <Plus /> Log purchase
+                    <Plus /> Add purchase
                   </button>
                 ) : (
                   <button className="primary" onClick={() => leave(insights)}>

@@ -16,7 +16,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T108 QUEUED · Spending page in tabs (owner 2026-12-17: the page scrolls too long), sharing the month picker: tiles, last 6 months (expenses and Buying list), by category for a month, one category across 6 months with average, limit and on-pace line. Tier M · Done: tests, browser check.
 - T109 QUEUED · Daily expense check-in: add today's expenses one by one, or "No spend today" to mark the day. An amber “Add today” label and banner stay until today has an expense or is marked No spend (owner: not “log”). Tier M · Done: tests, browser check against the mockup.
 - T110 QUEUED · One-time review that turns imported Buying list rows that are not items into expenses with a category; repeat items keep their price history. Run on the owner's data after a backup. Tier L · Done: tests, dry run on a copy, owner confirms.
-- T111 QUEUED · Rename “Log purchase” to “Add purchase” across the Buying list, order pane, mockups and tests (owner 2026-12-17). Tier S · After T106 lands, since it shares BuyingList.tsx.
+- T111 BUILT · Rename “Log purchase” to “Add purchase” across the Buying list, order pane, mockups and tests (owner 2026-12-17). Tier S · After T106 lands, since it shares BuyingList.tsx.
 
 ## Design pass
 
