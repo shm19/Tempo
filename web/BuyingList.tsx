@@ -440,7 +440,7 @@ export function BuyingList({
           <CaptureField
             value={title}
             set={setTitle}
-            submit={() => void addItem()}
+            submit={addItem}
             label="Add an item"
             placeholder="Add an item"
             buttonLabel="Add item"

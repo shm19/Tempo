@@ -183,6 +183,7 @@ it("ignores an empty add field and reports a failed add", async () => {
   const input = screen.getByLabelText("Add an item");
   fireEvent.submit(input.closest("form")!);
   expect(put).not.toHaveBeenCalled();
+  await new Promise((resolve) => setTimeout(resolve));
   put.mockRejectedValueOnce(new Error("nope"));
   fireEvent.change(input, { target: { value: "x" } });
   fireEvent.submit(input.closest("form")!);

@@ -198,9 +198,9 @@ it("quick add saves once when Enter is pressed twice and disables the input mean
   fireEvent.change(input, { target: { value: "1 tea" } });
   fireEvent.submit(input.closest("form")!);
   fireEvent.submit(input.closest("form")!);
-  expect(input.disabled).toBe(true);
+  expect(input.readOnly).toBe(true);
   finish();
-  await waitFor(() => expect(input.disabled).toBe(false));
+  await waitFor(() => expect(input.readOnly).toBe(false));
   expect(put).toHaveBeenCalledTimes(1);
 });
 

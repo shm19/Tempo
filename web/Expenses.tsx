@@ -233,20 +233,23 @@ export function Expenses({
           <CaptureField
             value={quick}
             set={setQuick}
-            submit={() => void addQuick()}
+            submit={addQuick}
             label="Add an expense, for example 44.60 groceries"
             placeholder="Add an expense, e.g. 44.60 groceries"
             buttonLabel="Add expense from text"
             disabled={saving}
             inputRef={quickInput}
+            trailing={
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => draft("", otherCategory)}
+              >
+                <Plus />
+                <span>Add expense</span>
+              </button>
+            }
           />
-          <button
-            className="secondary"
-            onClick={() => draft("", otherCategory)}
-          >
-            <Plus />
-            <span>Add expense</span>
-          </button>
         </div>
         {!done && month === cal.monthKey(today) && !q && (
           <p className="todayLine" role="status">

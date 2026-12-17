@@ -1,5 +1,14 @@
-import type { Ref } from "react";
+import {
+  useId,
+  useRef,
+  type KeyboardEvent,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { CornerDownLeft, Plus } from "lucide-react";
+
+export const composing = (e: KeyboardEvent<HTMLElement>) =>
+  e.nativeEvent.isComposing || e.keyCode === 229;
 
 export function CaptureField({
   value,
@@ -10,23 +19,45 @@ export function CaptureField({
   buttonLabel,
   disabled,
   inputRef,
+  trailing,
+  hint,
+  className,
+  onKeyDown,
+  children,
 }: {
   value: string;
   set: (text: string) => void;
-  submit: () => void;
+  submit: () => unknown;
   label: string;
   placeholder: string;
-  buttonLabel: string;
+  buttonLabel?: string;
   disabled?: boolean;
   inputRef?: Ref<HTMLInputElement>;
+  trailing?: ReactNode;
+  hint?: string;
+  className?: string;
+  onKeyDown?: (e: KeyboardEvent<HTMLInputElement>) => void;
+  children?: ReactNode;
 }) {
+  const hintId = useId();
+  const busy = useRef(false);
+  function run() {
+    if (busy.current) return;
+    const result = submit();
+    if (!(result instanceof Promise)) return;
+    busy.current = true;
+    void result.then(
+      () => (busy.current = false),
+      () => (busy.current = false),
+    );
+  }
   return (
-    <div className="capture">
+    <div className={className ? "capture " + className : "capture"}>
       <form
         className="flex"
         onSubmit={(e) => {
           e.preventDefault();
-          submit();
+          run();
         }}
       >
         <Plus />
@@ -35,16 +66,32 @@ export function CaptureField({
           dir="auto"
           autoComplete="off"
           aria-label={label}
+          aria-describedby={hint ? hintId : undefined}
           placeholder={placeholder}
           ref={inputRef}
-          disabled={disabled}
+          readOnly={disabled}
           value={value}
           onChange={(e) => set(e.target.value)}
+          onKeyDown={(e) => {
+            onKeyDown?.(e);
+            if (e.defaultPrevented || e.key !== "Enter" || composing(e)) return;
+            e.preventDefault();
+            run();
+          }}
         />
-        <button aria-label={buttonLabel} disabled={disabled || !value.trim()}>
-          <CornerDownLeft />
-        </button>
+        {trailing}
+        {buttonLabel && (
+          <button aria-label={buttonLabel} disabled={disabled || !value.trim()}>
+            <CornerDownLeft />
+          </button>
+        )}
       </form>
+      {hint && (
+        <small id={hintId} className="addHint">
+          {hint}
+        </small>
+      )}
+      {children}
     </div>
   );
 }

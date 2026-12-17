@@ -229,7 +229,7 @@
   flex: 1;
   min-width: 0;
 }
-.addLine > button {
+.addLine .capture .secondary {
   white-space: nowrap;
 }
 .todayLine {

@@ -10,15 +10,7 @@ import { TaskActions, type Target, type Controls } from "./TaskActions";
 
 import { Dropdown } from "./Dropdown";
 import { priorityOptions, Priority, PriorityFlag } from "./Priority";
-import {
-  useMemo,
-  useRef,
-  useEffect,
-  useId,
-  useState,
-  type KeyboardEvent,
-  type Ref,
-} from "react";
+import { useMemo, useRef, useEffect, useState, type Ref } from "react";
 import {
   Plus,
   X,
@@ -47,8 +39,7 @@ import {
 import { useCalendar } from "./CalendarContext";
 import { recognize } from "./parse";
 import { DateTimePicker } from "./DateTimePicker";
-const composing = (e: KeyboardEvent<HTMLElement>) =>
-  e.nativeEvent.isComposing || e.keyCode === 229;
+import { CaptureField, composing } from "./CaptureField";
 type TaskProps = Props &
   Controls & {
     draftCache?: Map<string, { title: string; priority: number; list: string }>;
@@ -137,7 +128,6 @@ export function Capture({
   const defaultDay = inline
     ? (picked ?? (page === "Today" ? today : ""))
     : defaults.date;
-  const hint = useId();
   const [note, describe] = useState<string | null>(null);
   const noteBox = useRef<HTMLTextAreaElement>(null);
   const field = useRef<HTMLInputElement | null>(null);
@@ -176,81 +166,67 @@ export function Capture({
       d.due ||
       d.minutes ||
       d.reminder);
+  const submit = async () => {
+    if (!title.trim() || saving) return;
+    fail("");
+    save(true);
+    try {
+      const saved = await put(parsed);
+      draftCache?.delete(cacheKey);
+      setPriority(defaults.data.priority ?? 0);
+      choose(defaults.data.list || "Inbox");
+      type("");
+      describe(null);
+      pick(null);
+      if (inline) field.current?.focus();
+      onSaved?.();
+      if (inline && announce)
+        announce(
+          saved,
+          page === "Today" && !onToday(saved, today)
+            ? saved.date
+              ? "Scheduled for " + displayDate(saved.date)
+              : "Added to " + selected + " without a date"
+            : undefined,
+        );
+      else if (!parsed.date) help("Added to " + selected + " without a date");
+      else if (parsed.date > today)
+        help("Scheduled for " + displayDate(parsed.date));
+    } catch (e) {
+      fail(String(e));
+    } finally {
+      save(false);
+    }
+  };
   return (
-    <div className={inline ? "capture inlineAdd" : "capture"}>
-      <form
-        className="flex"
-        onSubmit={async (e) => {
+    <CaptureField
+      className={inline ? "inlineAdd" : undefined}
+      value={title}
+      set={type}
+      submit={submit}
+      label={inline ? "Add task" : "Quick task"}
+      placeholder={inline ? "Add task" : smart ? "Add a task…" : "Add a task"}
+      hint={inline ? "Shift+Enter add description" : undefined}
+      disabled={saving}
+      inputRef={(node) => {
+        field.current = node;
+        if (typeof quickInput === "function") quickInput(node);
+        else if (quickInput)
+          (quickInput as { current: HTMLInputElement | null }).current = node;
+      }}
+      onKeyDown={(e) => {
+        if (!inline) return;
+        if (e.key === "Escape") {
+          type("");
+          describe(null);
+        } else if (e.key === "Enter" && e.shiftKey && !composing(e)) {
           e.preventDefault();
-          if (!title.trim() || saving) return;
-          fail("");
-          save(true);
-          try {
-            const saved = await put(parsed);
-            draftCache?.delete(cacheKey);
-            setPriority(defaults.data.priority ?? 0);
-            choose(defaults.data.list || "Inbox");
-            type("");
-            describe(null);
-            pick(null);
-            if (inline) field.current?.focus();
-            onSaved?.();
-            if (inline && announce)
-              announce(
-                saved,
-                page === "Today" && !onToday(saved, today)
-                  ? saved.date
-                    ? "Scheduled for " + displayDate(saved.date)
-                    : "Added to " + selected + " without a date"
-                  : undefined,
-              );
-            else if (!parsed.date)
-              help("Added to " + selected + " without a date");
-            else if (parsed.date > today)
-              help("Scheduled for " + displayDate(parsed.date));
-          } catch (e) {
-            fail(String(e));
-          } finally {
-            save(false);
-          }
-        }}
-      >
-        <Plus />
-        <input
-          className="grow"
-          value={title}
-          onChange={(e) => type(e.target.value)}
-          ref={(node) => {
-            field.current = node;
-            if (typeof quickInput === "function") quickInput(node);
-            else if (quickInput)
-              (quickInput as { current: HTMLInputElement | null }).current =
-                node;
-          }}
-          aria-label={inline ? "Add task" : "Quick task"}
-          aria-describedby={inline ? hint : undefined}
-          placeholder={
-            inline ? "Add task" : smart ? "Add a task…" : "Add a task"
-          }
-          readOnly={saving}
-          onKeyDown={(e) => {
-            if (!inline) return;
-            if (e.key === "Escape") {
-              type("");
-              describe(null);
-            } else if (e.key === "Enter" && composing(e)) {
-              return;
-            } else if (e.key === "Enter" && e.shiftKey) {
-              e.preventDefault();
-              describe(note ?? "");
-              requestAnimationFrame(() => noteBox.current?.focus());
-            } else if (e.key === "Enter") {
-              e.preventDefault();
-              e.currentTarget.form?.requestSubmit();
-            }
-          }}
-        />
-        {inline ? (
+          describe(note ?? "");
+          requestAnimationFrame(() => noteBox.current?.focus());
+        }
+      }}
+      trailing={
+        inline ? (
           <span className="dateChip">
             <DateTimePicker
               kind="date"
@@ -299,8 +275,9 @@ export function Capture({
               <CornerDownLeft />
             </button>
           </>
-        )}
-      </form>
+        )
+      }
+    >
       {inline && note !== null && (
         <textarea
           ref={noteBox}
@@ -322,11 +299,6 @@ export function Capture({
           }}
         />
       )}
-      {inline && (
-        <small id={hint} className="addHint">
-          Shift+Enter add description
-        </small>
-      )}
       {error && <Alert error>{error}</Alert>}
       {changed && (
         <button
@@ -347,7 +319,7 @@ export function Capture({
           {d.reminder && "· Remind " + d.reminder.replace("T", " ")} <b>Edit</b>
         </button>
       )}
-    </div>
+    </CaptureField>
   );
 }
 function TaskGroup({
