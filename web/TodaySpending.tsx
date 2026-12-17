@@ -7,6 +7,7 @@ import {
   Plus,
   Undo2,
 } from "lucide-react";
+import { useCalendar } from "./CalendarContext";
 import { dayKey, type Draft, type ExpenseCategory, type Item } from "./model";
 import { Dropdown } from "./Dropdown";
 import { ExpenseRow } from "./ExpenseRow";
@@ -49,6 +50,7 @@ export function TodaySpending({
   done,
   changeReminder,
 }: Props) {
+  const cal = useCalendar();
   const [amount, setAmount] = useState(""),
     [description, setDescription] = useState(""),
     [picked, pick] = useState<string>(),
@@ -94,7 +96,7 @@ export function TodaySpending({
         <div className="buyHeader">
           {menuButton}
           <h1>Today’s spending</h1>
-          <small>{dateName(today)}</small>
+          <small>{dateName(today, cal)}</small>
           <span className={"todayState" + (complete ? " done" : "")}>
             {marked && !rows.length
               ? "No spend"

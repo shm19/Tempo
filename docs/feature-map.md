@@ -181,3 +181,4 @@ See BACKLOG.md for features under development.
 - Today and Tasks · Filter remains in the list header. Use the quick-add date preview or open a task to edit its schedule.
 
 - Release · Run ./bin/tempo --version to check the binary. See CHANGELOG.md for release notes, verification, upgrade and rollback.
+- Calendar system · Settings → Calendar system: Gregorian or Shamsi. Shamsi shows every date, picker, Calendar view, Insights period and Money month in the Solar Hijri calendar with English letters (e.g. Azar 26, 1405) and Saturday-first weeks; stored dates stay Gregorian.

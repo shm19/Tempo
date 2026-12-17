@@ -1,10 +1,5 @@
-import {
-  displayDate,
-  shift,
-  type Data,
-  type ExpenseCategory,
-  type Item,
-} from "./model";
+import { gregorianCalendar, type Calendar } from "./calendar";
+import { shift, type Data, type ExpenseCategory, type Item } from "./model";
 import { money, parsePrice, productIcon, type Order } from "./purchases";
 
 export type Expense = Item & {
@@ -171,32 +166,43 @@ export function expenseRows(
   return rows;
 }
 export const total = (rows: Row[]) => rows.reduce((n, r) => n + r.amount, 0);
-export const inMonth = (rows: Row[], month: string) =>
-  rows.filter((r) => r.date.startsWith(month));
-export const monthsOf = (rows: Row[], today: string, picked = today) =>
+export const inMonth = (
+  rows: Row[],
+  month: string,
+  cal: Calendar = gregorianCalendar,
+) => rows.filter((r) => cal.monthKey(r.date) === month);
+export const monthsOf = (
+  rows: Row[],
+  today: string,
+  picked = today,
+  { monthKey } = gregorianCalendar,
+) =>
   [
     ...new Set([
-      today.slice(0, 7),
-      picked.slice(0, 7),
-      ...rows.map((r) => r.date.slice(0, 7)),
+      monthKey(today),
+      monthKey(picked),
+      ...rows.map((r) => monthKey(r.date)),
     ]),
   ]
     .sort()
     .reverse();
-export const monthName = (month: string, opts = { month: "long" } as const) =>
-  displayDate(month + "-01", { year: "numeric", ...opts });
-export const daysIn = (month: string) =>
-  new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0).getDate();
-export const previousMonth = (month: string) =>
-  shift(month + "-01", -1).slice(0, 7);
-export function comparison(rows: Row[], month: string, today: string) {
-  const previous = previousMonth(month);
-  const current = month === today.slice(0, 7);
-  const cut = current ? Number(today.slice(8)) : daysIn(month);
+export const previousMonth = (
+  month: string,
+  { shiftMonth } = gregorianCalendar,
+) => shiftMonth(month, -1);
+export function comparison(
+  rows: Row[],
+  month: string,
+  today: string,
+  cal: Calendar = gregorianCalendar,
+) {
+  const { monthKey, dayOfMonth, monthDays } = cal;
+  const previous = previousMonth(month, cal);
+  const current = month === monthKey(today);
+  const cut = current ? dayOfMonth(today) : monthDays(month);
   const upTo = (m: string) =>
     rows.filter(
-      (r) =>
-        r.date.startsWith(m) && (!current || Number(r.date.slice(8)) <= cut),
+      (r) => monthKey(r.date) === m && (!current || dayOfMonth(r.date) <= cut),
     );
   const now = total(upTo(month)),
     before = total(upTo(previous));
@@ -208,10 +214,15 @@ export function comparison(rows: Row[], month: string, today: string) {
     percent: before ? Math.round(((now - before) * 100) / before) : undefined,
   };
 }
-export function coverage(month: string, today: string, spent: number) {
-  const length = daysIn(month);
-  const current = month === today.slice(0, 7);
-  const days = current ? Number(today.slice(8)) : length;
+export function coverage(
+  month: string,
+  today: string,
+  spent: number,
+  { monthKey, dayOfMonth, monthDays } = gregorianCalendar,
+) {
+  const length = monthDays(month);
+  const current = month === monthKey(today);
+  const days = current ? dayOfMonth(today) : length;
   return {
     days,
     length,
@@ -256,15 +267,19 @@ export function parseQuickAdd(text: string, categories: ExpenseCategory[]) {
   const category = guessCategory(description, categories);
   return { amount, description: description || category, category };
 }
-export const dateName = (date: string) =>
+export const dateName = (date: string, { displayDate } = gregorianCalendar) =>
   displayDate(date, { year: "numeric", month: "short", day: "numeric" });
-export function matches(row: Row, query: string) {
+export function matches(
+  row: Row,
+  query: string,
+  cal: Calendar = gregorianCalendar,
+) {
   const text = [
     row.description,
     row.category,
     row.note ?? "",
     row.date,
-    dateName(row.date),
+    dateName(row.date, cal),
     money(row.amount),
   ]
     .join(" ")
@@ -291,7 +306,12 @@ export function byDay(rows: Row[]) {
   }
   return days;
 }
-export function dayLabel(date: string, today: string, year = false) {
+export function dayLabel(
+  date: string,
+  today: string,
+  year = false,
+  { displayDate } = gregorianCalendar,
+) {
   const text = displayDate(date, {
     weekday: "short",
     month: "short",
@@ -334,9 +354,10 @@ export function limitState(
   rows: Row[],
   category: ExpenseCategory,
   month: string,
+  cal: Calendar = gregorianCalendar,
 ) {
   const spent = total(
-    inMonth(rows, month).filter((r) => r.category === category.name),
+    inMonth(rows, month, cal).filter((r) => r.category === category.name),
   );
   return { state: stateFor(spent, category), spent, limit: category.limit };
 }
@@ -350,9 +371,13 @@ export const buyingGroups = (items: Item[], saved: string[] = []) => [
       .map((x) => (x as Order).data.group),
   ]),
 ];
-export const monthsEnding = (month: string, n: number) => {
+export const monthsEnding = (
+  month: string,
+  n: number,
+  cal: Calendar = gregorianCalendar,
+) => {
   const list = [month];
-  while (list.length < n) list.unshift(previousMonth(list[0]));
+  while (list.length < n) list.unshift(previousMonth(list[0], cal));
   return list;
 };
 export function trend(
@@ -361,15 +386,17 @@ export function trend(
   today: string,
   category = "",
   n = 6,
+  cal: Calendar = gregorianCalendar,
 ) {
-  const now = today.slice(0, 7);
+  const { monthKey } = cal;
+  const now = monthKey(today);
   const scoped = category ? rows.filter((r) => r.category === category) : rows;
   const first = scoped.reduce<string | undefined>(
     (m, r) => (!m || r.date < m ? r.date : m),
     undefined,
   );
-  const series = monthsEnding(now, n).map((m) => {
-    const monthly = inMonth(scoped, m);
+  const series = monthsEnding(now, n, cal).map((m) => {
+    const monthly = inMonth(scoped, m, cal);
     return {
       month: m,
       total: total(monthly),
@@ -379,7 +406,7 @@ export function trend(
   const complete = series.filter(
     (s) =>
       first !== undefined &&
-      s.month >= first.slice(0, 7) &&
+      s.month >= monthKey(first) &&
       s.month < now &&
       s.month !== month,
   );
@@ -388,8 +415,8 @@ export function trend(
         complete.reduce((sum, s) => sum + s.total, 0) / complete.length,
       )
     : undefined;
-  const spent = total(inMonth(scoped, month));
-  const cover = coverage(month, today, spent);
+  const spent = total(inMonth(scoped, month, cal));
+  const cover = coverage(month, today, spent, cal);
   const projected = cover.current
     ? Math.round((spent * cover.length) / cover.days)
     : spent;
@@ -404,10 +431,14 @@ export function trend(
       : undefined,
   };
 }
-export function verdict(t: ReturnType<typeof trend>, month: string) {
+export function verdict(
+  t: ReturnType<typeof trend>,
+  month: string,
+  { monthLabel } = gregorianCalendar,
+) {
   const lead = t.current
     ? "On pace for " + money(t.projected) + " this month"
-    : "Spent " + money(t.projected) + " in " + monthName(month);
+    : "Spent " + money(t.projected) + " in " + monthLabel(month);
   if (t.percent === undefined) return lead + ".";
   const gap =
     Math.abs(t.percent) <= 5

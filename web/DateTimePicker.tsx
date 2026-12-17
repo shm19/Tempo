@@ -9,13 +9,11 @@ import {
   Sun,
   Sunrise,
 } from "lucide-react";
-import { dayKey, shift, displayDate } from "./model";
+import { dayKey, shift } from "./model";
 import { Dropdown } from "./Dropdown";
+import { useCalendar } from "./CalendarContext";
 import "./TaskSchedule.css";
 import "./DateTimePicker.css";
-const monthOf = (day: string) => day.slice(0, 7) + "-01";
-export const weekday = (day: string) => new Date(day + "T12:00").getDay();
-const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const shortcuts = [
   { days: 0, label: "Today", Icon: Sun },
   { days: 1, label: "Tomorrow", Icon: Sunrise },
@@ -46,8 +44,18 @@ export function Calendar({
   onPick,
   max,
 }: Dates & { date: string }) {
+  const {
+    dayOfMonth,
+    longDate,
+    monthKey,
+    monthStart,
+    weekOffset,
+    weekdayLabels,
+    displayDate,
+  } = useCalendar();
+  const monthOf = (day: string) => monthStart(monthKey(day));
   const [month, browse] = useState(monthOf(date || today));
-  const start = shift(month, -weekday(month));
+  const start = shift(month, -weekOffset(month, 0));
   const grid = useRef<HTMLDivElement>(null);
   const [focused, focusDay] = useState("");
   const cursor = [focused, date, today, month].find(
@@ -56,9 +64,7 @@ export function Calendar({
   useLayoutEffect(() => {
     if (focused)
       grid.current
-        ?.querySelector<HTMLButtonElement>(
-          'button[aria-label="' + focused + '"]',
-        )
+        ?.querySelector<HTMLButtonElement>('button[data-day="' + focused + '"]')
         ?.focus({ preventScroll: true });
   }, [focused]);
   function choose(d: string) {
@@ -90,7 +96,7 @@ export function Calendar({
         </button>
       </div>
       <div ref={grid} className="tsGrid">
-        {weekdays.map((name) => (
+        {weekdayLabels(0).map((name) => (
           <span key={name}>{name[0]}</span>
         ))}
         {Array.from({ length: 42 }, (_, i) => shift(start, i)).map((d) => (
@@ -116,12 +122,13 @@ export function Calendar({
               browse(monthOf(next));
             }}
             aria-pressed={d === date}
-            aria-label={d}
+            data-day={d}
+            aria-label={longDate(d)}
             aria-current={d === today ? "date" : undefined}
             className={monthOf(d) !== month ? "tsMuted" : ""}
             onClick={() => choose(d)}
           >
-            {Number(d.slice(-2))}
+            {dayOfMonth(d)}
           </button>
         ))}
       </div>
@@ -158,6 +165,7 @@ export function DateTimePicker({
 }: Props) {
   const id = useId(),
     today = dayKey(new Date());
+  const { displayDate } = useCalendar();
   const [draft, set] = useState<{ date: string; time: string } | null>(null);
   const trigger = useRef<HTMLButtonElement>(null),
     box = useRef<HTMLDivElement>(null);

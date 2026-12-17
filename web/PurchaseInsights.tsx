@@ -13,7 +13,8 @@ import {
 import { Counter } from "./Counter";
 import { Dropdown } from "./Dropdown";
 import { SegmentedControl } from "./SegmentedControl";
-import { displayDate, shift } from "./model";
+import { shift } from "./model";
+import { useCalendar } from "./CalendarContext";
 import {
   money,
   outstanding,
@@ -38,15 +39,17 @@ const tabs = ["Weekly", "By item", "All purchases"].map((value) => ({
   value,
   label: value,
 }));
-const short = (date: string) =>
-  displayDate(date, { month: "short", day: "numeric" });
-const longDate = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  timeZone: "UTC",
-});
-const full = (date: string) => longDate.format(Date.parse(date));
+function useDates() {
+  const { displayDate, monthKey } = useCalendar();
+  return {
+    displayDate,
+    monthKey,
+    short: (date: string) =>
+      displayDate(date, { month: "short", day: "numeric" }),
+    full: (date: string) =>
+      displayDate(date, { month: "short", day: "numeric", year: "numeric" }),
+  };
+}
 const sum = (rows: Entry[], field: "qty" | "cost" = "cost") =>
   rows.reduce((total, r) => total + r[field], 0);
 const count = (n: number, word = "purchase") =>
@@ -120,6 +123,7 @@ function Weekly({
   groups,
   open,
 }: Data & Pick<Props, "orders" | "today">) {
+  const { short, full, displayDate } = useDates();
   const [week, setWeek] = useState(0),
     [filter, setFilter] = useState(""),
     [selected, select] = useState("");
@@ -352,6 +356,7 @@ function History({
   showItem = false,
   newest,
 }: Pick<Data, "rows" | "open"> & { showItem?: boolean; newest: boolean }) {
+  const { full } = useDates();
   const [limit, setLimit] = useState(50);
   const records = newest ? rows.slice(-limit).reverse() : rows.slice(0, limit);
   return (
@@ -396,6 +401,7 @@ function History({
   );
 }
 function AllPurchases({ rows, groups, open }: Data) {
+  const { full } = useDates();
   const [query, set] = useState(""),
     [group, setGroup] = useState(""),
     [newest, sort] = useState(true);
@@ -573,6 +579,7 @@ function ByItem({
   );
 }
 function PriceTrend({ rows }: { rows: Entry[] }) {
+  const { short, full, monthKey } = useDates();
   const id = useId();
   const first = rows[0],
     last = rows.at(-1)!;
@@ -681,7 +688,8 @@ function PriceTrend({ rows }: { rows: Entry[] }) {
                 transform: "translateX(-" + x(d) + "%)",
               }}
             >
-              {first.date.slice(0, 4) === last.date.slice(0, 4)
+              {monthKey(first.date).slice(0, 4) ===
+              monthKey(last.date).slice(0, 4)
                 ? short(d)
                 : full(d)}
             </span>

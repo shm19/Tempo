@@ -474,6 +474,12 @@ impl Item {
                         "Invalid lists"
                     )
                 }
+                if let Some(c) = d.get("calendar") {
+                    ensure!(
+                        matches!(c.as_str(), Some("gregorian" | "shamsi")),
+                        "Invalid calendar"
+                    );
+                }
                 if let Some(b) = d.get("breakMinutes") {
                     ensure!(b.is_u64(), "Invalid break interval")
                 }

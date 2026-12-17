@@ -1,5 +1,6 @@
 import { AlignLeft, Paperclip, ShoppingBag } from "lucide-react";
-import { displayDate, type ExpenseCategory } from "./model";
+import { type ExpenseCategory } from "./model";
+import { useCalendar } from "./CalendarContext";
 import { categoryIcon, type Row } from "./expenseData";
 import { money } from "./purchases";
 
@@ -14,6 +15,7 @@ export function ExpenseRow({
   pressed?: boolean;
   open: (row: Row) => void;
 }) {
+  const { displayDate } = useCalendar();
   return (
     <button
       className="expenseRow"

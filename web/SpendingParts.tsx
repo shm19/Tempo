@@ -6,16 +6,9 @@ import {
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
-import { displayDate } from "./model";
 import { Dropdown } from "./Dropdown";
-import {
-  comparison,
-  coverage,
-  inMonth,
-  monthName,
-  total,
-  type Row,
-} from "./expenseData";
+import { useCalendar } from "./CalendarContext";
+import { comparison, coverage, inMonth, total, type Row } from "./expenseData";
 import { money } from "./purchases";
 
 export const count = (n: number, word: string) =>
@@ -32,6 +25,7 @@ export function MonthPicker({
   pick: (month: string) => void;
   all?: boolean;
 }) {
+  const cal = useCalendar();
   const at = months.indexOf(month);
   return (
     <div className="expenseMonth">
@@ -50,7 +44,7 @@ export function MonthPicker({
           value={month}
           options={months.map((value) => ({
             value,
-            label: monthName(value),
+            label: cal.monthLabel(value),
           }))}
           onChange={pick}
         />
@@ -75,17 +69,20 @@ export function SpendingTiles({
   month: string;
   today: string;
 }) {
-  const monthly = inMonth(rows, month);
+  const cal = useCalendar();
+  const monthly = inMonth(rows, month, cal);
   const spent = total(monthly);
-  const versus = comparison(rows, month, today);
-  const cover = coverage(month, today, spent);
+  const versus = comparison(rows, month, today, cal);
+  const cover = coverage(month, today, spent, cal);
   const percent = versus.percent;
   return (
     <div className="buyCards">
       <div>
         <small>
           <ReceiptText />
-          {cover.current ? "Spent this month" : "Spent in " + monthName(month)}
+          {cover.current
+            ? "Spent this month"
+            : "Spent in " + cal.monthLabel(month)}
         </small>
         <strong>{money(spent)}</strong>
         <em>{count(monthly.length, "expense")}</em>
@@ -97,7 +94,7 @@ export function SpendingTiles({
           ) : (
             <TrendingUp />
           )}
-          vs {monthName(versus.previous)}
+          vs {cal.monthLabel(versus.previous)}
         </small>
         <strong>
           {percent === undefined
@@ -108,7 +105,7 @@ export function SpendingTiles({
         </strong>
         <em>
           {versus.current
-            ? displayDate(month + "-01", { month: "short" }) +
+            ? cal.displayDate(cal.monthStart(month), { month: "short" }) +
               " 1–" +
               cover.days +
               ": "

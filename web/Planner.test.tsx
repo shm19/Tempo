@@ -11,6 +11,8 @@ import {
 } from "@testing-library/react";
 import { Calendar, Focus, Insights, summarize } from "./Planner";
 import type { Item, Props } from "./model";
+import { gregorianCalendar } from "./calendar";
+const { longDate } = gregorianCalendar;
 const today = "2026-12-14";
 const task: Item = {
   date: today,
@@ -62,7 +64,7 @@ it("schedules new tasks with a selected date and time", () => {
     }),
   );
   click("Month");
-  click("Open 2026-12-14");
+  click("Open " + longDate("2026-12-14"));
   expect(screen.getByText("Practice")).toBeTruthy();
   click("Next period");
   expect(screen.queryByText("Practice")).toBeNull();
@@ -98,7 +100,7 @@ it("moves a relative reminder across midnight while preserving the task version 
   fireEvent.dragStart(screen.getByText("Rehearse"), {
     dataTransfer: { setData: vi.fn() },
   });
-  fireEvent.drop(screen.getByLabelText("Open 2026-12-17"));
+  fireEvent.drop(screen.getByLabelText("Open " + longDate("2026-12-17")));
   expect(p.put).toHaveBeenCalledWith({
     ...early,
     date: "2026-12-17",
@@ -128,7 +130,7 @@ it("navigates month boundaries without skipping a short month", () => {
   click("Month");
   click("Next period");
   expect(screen.getByText("February 2028")).toBeTruthy();
-  click("Open 2028-02-29");
+  click("Open " + longDate("2028-02-29"));
   expect(screen.getByText("Tuesday, Feb 29, 2028")).toBeTruthy();
 });
 it("resumes from storage, excludes pauses and saves actual whole minutes once", async () => {
@@ -221,7 +223,7 @@ it("resets the monthly anchor when moving to another day", () => {
   fireEvent.dragStart(screen.getByText("Rehearse"), {
     dataTransfer: { setData: vi.fn() },
   });
-  fireEvent.drop(screen.getByLabelText("Open 2026-12-17"));
+  fireEvent.drop(screen.getByLabelText("Open " + longDate("2026-12-17")));
   expect(p.put).toHaveBeenCalledWith({
     ...item,
     date: "2026-12-17",

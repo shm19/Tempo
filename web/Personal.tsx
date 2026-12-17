@@ -1,4 +1,5 @@
 import { downloadCalendar } from "./calendarExport";
+import { SegmentedControl } from "./SegmentedControl";
 import { listOptions } from "./EmojiPicker";
 import { useAutosave, type SaveGuard } from "./Autosave";
 import { DateTimePicker } from "./DateTimePicker";
@@ -27,7 +28,6 @@ import {
   getLists,
   taskDefaults,
   habitDue,
-  displayDate,
   faces,
   minutes,
   moods,
@@ -37,6 +37,8 @@ import {
   type Item,
   type Props,
 } from "./model";
+import { calendarOf } from "./calendar";
+import { useCalendar } from "./CalendarContext";
 export type DailyProps = Props & {
   go: (x: string) => void;
   telegram: boolean;
@@ -91,6 +93,7 @@ export function Writing({
   details,
   active,
 }: { details?: ReactNode; active?: number } & DailyProps) {
+  const { displayDate } = useCalendar();
   const [chosen, set] = useState("");
   const date = chosen || today;
   const current = journalFor(items, date);
@@ -260,9 +263,10 @@ export function Settings({
     [breaks, interval] = useState(String(base.data.breakMinutes ?? 90));
   const [journalTemplate, template] = useState(base.data.journalTemplate ?? "");
   const [defaults, changeDefaults] = useState(() => taskDefaults(items));
+  const [calendar, chooseCalendar] = useState(() => calendarOf(items));
   const revision = useMemo(
-    () => ({ reminder, breaks, defaults, journalTemplate }),
-    [reminder, breaks, defaults, journalTemplate],
+    () => ({ reminder, breaks, defaults, journalTemplate, calendar }),
+    [reminder, breaks, defaults, journalTemplate, calendar],
   );
   const auto = useAutosave({
     revision,
@@ -285,6 +289,7 @@ export function Settings({
           ...current.data,
           ...defaults,
           journalTemplate,
+          calendar,
           reminder,
           breakMinutes: Number(breaks),
         },
@@ -347,6 +352,24 @@ export function Settings({
         <small>
           New tasks use these defaults unless you choose another value, type a
           date or add a task inside a list.
+        </small>
+        <h2>
+          <CalendarDays />
+          Calendar
+        </h2>
+        <SegmentedControl
+          label="Calendar system"
+          value={calendar}
+          options={[
+            { value: "gregorian", label: "Gregorian" },
+            { value: "shamsi", label: "Shamsi" },
+          ]}
+          onChange={chooseCalendar}
+        />
+        <small>
+          Shamsi shows dates, pickers and months in the Solar Hijri calendar
+          with English letters and weeks starting on Saturday. Saved dates do
+          not change.
         </small>
         <h2>
           <Clock3 />

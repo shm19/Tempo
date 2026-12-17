@@ -526,6 +526,22 @@ fn task_defaults_follow_capture_day_and_allow_explicit_values() {
 }
 
 #[test]
+fn calendar_setting_accepts_only_known_systems() {
+    let db = database();
+    let mut prefs = store::save(
+        &db,
+        None,
+        record("settings", json!({"reminder":"","calendar":"shamsi"})),
+    )
+    .unwrap();
+    assert_eq!(prefs.data["calendar"], "shamsi");
+    prefs.data["calendar"] = json!("julian");
+    assert!(store::save(&db, Some(prefs.id), prefs.clone()).is_err());
+    prefs.data["calendar"] = json!("gregorian");
+    assert!(store::save(&db, Some(prefs.id), prefs).is_ok());
+}
+
+#[test]
 fn completion_follows_the_server_day_and_clears_when_reopened() -> Result<()> {
     let db = database();
     let mut task = store::save(&db, None, store::Item::task("Read", "", "Work"))?;

@@ -10,20 +10,22 @@ import {
   habitCount,
   habitDue,
   shift,
-  displayDate,
   faces,
   moods,
   minutes,
   type Props,
 } from "./model";
+import { useCalendar } from "./CalendarContext";
 import { summarize } from "./insightData";
+import type { DayFormat } from "./calendar";
 import "./Insights.css";
 const mins = (n: number) => minutes(n).trim();
-const pretty = (
-  date: string,
-  opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" },
-) => displayDate(date, opts);
 export function Insights({ items, today }: Props) {
+  const { displayDate } = useCalendar();
+  const pretty = (
+    date: string,
+    opts: DayFormat = { month: "short", day: "numeric" },
+  ) => displayDate(date, opts);
   const [offset, setOffset] = useState(0);
   const end = shift(today, offset);
   const [list, setList] = useState("");

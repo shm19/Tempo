@@ -22,7 +22,6 @@ import { PriorityFlag, priorityNames } from "./Priority";
 import { useEffect, useState, useRef } from "react";
 import { ChevronLeft, ChevronRight, Clock3, Plus } from "lucide-react";
 import {
-  dayKey,
   getLists,
   newTask,
   shift,
@@ -30,15 +29,11 @@ import {
   type Item,
   type Props,
 } from "./model";
+import type { DayFormat } from "./calendar";
+import { useCalendar } from "./CalendarContext";
 import "./Planner.css";
 import "./Split.css";
 
-const local = (iso: string) => new Date(iso + "T12:00:00");
-const pretty = (
-  iso: string,
-  options: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" },
-) => local(iso).toLocaleDateString("en-US", options);
-const weekStart = (iso: string) => shift(iso, -((local(iso).getDay() + 6) % 7));
 const range = (start: string, length: number) =>
   Array.from({ length }, (_, index) => shift(start, index));
 const mins = (n: number) =>
@@ -57,6 +52,20 @@ export function Calendar({
   put,
   menuButton,
 }: Props & { menuButton?: React.ReactNode }) {
+  const {
+    dayOfMonth,
+    displayDate,
+    longDate,
+    monthKey,
+    monthStart: firstOfMonth,
+    shiftMonth,
+    weekOffset,
+  } = useCalendar();
+  const pretty = (
+    iso: string,
+    options: DayFormat = { month: "short", day: "numeric" },
+  ) => displayDate(iso, options);
+  const weekStart = (iso: string) => shift(iso, -weekOffset(iso));
   const [cursor, setCursor] = useState(today);
   const [view, setView] = useState<"Day" | "Week" | "Month">("Week");
   const [drag, setDrag] = useState<number>();
@@ -75,8 +84,8 @@ export function Calendar({
     return () => observer.disconnect();
   }, []);
   const monthRows = monthRowCapacity(height);
-  const month = cursor.slice(0, 7);
-  const monthStart = month + "-01";
+  const month = monthKey(cursor);
+  const monthStart = firstOfMonth(month);
   const week = view === "Week",
     day = view === "Day";
   const start = day ? cursor : week ? weekStart(cursor) : weekStart(monthStart);
@@ -91,9 +100,7 @@ export function Calendar({
   const advance = (sign: number) => {
     if (week || day) setCursor(shift(cursor, sign * (week ? 7 : 1)));
     else {
-      const date = local(monthStart);
-      date.setMonth(date.getMonth() + sign);
-      setCursor(dayKey(date));
+      setCursor(firstOfMonth(shiftMonth(month, sign)));
     }
   };
   const goDay = (d: string) => {
@@ -442,7 +449,7 @@ export function Calendar({
                 className={"pl-date " + (today === d ? "is-today" : "")}
                 onClick={() => goDay(d)}
               >
-                {pretty(d, { weekday: "short" })} {local(d).getDate()}
+                {pretty(d, { weekday: "short" })} {dayOfMonth(d)}
               </button>
             ))}
             {hours.map((h) => (
@@ -500,15 +507,15 @@ export function Calendar({
               return (
                 <div
                   key={d}
-                  className={d.startsWith(month) ? "" : "pl-outer"}
+                  className={monthKey(d) === month ? "" : "pl-outer"}
                   {...dropZone(d)}
                 >
                   <button
                     className={"pl-date " + (today === d ? "is-today" : "")}
-                    aria-label={"Open " + d}
+                    aria-label={"Open " + longDate(d)}
                     onClick={() => goDay(d)}
                   >
-                    {local(d).getDate()}
+                    {dayOfMonth(d)}
                   </button>
                   {entries.slice(0, limit).map((t) => block(t))}
                   {entries.length > limit && (
@@ -556,6 +563,8 @@ function Overflow({
   );
 }
 export function Focus({ items, edit, put, today, focusId }: Props) {
+  const { displayDate } = useCalendar();
+  const pretty = (iso: string, options: DayFormat) => displayDate(iso, options);
   const history = items
     .filter((x) => x.kind === "focus")
     .sort((a, b) => b.date.localeCompare(a.date) || byTime(b, a));

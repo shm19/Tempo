@@ -1,6 +1,6 @@
 import { usePicker } from "./usePicker";
 import { SegmentedControl } from "./SegmentedControl";
-import { Calendar, DateTimePicker, weekday } from "./DateTimePicker";
+import { Calendar, DateTimePicker } from "./DateTimePicker";
 import { Weekdays } from "./Weekdays";
 import { minuteOf, clockAt } from "./calendarLayout";
 import { useId, useLayoutEffect, useRef, useState } from "react";
@@ -17,14 +17,13 @@ import { Dropdown } from "./Dropdown";
 import {
   clearTaskDate,
   dayKey,
-  displayDate,
   minutes,
   reschedule,
-  taskDate,
   type Data,
   type Draft,
   type Item,
 } from "./model";
+import { useCalendar } from "./CalendarContext";
 import "./TaskSchedule.css";
 
 const repeats = [
@@ -42,6 +41,7 @@ function RepeatControl({
   data: Data;
   patch: (update: Data) => void;
 }) {
+  const { weekdayOf } = useCalendar();
   const days = data.weekdays ?? [];
   return (
     <>
@@ -55,7 +55,7 @@ function RepeatControl({
               repeat: (v || undefined) as Data["repeat"],
               weekdays:
                 v === "weekly"
-                  ? [weekday(date || dayKey(new Date()))]
+                  ? [weekdayOf(date || dayKey(new Date()))]
                   : undefined,
               monthDay: undefined,
             });
@@ -169,6 +169,7 @@ export function TaskSchedule({
   disabled = false,
   live = false,
 }: Props) {
+  const { displayDate, taskDate } = useCalendar();
   const today = dayKey(new Date()),
     id = useId();
   const [draft, set] = useState<Task | null>(null);

@@ -106,7 +106,7 @@ it("saves checklist and dates with a task", async () => {
   fireEvent.click(
     screen
       .getByRole("dialog", { name: "Choose deadline" })
-      .querySelector('button[aria-label="2026-12-16"]')!,
+      .querySelector('button[data-day="2026-12-16"]')!,
   );
   fireEvent.click(screen.getByText("OK"));
   fireEvent.click(screen.getByLabelText("Checklist"));

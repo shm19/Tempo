@@ -28,9 +28,7 @@ import {
   ListTodo,
 } from "lucide-react";
 import {
-  displayDate,
   onToday,
-  taskDate,
   getLists,
   minutes,
   taskDraft,
@@ -38,6 +36,7 @@ import {
   type Props,
   type Item,
 } from "./model";
+import { useCalendar } from "./CalendarContext";
 import { recognize } from "./parse";
 type TaskProps = Props &
   Controls & {
@@ -115,6 +114,7 @@ export function Capture({
   onSaved,
   draftCache,
 }: TaskProps & { onSaved?: () => void }) {
+  const { displayDate, taskDate } = useCalendar();
   const [error, fail] = useState("");
   const cacheKey = list ?? "";
   const defaults = newTask(items, today, list);
@@ -255,6 +255,7 @@ function TaskGroup({
   manual: () => void;
   expandDone: boolean;
 }) {
+  const { taskDate } = useCalendar();
   const { today, edit, put, help } = options;
   const destinations = useMemo(
     () => listOptions(getLists(options.items)),

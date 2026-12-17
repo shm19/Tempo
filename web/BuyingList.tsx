@@ -12,9 +12,10 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import { displayDate, type Draft, type Item } from "./model";
+import { type Draft, type Item } from "./model";
 import { preference } from "./Personal";
 import { Dropdown } from "./Dropdown";
+import { useCalendar, useMonth } from "./CalendarContext";
 import { DateTimePicker } from "./DateTimePicker";
 import { Priority } from "./Priority";
 import { SegmentedControl } from "./SegmentedControl";
@@ -51,10 +52,6 @@ type Props = {
 type Selection = { order: Order; paymentIndex?: number } | { target?: string };
 const options = (values: string[]) =>
   values.map((value) => ({ value, label: value }));
-const monthName = (m: string) =>
-  displayDate(m + "-01", { year: "numeric", month: "long" });
-const dateName = (date: string) =>
-  displayDate(date, { year: "numeric", month: "short", day: "numeric" });
 const compare = (a: string, b: string) => a.localeCompare(b);
 const pageSize = 20;
 
@@ -160,6 +157,9 @@ function Archive({
   active?: number;
   today: string;
 }) {
+  const { monthKey, monthLabel, displayDate } = useCalendar();
+  const dateName = (date: string) =>
+    displayDate(date, { year: "numeric", month: "short", day: "numeric" });
   const [query, search] = useState(""),
     [page, to] = useState(0);
   const dates = useMemo(
@@ -170,11 +170,7 @@ function Archive({
     [orders],
   );
   const months = [
-    ...new Set([
-      today.slice(0, 7),
-      month,
-      ...dates.map((r) => r.date.slice(0, 7)),
-    ]),
+    ...new Set([monthKey(today), month, ...dates.map((r) => monthKey(r.date))]),
   ]
     .sort()
     .reverse();
@@ -185,7 +181,7 @@ function Archive({
           .join(" ")
           .toLocaleLowerCase()
           .includes(q)
-      : date.startsWith(month),
+      : monthKey(date) === month,
   );
   const count = rows.length,
     first =
@@ -201,7 +197,7 @@ function Archive({
             value={month}
             options={months.map((value) => ({
               value,
-              label: monthName(value),
+              label: monthLabel(value),
             }))}
             onChange={(m) => {
               to(0);
@@ -291,14 +287,15 @@ export function BuyingList({
   orderId,
 }: Props) {
   const target = items.find((x): x is Order => isOrder(x) && x.id === orderId);
+  const { monthKey } = useCalendar();
   const [selection, select] = useState<Selection | undefined>(
       target && { order: target },
     ),
     [history, setHistory] = useState(!!target && !remaining(target)),
-    [month, setMonth] = useState(
+    [month, setMonth] = useMonth(({ monthKey }) =>
       target && !remaining(target)
-        ? lastDay(target).slice(0, 7)
-        : today.slice(0, 7),
+        ? monthKey(lastDay(target))
+        : monthKey(today),
     );
   const [sort, sortBy] = useState("By group"),
     [fold, setFold] = useState<string[]>([]),
@@ -334,7 +331,7 @@ export function BuyingList({
       show(undefined);
       select({ order, paymentIndex });
       setHistory(!remaining(order));
-      if (!remaining(order)) setMonth(lastDay(order).slice(0, 7));
+      if (!remaining(order)) setMonth(monthKey(lastDay(order)));
     });
   }
   function create(target?: string) {
@@ -377,7 +374,7 @@ export function BuyingList({
       setFold((f) => f.filter((g) => g !== result.data.group));
     }
     const done = !remaining(result);
-    if (done) setMonth(lastDay(result).slice(0, 7));
+    if (done) setMonth(monthKey(lastDay(result)));
     setHistory(done);
     return result;
   }
@@ -409,7 +406,7 @@ export function BuyingList({
       n +
       o.data.payments.reduce(
         (s, h) =>
-          h.date.startsWith(today.slice(0, 7)) ? s + h.qty * h.unit : s,
+          monthKey(h.date) === monthKey(today) ? s + h.qty * h.unit : s,
         0,
       ),
     0,
@@ -532,7 +529,7 @@ export function BuyingList({
               leave(() => {
                 close();
                 setHistory(v === "past");
-                setMonth(today.slice(0, 7));
+                setMonth(monthKey(today));
               })
             }
           />

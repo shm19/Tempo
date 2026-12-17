@@ -1,5 +1,7 @@
 import { BuyingList } from "./BuyingList";
 import { Expenses } from "./Expenses";
+import { calendarOf, makeCalendar } from "./calendar";
+import { CalendarProvider } from "./CalendarContext";
 import { clearNoSpend, todayDone } from "./expenseData";
 import { Spending } from "./Spending";
 import { isOrder, remaining } from "./purchases";
@@ -16,6 +18,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -46,14 +49,7 @@ import {
 } from "lucide-react";
 import "./style.css";
 import { Calendar, Focus, Insights, useFocusClock } from "./Planner";
-import {
-  onToday,
-  dayKey,
-  displayDate,
-  getLists,
-  type Draft,
-  type Item,
-} from "./model";
+import { onToday, dayKey, getLists, type Draft, type Item } from "./model";
 import {
   Daily,
   Writing,
@@ -125,6 +121,8 @@ function Workspace() {
     [savingIcon, setSavingIcon] = useState(false),
     [listName, rename] = useState(""),
     [creating, create] = useState(false);
+  const calendar = calendarOf(items);
+  const cal = useMemo(() => makeCalendar(calendar), [calendar]);
   const collapsed = compact && !creating;
   const connection = error
     ? "Disconnected"
@@ -523,383 +521,391 @@ function Workspace() {
       </div>
     );
   return (
-    <ListEmojis.Provider value={emojis}>
-      <div
-        className={
-          "shell " +
-          (collapsed ? "compactNav " : "") +
-          (pane ? "withTask " : "") +
-          (menu ? "menuOpen" : "")
-        }
-      >
-        {menu && (
-          <button
-            aria-label="Close drawer"
-            className="scrim"
-            onClick={() => open(false)}
-          />
-        )}
-        <nav aria-label="Workspace" id="workspaceNav">
-          <div className="brand">
-            <AudioLines />
-            <span>Tempo</span>
-            <span className="grow" />
+    <CalendarProvider system={calendar}>
+      <ListEmojis.Provider value={emojis}>
+        <div
+          className={
+            "shell " +
+            (collapsed ? "compactNav " : "") +
+            (pane ? "withTask " : "") +
+            (menu ? "menuOpen" : "")
+          }
+        >
+          {menu && (
             <button
-              className="toggleSidebar"
-              title={toggleLabel}
-              aria-label={toggleLabel}
-              aria-expanded={!collapsed}
-              aria-controls="workspaceNav"
-              onClick={() => {
-                create(false);
-                changeSidebar(!collapsed);
-              }}
-            >
-              <PanelLeftClose />
-            </button>
-            <button
-              className="mobile"
-              aria-label="Close menu"
+              aria-label="Close drawer"
+              className="scrim"
               onClick={() => open(false)}
-            >
-              <X />
-            </button>
-          </div>
-          {views.map(viewButton)}
-          <div className="navLabel flex">
-            <span>Lists</span>
-            <span className="grow" />
-            <button
-              aria-label="Create a list"
-              title="Create a list"
-              onClick={() => create(!creating)}
-            >
-              <Plus />
-            </button>
-          </div>
-          {creating && (
-            <form
-              className="flex"
-              onSubmit={async (e) => {
-                e.preventDefault();
-                const l = listName.trim();
-                if (!l) return;
-                if (lists.includes(l))
-                  return help("A list with this name already exists.", true);
-                const s = preference(items, today);
-                try {
-                  await put({
-                    ...s,
-                    data: {
-                      ...s.data,
-                      ...(listEmoji
-                        ? { listIcons: { ...icons, [l]: listEmoji } }
-                        : {}),
-                      lists: [...new Set([...(s.data.lists || []), l])],
-                    },
-                  });
-                  help("List created");
-                  chooseEmoji("");
-                  rename("");
-                  create(false);
-                  go("Tasks", l);
-                } catch (e) {
-                  help(String(e), true);
-                }
-              }}
-            >
-              <EmojiPicker
-                label="New list icon"
-                value={listEmoji}
-                onChange={chooseEmoji}
-              />
-              <input
-                className="grow"
-                autoFocus
-                placeholder="List name"
-                aria-label="List name"
-                maxLength={60}
-                value={listName}
-                onChange={(e) => rename(e.target.value)}
-              />
-              <button aria-label="Save list">
-                <Check />
-              </button>
-            </form>
+            />
           )}
-          {lists.map((l, i) => (
-            <button
-              key={l}
-              {...taskDrag.listTarget(l)}
-              title={l}
-              aria-label={l}
-              aria-current={selected === l ? "page" : undefined}
-              aria-describedby={"nav-list-" + i}
-              className={selected === l ? "current" : ""}
-              onClick={() => go("Tasks", l)}
-            >
-              <ListIcon index={i} />
-              <span className="grow ellipsis">{l}</span>
-              <small id={"nav-list-" + i}>
-                <Counter
-                  value={
-                    items.filter(
-                      (x) =>
-                        x.kind === "task" && !x.data.done && x.data.list === l,
-                    ).length
+          <nav aria-label="Workspace" id="workspaceNav">
+            <div className="brand">
+              <AudioLines />
+              <span>Tempo</span>
+              <span className="grow" />
+              <button
+                className="toggleSidebar"
+                title={toggleLabel}
+                aria-label={toggleLabel}
+                aria-expanded={!collapsed}
+                aria-controls="workspaceNav"
+                onClick={() => {
+                  create(false);
+                  changeSidebar(!collapsed);
+                }}
+              >
+                <PanelLeftClose />
+              </button>
+              <button
+                className="mobile"
+                aria-label="Close menu"
+                onClick={() => open(false)}
+              >
+                <X />
+              </button>
+            </div>
+            {views.map(viewButton)}
+            <div className="navLabel flex">
+              <span>Lists</span>
+              <span className="grow" />
+              <button
+                aria-label="Create a list"
+                title="Create a list"
+                onClick={() => create(!creating)}
+              >
+                <Plus />
+              </button>
+            </div>
+            {creating && (
+              <form
+                className="flex"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const l = listName.trim();
+                  if (!l) return;
+                  if (lists.includes(l))
+                    return help("A list with this name already exists.", true);
+                  const s = preference(items, today);
+                  try {
+                    await put({
+                      ...s,
+                      data: {
+                        ...s.data,
+                        ...(listEmoji
+                          ? { listIcons: { ...icons, [l]: listEmoji } }
+                          : {}),
+                        lists: [...new Set([...(s.data.lists || []), l])],
+                      },
+                    });
+                    help("List created");
+                    chooseEmoji("");
+                    rename("");
+                    create(false);
+                    go("Tasks", l);
+                  } catch (e) {
+                    help(String(e), true);
                   }
+                }}
+              >
+                <EmojiPicker
+                  label="New list icon"
+                  value={listEmoji}
+                  onChange={chooseEmoji}
+                />
+                <input
+                  className="grow"
+                  autoFocus
+                  placeholder="List name"
+                  aria-label="List name"
+                  maxLength={60}
+                  value={listName}
+                  onChange={(e) => rename(e.target.value)}
+                />
+                <button aria-label="Save list">
+                  <Check />
+                </button>
+              </form>
+            )}
+            {lists.map((l, i) => (
+              <button
+                key={l}
+                {...taskDrag.listTarget(l)}
+                title={l}
+                aria-label={l}
+                aria-current={selected === l ? "page" : undefined}
+                aria-describedby={"nav-list-" + i}
+                className={selected === l ? "current" : ""}
+                onClick={() => go("Tasks", l)}
+              >
+                <ListIcon index={i} />
+                <span className="grow ellipsis">{l}</span>
+                <small id={"nav-list-" + i}>
+                  <Counter
+                    value={
+                      items.filter(
+                        (x) =>
+                          x.kind === "task" &&
+                          !x.data.done &&
+                          x.data.list === l,
+                      ).length
+                    }
+                  />
+                </small>
+              </button>
+            ))}
+            <div className="navLabel flex">
+              <span>Reflect</span>
+            </div>
+            {reflectViews.map(viewButton)}
+            <div className="navLabel flex">
+              <span>Money</span>
+            </div>
+            <button
+              title="Expenses"
+              aria-label="Expenses"
+              aria-current={page === "Expenses" ? "page" : undefined}
+              className={page === "Expenses" ? "current" : ""}
+              onClick={() => go("Expenses")}
+            >
+              <Wallet />
+              <span className="grow ellipsis">Expenses</span>
+              {ready && !todayDone(items, today) && (
+                <span className="todayBadge">
+                  Add today
+                  <span className="srOnly">, not added yet</span>
+                </span>
+              )}
+            </button>
+            <button
+              title="Buying list"
+              aria-label="Buying list"
+              aria-current={page === "Buying list" ? "page" : undefined}
+              className={page === "Buying list" ? "current" : ""}
+              onClick={() => go("Buying list")}
+            >
+              <ShoppingBag />
+              <span className="grow ellipsis">Buying list</span>
+              <small>
+                <Counter
+                  value={items.filter(isOrder).filter(remaining).length}
                 />
               </small>
             </button>
-          ))}
-          <div className="navLabel flex">
-            <span>Reflect</span>
-          </div>
-          {reflectViews.map(viewButton)}
-          <div className="navLabel flex">
-            <span>Money</span>
-          </div>
-          <button
-            title="Expenses"
-            aria-label="Expenses"
-            aria-current={page === "Expenses" ? "page" : undefined}
-            className={page === "Expenses" ? "current" : ""}
-            onClick={() => go("Expenses")}
-          >
-            <Wallet />
-            <span className="grow ellipsis">Expenses</span>
-            {ready && !todayDone(items, today) && (
-              <span className="todayBadge">
-                Add today
-                <span className="srOnly">, not added yet</span>
-              </span>
-            )}
-          </button>
-          <button
-            title="Buying list"
-            aria-label="Buying list"
-            aria-current={page === "Buying list" ? "page" : undefined}
-            className={page === "Buying list" ? "current" : ""}
-            onClick={() => go("Buying list")}
-          >
-            <ShoppingBag />
-            <span className="grow ellipsis">Buying list</span>
-            <small>
-              <Counter value={items.filter(isOrder).filter(remaining).length} />
-            </small>
-          </button>
-          <button
-            title="Spending"
-            aria-label="Spending"
-            aria-current={page === "Spending" ? "page" : undefined}
-            className={page === "Spending" ? "current" : ""}
-            onClick={() => {
-              setSpendingMonth(undefined);
-              go("Spending");
-            }}
-          >
-            <ChartColumn />
-            <span className="grow ellipsis">Spending</span>
-          </button>
-          <div className="grow" />
-          <button
-            className={"settingsLink " + (page === "Settings" ? "current" : "")}
-            title="Settings"
-            aria-label="Settings"
-            aria-current={page === "Settings" ? "page" : undefined}
-            onClick={() => go("Settings")}
-          >
-            <Settings2 />
-            <span>Settings</span>
-          </button>
-          <div className="connection" title={connection}>
-            <span className={error ? "offline" : ""} />
-            <div>{connection}</div>
             <button
-              onClick={() => refresh()}
-              aria-label="Refresh workspace"
-              title="Refresh workspace"
-            >
-              <RefreshCw />
-            </button>
-            {token() && (
-              <button
-                aria-label="Lock"
-                onClick={() => {
-                  window.dispatchEvent(new Event("locked"));
-                  location.reload();
-                }}
-              >
-                <LockKeyhole />
-              </button>
-            )}
-          </div>
-        </nav>
-        <main>
-          {page !== "Calendar" &&
-            page !== "Buying list" &&
-            page !== "Expenses" &&
-            page !== "Spending" && (
-              <div className="top flex wrap">
-                {menuButton}{" "}
-                {selected && (
-                  <EmojiPicker
-                    label="List icon"
-                    value={emojis[lists.indexOf(selected)]}
-                    fallback={
-                      <ListIcon index={lists.indexOf(selected)} automatic />
-                    }
-                    disabled={savingIcon}
-                    onChange={(icon) => changeIcon(selected, icon)}
-                  />
-                )}{" "}
-                <h1>{selected || page}</h1>
-                {page === "Today" && <small>{displayDate(today)}</small>}
-              </div>
-            )}
-          {error && <Alert error>{error}</Alert>}
-          {page !== "Focus" && (
-            <Reminder
-              {...props}
-              addToday={page === "Expenses" && daily ? undefined : openDaily}
-            />
-          )}
-          {page === "Expenses" && (
-            <Expenses
-              {...props}
-              remove={remove}
-              guard={guard}
-              menuButton={menuButton}
-              openOrder={openOrder}
-              daily={daily}
-              setDaily={setDaily}
-              openSpending={(month) => {
-                setSpendingMonth(month);
+              title="Spending"
+              aria-label="Spending"
+              aria-current={page === "Spending" ? "page" : undefined}
+              className={page === "Spending" ? "current" : ""}
+              onClick={() => {
+                setSpendingMonth(undefined);
                 go("Spending");
               }}
-            />
-          )}
-          {page === "Spending" && (
-            <Spending
-              {...props}
-              menuButton={menuButton}
-              initialMonth={spendingMonth}
-            />
-          )}
-          {page === "Buying list" && (
-            <BuyingList
-              {...props}
-              orderId={orderId}
-              remove={remove}
-              guard={guard}
-              menuButton={menuButton}
-            />
-          )}
-          {page === "Today" && <Daily {...props} />}
-          {taskPage && (
-            <Tasks
-              key={selected || page}
-              {...props}
-              page={page}
-              taskDrag={taskDrag}
-              quickInput={quickInput}
-              list={selected}
-              activeId={activeId}
-              remove={remove}
-              start={(id) => {
-                go("Focus");
-                choose(id);
-              }}
-              leave={leave}
-            />
-          )}
-          {page === "Calendar" && (
-            <Calendar {...props} menuButton={menuButton} />
-          )}
-          {page === "Focus" && <Focus {...props} />}
-          {page === "Insights" && <Insights {...props} />}
-          {page === "Habits" && (
-            <Habits
-              key={habitTarget?.key}
-              initialId={habitTarget?.id}
-              {...props}
-            />
-          )}
-          {page === "Activity" && <ActivityLog {...props} />}
-          {page === "Settings" && (
-            <Settings
-              calendarId={calendarId}
-              {...props}
-              guard={guard}
-              put={(x) => put(x, true)}
-            />
-          )}
-          {page === "Journal" && (
-            <Writing
-              details={writing ? editorView : null}
-              active={writing && "id" in editor ? editor.id : undefined}
-              key={page}
-              {...props}
-            />
-          )}
-        </main>
-        {searching && (
-          <WorkspaceSearch
-            items={items}
-            lists={lists}
-            close={() => setSearching(false)}
-            select={(target) => {
-              setSearching(false);
-              open(false);
-              if (typeof target === "string") go("Tasks", target);
-              else if (target.kind === "habit")
-                leave(() => {
-                  navigate("Habits");
-                  setHabitTarget({
-                    id: target.id,
-                    key: (habitTarget?.key ?? 0) + 1,
-                  });
-                });
-              else
-                inspect(target, () => {
-                  if (target.kind === "task")
-                    navigate("Tasks", target.data.list);
-                });
-            }}
-          />
-        )}
-        {quick && (
-          <QuickDialog {...props} page={page} close={() => setQuick(false)} />
-        )}
-        {!writing && editorView}
-        {(!editor || writing || pane) && !quick && !message && (
-          <ActivityCheckIn edit={inspect} />
-        )}
-        <div className="alerts">
-          {deleted.map((x) => (
-            <Alert key={x.id} dismiss={() => dismissUndo(x)}>
-              Deleted “{x.title}”{" "}
-              <button
-                type="button"
-                className="mint"
-                onClick={(e) => void undo(x, e.currentTarget)}
-              >
-                Undo
-              </button>
-            </Alert>
-          ))}
-          {message && (
-            <Alert
-              key={message.text}
-              error={message.error}
-              dismiss={() => notify(undefined)}
             >
-              {message.text}
-            </Alert>
+              <ChartColumn />
+              <span className="grow ellipsis">Spending</span>
+            </button>
+            <div className="grow" />
+            <button
+              className={
+                "settingsLink " + (page === "Settings" ? "current" : "")
+              }
+              title="Settings"
+              aria-label="Settings"
+              aria-current={page === "Settings" ? "page" : undefined}
+              onClick={() => go("Settings")}
+            >
+              <Settings2 />
+              <span>Settings</span>
+            </button>
+            <div className="connection" title={connection}>
+              <span className={error ? "offline" : ""} />
+              <div>{connection}</div>
+              <button
+                onClick={() => refresh()}
+                aria-label="Refresh workspace"
+                title="Refresh workspace"
+              >
+                <RefreshCw />
+              </button>
+              {token() && (
+                <button
+                  aria-label="Lock"
+                  onClick={() => {
+                    window.dispatchEvent(new Event("locked"));
+                    location.reload();
+                  }}
+                >
+                  <LockKeyhole />
+                </button>
+              )}
+            </div>
+          </nav>
+          <main>
+            {page !== "Calendar" &&
+              page !== "Buying list" &&
+              page !== "Expenses" &&
+              page !== "Spending" && (
+                <div className="top flex wrap">
+                  {menuButton}{" "}
+                  {selected && (
+                    <EmojiPicker
+                      label="List icon"
+                      value={emojis[lists.indexOf(selected)]}
+                      fallback={
+                        <ListIcon index={lists.indexOf(selected)} automatic />
+                      }
+                      disabled={savingIcon}
+                      onChange={(icon) => changeIcon(selected, icon)}
+                    />
+                  )}{" "}
+                  <h1>{selected || page}</h1>
+                  {page === "Today" && <small>{cal.displayDate(today)}</small>}
+                </div>
+              )}
+            {error && <Alert error>{error}</Alert>}
+            {page !== "Focus" && (
+              <Reminder
+                {...props}
+                addToday={page === "Expenses" && daily ? undefined : openDaily}
+              />
+            )}
+            {page === "Expenses" && (
+              <Expenses
+                {...props}
+                remove={remove}
+                guard={guard}
+                menuButton={menuButton}
+                openOrder={openOrder}
+                daily={daily}
+                setDaily={setDaily}
+                openSpending={(month) => {
+                  setSpendingMonth(month);
+                  go("Spending");
+                }}
+              />
+            )}
+            {page === "Spending" && (
+              <Spending
+                {...props}
+                menuButton={menuButton}
+                initialMonth={spendingMonth}
+              />
+            )}
+            {page === "Buying list" && (
+              <BuyingList
+                {...props}
+                orderId={orderId}
+                remove={remove}
+                guard={guard}
+                menuButton={menuButton}
+              />
+            )}
+            {page === "Today" && <Daily {...props} />}
+            {taskPage && (
+              <Tasks
+                key={selected || page}
+                {...props}
+                page={page}
+                taskDrag={taskDrag}
+                quickInput={quickInput}
+                list={selected}
+                activeId={activeId}
+                remove={remove}
+                start={(id) => {
+                  go("Focus");
+                  choose(id);
+                }}
+                leave={leave}
+              />
+            )}
+            {page === "Calendar" && (
+              <Calendar {...props} menuButton={menuButton} />
+            )}
+            {page === "Focus" && <Focus {...props} />}
+            {page === "Insights" && <Insights {...props} />}
+            {page === "Habits" && (
+              <Habits
+                key={habitTarget?.key}
+                initialId={habitTarget?.id}
+                {...props}
+              />
+            )}
+            {page === "Activity" && <ActivityLog {...props} />}
+            {page === "Settings" && (
+              <Settings
+                calendarId={calendarId}
+                {...props}
+                guard={guard}
+                put={(x) => put(x, true)}
+              />
+            )}
+            {page === "Journal" && (
+              <Writing
+                details={writing ? editorView : null}
+                active={writing && "id" in editor ? editor.id : undefined}
+                key={page}
+                {...props}
+              />
+            )}
+          </main>
+          {searching && (
+            <WorkspaceSearch
+              items={items}
+              lists={lists}
+              close={() => setSearching(false)}
+              select={(target) => {
+                setSearching(false);
+                open(false);
+                if (typeof target === "string") go("Tasks", target);
+                else if (target.kind === "habit")
+                  leave(() => {
+                    navigate("Habits");
+                    setHabitTarget({
+                      id: target.id,
+                      key: (habitTarget?.key ?? 0) + 1,
+                    });
+                  });
+                else
+                  inspect(target, () => {
+                    if (target.kind === "task")
+                      navigate("Tasks", target.data.list);
+                  });
+              }}
+            />
           )}
+          {quick && (
+            <QuickDialog {...props} page={page} close={() => setQuick(false)} />
+          )}
+          {!writing && editorView}
+          {(!editor || writing || pane) && !quick && !message && (
+            <ActivityCheckIn edit={inspect} />
+          )}
+          <div className="alerts">
+            {deleted.map((x) => (
+              <Alert key={x.id} dismiss={() => dismissUndo(x)}>
+                Deleted “{x.title}”{" "}
+                <button
+                  type="button"
+                  className="mint"
+                  onClick={(e) => void undo(x, e.currentTarget)}
+                >
+                  Undo
+                </button>
+              </Alert>
+            ))}
+            {message && (
+              <Alert
+                key={message.text}
+                error={message.error}
+                dismiss={() => notify(undefined)}
+              >
+                {message.text}
+              </Alert>
+            )}
+          </div>
         </div>
-      </div>
-    </ListEmojis.Provider>
+      </ListEmojis.Provider>
+    </CalendarProvider>
   );
 }
 const root = document.getElementById("root");

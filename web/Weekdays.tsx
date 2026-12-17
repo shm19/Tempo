@@ -1,4 +1,6 @@
+import { useCalendar } from "./CalendarContext";
 import "./TaskSchedule.css";
+const names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export function Weekdays({
   value,
@@ -7,9 +9,11 @@ export function Weekdays({
   value: number[];
   onChange: (days: number[]) => void;
 }) {
+  const { weekdayIndexes } = useCalendar();
   return (
     <div className="tsWeekdays" role="group" aria-label="Repeat days">
-      {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((name, i) => {
+      {weekdayIndexes(0).map((i) => {
+        const name = names[i];
         const checked = value.includes(i);
         return (
           <button

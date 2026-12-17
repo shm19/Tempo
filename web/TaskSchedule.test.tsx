@@ -2,6 +2,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { it, expect, vi } from "vitest";
 import { TaskSchedule } from "./TaskSchedule";
 import { dayKey, taskDraft } from "./model";
+import { gregorianCalendar } from "./calendar";
+const { longDate } = gregorianCalendar;
 const button = (name: string) => screen.getByRole("button", { name });
 const click = (name: string) => fireEvent.click(button(name));
 function setup() {
@@ -27,7 +29,7 @@ function setup() {
 it("stages changes and carries the reminder across a leap year boundary", () => {
   const save = setup();
   click("Next month");
-  click("2028-02-29");
+  click(longDate("2028-02-29"));
   click("Duration");
   const estimate = screen.getByLabelText("Estimate (min)") as HTMLInputElement;
   expect(estimate.value).toBe("");
@@ -54,13 +56,17 @@ it("discards changes on Escape and outside clicks, and clears only schedule fiel
   fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
   expect(screen.queryByRole("dialog")).toBeNull();
   click("Schedule task");
-  expect(button("2028-01-31").getAttribute("aria-pressed")).toBe("true");
+  expect(button(longDate("2028-01-31")).getAttribute("aria-pressed")).toBe(
+    "true",
+  );
   fireEvent.pointerDown(document.body);
   expect(save).not.toHaveBeenCalled();
   click("Schedule task");
   click("Next month");
   click("Clear");
-  expect(button(dayKey(new Date())).getAttribute("aria-pressed")).toBe("false");
+  expect(
+    button(longDate(dayKey(new Date()))).getAttribute("aria-pressed"),
+  ).toBe("false");
   click("OK");
   expect(save).toHaveBeenCalledWith(
     expect.objectContaining({
@@ -98,9 +104,9 @@ it("keeps a staged schedule open when dismissing a nested picker and saves an ex
   click("Choose reminder");
   const day = screen
     .getByRole("dialog", { name: "Choose reminder" })
-    .querySelector('button[aria-label="2028-01-30"]')!;
+    .querySelector('button[data-day="2028-01-30"]')!;
   fireEvent.keyDown(day, { key: "ArrowRight" });
-  expect(document.activeElement?.getAttribute("aria-label")).toBe("2028-01-31");
+  expect(document.activeElement?.getAttribute("data-day")).toBe("2028-01-31");
   fireEvent.click(document.activeElement!);
   fireEvent.click(screen.getByRole("combobox", { name: "Minute" }));
   fireEvent.click(screen.getByRole("option", { name: "23" }));

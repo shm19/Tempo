@@ -8,7 +8,9 @@ import {
   Folder,
   FileText,
 } from "lucide-react";
-import { displayDate, type Item } from "./model";
+import { type Item } from "./model";
+import { useCalendar } from "./CalendarContext";
+import type { Calendar } from "./calendar";
 import { useQuickDialog } from "./useQuickDialog";
 import "./WorkspaceSearch.css";
 
@@ -22,7 +24,12 @@ const types = [
 
 type Result = { title: string; detail: string; target: Item | string };
 
-function matches(items: Item[], lists: string[], query: string) {
+function matches(
+  items: Item[],
+  lists: string[],
+  query: string,
+  displayDate: Calendar["displayDate"],
+) {
   const term = query.trim().normalize().toLowerCase();
   const groups = types.map(([kind, label, Icon]) => {
     const results: Result[] = [];
@@ -68,12 +75,13 @@ export function WorkspaceSearch({
   close: () => void;
   select: (target: Item | string) => void;
 }) {
+  const { displayDate } = useCalendar();
   const { dialog, input } = useQuickDialog();
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
   const { groups, rows } = useMemo(
-    () => matches(items, lists, query),
-    [items, lists, query],
+    () => matches(items, lists, query, displayDate),
+    [items, lists, query, displayDate],
   );
   const active = Math.min(index, rows.length - 1);
   useEffect(() => {

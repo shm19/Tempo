@@ -32,6 +32,7 @@ export type Data = {
   repeat?: "daily" | "weekly" | "monthly";
   weekdays?: number[];
   monthDay?: number;
+  calendar?: "gregorian" | "shamsi";
   lead?: number;
   due?: string;
   reminder?: string;
@@ -77,14 +78,6 @@ export function shift(iso: string, days: number) {
   d.setDate(d.getDate() + days);
   return dayKey(d);
 }
-export const displayDate = (
-  iso: string,
-  opts: Intl.DateTimeFormatOptions = {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  },
-) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", opts);
 export const minutes = (n: number) =>
   n >= 60
     ? Math.floor(n / 60) + "h " + (n % 60 ? (n % 60) + "m" : "")
@@ -218,18 +211,6 @@ export function onToday(t: Item, today: string) {
       (!t.data.done &&
         (t.date < today || (!!t.data.due && t.data.due <= today))))
   );
-}
-export function taskDate(date: string, today: string) {
-  if (!date) return "No date";
-  return date === shift(today, -1)
-    ? "Yesterday"
-    : date === today
-      ? "Today"
-      : displayDate(date, {
-          month: "short",
-          day: "numeric",
-          year: date.slice(0, 4) !== today.slice(0, 4) ? "numeric" : undefined,
-        });
 }
 
 export function clearTaskDate<T extends Draft>(item: T): T {

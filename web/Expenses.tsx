@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { dayKey, type Draft, type Item } from "./model";
 import { preference } from "./Personal";
+import { useCalendar, useMonth } from "./CalendarContext";
 import { Alert } from "./Feedback";
 import { SearchBox } from "./SearchBox";
 import type { Proceed, SaveGuard } from "./Autosave";
@@ -23,7 +24,6 @@ import {
   markNoSpend,
   matches,
   spendingReminderOf,
-  monthName,
   monthsOf,
   otherCategory,
   parseQuickAdd,
@@ -67,8 +67,9 @@ export function Expenses({
   daily,
   setDaily,
 }: Props) {
-  const [month, setMonth] = useState(today.slice(0, 7)),
-    [query, search] = useState(""),
+  const cal = useCalendar();
+  const [month, setMonth] = useMonth(({ monthKey }) => monthKey(today));
+  const [query, search] = useState(""),
     [category, filter] = useState(""),
     [quick, setQuick] = useState(""),
     [pane, setPane] = useState<ExpenseDraft>(),
@@ -86,12 +87,12 @@ export function Expenses({
     () => expenseRows(items, categories, mapping),
     [items, categories, mapping],
   );
-  const months = monthsOf(rows, today, month);
-  const monthly = inMonth(rows, month);
+  const months = monthsOf(rows, today, month, cal);
+  const monthly = inMonth(rows, month, cal);
   const q = query.trim();
-  const searched = q ? rows.filter((r) => matches(r, q)) : monthly;
+  const searched = q ? rows.filter((r) => matches(r, q, cal)) : monthly;
   const shown = searched.filter((r) => !category || r.category === category);
-  const viewed = monthName(month);
+  const viewed = cal.monthLabel(month);
   const settings = useSettingsWrite(prefs, put, help);
   const noSpendMark = !!prefs.data.noSpendDays?.includes(today);
   const spentToday = rows.some((r) => r.date === today);
@@ -127,7 +128,7 @@ export function Expenses({
     );
     if (!isExpense(saved)) throw Error("Unexpected expense response");
     setPane(saved);
-    setMonth(saved.date.slice(0, 7));
+    setMonth(cal.monthKey(saved.date));
     return saved;
   }
   async function addQuick() {
@@ -157,7 +158,7 @@ export function Expenses({
         10000,
       );
       setQuick("");
-      setMonth(today.slice(0, 7));
+      setMonth(cal.monthKey(today));
       search("");
       filter("");
     } catch (e) {
@@ -386,7 +387,7 @@ export function Expenses({
         {byDay(shown).map((day) => (
           <section key={day.date}>
             <h3 className="expenseDay">
-              <span>{dayLabel(day.date, today, q !== "")}</span>
+              <span>{dayLabel(day.date, today, q !== "", cal)}</span>
               <small>
                 {day.rows.length} · {money(day.total)}
               </small>

@@ -7,6 +7,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { HabitFields } from "./HabitFields";
 import type { Draft } from "./model";
+import { gregorianCalendar } from "./calendar";
+const { longDate } = gregorianCalendar;
 
 function setup() {
   const change = vi.fn();
@@ -48,10 +50,10 @@ it("edits a habit without selecting the title or overwriting check-ins", () => {
   fill("Title", "Read fiction");
   pick("Habit icon", "Read");
   fireEvent.click(screen.getByLabelText("Start date"));
-  expect(screen.getByLabelText<HTMLButtonElement>("2024-01-04").disabled).toBe(
-    true,
-  );
-  fireEvent.click(screen.getByLabelText("2024-01-02"));
+  expect(
+    screen.getByLabelText<HTMLButtonElement>(longDate("2024-01-04")).disabled,
+  ).toBe(true);
+  fireEvent.click(screen.getByLabelText(longDate("2024-01-02")));
   expect(fill("Check-ins per day", "")).toBe(false);
   expect(fill("Check-ins per day", "100")).toBe(false);
   expect(fill("Check-ins per day", "3")).toBe(true);

@@ -23,18 +23,26 @@ import {
   habitCount,
   shift,
   changeDay,
-  displayDate,
   type Item,
   type Props,
 } from "./model";
+import { gregorianCalendar, type Calendar } from "./calendar";
+import { useCalendar } from "./CalendarContext";
 import "./Habits.css";
-const monthStart = (date: string) => date.slice(0, 7) + "-01";
-const after = (start: string) => monthStart(shift(start, 32));
+const monthBounds = ({ monthKey, monthStart, shiftMonth }: Calendar) => ({
+  monthStart: (date: string) => monthStart(monthKey(date)),
+  after: (start: string) => monthStart(shiftMonth(monthKey(start), 1)),
+});
 const count = (h: Item, date: string) => !!h.data.days?.includes(date);
 const dates = (start: string, n: number) =>
   Array.from({ length: n }, (_, i) => shift(start, i));
-export function stats(h: Item, start: string, today: string) {
-  const end = after(start);
+export function stats(
+  h: Item,
+  start: string,
+  today: string,
+  cal: Calendar = gregorianCalendar,
+) {
+  const end = monthBounds(cal).after(start);
   const logs = new Set(
     (h.data.days || []).filter((d) => d >= h.date && d <= today),
   );
@@ -84,13 +92,17 @@ export function Habits({
   help,
   initialId,
 }: Props & { initialId?: number; help: (s: string, error?: boolean) => void }) {
+  const cal = useCalendar();
+  const { dayOfMonth, weekOffset, weekdayLabels, displayDate } = cal;
+  const { monthStart, after } = monthBounds(cal);
   const habits = items.filter((h) => h.kind === "habit");
   const [chosen, choose] = useState(today),
     [end, setEnd] = useState(today),
     [id, select] = useState(initialId),
-    [month, setMonth] = useState(monthStart(today));
+    [monthDay, setMonth] = useState(monthStart(today));
+  const month = monthStart(monthDay);
   const selected = habits.find((h) => h.id === id);
-  const summary = selected && stats(selected, month, today);
+  const summary = selected && stats(selected, month, today, cal);
   const [wide, setWide] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia?.("(min-width: 1040px)");
@@ -163,7 +175,7 @@ export function Habits({
                 onClick={() => pick(d)}
               >
                 <small>{displayDate(d, { weekday: "short" })}</small>
-                <b>{Number(d.slice(-2))}</b>
+                <b>{dayOfMonth(d)}</b>
                 <i
                   style={{
                     background:
@@ -182,7 +194,7 @@ export function Habits({
           of {habits.filter((h) => habitDue(h, chosen)).length} checked
         </div>
         {habits.map((h) => {
-          const s = stats(h, month, today);
+          const s = stats(h, month, today, cal);
           return (
             <div
               key={h.id}
@@ -337,8 +349,8 @@ export function Habits({
               </button>
             </div>
             <div ref={historyGrid} className="hbGrid">
-              {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => (
-                <small key={d}>{d}</small>
+              {weekdayLabels().map((d) => (
+                <small key={d}>{d.slice(0, 2)}</small>
               ))}
               {summary.month.map((d, i) => (
                 <button
@@ -347,8 +359,7 @@ export function Habits({
                   style={
                     !i
                       ? {
-                          gridColumnStart:
-                            1 + ((new Date(d + "T12:00").getDay() + 6) % 7),
+                          gridColumnStart: 1 + weekOffset(d),
                         }
                       : undefined
                   }
@@ -361,7 +372,7 @@ export function Habits({
                   onClick={() => toggle(selected, d)}
                 >
                   {count(selected, d) && <Check />}
-                  {Number(d.slice(-2))}
+                  {dayOfMonth(d)}
                   {!!selected.data.progress?.[d] && (
                     <small>
                       {habitCount(selected, d)}/{selected.data.goal}

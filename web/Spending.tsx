@@ -1,14 +1,10 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { ChartColumn, Settings2 } from "lucide-react";
-import {
-  displayDate,
-  type Draft,
-  type ExpenseCategory,
-  type Item,
-} from "./model";
+import { type Draft, type ExpenseCategory, type Item } from "./model";
 import { preference } from "./Personal";
 import { SegmentedControl } from "./SegmentedControl";
 import { Counter } from "./Counter";
+import { useCalendar, useMonth } from "./CalendarContext";
 import { Limits } from "./Limits";
 import { useSettingsWrite } from "./useSettingsWrite";
 import { MonthPicker, SpendingTiles, count } from "./SpendingParts";
@@ -19,7 +15,6 @@ import {
   expenseRows,
   inMonth,
   limitState,
-  monthName,
   monthsOf,
   previousMonth,
   stateFor,
@@ -71,7 +66,8 @@ function MonthBars({
   projected?: number;
   pick: (month: string) => void;
 }) {
-  const now = today.slice(0, 7);
+  const cal = useCalendar();
+  const now = cal.monthKey(today);
   const peak = Math.max(
     1,
     ...series.map((s) => s.total),
@@ -127,7 +123,7 @@ function MonthBars({
               aria-pressed={s.month === month}
               aria-label={
                 (category ? category.name + ", " : "") +
-                monthName(s.month) +
+                cal.monthLabel(s.month) +
                 (s.month === now ? " so far" : "") +
                 ", spent " +
                 money(s.total) +
@@ -156,7 +152,7 @@ function MonthBars({
                 />
               </b>
               <small>
-                {displayDate(s.month + "-01", { month: "short" })}
+                {cal.displayDate(cal.monthStart(s.month), { month: "short" })}
                 {s.month === now ? " so far" : ""}
               </small>
             </button>
@@ -175,8 +171,9 @@ export function Spending({
   menuButton,
   initialMonth,
 }: Props) {
-  const now = today.slice(0, 7);
-  const [month, setMonth] = useState(
+  const cal = useCalendar();
+  const now = cal.monthKey(today);
+  const [month, setMonth] = useMonth(() =>
     initialMonth && initialMonth < now ? initialMonth : now,
   );
   const [tab, setTab] = useState<Tab>("Overview"),
@@ -190,13 +187,13 @@ export function Spending({
     () => expenseRows(items, categories, mapping),
     [items, categories, mapping],
   );
-  const months = monthsOf(rows, today, month).filter((m) => m <= now);
-  const monthly = inMonth(rows, month);
+  const months = monthsOf(rows, today, month, cal).filter((m) => m <= now);
+  const monthly = inMonth(rows, month, cal);
   const spent = total(monthly);
   const names = categoryTotals(rows, categories);
   const category = names.some((c) => c.name === chosen) ? chosen : "";
   const found = categories.find((c) => c.name === category);
-  const data = trend(rows, month, today, category);
+  const data = trend(rows, month, today, category, 6, cal);
   const limit = found?.limit;
   const lines: Line[] = [
     ...(data.average
@@ -206,7 +203,7 @@ export function Spending({
       ? [{ value: limit, label: "Limit", kind: "limit" as const }]
       : []),
   ];
-  const before = monthName(previousMonth(month));
+  const before = cal.monthLabel(previousMonth(month, cal));
   const by = categoryTotals(monthly, categories)
     .map((c) => {
       const known = categories.find((k) => k.name === c.name);
@@ -214,6 +211,7 @@ export function Spending({
         rows,
         known ?? ({ name: c.name } as ExpenseCategory),
         month,
+        cal,
       );
       return {
         ...c,
@@ -223,6 +221,7 @@ export function Spending({
           rows.filter((r) => r.category === c.name),
           month,
           today,
+          cal,
         ),
       };
     })
@@ -232,7 +231,7 @@ export function Spending({
     .map((c) => ({
       ...c,
       limit: categories.find((k) => k.name === c.name)?.limit,
-      data: trend(rows, month, today, c.name),
+      data: trend(rows, month, today, c.name, 6, cal),
     }))
     .filter((c) => c.data.series.some((s) => s.total));
   const top = topDescriptions(monthly);
@@ -283,7 +282,7 @@ export function Spending({
               <section className="spCard">
                 <h3>Last 6 months</h3>
                 <MonthBars
-                  series={trend(rows, month, today).series}
+                  series={trend(rows, month, today, "", 6, cal).series}
                   month={month}
                   today={today}
                   label="Spending by month, last 6 months"
@@ -293,11 +292,11 @@ export function Spending({
               <section className="spCard">
                 <div className="spHead">
                   <h3>Top descriptions</h3>
-                  <small>{monthName(month)}</small>
+                  <small>{cal.monthLabel(month)}</small>
                 </div>
                 {!top.length && (
                   <p className="buyEmpty">
-                    Nothing spent in {monthName(month)}.
+                    Nothing spent in {cal.monthLabel(month)}.
                   </p>
                 )}
                 {top.map((g) => (
@@ -319,11 +318,13 @@ export function Spending({
         {tab === "By category" && (
           <section className="spCard">
             <div className="spHead">
-              <h3>By category · {monthName(month)}</h3>
+              <h3>By category · {cal.monthLabel(month)}</h3>
               <b>{money(spent)}</b>
             </div>
             {!by.length && (
-              <p className="buyEmpty">Nothing spent in {monthName(month)}.</p>
+              <p className="buyEmpty">
+                Nothing spent in {cal.monthLabel(month)}.
+              </p>
             )}
             <div className="spCats">
               {by.map((c) => {
@@ -410,7 +411,9 @@ export function Spending({
                 <section className="spCard">
                   <div className="spHead">
                     <h3>{category} · last 6 months</h3>
-                    <span className="spVerdict">{verdict(data, month)}</span>
+                    <span className="spVerdict">
+                      {verdict(data, month, cal)}
+                    </span>
                   </div>
                   <MonthBars
                     series={data.series}
@@ -437,7 +440,9 @@ export function Spending({
                   </div>
                   <div>
                     <small>
-                      {data.current ? "This month so far" : monthName(month)}
+                      {data.current
+                        ? "This month so far"
+                        : cal.monthLabel(month)}
                     </small>
                     <strong>
                       <Counter value={data.spent} format={money} />

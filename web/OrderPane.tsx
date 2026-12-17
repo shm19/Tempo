@@ -1,3 +1,4 @@
+import { useCalendar } from "./CalendarContext";
 import { useLayoutEffect, useRef, useState } from "react";
 import {
   CalendarDays,
@@ -22,7 +23,6 @@ import { Dropdown } from "./Dropdown";
 import { EmojiPicker } from "./EmojiPicker";
 import { Alert, useConfirm } from "./Feedback";
 import { Priority } from "./Priority";
-import { displayDate } from "./model";
 import {
   bought,
   money,
@@ -286,6 +286,7 @@ export function OrderPane({
   hasHistory = false,
   change = () => {},
 }: Props) {
+  const { displayDate } = useCalendar();
   const [draft, set] = useState(() => ({
     order,
     price: decimal(order.data.estimate),

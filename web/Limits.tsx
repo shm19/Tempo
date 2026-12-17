@@ -3,6 +3,7 @@ import { ChevronLeft, Plus, Tag, Trash2, X } from "lucide-react";
 import type { Draft, ExpenseCategory, Item } from "./model";
 import { DateTimePicker } from "./DateTimePicker";
 import { Dropdown } from "./Dropdown";
+import { useCalendar } from "./CalendarContext";
 import { EmojiPicker } from "./EmojiPicker";
 import { useConfirm } from "./Feedback";
 import { NewGroupForm } from "./NewGroupForm";
@@ -13,7 +14,6 @@ import {
   keywordsOf,
   limitState,
   defaultSpendingReminder,
-  monthName,
   otherCategory,
   spendingReminderOf,
   type Row,
@@ -57,7 +57,8 @@ export function Limits({
 }: Props) {
   const [creating, create] = useState(false),
     [name, setName] = useState("");
-  const month = today.slice(0, 7);
+  const cal = useCalendar();
+  const month = cal.monthKey(today);
   const reminder = spendingReminderOf(prefs.data);
   const mapping = prefs.data.groupCategories;
   const groups = buyingGroups(items, prefs.data.buyingGroups);
@@ -185,9 +186,9 @@ export function Limits({
             key={c.name}
             category={c}
             others={categories.filter((k) => k !== c).map((k) => k.name)}
-            monthLabel={monthName(month)}
+            monthLabel={cal.monthLabel(month)}
             month={month}
-            status={limitState(rows, c, month)}
+            status={limitState(rows, c, month, cal)}
             used={uses(c.name)}
             deletable={categories.length > 1}
             busy={busy}
