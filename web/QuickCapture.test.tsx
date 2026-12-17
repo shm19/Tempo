@@ -2,11 +2,12 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, it, expect, vi } from "vitest";
 import { App } from "./main";
 
-const api = vi.fn(async (url: string, init: RequestInit) => {
+const respond = async (url: string, init: RequestInit) => {
   if (init.method === "POST" || init.method === "PUT")
     return Response.json({ ...JSON.parse(String(init.body)), id: 1 });
   return Response.json(url.endsWith("items") ? [] : { telegram: false });
-});
+};
+const api = vi.fn(respond);
 beforeEach(async () => {
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true;
@@ -17,9 +18,10 @@ beforeEach(async () => {
   vi.stubGlobal("fetch", api);
   vi.stubGlobal("scrollTo", vi.fn());
   render(<App />);
-  await screen.findByLabelText("Quick task");
+  await screen.findByLabelText("Add task");
 });
 afterEach(() => {
+  api.mockImplementation(respond);
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
@@ -31,16 +33,17 @@ function shortcut(mac = false) {
     ctrlKey: !mac,
   });
 }
-it("focuses the existing draft and leaves editor shortcuts alone", () => {
-  const input = screen.getByLabelText("Quick task");
-  fireEvent.change(input, { target: { value: "Plan a walk" } });
+it("opens the full dialog from Today and leaves editor shortcuts alone", () => {
   expect(shortcut(true)).toBe(false);
-  expect(document.activeElement).toBe(input);
-  expect(screen.getByDisplayValue("Plan a walk")).toBe(input);
-  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByRole("dialog")).toBeTruthy();
+  expect(screen.getByLabelText("Quick task")).toBeTruthy();
+  fireEvent(
+    screen.getByRole("dialog"),
+    new Event("cancel", { cancelable: true }),
+  );
   fireEvent.click(screen.getByRole("button", { name: "New task" }));
   expect(shortcut()).toBe(true);
-  expect(document.activeElement).not.toBe(input);
+  expect(screen.queryByRole("dialog")).toBeNull();
 });
 it("keeps refresh with workspace status and clears the task header", async () => {
   expect(screen.queryByText("Schedule")).toBeNull();
@@ -124,13 +127,14 @@ it("does not let a delayed save dismiss a new draft or open a duplicate editor",
   await screen.findByText(/Scheduled for/);
   expect(screen.queryByRole("dialog")).toBeNull();
 });
-it("flushes the current edit before opening another draft", async () => {
+it("flushes an open pane's unsaved edit when the dialog opens a draft", async () => {
+  shortcut();
+  fireEvent.change(screen.getByLabelText("Quick task"), {
+    target: { value: "Interview tomorrow at 9am" },
+  });
   fireEvent.click(screen.getByRole("button", { name: "New task" }));
   fireEvent.change(screen.getByLabelText("Title"), {
     target: { value: "Current draft" },
-  });
-  fireEvent.change(screen.getByLabelText("Quick task"), {
-    target: { value: "Interview tomorrow at 9am" },
   });
   fireEvent.click(screen.getByText("Edit"));
   expect(await screen.findByDisplayValue("Interview")).toBeTruthy();
@@ -144,14 +148,49 @@ it("flushes the current edit before opening another draft", async () => {
   ).toBe(true);
   expect(screen.queryByDisplayValue("Current draft")).toBeNull();
 });
+it("undoes an inline add with the current item version", async () => {
+  const field = screen.getByLabelText<HTMLInputElement>("Add task");
+  fireEvent.change(field, { target: { value: "Walk" } });
+  fireEvent.keyDown(field, { key: "Enter" });
+  await screen.findByText(/Added “Walk”/);
+  api.mockImplementation(async (url: string, init: RequestInit) =>
+    init.method === "DELETE"
+      ? Response.json({})
+      : Response.json(
+          url.endsWith("items")
+            ? [
+                {
+                  id: 1,
+                  kind: "task",
+                  title: "Walk",
+                  date: "",
+                  version: 7,
+                  data: {},
+                },
+              ]
+            : { telegram: false },
+        ),
+  );
+  fireEvent.click(screen.getByLabelText("Refresh workspace"));
+  await waitFor(() => expect(screen.getByText("Walk")).toBeTruthy());
+  fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+  await waitFor(() =>
+    expect(
+      api.mock.calls.some(
+        ([url, init]) =>
+          init.method === "DELETE" && url.endsWith("items/1?version=7"),
+      ),
+    ).toBe(true),
+  );
+});
 it("announces a successful save and allows dismissing the notice", async () => {
-  const field = screen.getByLabelText<HTMLInputElement>("Quick task");
+  const field = screen.getByLabelText<HTMLInputElement>("Add task");
   fireEvent.change(field, { target: { value: "Walk" } });
   fireEvent.submit(field.form!);
-  const msg = await screen.findByText("Task saved");
+  const msg = await screen.findByText(/Added “Walk”/);
   expect(msg.closest('[role="status"]')).toBeTruthy();
   fireEvent.click(screen.getByLabelText("Dismiss notification"));
-  expect(screen.queryByText("Task saved")).toBeNull();
+  expect(screen.queryByText(/Added “Walk”/)).toBeNull();
 });
 
 it("remembers unfinished captures across dismissals without creating a task", () => {
@@ -219,7 +258,7 @@ it("reuses a journal saved while reopening the same date", async () => {
 });
 
 it("opens grouped title search, restores focus and opens a list from the keyboard", async () => {
-  const field = screen.getByLabelText("Quick task");
+  const field = screen.getByLabelText("Add task");
   field.focus();
   expect(
     screen
@@ -270,4 +309,29 @@ it("searches saved titles across categories without exposing body matches or act
   );
   fireEvent.keyDown(input, { key: "Enter" });
   expect(await screen.findByDisplayValue("hidden words")).toBeTruthy();
+});
+const altA = (target: Element | Window = window) =>
+  fireEvent.keyDown(target, { key: "å", code: "KeyA", altKey: true });
+it("Alt+A focuses the add field on a list page", () => {
+  fireEvent.click(screen.getByRole("button", { name: "Work" }));
+  (document.activeElement as HTMLElement)?.blur();
+  expect(altA()).toBe(false);
+  expect(document.activeElement).toBe(screen.getByLabelText("Add task"));
+});
+it("Alt+A opens Tasks and focuses the field from Calendar", async () => {
+  fireEvent.click(screen.getByTitle("Calendar"));
+  expect(screen.queryByLabelText("Add task")).toBeNull();
+  altA();
+  await waitFor(() =>
+    expect(document.activeElement).toBe(screen.getByLabelText("Add task")),
+  );
+  expect(screen.getByRole("heading", { name: "Tasks" })).toBeTruthy();
+});
+it("Alt+A is ignored while typing in a field", () => {
+  const field = screen.getByLabelText<HTMLInputElement>("Add task");
+  fireEvent.click(screen.getByRole("button", { name: "Work" }));
+  const other = screen.getByLabelText<HTMLInputElement>("Add task");
+  expect(field).toBeTruthy();
+  fireEvent.change(other, { target: { value: "x" } });
+  expect(altA(other)).toBe(true);
 });

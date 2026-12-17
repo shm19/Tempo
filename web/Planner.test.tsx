@@ -180,7 +180,7 @@ it("keeps completed timer data when the request fails", async () => {
     expect.objectContaining({ data: expect.objectContaining({ minutes: 1 }) }),
   );
 });
-it("tracks planned versus recorded minutes and counts only active habit days", () => {
+it("tracks planned and focus minutes and counts only active habit days", () => {
   const report = summarize(
     [...example, { ...task, id: 20, date: "2026-12-07" }],
     today,
@@ -191,26 +191,24 @@ it("tracks planned versus recorded minutes and counts only active habit days", (
     focus: 12,
     total: 1,
   });
-  expect(report.days.at(-1)).toMatchObject({
-    mood: 3,
-    actual: 42,
-    planned: 25,
-  });
-  const { container } = render(<Insights {...props()} />);
+  expect(report.days.at(-1)).toMatchObject({ mood: 3, focus: 12, planned: 25 });
+  const page = render(<Insights {...props()} />);
   expect(
     screen.getByRole("button", { name: "Dec 14 · 12m focus" }).textContent,
   ).toContain("12m");
-  expect(container.querySelector(".pl-stats")).toBeNull();
+  expect(page.container.querySelector(".pl-stats")).toBeNull();
   expect(screen.queryByText(/%/)).toBeNull();
-  click("Plan vs actual");
-  expect(
-    within(container).getByRole("button", {
-      name: "Dec 14 · 25m planned · 42m recorded",
-    }),
-  ).toBeTruthy();
+  expect(screen.queryByText("Plan vs actual")).toBeNull();
+  expect(screen.queryByText(/Activity/)).toBeNull();
   click("Earlier week");
-  click("Focus");
   expect(screen.getByRole("button", { name: "Dec 7 · 0m focus" })).toBeTruthy();
+  page.unmount();
+  const view = render(<Calendar {...props()} />);
+  click("Day");
+  expect(screen.queryByText("Walk")).toBeNull();
+  click("Week");
+  expect(screen.queryByText("Walk")).toBeNull();
+  view.unmount();
 });
 it("resets the monthly anchor when moving to another day", () => {
   const p = props();
@@ -375,11 +373,9 @@ it("filters linked time by priority without classing unlinked records as low or 
   const filtered = summarize(items, today, "Hobbies", "3");
   expect(filtered).toMatchObject({
     planned: 25,
-    actual: 12,
     byList: [{ name: "Hobbies", planned: 25, actual: 12 }],
   });
   expect(summarize(items, today, "", "0")).toMatchObject({
-    actual: 0,
     tasks: 0,
     total: 1,
   });
@@ -388,9 +384,9 @@ it("filters linked time by priority without classing unlinked records as low or 
   fireEvent.click(screen.getByRole("combobox", { name: "Insights priority" }));
   fireEvent.click(screen.getByRole("option", { name: "High" }));
   expect(screen.getByText("Practice")).toBeTruthy();
-  expect(screen.queryByText("Walk")).toBeNull();
   fireEvent.click(screen.getByText("Reset"));
-  expect(screen.getByText("Walk")).toBeTruthy();
+  expect(screen.getByText("Practice")).toBeTruthy();
+  expect(screen.queryByText("Walk")).toBeNull();
 });
 it("shows completions on their actual date while retaining historical scheduled dates", () => {
   const done = {
@@ -606,7 +602,6 @@ it("keeps a running stopwatch when an earlier Pomo finishes saving after navigat
 it("moves focus and selection together across shared view controls", () => {
   for (const [name, view] of [
     ["Calendar view", <Calendar {...props()} />],
-    ["Time chart", <Insights {...props()} />],
     ["Timer mode", <Focus {...props()} />],
   ] as const) {
     const page = render(view);

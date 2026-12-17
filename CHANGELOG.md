@@ -1,3 +1,7 @@
+# Unreleased
+
+- Removed the Activity page, the hourly check-in and Insights plan vs actual. Existing activity records are kept.
+
 # Tempo 1.0.0
 
 Released December 16, 2026 · First stable local release · Apple Silicon Mac

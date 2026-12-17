@@ -57,7 +57,7 @@ export function Editor({
   const [stepFocus, focusStep] = useState<number | null>(null);
   const d = x.data,
     task = x.kind === "task",
-    log = ["focus", "activity"].includes(x.kind),
+    log = x.kind === "focus",
     journal = x.kind === "journal",
     note = x.kind === "note",
     steps = d.steps || [];

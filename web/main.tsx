@@ -9,9 +9,9 @@ import { deletionMotion, restoreItem } from "./deletion";
 import { usePointer } from "./pointer";
 import { Counter } from "./Counter";
 import { WorkspaceSearch } from "./WorkspaceSearch";
-import { ActivityCheckIn } from "./ActivityCheckIn";
 import type { Proceed, SaveGuard } from "./Autosave";
 import { useTaskDrag } from "./taskDrag";
+import { Disclosure, stored, useRemembered } from "./Disclosure";
 import { Confirmations } from "./Feedback";
 import { Alert } from "./Feedback";
 import {
@@ -33,7 +33,6 @@ import {
   CalendarRange,
   BookHeart,
   Target,
-  Activity,
   ChartNoAxesCombined,
   ListChecks,
   Timer,
@@ -50,14 +49,7 @@ import {
 import "./style.css";
 import { Calendar, Focus, Insights, useFocusClock } from "./Planner";
 import { onToday, dayKey, getLists, type Draft, type Item } from "./model";
-import {
-  Daily,
-  Writing,
-  Habits,
-  ActivityLog,
-  Settings,
-  preference,
-} from "./Personal";
+import { Daily, Writing, Habits, Settings, preference } from "./Personal";
 import { EmojiPicker, ListIcon, ListEmojis } from "./EmojiPicker";
 import { Tasks, QuickDialog } from "./Tasks";
 import { Editor } from "./Editor";
@@ -69,9 +61,9 @@ const views = [
   ["Tasks", ListChecks],
   ["Calendar", CalendarRange],
   ["Focus", Timer],
-  ["Activity", Activity],
   ["Insights", ChartNoAxesCombined],
 ] as const;
+const [todayView, tasksView, ...restViews] = views;
 const reflectViews = [
   ["Journal", BookHeart],
   ["Habits", Target],
@@ -87,11 +79,11 @@ export function App() {
 function Workspace() {
   usePointer();
   const [compact, setCompact] = useState(
-    () => localStorage.getItem(sidebarKey) === "yes",
+    () => stored.get(sidebarKey) === "yes",
   );
   function changeSidebar(value: boolean) {
     setCompact(value);
-    localStorage.setItem(sidebarKey, value ? "yes" : "no");
+    stored.set(sidebarKey, value ? "yes" : "no");
   }
 
   const [items, setItems] = useState<Item[]>([]),
@@ -117,6 +109,7 @@ function Workspace() {
       error: boolean;
     }>(),
     [deleted, setDeleted] = useState<Item[]>([]),
+    [added, setAdded] = useState<{ item: Item; detail?: string }>(),
     [listEmoji, chooseEmoji] = useState(""),
     [savingIcon, setSavingIcon] = useState(false),
     [listName, rename] = useState(""),
@@ -136,14 +129,37 @@ function Workspace() {
     () => new Map<string, { title: string; priority: number; list: string }>(),
   );
   const quickInput = useRef<HTMLInputElement>(null);
+  const addFocus = useRef(false);
+  const taskPage = page === "Today" || page === "Tasks";
   const capture = useCallback(() => {
     open(false);
-    if (quickInput.current) quickInput.current.focus();
-    else setQuick(true);
+    setQuick(true);
   }, []);
   useLayoutEffect(() => {
     if (locked || !ready || quick || searching) return;
     function shortcut(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      if (
+        event.code === "KeyA" &&
+        event.altKey &&
+        !(event.metaKey || event.ctrlKey || event.shiftKey) &&
+        !event.isComposing &&
+        !event.defaultPrevented &&
+        !(
+          target instanceof Element &&
+          target.closest("input, textarea, select, [contenteditable]")
+        ) &&
+        !document.querySelector("dialog[open]")
+      ) {
+        event.preventDefault();
+        if (event.repeat) return;
+        if (taskPage) quickInput.current?.focus();
+        else {
+          addFocus.current = true;
+          go("Tasks");
+        }
+        return;
+      }
       if (
         !(event.metaKey || event.ctrlKey) ||
         event.altKey ||
@@ -165,7 +181,13 @@ function Workspace() {
     }
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
-  }, [locked, ready, editor, quick, searching, capture]);
+  }, [locked, ready, editor, quick, searching, capture, taskPage]);
+  useEffect(() => {
+    if (addFocus.current && taskPage) {
+      addFocus.current = false;
+      quickInput.current?.focus();
+    }
+  }, [page, taskPage]);
   const refresh = useCallback(async () => {
     const id = ++version.current;
     try {
@@ -283,6 +305,10 @@ function Workspace() {
   function navigate(target: string, filter?: string) {
     setHabitTarget(undefined);
     setPage(target);
+    if (target === "Tasks" && filter) setListsOpen(true);
+    if (reflectViews.some(([v]) => v === target)) setReflectOpen(true);
+    if (["Expenses", "Buying list", "Spending"].includes(target))
+      setMoneyOpen(true);
     select(filter);
     setOrderId(undefined);
     setExpenseId(undefined);
@@ -364,6 +390,32 @@ function Workspace() {
   function dismissUndo(x: Item) {
     setDeleted((prev) => prev.filter((item) => item !== x));
   }
+  function announce(item: Item, detail?: string) {
+    const entry = { item, detail };
+    setAdded(entry);
+    window.setTimeout(
+      () => setAdded((a) => (a === entry ? undefined : a)),
+      10000,
+    );
+  }
+  async function undoAdd(button: HTMLButtonElement) {
+    if (!added) return;
+    const x = items.find((t) => t.id === added.item.id) ?? added.item;
+    button.disabled = true;
+    try {
+      await request("items/" + x.id + "?version=" + x.version, {
+        method: "DELETE",
+      });
+      await deletionMotion(x.id);
+      version.current++;
+      setItems((prev) => prev.filter((t) => t.id !== x.id));
+      setAdded(undefined);
+      help("Removed “" + x.title + "”");
+    } catch (e) {
+      button.disabled = false;
+      help(String(e), true);
+    }
+  }
   async function undo(x: Item, button: HTMLButtonElement) {
     button.disabled = true;
     try {
@@ -377,8 +429,7 @@ function Workspace() {
       help(String(e), true);
     }
   }
-  const lists = getLists(items),
-    taskPage = page === "Today" || page === "Tasks";
+  const lists = getLists(items);
   const prefs = preference(items, today);
   const icons = prefs.data.listIcons || {};
   const emojis = lists.map((name) =>
@@ -409,6 +460,10 @@ function Workspace() {
     focusId,
   };
   const taskDrag = useTaskDrag({ items, put, activeId, help, leave });
+  const [listsOpen, setListsOpen] = useRemembered("tempo.nav.lists");
+  const [reflectOpen, setReflectOpen] = useRemembered("tempo.nav.reflect");
+  const [moneyOpen, setMoneyOpen] = useRemembered("tempo.nav.money");
+  const listsShown = listsOpen || taskDrag.dragging;
   const viewButton = ([v, Icon]: (
     typeof views | typeof reflectViews
   )[number]) => (
@@ -418,7 +473,12 @@ function Workspace() {
       aria-label={v}
       aria-current={!selected && page === v ? "page" : undefined}
       aria-describedby={v === "Today" || v === "Focus" ? "nav-" + v : undefined}
-      className={!selected && page === v ? "current" : ""}
+      className={
+        (!selected && page === v) ||
+        (v === "Tasks" && page === "Tasks" && !listsShown)
+          ? "current"
+          : ""
+      }
       onClick={() => go(v)}
     >
       <Icon />
@@ -572,136 +632,176 @@ function Workspace() {
                 <X />
               </button>
             </div>
-            {views.map(viewButton)}
-            <div className="navLabel flex">
-              <span>Lists</span>
-              <span className="grow" />
-              <button
-                aria-label="Create a list"
-                title="Create a list"
-                onClick={() => create(!creating)}
-              >
-                <Plus />
-              </button>
+            {viewButton(todayView)}
+            <div className="navRow">
+              {viewButton(tasksView)}
+              <Disclosure
+                className="navChevron"
+                open={listsOpen}
+                controls="nav-lists"
+                aria-label="Lists"
+                title="Lists"
+                onClick={() => setListsOpen(!listsOpen)}
+              />
             </div>
-            {creating && (
-              <form
-                className="flex"
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  const l = listName.trim();
-                  if (!l) return;
-                  if (lists.includes(l))
-                    return help("A list with this name already exists.", true);
-                  const s = preference(items, today);
-                  try {
-                    await put({
-                      ...s,
-                      data: {
-                        ...s.data,
-                        ...(listEmoji
-                          ? { listIcons: { ...icons, [l]: listEmoji } }
-                          : {}),
-                        lists: [...new Set([...(s.data.lists || []), l])],
-                      },
-                    });
-                    help("List created");
-                    chooseEmoji("");
-                    rename("");
-                    create(false);
-                    go("Tasks", l);
-                  } catch (e) {
-                    help(String(e), true);
-                  }
-                }}
-              >
-                <EmojiPicker
-                  label="New list icon"
-                  value={listEmoji}
-                  onChange={chooseEmoji}
-                />
-                <input
-                  className="grow"
-                  autoFocus
-                  placeholder="List name"
-                  aria-label="List name"
-                  maxLength={60}
-                  value={listName}
-                  onChange={(e) => rename(e.target.value)}
-                />
-                <button aria-label="Save list">
-                  <Check />
-                </button>
-              </form>
-            )}
-            {lists.map((l, i) => (
-              <button
-                key={l}
-                {...taskDrag.listTarget(l)}
-                title={l}
-                aria-label={l}
-                aria-current={selected === l ? "page" : undefined}
-                aria-describedby={"nav-list-" + i}
-                className={selected === l ? "current" : ""}
-                onClick={() => go("Tasks", l)}
-              >
-                <ListIcon index={i} />
-                <span className="grow ellipsis">{l}</span>
-                <small id={"nav-list-" + i}>
-                  <Counter
-                    value={
-                      items.filter(
-                        (x) =>
-                          x.kind === "task" &&
-                          !x.data.done &&
-                          x.data.list === l,
-                      ).length
-                    }
-                  />
-                </small>
-              </button>
-            ))}
-            <div className="navLabel flex">
-              <span>Reflect</span>
+            <div className="navBlock navNested" id="nav-lists">
+              {listsShown && (
+                <>
+                  {lists.map((l, i) => (
+                    <button
+                      key={l}
+                      {...taskDrag.listTarget(l)}
+                      title={l}
+                      aria-label={l}
+                      aria-current={selected === l ? "page" : undefined}
+                      aria-describedby={"nav-list-" + i}
+                      className={selected === l ? "current" : ""}
+                      onClick={() => go("Tasks", l)}
+                    >
+                      <ListIcon index={i} />
+                      <span className="grow ellipsis">{l}</span>
+                      <small id={"nav-list-" + i}>
+                        <Counter
+                          value={
+                            items.filter(
+                              (x) =>
+                                x.kind === "task" &&
+                                !x.data.done &&
+                                x.data.list === l,
+                            ).length
+                          }
+                        />
+                      </small>
+                    </button>
+                  ))}
+                  {creating && (
+                    <form
+                      className="flex"
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        const l = listName.trim();
+                        if (!l) return;
+                        if (lists.includes(l))
+                          return help(
+                            "A list with this name already exists.",
+                            true,
+                          );
+                        const s = preference(items, today);
+                        try {
+                          await put({
+                            ...s,
+                            data: {
+                              ...s.data,
+                              ...(listEmoji
+                                ? { listIcons: { ...icons, [l]: listEmoji } }
+                                : {}),
+                              lists: [...new Set([...(s.data.lists || []), l])],
+                            },
+                          });
+                          help("List created");
+                          chooseEmoji("");
+                          rename("");
+                          create(false);
+                          go("Tasks", l);
+                        } catch (e) {
+                          help(String(e), true);
+                        }
+                      }}
+                    >
+                      <EmojiPicker
+                        label="New list icon"
+                        value={listEmoji}
+                        onChange={chooseEmoji}
+                      />
+                      <input
+                        className="grow"
+                        autoFocus
+                        placeholder="List name"
+                        aria-label="List name"
+                        maxLength={60}
+                        value={listName}
+                        onChange={(e) => rename(e.target.value)}
+                      />
+                      <button aria-label="Save list">
+                        <Check />
+                      </button>
+                    </form>
+                  )}
+                  <button
+                    aria-label="Create a list"
+                    title="Create a list"
+                    onClick={() => create(!creating)}
+                  >
+                    <Plus />
+                    <span>New list</span>
+                  </button>
+                </>
+              )}
             </div>
-            {reflectViews.map(viewButton)}
+            {restViews.map(viewButton)}
             <div className="navLabel flex">
-              <span>Money</span>
+              <Disclosure
+                open={reflectOpen}
+                controls="nav-reflect"
+                title="Reflect"
+                onClick={() => setReflectOpen(!reflectOpen)}
+              >
+                <span>Reflect</span>
+              </Disclosure>
             </div>
-            <button
-              title="Expenses"
-              aria-current={page === "Expenses" ? "page" : undefined}
-              className={page === "Expenses" ? "current" : ""}
-              onClick={() => go("Expenses")}
-            >
-              <Wallet />
-              <span className="grow ellipsis">Expenses</span>
-            </button>
-            <button
-              title="Buying list"
-              aria-label="Buying list"
-              aria-current={page === "Buying list" ? "page" : undefined}
-              className={page === "Buying list" ? "current" : ""}
-              onClick={() => go("Buying list")}
-            >
-              <ShoppingBag />
-              <span className="grow ellipsis">Buying list</span>
-              <small>
-                <Counter
-                  value={items.filter(isOrder).filter(remaining).length}
-                />
-              </small>
-            </button>
-            <button
-              title="Spending"
-              aria-label="Spending"
-              aria-current={page === "Spending" ? "page" : undefined}
-              className={page === "Spending" ? "current" : ""}
-              onClick={() => go("Spending")}
-            >
-              <ChartColumn />
-              <span className="grow ellipsis">Spending</span>
-            </button>
+            <div className="navBlock" id="nav-reflect">
+              {reflectOpen && reflectViews.map(viewButton)}
+            </div>
+            <div className="navLabel flex">
+              <Disclosure
+                open={moneyOpen}
+                controls="nav-money"
+                title="Money"
+                onClick={() => setMoneyOpen(!moneyOpen)}
+              >
+                <span>Money</span>
+              </Disclosure>
+            </div>
+            <div className="navBlock" id="nav-money">
+              {moneyOpen && (
+                <>
+                  <button
+                    title="Expenses"
+                    aria-current={page === "Expenses" ? "page" : undefined}
+                    className={page === "Expenses" ? "current" : ""}
+                    onClick={() => go("Expenses")}
+                  >
+                    <Wallet />
+                    <span className="grow ellipsis">Expenses</span>
+                  </button>
+                  <button
+                    title="Buying list"
+                    aria-label="Buying list"
+                    aria-current={page === "Buying list" ? "page" : undefined}
+                    className={page === "Buying list" ? "current" : ""}
+                    onClick={() => go("Buying list")}
+                  >
+                    <ShoppingBag />
+                    <span className="grow ellipsis">Buying list</span>
+                    <small>
+                      <Counter
+                        value={items.filter(isOrder).filter(remaining).length}
+                      />
+                    </small>
+                  </button>
+                  <button
+                    title="Spending"
+                    aria-label="Spending"
+                    aria-current={page === "Spending" ? "page" : undefined}
+                    className={page === "Spending" ? "current" : ""}
+                    onClick={() => go("Spending")}
+                  >
+                    <ChartColumn />
+                    <span className="grow ellipsis">Spending</span>
+                  </button>
+                </>
+              )}
+            </div>
             <div className="grow" />
             <button
               className={
@@ -796,6 +896,8 @@ function Workspace() {
               <Tasks
                 key={selected || page}
                 {...props}
+                put={(x) => put(x, !("id" in x))}
+                announce={announce}
                 page={page}
                 taskDrag={taskDrag}
                 quickInput={quickInput}
@@ -821,7 +923,6 @@ function Workspace() {
                 {...props}
               />
             )}
-            {page === "Activity" && <ActivityLog {...props} />}
             {page === "Settings" && (
               <Settings
                 calendarId={calendarId}
@@ -868,9 +969,6 @@ function Workspace() {
             <QuickDialog {...props} page={page} close={() => setQuick(false)} />
           )}
           {!writing && editorView}
-          {(!editor || writing || pane) && !quick && !message && (
-            <ActivityCheckIn edit={inspect} />
-          )}
           <div className="alerts">
             {deleted.map((x) => (
               <Alert key={x.id} dismiss={() => dismissUndo(x)}>
@@ -884,6 +982,18 @@ function Workspace() {
                 </button>
               </Alert>
             ))}
+            {added && (
+              <Alert key={added.item.id} dismiss={() => setAdded(undefined)}>
+                Added “{added.item.title}”{added.detail && " · " + added.detail}{" "}
+                <button
+                  type="button"
+                  className="mint"
+                  onClick={(e) => void undoAdd(e.currentTarget)}
+                >
+                  Undo
+                </button>
+              </Alert>
+            )}
             {message && (
               <Alert
                 key={message.text}

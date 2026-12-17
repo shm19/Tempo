@@ -1,17 +1,16 @@
 import { ConflictError } from "./api";
 import { Confirmations } from "./Feedback";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Editor } from "./Editor";
-import {
-  preference,
-  Habits,
-  Daily,
-  Writing,
-  Settings,
-  ActivityLog,
-} from "./Personal";
-import { Tasks } from "./Tasks";
+import { preference, Habits, Daily, Writing, Settings } from "./Personal";
+import { Capture, Tasks } from "./Tasks";
 import {
   dayKey,
   taskDraft,
@@ -61,10 +60,7 @@ it("keeps Today shortcuts without a journal prompt or mood buttons", () => {
   expect(screen.queryByText("How are you feeling?")).toBeNull();
   expect(screen.queryByLabelText("Great")).toBeNull();
   expect(screen.getByText("Habits")).toBeTruthy();
-  fireEvent.click(screen.getByText("Activity"));
-  expect(edit).toHaveBeenCalledWith(
-    expect.objectContaining({ kind: "activity" }),
-  );
+  expect(screen.queryByText("Activity")).toBeNull();
 });
 it("opens the existing journal and edits the selected day instead of inserting a duplicate", () => {
   const item: Item = {
@@ -129,7 +125,7 @@ it("saves checklist and dates with a task", async () => {
   );
 });
 it("can disable parsing and leave times in the original task title", async () => {
-  render(<Tasks {...base} page="Today" />);
+  render(<Capture {...base} page="Today" />);
   fireEvent.click(screen.getByLabelText("Recognize dates and times"));
   fireEvent.change(screen.getByLabelText("Quick task"), {
     target: { value: "Read tomorrow at 3pm" },
@@ -139,19 +135,6 @@ it("can disable parsing and leave times in the original task title", async () =>
     expect(put).toHaveBeenCalledWith(
       taskDraft("Read tomorrow at 3pm", today, "Inbox"),
     ),
-  );
-});
-it("keeps manual sessions separate from planned tasks", () => {
-  render(
-    <ActivityLog
-      {...base}
-      items={[{ ...taskDraft("Planning", today, "Work"), id: 2 }]}
-    />,
-  );
-  expect(screen.queryByText("Planning")).toBeNull();
-  fireEvent.click(screen.getByText("Log activity"));
-  expect(edit).toHaveBeenCalledWith(
-    expect.objectContaining({ kind: "activity" }),
   );
 });
 it("keeps list names when turning off reminders", async () => {
@@ -302,6 +285,8 @@ it("sorts high first and persists priority from quick capture", async () => {
     "Rank 1",
     "Rank 0",
   ]);
+  cleanup();
+  render(<Capture {...base} page="Today" />);
   fireEvent.click(screen.getByRole("combobox", { name: "Priority" }));
   fireEvent.click(screen.getByRole("option", { name: "High" }));
   fireEvent.change(screen.getByLabelText("Quick task"), {
@@ -556,7 +541,7 @@ it("stores and removes a task icon separately from the title", async () => {
   expect(put.mock.calls[1][0].data.icon).toBeUndefined();
   expect(put.mock.calls[1][0].title).toBe(value.title);
 });
-it.each(["task", "note", "habit", "focus", "activity", "journal"] as const)(
+it.each(["task", "note", "habit", "focus", "journal"] as const)(
   "protects %s deletion behind a header menu and confirmation",
   async (kind) => {
     const value: Item = {

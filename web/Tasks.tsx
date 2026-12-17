@@ -1,3 +1,4 @@
+import { Disclosure, stored } from "./Disclosure";
 import { SortedGroup } from "./SortedGroup";
 import { Counter } from "./Counter";
 import { useQuickDialog } from "./useQuickDialog";
@@ -9,7 +10,15 @@ import { TaskActions, type Target, type Controls } from "./TaskActions";
 
 import { Dropdown } from "./Dropdown";
 import { priorityOptions, Priority, PriorityFlag } from "./Priority";
-import { useMemo, useRef, useEffect, useState, type Ref } from "react";
+import {
+  useMemo,
+  useRef,
+  useEffect,
+  useId,
+  useState,
+  type KeyboardEvent,
+  type Ref,
+} from "react";
 import {
   Plus,
   X,
@@ -20,7 +29,6 @@ import {
   Bell,
   Paperclip,
   FileText,
-  ChevronRight,
   ListChecks,
   Clock3,
   WandSparkles,
@@ -38,11 +46,15 @@ import {
 } from "./model";
 import { useCalendar } from "./CalendarContext";
 import { recognize } from "./parse";
+import { DateTimePicker } from "./DateTimePicker";
+const composing = (e: KeyboardEvent<HTMLElement>) =>
+  e.nativeEvent.isComposing || e.keyCode === 229;
 type TaskProps = Props &
   Controls & {
     draftCache?: Map<string, { title: string; priority: number; list: string }>;
     taskDrag?: ReturnType<typeof useTaskDrag>;
     quickInput?: Ref<HTMLInputElement>;
+    announce?: (item: Item, detail?: string) => void;
     page: string;
     list?: string;
     query?: string;
@@ -113,11 +125,22 @@ export function Capture({
   quickInput,
   onSaved,
   draftCache,
-}: TaskProps & { onSaved?: () => void }) {
+  page,
+  announce,
+  inline,
+}: TaskProps & { onSaved?: () => void; inline?: boolean }) {
   const { displayDate, taskDate } = useCalendar();
   const [error, fail] = useState("");
   const cacheKey = list ?? "";
-  const defaults = newTask(items, today, list);
+  const defaults = newTask(items, today, inline ? (list ?? "Inbox") : list);
+  const [picked, pick] = useState<string | null>(null);
+  const defaultDay = inline
+    ? (picked ?? (page === "Today" ? today : ""))
+    : defaults.date;
+  const hint = useId();
+  const [note, describe] = useState<string | null>(null);
+  const noteBox = useRef<HTMLTextAreaElement>(null);
+  const field = useRef<HTMLInputElement | null>(null);
   const draft = draftCache?.get(cacheKey);
   const [priority, setPriority] = useState(
       draft?.priority ?? defaults.data.priority ?? 0,
@@ -133,15 +156,19 @@ export function Capture({
   const base = useMemo(
     () =>
       smart
-        ? recognize(title, selected, new Date(), defaults.date)
-        : taskDraft(title.trim(), defaults.date, selected),
-    [smart, title, selected, defaults.date, today],
+        ? recognize(title, selected, new Date(), defaultDay)
+        : taskDraft(title.trim(), defaultDay, selected),
+    [smart, title, selected, defaultDay, today],
   );
-  const parsed = priority
+  const withPriority = priority
     ? { ...base, data: { ...base.data, priority } }
     : base;
+  const parsed = note?.trim()
+    ? { ...withPriority, data: { ...withPriority.data, body: note.trim() } }
+    : withPriority;
   const d = parsed.data;
   const changed =
+    !inline &&
     title.trim() &&
     (parsed.date !== today ||
       parsed.title !== title.trim() ||
@@ -150,7 +177,7 @@ export function Capture({
       d.minutes ||
       d.reminder);
   return (
-    <div className="capture">
+    <div className={inline ? "capture inlineAdd" : "capture"}>
       <form
         className="flex"
         onSubmit={async (e) => {
@@ -159,13 +186,26 @@ export function Capture({
           fail("");
           save(true);
           try {
-            await put(parsed);
+            const saved = await put(parsed);
             draftCache?.delete(cacheKey);
             setPriority(defaults.data.priority ?? 0);
             choose(defaults.data.list || "Inbox");
             type("");
+            describe(null);
+            pick(null);
+            if (inline) field.current?.focus();
             onSaved?.();
-            if (!parsed.date) help("Added to " + selected + " without a date");
+            if (inline && announce)
+              announce(
+                saved,
+                page === "Today" && !onToday(saved, today)
+                  ? saved.date
+                    ? "Scheduled for " + displayDate(saved.date)
+                    : "Added to " + selected + " without a date"
+                  : undefined,
+              );
+            else if (!parsed.date)
+              help("Added to " + selected + " without a date");
             else if (parsed.date > today)
               help("Scheduled for " + displayDate(parsed.date));
           } catch (e) {
@@ -180,41 +220,113 @@ export function Capture({
           className="grow"
           value={title}
           onChange={(e) => type(e.target.value)}
-          ref={quickInput}
-          aria-label="Quick task"
-          placeholder={smart ? "Add a task…" : "Add a task"}
-          readOnly={saving}
-        />
-        <button
-          type="button"
-          aria-label="Recognize dates and times"
-          title="Recognize dates and times"
-          aria-pressed={smart}
-          onClick={() => {
-            toggle(!smart);
-            localStorage.setItem("tempo-parse", smart ? "off" : "on");
+          ref={(node) => {
+            field.current = node;
+            if (typeof quickInput === "function") quickInput(node);
+            else if (quickInput)
+              (quickInput as { current: HTMLInputElement | null }).current =
+                node;
           }}
-        >
-          <WandSparkles />
-        </button>
-        <Priority
-          small
-          disabled={saving}
-          value={priority}
-          change={setPriority}
+          aria-label={inline ? "Add task" : "Quick task"}
+          aria-describedby={inline ? hint : undefined}
+          placeholder={
+            inline ? "Add task" : smart ? "Add a task…" : "Add a task"
+          }
+          readOnly={saving}
+          onKeyDown={(e) => {
+            if (!inline) return;
+            if (e.key === "Escape") {
+              type("");
+              describe(null);
+            } else if (e.key === "Enter" && composing(e)) {
+              return;
+            } else if (e.key === "Enter" && e.shiftKey) {
+              e.preventDefault();
+              describe(note ?? "");
+              requestAnimationFrame(() => noteBox.current?.focus());
+            } else if (e.key === "Enter") {
+              e.preventDefault();
+              e.currentTarget.form?.requestSubmit();
+            }
+          }}
         />
-        <Dropdown
-          compact
-          label="Task list"
-          value={selected}
-          disabled={saving}
-          onChange={choose}
-          options={listOptions(getLists(items))}
-        />
-        <button aria-label="Add task" disabled={saving || !title.trim()}>
-          <CornerDownLeft />
-        </button>
+        {inline ? (
+          <span className="dateChip">
+            <DateTimePicker
+              kind="date"
+              clearable
+              label={
+                "Date: " +
+                (parsed.date ? taskDate(parsed.date, today) : "No date")
+              }
+              display={
+                (parsed.date ? taskDate(parsed.date, today) : "No date") +
+                (d.time ? " " + d.time : "")
+              }
+              value={parsed.date}
+              onChange={pick}
+            />
+          </span>
+        ) : (
+          <>
+            <button
+              type="button"
+              aria-label="Recognize dates and times"
+              title="Recognize dates and times"
+              aria-pressed={smart}
+              onClick={() => {
+                toggle(!smart);
+                localStorage.setItem("tempo-parse", smart ? "off" : "on");
+              }}
+            >
+              <WandSparkles />
+            </button>
+            <Priority
+              small
+              disabled={saving}
+              value={priority}
+              change={setPriority}
+            />
+            <Dropdown
+              compact
+              label="Task list"
+              value={selected}
+              disabled={saving}
+              onChange={choose}
+              options={listOptions(getLists(items))}
+            />
+            <button aria-label="Add task" disabled={saving || !title.trim()}>
+              <CornerDownLeft />
+            </button>
+          </>
+        )}
       </form>
+      {inline && note !== null && (
+        <textarea
+          ref={noteBox}
+          aria-label="Task description"
+          placeholder="Description"
+          rows={2}
+          value={note}
+          readOnly={saving}
+          onChange={(e) => describe(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              type("");
+              describe(null);
+              field.current?.focus();
+            } else if (e.key === "Enter" && !e.shiftKey && !composing(e)) {
+              e.preventDefault();
+              field.current?.form?.requestSubmit();
+            }
+          }}
+        />
+      )}
+      {inline && (
+        <small id={hint} className="addHint">
+          Shift+Enter add description
+        </small>
+      )}
       {error && <Alert error>{error}</Alert>}
       {changed && (
         <button
@@ -240,7 +352,7 @@ export function Capture({
 }
 function TaskGroup({
   title,
-  rows,
+  rows: given,
   idx,
   options,
   expandDone,
@@ -268,17 +380,34 @@ function TaskGroup({
     press.current = undefined;
   };
   useEffect(() => cancelPress, []);
-  const [closed, collapse] = useState(idx === -2 && !expandDone);
+  const memory =
+    "tempo.completed." + options.page + "." + (options.list ?? "all");
+  const [closed, collapse] = useState(
+    idx === -2 && !expandDone && stored.get(memory) === "closed",
+  );
+  const rows =
+    idx === -2
+      ? [...given].sort(
+          (a, b) =>
+            Number(!!b.data.completedOn) - Number(!!a.data.completedOn) ||
+            (b.data.completedOn ?? "").localeCompare(
+              a.data.completedOn ?? "",
+            ) ||
+            b.id - a.id,
+        )
+      : given;
   if (!rows.length) return null;
   return (
     <SortedGroup sequence={rows.map((t) => t.id).join(",")}>
-      <button
+      <Disclosure
         {...(idx >= 0 ? options.taskDrag?.listTarget(title) : {})}
         className="groupLabel"
-        aria-expanded={!closed}
-        onClick={() => collapse(!closed)}
+        open={!closed}
+        onClick={() => {
+          if (idx === -2) stored.set(memory, closed ? "open" : "closed");
+          collapse(!closed);
+        }}
       >
-        <ChevronRight />
         {idx === -1 ? (
           <Pin />
         ) : idx === -2 ? (
@@ -290,7 +419,7 @@ function TaskGroup({
         <small>
           <Counter value={rows.length} />
         </small>
-      </button>
+      </Disclosure>
       {!closed &&
         rows.map((t, index) => {
           const d = t.data;
@@ -307,6 +436,7 @@ function TaskGroup({
             <div
               key={t.id}
               className="taskRow"
+              data-done={idx === -2 || undefined}
               data-record={t.id}
               {...options.taskDrag?.row(t, manual)}
               onContextMenu={(e) => {
@@ -333,7 +463,11 @@ function TaskGroup({
             >
               <input
                 type="checkbox"
-                aria-label={"Complete " + t.title}
+                aria-label={
+                  d.done
+                    ? "Mark " + t.title + " not done"
+                    : "Complete " + t.title
+                }
                 checked={!!d.done}
                 onChange={() => {
                   const change = (current: Item = t) =>
@@ -400,12 +534,16 @@ function TaskGroup({
                   )}
                   {d.reminder && <Bell />}
                   {d.due && (
-                    <span className={d.due < today ? "red" : ""}>
+                    <span className={!d.done && d.due < today ? "red" : ""}>
                       Due {taskDate(d.due, today)}
                     </span>
                   )}
                   {t.date !== today && t.date !== d.due && (
-                    <span className={!!t.date && t.date < today ? "red" : ""}>
+                    <span
+                      className={
+                        !d.done && !!t.date && t.date < today ? "red" : ""
+                      }
+                    >
                       {!!t.date && t.date < today && !d.done
                         ? "Scheduled "
                         : ""}
@@ -421,6 +559,11 @@ function TaskGroup({
                   )}
                 </span>
               </button>
+              {idx === -2 && d.completedOn && (
+                <small className="doneDate">
+                  {taskDate(d.completedOn, today)}
+                </small>
+              )}
               <Dropdown
                 compact
                 iconOnly
@@ -522,7 +665,7 @@ export function Tasks(props: TaskProps) {
   const done = tasks.filter((x) => x.data.done);
   return (
     <>
-      <Capture {...props} />
+      <Capture {...props} inline />
       {target && (
         <TaskActions
           key={target.item.id}

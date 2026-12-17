@@ -8,6 +8,8 @@ See BACKLOG.md for features under development.
 
 ## Text scheduling
 - Quick capture · Toggle the wand to detect dates, time, task estimate, due date and reminders.
+- Inline add · Today, Tasks and each list start with one "Add task" field and a date chip (Today on Today, none elsewhere); typed dates are recognised. Enter adds in place and keeps focus, Shift+Enter adds a description line, Undo follows. ⌘/Ctrl+Shift+Enter opens the full Quick capture form. Option/Alt+A, outside a text field, focuses the field (opening Tasks first when the page has none).
+- Completed group · Each list ends with a "Completed N" group, open by default and remembered per list: ticked rows in a muted colour, newest first, completion date on the right. Unticking moves a task back.
 - Parsed schedule · Open the preview to edit the time fields or type a literal title with the wand disabled.
 
 ## Personal workspace
@@ -39,7 +41,6 @@ See BACKLOG.md for features under development.
 - Purchased · Completed orders grouped by day within a month, 20 per page. Search covers all months.
 
 ## Settings
-- Activity · Add or edit manual entries and review recorded time by day.
 - Settings · Change break thresholds and journal prompts, check Telegram configuration and CLI commands.
 - Reminders · Open tasks or journal from the in-app banner, or dismiss for the session.
 
@@ -50,7 +51,7 @@ See BACKLOG.md for features under development.
 - Start Tempo.command · Run the packaged Apple Silicon build locally on port 4300.
 - Compose · Self-host the single-user app with a persistent data volume. Verified authentication, CLI writes and persistence across container replacement on Docker Desktop.
 
-- Sidebar sections · Core views and task Lists, then Reflect (Journal, Habits), then Money (Buying list).
+- Sidebar sections · Today, Tasks with the task lists nested beneath it (+ New list), Calendar, Focus, Insights, then Reflect (Journal, Habits) and Money (Expenses, Buying list, Spending), then Settings. Lists, Reflect and Money collapse and remember it; opening a page inside a collapsed section expands it, and dragging a task shows the lists.
 - Desktop sidebar · Toggle icon-only navigation at the wordmark. The browser remembers the preference. Phones keep a full-width drawer.
 
 - Dropdown · Quick capture, editor list selection and focus use the same keyboard and touch picker.
@@ -117,9 +118,7 @@ See BACKLOG.md for features under development.
 
 - Focus · Select either mode at any time. The other clock pauses without logging a record and can be continued after a reload.
 
-- Insights · Each daily bar shows saved focus time. Plan vs actual compares estimates and recorded time. Habit history shows individual goals and missed dates.
-
-- Activity · Log last hour opens a blank entry with 60 minutes prefilled. Hourly check-in is opt-in for this browser and can be ignored or skipped.
+- Insights · Each daily bar shows saved focus time. Habit history shows individual goals and missed dates.
 
 - Settings → Journal template · Prefill only new entries. Journal supports an optional title and mood, date picker, text and media. Earlier notes remain available without a separate Notes page.
 
@@ -127,7 +126,7 @@ See BACKLOG.md for features under development.
 
 - Workspace · Refresh beside the sidebar status. Use ⌘/Ctrl + Shift + Enter for quick capture.
 
-- Today · Habits and Activity shortcuts remain above quick capture. Choose a mood in Journal.
+- Today · Habits shortcut remains above quick capture. Choose a mood in Journal.
 
 - Search · Use the touchscreen search icon or ⌘F or Ctrl+F. Search titles across tasks, lists, habits, Journal and earlier notes. Use the arrows, Enter or Escape.
 

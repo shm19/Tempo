@@ -8,12 +8,7 @@
 .tsPopup:has(> .tsTabs) {
   --surface-radius: 24px;
 }
-:is(
-  .confirmation,
-  .activityCheckIn,
-  .calOverflow,
-  .quickDialog:not(.workspaceSearch)
-) {
+:is(.confirmation, .calOverflow, .quickDialog:not(.workspaceSearch)) {
   --surface-radius: 24px;
   --surface-padding: var(--space-16);
 }
@@ -38,7 +33,6 @@
   .lengthPicker,
   .tsPopup,
   .confirmation,
-  .activityCheckIn,
   .calOverflow,
   .quickDialog:not(.workspaceSearch)
 ) {
@@ -63,7 +57,6 @@
   > button,
 .moveFlyout button,
 .pickerMenu [role="option"],
-.activityCheckIn button,
 .confirmation .decisionIcon,
 .pl .lengthPicker input,
 .calOverflow .calEntry {
