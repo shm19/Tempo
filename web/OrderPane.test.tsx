@@ -155,3 +155,7 @@ it("shows a whole estimate without decimals", () => {
     "29",
   );
 });
+it("focuses the item name when creating a new item", () => {
+  setup({ ...order, id: 0, title: "", data: { ...order.data, payments: [] } });
+  expect(document.activeElement).toBe(screen.getByLabelText("Item name"));
+});

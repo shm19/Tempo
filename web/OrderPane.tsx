@@ -434,6 +434,7 @@ export function OrderPane({
             <input
               aria-label="Item name"
               readOnly={fresh && hasHistory}
+              autoFocus={fresh && !hasHistory}
               placeholder="Item name"
               maxLength={80}
               value={x.title}
