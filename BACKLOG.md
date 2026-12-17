@@ -35,6 +35,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T128 BUILT · Build task-like Buying list (decision 19): task-style rows, add field at top, shared Filter button (categories, priority, due), category management removed from the Buying list. Tier M · After T127. Done: tests, browser check against the mockup.
 - T129 BUILT · Move purchase insights into Spending (decision 20): Weekly and By item tabs over all spending; remove the Buying list Insights page and link. Tier M · After T128. Done: tests, browser check against the T126 mockup.
 - T130 QUEUED · Unticking a completed recurring task leaves the next copy it already spawned, so the task can appear twice (found in the T115 review, existed before). Decide with the owner: remove the spawned copy when it is untouched, or keep both. Tier S · Waiting on owner.
+- T131 QUEUED · One capture component (decision 7): Expenses/Buying list use web/CaptureField.tsx and tasks use the inline Capture in web/Tasks.tsx, built in parallel branches. Merge them into one shared field (Enter adds and keeps focus, composition-safe, Undo toast) used by all three. Tier S · After T125. Done: tests, browser check on all three pages.
 
 ## Design pass
 
