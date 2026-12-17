@@ -176,7 +176,31 @@ const order = (title: string, date: string, unit: number): Order => ({
     payments: [{ date, qty: 1, unit } as Payment],
   },
 });
-it("sums the Buying list month across Shamsi month boundaries", () => {
+it("ends This week on Friday in the Buying list filter under Shamsi", () => {
+  localStorage.clear();
+  const open = (title: string, due: string): Item =>
+    ({
+      ...order(title, "2026-12-01", 100),
+      data: { ...order(title, "2026-12-01", 100).data, payments: [], due },
+    }) as Item;
+  shamsi(
+    <BuyingList
+      items={[open("Friday", "2026-12-18"), open("Saturday", "2026-12-19")]}
+      today={today}
+      put={vi.fn()}
+      remove={vi.fn()}
+      guard={{ current: null }}
+      help={vi.fn()}
+      menuButton={null}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /^Filter/ }));
+  fireEvent.click(screen.getByRole("radio", { name: "This week" }));
+  expect(screen.getByText("Friday")).toBeTruthy();
+  expect(screen.queryByText("Saturday")).toBeNull();
+  localStorage.clear();
+});
+it("groups Purchased by the Shamsi month", () => {
   shamsi(
     <BuyingList
       items={[
@@ -193,8 +217,12 @@ it("sums the Buying list month across Shamsi month boundaries", () => {
       menuButton={null}
     />,
   );
-  const tile = screen.getByText("Spent this month").parentElement!;
-  expect(tile.querySelector("strong")!.textContent).toBe("6");
+  fireEvent.click(screen.getByRole("button", { name: /^Purchased/ }));
+  expect(screen.getByText("First")).toBeTruthy();
+  expect(screen.getByText("Last")).toBeTruthy();
+  expect(screen.queryByText("Early")).toBeNull();
+  expect(screen.queryByText("Next")).toBeNull();
+  expect(screen.getByText("2 completed")).toBeTruthy();
 });
 it("uses the Shamsi month on the Limits screen", () => {
   const expense = (date: string, amount: number, id: number): Item => ({

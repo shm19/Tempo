@@ -22,7 +22,7 @@ const order: Order = {
     payments: [{ date: "2026-12-15", qty: 1, unit: 13000 }],
   },
 };
-function setup(current = order, index?: number) {
+function setup(current = order, index?: number, withCategory = true) {
   const addCategory = vi.fn(async (_: string) => true);
   const save = vi.fn(async (o: Order) => ({
     ...o,
@@ -40,7 +40,7 @@ function setup(current = order, index?: number) {
         remove={remove}
         save={save}
         insights={vi.fn()}
-        addCategory={addCategory}
+        addCategory={withCategory ? addCategory : undefined}
         paymentIndex={index}
       />
     </Confirmations>,
@@ -194,4 +194,10 @@ it("adds a new category from the pane and selects it", async () => {
       }),
     ),
   );
+});
+
+it("offers no New category option without an addCategory handler", () => {
+  setup(order, undefined, false);
+  fireEvent.click(screen.getByRole("combobox", { name: "Category" }));
+  expect(screen.queryByRole("option", { name: /New category/ })).toBeNull();
 });

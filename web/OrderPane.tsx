@@ -46,7 +46,7 @@ type Props = {
   close: () => void;
   insights: () => void;
   paymentIndex?: number;
-  addCategory: (name: string) => Promise<boolean>;
+  addCategory?: (name: string) => Promise<boolean>;
   guard?: SaveGuard;
   hasHistory?: boolean;
   change?: () => void;
@@ -397,7 +397,7 @@ export function OrderPane({
   const submitCategory = () =>
     void action(async () => {
       const name = category?.trim();
-      if (!name || !(await addCategory(name))) return;
+      if (!name || !addCategory || !(await addCategory(name))) return;
       newCategory(undefined);
       update({ category: name });
     });
@@ -574,7 +574,9 @@ export function OrderPane({
                     </span>
                   ),
                 })),
-                { label: "New category", value: "", icon: <Plus /> },
+                ...(addCategory
+                  ? [{ label: "New category", value: "", icon: <Plus /> }]
+                  : []),
               ]}
               onChange={(name) =>
                 name ? update({ category: name }) : newCategory("")

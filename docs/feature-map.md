@@ -29,10 +29,11 @@ See BACKLOG.md for features under development.
 - Limits · Spending → Limits. Per category: icon, name (editable while unused), optional monthly limit and warn-at percent, this month's spend with Near/Over limit text, and keywords used to guess categories. New category, delete unused ones, add missing categories in use. Limits only inform.
 - Spending · Money → Spending. Overview (tiles, last 6 months split into expenses and Buying list, top descriptions), By category (month totals, change vs previous month, limit status) and Trends (one category or all across 6 months with average, limit, on-pace projection and a verdict). Month picker and Limits link shared by all tabs.
 - Buying list in Expenses · Each Buying list purchase shows as a tagged row and opens its order; it is never entered twice.
-- Buying list · Sidebar page with a count of orders still to buy. Tiles for estimated remaining, spent this month and unpriced items.
-- To buy · Orders grouped by Category (only categories with orders), Due date, Priority or Highest total. Add a purchase with +.
-- Add item · Search saved items to start a repeat order linked by product, or create a new item. Enter picks only an exact match.
-- Purchase details · Quantity, estimated unit price, due date, priority, category (shared with Expenses, with New category), description and this order's purchases. Log partial purchases. Remove asks for confirmation and offers Undo.
+- Buying list · Sidebar page with a count of orders still to buy. Rows look like task rows; no tiles, category headers or sort menu.
+- To buy · Rows sorted by due date then priority. Each has a task-style check (coloured by priority) that buys one unit at the estimated price with an Undo toast (no estimate opens the order to log a price), the title, "Category · 2 of 4 left", the due date (red when overdue) and a priority flag. Clicking a row opens its order.
+- Add item · One field at the top ("Add an item"): Enter creates an order of quantity 1 in Other (an exact title match of a saved item reuses its product and last paid price), keeps focus and opens no pane.
+- Buying list filter · Filter button with Categories (tick, All, Clear), Priority and Due (Any, Overdue, This week, No date) sections; remembered on this device; applies to To buy and Purchased.
+- Purchase details · Quantity, estimated unit price, due date, priority, category (shared with Expenses), description and this order's purchases. Log partial purchases. Remove asks for confirmation and offers Undo.
 - Purchased · Completed orders grouped by day within a month, 20 per page. Search covers all months.
 - Purchase insights · Weekly spending by day and category, By item totals with a unit-price chart from the sixth purchase, and searchable All purchases.
 

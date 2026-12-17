@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   cleanup,
   within,
@@ -10,9 +10,9 @@ import {
 import { BuyingList } from "./BuyingList";
 import { Confirmations } from "./Feedback";
 import type { Item } from "./model";
-import { defaultCategories } from "./expenseData";
 import type { Order, Payment } from "./purchases";
 
+beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 const today = "2026-12-17";
 let id = 0;
@@ -65,36 +65,51 @@ function setup(items: Item[], orderId?: number) {
 }
 const click = (name: string | RegExp) =>
   fireEvent.click(screen.getByRole("button", { name }));
-const pick = (label: string, option: string) => {
-  fireEvent.click(screen.getByRole("combobox", { name: label }));
-  fireEvent.click(screen.getByRole("option", { name: option }));
-};
 const names = () =>
-  [...document.querySelectorAll(".buyRow[data-record] .buyName")].map(
-    (n) => n.firstElementChild?.nextElementSibling?.firstChild?.textContent,
+  [...document.querySelectorAll(".taskRow[data-record] .taskName")].map(
+    (n) => n.firstElementChild?.textContent,
   );
-
-it("orders the to-buy rows by category, due date, priority and highest total", () => {
+it("lists to-buy rows task-like by due date then priority, with meta and due labels", () => {
   setup([
     order("Apples", { due: "2026-12-30", priority: 1, estimate: 500 }),
     order("Batteries", {
       category: "Big purchases",
       due: "2026-12-20",
       priority: 3,
-      quantity: 2,
+      quantity: 4,
+      payments: [{ date: "2026-12-01", qty: 2, unit: 100 }],
       estimate: 1000,
     }),
-    order("Cable", { priority: 2, estimate: 300 }),
+    order("Cable", { priority: 2, estimate: 300, due: "2026-12-16" }),
+    order("Dust", { priority: 3 }),
     done("Zinc", "2026-12-01"),
   ]);
-  expect(screen.getByText("To buy · 3")).toBeTruthy();
-  expect(names()).toEqual(["Apples", "Cable", "Batteries"]);
-  pick("Organize list", "Due date");
-  expect(names()).toEqual(["Batteries", "Apples", "Cable"]);
-  pick("Organize list", "Priority");
-  expect(names()).toEqual(["Batteries", "Cable", "Apples"]);
-  pick("Organize list", "Highest total");
-  expect(names()).toEqual(["Batteries", "Apples", "Cable"]);
+  expect(screen.getByText("To buy · 4")).toBeTruthy();
+  expect(names()).toEqual(["Cable", "Batteries", "Apples", "Dust"]);
+  const row = (title: string) =>
+    screen.getByText(title).closest(".taskRow") as HTMLElement;
+  expect(row("Batteries").textContent).toContain("Big purchases · 2 of 4 left");
+  expect(row("Apples").textContent).toContain("Groceries");
+  expect(row("Apples").textContent).not.toContain("left");
+  expect(row("Cable").querySelector(".red")?.textContent).toBe("Yesterday");
+  expect(row("Apples").querySelector(".red")).toBeNull();
+  expect(row("Batteries").dataset.level).toBe("3");
+  expect(
+    within(row("Batteries")).getByRole("img", { name: "High priority" }),
+  ).toBeTruthy();
+  expect(row("Batteries").querySelector('input[type="checkbox"]')).toBeTruthy();
+});
+
+it("drops the tiles, category headers, New category, sort menu and Insights link", () => {
+  setup([order("Soap", { category: "Home" })]);
+  expect(screen.queryByText("Est. remaining")).toBeNull();
+  expect(screen.queryByText("Unpriced items")).toBeNull();
+  expect(screen.queryByRole("button", { name: /^Home/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: "New category" })).toBeNull();
+  expect(screen.queryByRole("combobox", { name: "Organize list" })).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Purchase insights" }),
+  ).toBeNull();
 });
 
 it("groups purchased orders by day, pages 20 at a time and searches every month", () => {
@@ -106,7 +121,7 @@ it("groups purchased orders by day, pages 20 at a time and searches every month"
     done("Zinc", "2026-03-05"),
   ];
   setup(rows);
-  click("Purchased");
+  click(/^Purchased/);
   const days = () => document.querySelectorAll(".buyDay").length;
   const listed = () => document.querySelectorAll("[data-record]").length;
   expect(screen.getByText("1–20 of 25 completed")).toBeTruthy();
@@ -131,60 +146,141 @@ it("groups purchased orders by day, pages 20 at a time and searches every month"
   expect(screen.getByText("Zinc")).toBeTruthy();
 });
 
-it("reuses the saved product id and last paid price for a repeat order", async () => {
-  const milk = done("Milk", "2026-12-01", 250);
-  milk.data.productId = "milk-id";
-  const { put } = setup([milk, order("Soap")]);
-  click("Add item");
-  click(/Milk/);
-  click("Add purchase");
+it("adds an item from the add field with quantity 1 in Other, keeps focus and opens no pane", async () => {
+  const { put } = setup([order("Soap")]);
+  const input = screen.getByLabelText("Add an item") as HTMLInputElement;
+  fireEvent.change(input, { target: { value: "Batteries" } });
+  fireEvent.submit(input.closest("form")!);
   await waitFor(() => expect(put).toHaveBeenCalled());
   expect(put.mock.calls[0][0]).toMatchObject({
     kind: "purchase",
+    title: "Batteries",
+    date: today,
+    data: { category: "Other", quantity: 1, payments: [], priority: 0 },
+  });
+  expect(put.mock.calls[0][0]).not.toHaveProperty("id");
+  await waitFor(() => expect(input.value).toBe(""));
+  await waitFor(() => expect(document.activeElement).toBe(input));
+  expect(screen.queryByLabelText("Buying list inspector")).toBeNull();
+});
+
+it("reuses the saved product id and last paid price when the typed title matches", async () => {
+  const milk = done("Milk", "2026-12-01", 250);
+  milk.data.productId = "milk-id";
+  const { put } = setup([milk, order("Soap")]);
+  const input = screen.getByLabelText("Add an item");
+  fireEvent.change(input, { target: { value: " milk " } });
+  fireEvent.submit(input.closest("form")!);
+  await waitFor(() => expect(put).toHaveBeenCalled());
+  expect(put.mock.calls[0][0]).toMatchObject({
     title: "Milk",
     data: { productId: "milk-id", estimate: 250, quantity: 1, payments: [] },
   });
 });
 
-it("saves a new category to the shared list and rejects a duplicate name", async () => {
-  const { put, help } = setup([order("Soap")]);
-  const create = async (name: string) => {
-    click("New category");
-    fireEvent.change(screen.getByLabelText("Category name"), {
-      target: { value: name },
-    });
-    click("Create");
-  };
-  await create("groceries");
-  await waitFor(() =>
-    expect(help).toHaveBeenCalledWith(expect.any(String), true),
-  );
+it("ignores an empty add field and reports a failed add", async () => {
+  const { put, help } = setup([]);
+  const input = screen.getByLabelText("Add an item");
+  fireEvent.submit(input.closest("form")!);
   expect(put).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByText("Cancel"));
-  await create("Pets");
-  await waitFor(() => expect(help).toHaveBeenCalledWith("Category created"));
-  const saved = put.mock.calls[0][0];
-  expect(saved.kind).toBe("settings");
-  expect(saved.data.expenseCategories).toEqual([
-    ...defaultCategories,
-    { name: "Pets" },
-  ]);
-  expect(put.mock.calls[0][1]).toBe(true);
+  put.mockRejectedValueOnce(new Error("nope"));
+  fireEvent.change(input, { target: { value: "x" } });
+  fireEvent.submit(input.closest("form")!);
+  await waitFor(() => expect(help).toHaveBeenCalledWith("Error: nope", true));
 });
 
-it("groups the to-buy list by category with its icon, hiding empty categories", () => {
-  setup([
-    order("Soap", { category: "Home" }),
-    order("Bone", { category: "Pets" }),
-  ]);
-  const heading = (name: string) =>
-    screen.getByRole("button", {
-      expanded: true,
-      name: new RegExp("^" + name),
-    });
-  expect(heading("Home").textContent).toContain("🛋️");
-  expect(heading("Pets").textContent).toContain("🏷️");
-  expect(screen.queryByRole("button", { name: /^Groceries/ })).toBeNull();
+it("the check buys one unit at the estimate and Undo restores the payments", async () => {
+  const batteries = order("Batteries", { quantity: 3, estimate: 1000 });
+  const { put } = setup([batteries]);
+  fireEvent.click(screen.getByLabelText("Buy one Batteries"));
+  await waitFor(() => expect(put).toHaveBeenCalled());
+  expect(put.mock.calls[0][0]).toMatchObject({
+    id: batteries.id,
+    data: { payments: [{ date: today, qty: 1, unit: 1000 }] },
+  });
+  expect(put.mock.calls[0][1]).toBe(true);
+  await screen.findByText(/Bought 1 × Batteries · 10/);
+  click("Undo");
+  await waitFor(() => expect(put).toHaveBeenCalledTimes(2));
+  expect(put.mock.calls[1][0]).toMatchObject({
+    id: batteries.id,
+    version: 2,
+    data: { payments: [] },
+  });
+  expect(screen.queryByText(/Bought 1/)).toBeNull();
+});
+
+it("the check opens the order pane to log a price when there is no estimate", () => {
+  const { put } = setup([order("Soap", { estimate: undefined })]);
+  fireEvent.click(screen.getByLabelText("Buy one Soap"));
+  expect(put).not.toHaveBeenCalled();
+  expect(screen.getByLabelText("Buying list inspector")).toBeTruthy();
+});
+
+const filterButton = () =>
+  screen.getByRole("button", { name: /^Filter/ }) as HTMLButtonElement;
+const box = (name: RegExp) =>
+  screen.getByRole("checkbox", { name }) as HTMLInputElement;
+const radio = (name: string) =>
+  screen.getByRole("radio", { name }) as HTMLInputElement;
+const filterItems = () => [
+  order("Soap", { category: "Home", priority: 3, due: "2026-12-10" }),
+  order("Bulb", { category: "Home", due: "2026-12-19" }),
+  order("Milk", { priority: 3 }),
+  order("Tape", { category: "Home", due: "2026-12-25" }),
+  done("Zinc", "2026-12-01"),
+];
+
+it("filters by category, priority and due, with counts, All and Clear", () => {
+  setup(filterItems());
+  expect(names()).toEqual(["Soap", "Bulb", "Tape", "Milk"]);
+  fireEvent.click(filterButton());
+  expect(box(/Home/).closest("label")!.textContent).toContain("3");
+  fireEvent.click(box(/Home/));
+  expect(names()).toEqual(["Milk"]);
+  expect(filterButton().textContent).toContain("8 categories");
+  fireEvent.click(screen.getByRole("button", { name: "All" }));
+  fireEvent.click(radio("High"));
+  expect(names()).toEqual(["Soap", "Milk"]);
+  fireEvent.click(radio("Overdue"));
+  expect(names()).toEqual(["Soap"]);
+  fireEvent.click(radio("This week"));
+  expect(names()).toEqual([]);
+  for (const group of ["Priority", "Due"])
+    fireEvent.click(
+      within(screen.getByRole("radiogroup", { name: group })).getByRole(
+        "radio",
+        { name: "Any" },
+      ),
+    );
+  expect(names()).toEqual(["Soap", "Bulb", "Tape", "Milk"]);
+  expect(filterButton().textContent).toBe("Filter");
+});
+
+it("treats This week as today through the end of the week and No date separately", () => {
+  setup(filterItems());
+  fireEvent.click(filterButton());
+  const due = within(screen.getByRole("radiogroup", { name: "Due" }));
+  fireEvent.click(due.getByRole("radio", { name: "This week" }));
+  expect(names()).toEqual(["Bulb"]);
+  fireEvent.click(due.getByRole("radio", { name: "No date" }));
+  expect(names()).toEqual(["Milk"]);
+  fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+  expect(names()).toEqual([]);
+  expect(screen.getByText("No items match this filter.")).toBeTruthy();
+});
+
+it("remembers the filter and applies it to Purchased too", () => {
+  setup(filterItems());
+  fireEvent.click(filterButton());
+  fireEvent.click(radio("High"));
+  fireEvent.click(box(/Home/));
+  cleanup();
+  setup(filterItems());
+  expect(names()).toEqual(["Milk"]);
+  expect(filterButton().textContent).toContain("High");
+  click(/^Purchased/);
+  expect(screen.getByText("0 completed")).toBeTruthy();
 });
 
 it("removes an order through the shared confirmation and the app remove handler", async () => {
@@ -196,7 +292,7 @@ it("removes an order through the shared confirmation and the app remove handler"
   };
   const soap = order("Soap");
   const { remove } = setup([soap]);
-  fireEvent.click(document.querySelector(".buyName")!);
+  fireEvent.click(document.querySelector(".taskName")!);
   click("Remove item");
   expect(remove).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText("Delete"));
@@ -204,63 +300,20 @@ it("removes an order through the shared confirmation and the app remove handler"
   expect(remove.mock.calls[0][0]).toMatchObject({ id: soap.id });
 });
 
-const milkItems = () => {
-  const milk = done("Milk", "2026-12-01", 250);
-  milk.data.productId = "milk-id";
-  return [milk, order("Soap")];
-};
-const finder = () => screen.getByLabelText("Find or create item");
-const enter = () => fireEvent.keyDown(finder(), { key: "Enter" });
-const typeName = (value: string) =>
-  fireEvent.change(finder(), { target: { value } });
-
-it("links a repeat order to its saved item, locks the title and lets the user change it", () => {
-  setup(milkItems());
-  click("Add item");
-  click(/Milk/);
-  expect(screen.getByText(/Linked to Milk/)).toBeTruthy();
-  expect(
-    (screen.getByLabelText("Item name") as HTMLInputElement).readOnly,
-  ).toBe(true);
-  click("Change");
-  expect(finder()).toBeTruthy();
-  expect(screen.queryByLabelText("Item name")).toBeNull();
-});
-
-it("creates from the typed text on Enter unless the title matches a saved item exactly", () => {
-  setup(milkItems());
-  click("Add item");
-  enter();
-  expect(screen.queryByLabelText("Item name")).toBeNull();
-  typeName("mil");
-  enter();
-  expect((screen.getByLabelText("Item name") as HTMLInputElement).value).toBe(
-    "mil",
-  );
-  expect(screen.queryByText(/Linked to/)).toBeNull();
-  click("Close details");
-  click("Add item");
-  typeName(" milk ");
-  enter();
-  expect(screen.getByText(/Linked to Milk/)).toBeTruthy();
-});
-
-it("sends the freshly saved version when a row edit flushes pending pane edits", async () => {
+it("sends the freshly saved version when buying one flushes pending pane edits", async () => {
   const apples = order("Apples");
   const { put } = setup([apples]);
-  fireEvent.click(document.querySelector(".buyName")!);
+  fireEvent.click(document.querySelector(".taskName")!);
   fireEvent.change(screen.getByLabelText("Item name"), {
     target: { value: "Green apples" },
   });
-  const row = document.querySelector(".buyRow[data-record]") as HTMLElement;
-  fireEvent.click(within(row).getByRole("combobox", { name: "Priority" }));
-  fireEvent.click(screen.getByRole("option", { name: "High" }));
+  fireEvent.click(screen.getByLabelText("Buy one Apples"));
   await waitFor(() => expect(put).toHaveBeenCalledTimes(2));
   expect(put.mock.calls[0][0]).toMatchObject({ title: "Green apples" });
   expect(put.mock.calls[1][0]).toMatchObject({
     version: 2,
     title: "Green apples",
-    data: { priority: 3 },
+    data: { payments: [{ qty: 1, unit: 100 }] },
   });
 });
 
@@ -270,6 +323,101 @@ it("opens the requested order, including a purchased one, when the page is enter
   setup([soap, zinc], zinc.id);
   expect(screen.getByLabelText("Item name")).toHaveProperty("value", "Zinc");
   expect(
-    screen.getByText("Purchased", { selector: "[aria-pressed=true]" }),
+    screen.getByText(/^Purchased/, { selector: "[aria-pressed=true]" }),
   ).toBeTruthy();
+});
+
+it("counts due today as This week, not Overdue, and styles it", () => {
+  setup([order("Today", { due: today }), order("Past", { due: "2026-12-16" })]);
+  expect(
+    screen.getByText("Today", { selector: ".buyEnd span" }).className,
+  ).toBe("dueToday");
+  fireEvent.click(filterButton());
+  fireEvent.click(radio("Overdue"));
+  expect(names()).toEqual(["Past"]);
+  fireEvent.click(radio("This week"));
+  expect(names()).toEqual(["Today"]);
+});
+
+it("ends the Gregorian week on Sunday", () => {
+  setup([
+    order("Sunday", { due: "2026-12-20" }),
+    order("Monday", { due: "2026-12-21" }),
+  ]);
+  fireEvent.click(filterButton());
+  fireEvent.click(radio("This week"));
+  expect(names()).toEqual(["Sunday"]);
+});
+
+it("falls back to Any for unknown stored priority and due filters", () => {
+  localStorage.setItem("tempo-buying-priority", '["9"]');
+  localStorage.setItem("tempo-buying-due", '["soon"]');
+  setup(filterItems());
+  expect(names()).toHaveLength(4);
+  expect(filterButton().textContent).toBe("Filter");
+});
+
+it("shows the Purchased count and Reset filter on an empty filtered list", () => {
+  setup(filterItems());
+  expect(screen.getByText("Purchased · 1")).toBeTruthy();
+  fireEvent.click(filterButton());
+  fireEvent.click(radio("Low"));
+  expect(names()).toEqual([]);
+  expect(screen.getByText("Purchased · 1")).toBeTruthy();
+  click("Reset filter");
+  expect(names()).toHaveLength(4);
+  expect(screen.queryByRole("button", { name: "Reset filter" })).toBeNull();
+});
+
+it("records one purchase for a double click and disables the check meanwhile", async () => {
+  let release = () => {};
+  const apples = order("Apples");
+  const { put } = setup([apples]);
+  put.mockImplementationOnce(
+    (o: Item | Omit<Item, "id">) =>
+      new Promise((resolve) => {
+        release = () => resolve({ ...o, id: apples.id, version: 2 } as Item);
+      }),
+  );
+  const check = screen.getByLabelText("Buy one Apples") as HTMLInputElement;
+  fireEvent.click(check);
+  fireEvent.click(check);
+  expect(put).toHaveBeenCalledTimes(1);
+  expect(check.disabled).toBe(true);
+  release();
+  await waitFor(() => expect(check.disabled).toBe(false));
+});
+
+it("adds one to an open order with the same title and undoes it", async () => {
+  const milk = order("Milk", { quantity: 2 });
+  const { put } = setup([milk]);
+  const input = screen.getByLabelText("Add an item");
+  fireEvent.change(input, { target: { value: "milk" } });
+  fireEvent.submit(input.closest("form")!);
+  await waitFor(() => expect(put).toHaveBeenCalled());
+  expect(put.mock.calls[0][0]).toMatchObject({
+    id: milk.id,
+    data: { quantity: 3 },
+  });
+  await screen.findByText("Added 1 more to Milk");
+  click("Undo");
+  await waitFor(() => expect(put).toHaveBeenCalledTimes(2));
+  expect(put.mock.calls[1][0]).toMatchObject({ data: { quantity: 2 } });
+});
+
+it("does not reuse a product for a near-miss title", async () => {
+  const milk = done("Milk", "2026-12-01", 250);
+  milk.data.productId = "milk-id";
+  const { put } = setup([milk, order("Milk shake")]);
+  const input = screen.getByLabelText("Add an item");
+  for (const value of ["Mil", "Milk 2%"]) {
+    fireEvent.change(input, { target: { value } });
+    fireEvent.submit(input.closest("form")!);
+    await waitFor(() => expect(input).toHaveProperty("value", ""));
+  }
+  expect(put).toHaveBeenCalledTimes(2);
+  for (const call of put.mock.calls) {
+    expect(call[0].data.productId).not.toBe("milk-id");
+    expect(call[0]).not.toHaveProperty("id");
+  }
 });
