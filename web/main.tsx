@@ -129,6 +129,8 @@ function Workspace() {
     () => new Map<string, { title: string; priority: number; list: string }>(),
   );
   const quickInput = useRef<HTMLInputElement>(null);
+  const addFocus = useRef(false);
+  const taskPage = page === "Today" || page === "Tasks";
   const capture = useCallback(() => {
     open(false);
     setQuick(true);
@@ -136,6 +138,28 @@ function Workspace() {
   useLayoutEffect(() => {
     if (locked || !ready || quick || searching) return;
     function shortcut(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      if (
+        event.code === "KeyA" &&
+        event.altKey &&
+        !(event.metaKey || event.ctrlKey || event.shiftKey) &&
+        !event.isComposing &&
+        !event.defaultPrevented &&
+        !(
+          target instanceof Element &&
+          target.closest("input, textarea, select, [contenteditable]")
+        ) &&
+        !document.querySelector("dialog[open]")
+      ) {
+        event.preventDefault();
+        if (event.repeat) return;
+        if (taskPage) quickInput.current?.focus();
+        else {
+          addFocus.current = true;
+          go("Tasks");
+        }
+        return;
+      }
       if (
         !(event.metaKey || event.ctrlKey) ||
         event.altKey ||
@@ -157,7 +181,13 @@ function Workspace() {
     }
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
-  }, [locked, ready, editor, quick, searching, capture]);
+  }, [locked, ready, editor, quick, searching, capture, taskPage]);
+  useEffect(() => {
+    if (addFocus.current && taskPage) {
+      addFocus.current = false;
+      quickInput.current?.focus();
+    }
+  }, [page, taskPage]);
   const refresh = useCallback(async () => {
     const id = ++version.current;
     try {
@@ -391,8 +421,7 @@ function Workspace() {
       help(String(e), true);
     }
   }
-  const lists = getLists(items),
-    taskPage = page === "Today" || page === "Tasks";
+  const lists = getLists(items);
   const prefs = preference(items, today);
   const icons = prefs.data.listIcons || {};
   const emojis = lists.map((name) =>

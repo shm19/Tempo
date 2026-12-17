@@ -310,3 +310,28 @@ it("searches saved titles across categories without exposing body matches or act
   fireEvent.keyDown(input, { key: "Enter" });
   expect(await screen.findByDisplayValue("hidden words")).toBeTruthy();
 });
+const altA = (target: Element | Window = window) =>
+  fireEvent.keyDown(target, { key: "å", code: "KeyA", altKey: true });
+it("Alt+A focuses the add field on a list page", () => {
+  fireEvent.click(screen.getByRole("button", { name: "Work" }));
+  (document.activeElement as HTMLElement)?.blur();
+  expect(altA()).toBe(false);
+  expect(document.activeElement).toBe(screen.getByLabelText("Add task"));
+});
+it("Alt+A opens Tasks and focuses the field from Calendar", async () => {
+  fireEvent.click(screen.getByTitle("Calendar"));
+  expect(screen.queryByLabelText("Add task")).toBeNull();
+  altA();
+  await waitFor(() =>
+    expect(document.activeElement).toBe(screen.getByLabelText("Add task")),
+  );
+  expect(screen.getByRole("heading", { name: "Tasks" })).toBeTruthy();
+});
+it("Alt+A is ignored while typing in a field", () => {
+  const field = screen.getByLabelText<HTMLInputElement>("Add task");
+  fireEvent.click(screen.getByRole("button", { name: "Work" }));
+  const other = screen.getByLabelText<HTMLInputElement>("Add task");
+  expect(field).toBeTruthy();
+  fireEvent.change(other, { target: { value: "x" } });
+  expect(altA(other)).toBe(true);
+});
