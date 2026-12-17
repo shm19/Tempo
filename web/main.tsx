@@ -99,6 +99,8 @@ function Workspace() {
     [page, setPage] = useState("Today"),
     [selected, select] = useState<string>(),
     [orderId, setOrderId] = useState<number>(),
+    [expenseId, setExpenseId] = useState<number>(),
+    [spendingItem, setSpendingItem] = useState<string>(),
     [editor, edit] = useState<Draft | Item>(),
     [searching, setSearching] = useState(false),
     [habitTarget, setHabitTarget] = useState<{ id: number; key: number }>(),
@@ -283,6 +285,8 @@ function Workspace() {
     setPage(target);
     select(filter);
     setOrderId(undefined);
+    setExpenseId(undefined);
+    setSpendingItem(undefined);
     open(false);
     choose(undefined);
     window.scrollTo(0, 0);
@@ -291,6 +295,18 @@ function Workspace() {
     leave(() => {
       navigate("Buying list");
       setOrderId(id);
+    });
+  }
+  function openSpending(item: string) {
+    leave(() => {
+      navigate("Spending");
+      setSpendingItem(item);
+    });
+  }
+  function openExpense(id: number) {
+    leave(() => {
+      navigate("Expenses");
+      setExpenseId(id);
     });
   }
   async function put(x: Draft | Item, quiet = false) {
@@ -753,15 +769,23 @@ function Workspace() {
                 guard={guard}
                 menuButton={menuButton}
                 openOrder={openOrder}
+                expenseId={expenseId}
               />
             )}
             {page === "Spending" && (
-              <Spending {...props} menuButton={menuButton} />
+              <Spending
+                {...props}
+                menuButton={menuButton}
+                initialItem={spendingItem}
+                openOrder={openOrder}
+                openExpense={openExpense}
+              />
             )}
             {page === "Buying list" && (
               <BuyingList
                 {...props}
                 orderId={orderId}
+                openSpending={openSpending}
                 remove={remove}
                 guard={guard}
                 menuButton={menuButton}

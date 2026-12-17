@@ -811,3 +811,28 @@ it("shows the today line under the Shamsi calendar", () => {
     "Nothing added for today",
   );
 });
+
+it("opens the requested expense in its pane and month", () => {
+  const old = expense("Old tea", "2026-03-05", 250);
+  render(
+    <Confirmations>
+      <Expenses
+        items={[old, expense("Now", "2026-12-05", 100)]}
+        today={today}
+        put={vi.fn() as never}
+        remove={vi.fn(async () => {})}
+        guard={{ current: null }}
+        help={vi.fn()}
+        menuButton={null}
+        openOrder={vi.fn()}
+        expenseId={old.id}
+      />
+    </Confirmations>,
+  );
+  expect(screen.getByLabelText("Expense inspector")).toBeTruthy();
+  expect(screen.getByLabelText("Description")).toHaveProperty(
+    "value",
+    "Old tea",
+  );
+  expect(rows()).toEqual(["Old tea"]);
+});

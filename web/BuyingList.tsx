@@ -17,9 +17,8 @@ import {
 import { SegmentedControl } from "./SegmentedControl";
 import type { Proceed, SaveGuard } from "./Autosave";
 import { SearchBox } from "./SearchBox";
-import { categoriesOf, categoryIcon } from "./expenseData";
+import { categoriesOf, categoryIcon, productKey } from "./expenseData";
 import { OrderPane } from "./OrderPane";
-import { PurchaseInsights } from "./PurchaseInsights";
 import {
   catalog,
   isOrder,
@@ -42,6 +41,7 @@ type Props = {
   help: (text: string, error?: boolean) => void;
   menuButton: ReactNode;
   orderId?: number;
+  openSpending?: (item: string) => void;
 };
 type Selection = { order: Order; paymentIndex?: number };
 const priorities = [
@@ -201,6 +201,7 @@ export function BuyingList({
   help,
   menuButton,
   orderId,
+  openSpending,
 }: Props) {
   const target = items.find((x): x is Order => isOrder(x) && x.id === orderId);
   const { monthKey, taskDate, weekOffset } = useCalendar();
@@ -219,7 +220,6 @@ export function BuyingList({
   const field = useRef<HTMLInputElement>(null),
     buying = useRef(new Set<number>());
   const [locked, setLocked] = useState<number[]>([]);
-  const [view, show] = useState<{ product?: string }>();
   const orders = useMemo(() => items.filter(isOrder), [items]);
   const prefs = preference(items, today);
   const categories = categoriesOf(prefs.data.expenseCategories);
@@ -274,7 +274,6 @@ export function BuyingList({
   }
   function open(order: Order, paymentIndex?: number) {
     leave(() => {
-      show(undefined);
       select({ order, paymentIndex });
       setHistory(!remaining(order));
       if (!remaining(order)) setMonth(monthKey(lastDay(order)));
@@ -382,19 +381,6 @@ export function BuyingList({
     setHistory(done);
     return result;
   }
-  if (view)
-    return (
-      <div className="buyInsights">
-        <div className="flex">{menuButton}</div>
-        <PurchaseInsights
-          orders={orders}
-          today={today}
-          initialProduct={view.product}
-          open={open}
-          back={() => show(undefined)}
-        />
-      </div>
-    );
   function row(o: Order) {
     const d = o.data;
     return (
@@ -578,11 +564,11 @@ export function BuyingList({
               close();
             }}
             close={close}
-            insights={() => {
-              close();
-              show({ product: current.data.productId });
-            }}
             paymentIndex={selection.paymentIndex}
+            seeSpending={
+              openSpending &&
+              (() => openSpending(productKey(current.data.productId)))
+            }
             guard={guard}
             hasHistory={orders.some(
               (o) =>

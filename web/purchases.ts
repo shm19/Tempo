@@ -23,8 +23,9 @@ export const money = (cents: number) =>
 const eastern = /[\u06f0-\u06f9\u0660-\u0669\u066b\u066c]/g;
 const latin = (c: string) =>
   c === "\u066b" ? "." : c === "\u066c" ? "," : String(c.charCodeAt(0) & 15);
+export const latinDigits = (text: string) => text.replace(eastern, latin);
 export function parsePrice(text: string) {
-  const v = text.trim().replace(eastern, latin);
+  const v = latinDigits(text.trim());
   const match = /^(\d+|\d{1,3}(?:,\d{3})+)(?:\.(\d{1,2}))?([Kk])?$/.exec(v);
   if (!match) return;
   const cents =

@@ -1,8 +1,17 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { Spending } from "./Spending";
+import { CalendarProvider } from "./CalendarContext";
+import { shamsiCalendar } from "./calendar";
 import { Confirmations } from "./Feedback";
 import type { Item } from "./model";
+import type { Order } from "./purchases";
 
 afterEach(cleanup);
 const today = "2026-12-17";
@@ -221,4 +230,239 @@ it("calls a month within five percent of the average about the average", () => {
   );
   click("Trends");
   expect(text()).toContain("On pace for 31 this month, about your average.");
+});
+
+const purchase = (payments: Order["data"]["payments"]): Order => ({
+  id: ++id,
+  version: 1,
+  kind: "purchase",
+  title: "Milk",
+  date: today,
+  data: {
+    productId: "milk",
+    category: "Groceries",
+    quantity: 20,
+    priority: 0,
+    payments,
+  },
+});
+const milk = (count: number) =>
+  purchase(
+    Array.from({ length: count }, (_, i) => ({
+      date: "2026-12-" + String(10 + i).padStart(2, "0"),
+      qty: 1,
+      unit: 100 + i * 10,
+    })),
+  );
+
+it("shows the Weekly split by category over expenses and Buying list purchases", () => {
+  setup([
+    expense("Cab", "2026-12-15", 1200, "Transport"),
+    purchase([{ date: "2026-12-16", qty: 2, unit: 250 }]),
+  ]);
+  click("Weekly");
+  expect(
+    screen.getByRole("heading", { name: /This week · Dec 14 – Dec 20/ }),
+  ).toBeTruthy();
+  const days = screen.getByRole("group", { name: "Spending by day" });
+  expect(
+    within(days).getByRole("img", { name: /Dec 15, spent 12, Transport 12/ }),
+  ).toBeTruthy();
+  expect(
+    within(days).getByRole("img", { name: /Dec 16, spent 5, Groceries 5/ }),
+  ).toBeTruthy();
+  expect(document.querySelector(".spVerdict")?.textContent).toContain("17");
+  for (let i = 0; i < 3; i++) click("Previous week");
+  expect(screen.getByText("Nothing spent this week.")).toBeTruthy();
+});
+
+it("merges an item across expenses and the Buying list with six monthly bars", () => {
+  setup([
+    expense("milk", "2026-12-03", 300),
+    expense(" MILK ", "2026-11-05", 200),
+    milk(1),
+  ]);
+  click("By item");
+  const row = [...document.querySelectorAll(".itemRow")].find((r) =>
+    r.textContent?.includes("Milk"),
+  ) as HTMLElement;
+  expect(row.textContent).toContain("3×");
+  fireEvent.click(row);
+  expect(screen.getByRole("heading", { name: "Milk" })).toBeTruthy();
+  expect(screen.getByText("On the Buying list", { exact: false })).toBeTruthy();
+  const bars = screen.getAllByRole("button", {
+    name: /Milk spending|, spent /,
+  });
+  const labels = bars.map((b) => b.getAttribute("aria-label"));
+  expect(labels.some((l) => /^November 2026, spent 2,/.test(l ?? ""))).toBe(
+    true,
+  );
+  expect(
+    labels.some((l) => /^December 2026 so far, spent 4,/.test(l ?? "")),
+  ).toBe(true);
+});
+
+it("shows the unit-price chart from the sixth Buying list purchase and a hint before", () => {
+  setup([milk(5)]);
+  click("By item");
+  expect(
+    screen.getByText(
+      /appears from the sixth Buying list purchase \(5 so far\)/,
+    ),
+  ).toBeTruthy();
+  expect(screen.queryByText("Unit price over time")).toBeNull();
+  cleanup();
+  setup([milk(6)]);
+  click("By item");
+  expect(screen.getByText("Unit price over time")).toBeTruthy();
+});
+
+it("searches items case-insensitively", () => {
+  setup([expense("Coffee", "2026-12-03", 300, "Eating out"), milk(1)]);
+  click("By item");
+  fireEvent.change(screen.getByLabelText("Search items"), {
+    target: { value: " COF" },
+  });
+  expect(document.querySelectorAll(".itemList .itemRow")).toHaveLength(1);
+});
+
+it("labels By item months with the Shamsi calendar", () => {
+  render(
+    <CalendarProvider system="shamsi">
+      <Confirmations>
+        <Spending
+          items={[prefs, expense("Tea", "2026-12-10", 400)]}
+          today={today}
+          put={vi.fn()}
+          help={vi.fn()}
+          menuButton={null}
+        />
+      </Confirmations>
+    </CalendarProvider>,
+  );
+  click("By item");
+  const name = shamsiCalendar.monthLabel(shamsiCalendar.monthKey(today));
+  expect(
+    screen.getByRole("button", { name: new RegExp("^" + name + " so far") }),
+  ).toBeTruthy();
+});
+
+const heading = () => document.querySelector(".weekNav h3")?.textContent;
+const monthText = () =>
+  screen.getByRole("combobox", { name: "Month" }).textContent;
+
+it("anchors Weekly on the last week that starts inside a past month", () => {
+  setup();
+  click("Weekly");
+  click("Previous month");
+  expect(heading()).toBe("Week of Nov 30 · Nov 30 – Dec 6");
+  expect(
+    screen.getByRole("img", { name: /Dec 3, spent 30, Eating out 30/ }),
+  ).toBeTruthy();
+});
+
+it("moves the month picker with the week arrows and keeps the chosen week", () => {
+  setup();
+  click("Weekly");
+  for (let i = 0; i < 3; i++) click("Previous week");
+  expect(heading()).toBe("Week of Nov 23 · Nov 23 – Nov 29");
+  expect(monthText()).toContain("November 2026");
+  click("Next week");
+  expect(heading()).toBe("Week of Nov 30 · Nov 30 – Dec 6");
+  expect(monthText()).toContain("November 2026");
+});
+
+it("shows a week that crosses the new year with both months' rows", () => {
+  setup([
+    expense("Late", "2025-12-30", 700, "Bills"),
+    expense("Early", "2026-01-02", 900, "Bills"),
+  ]);
+  click("Weekly");
+  fireEvent.click(screen.getByRole("combobox", { name: "Month" }));
+  fireEvent.click(screen.getByRole("option", { name: "January 2026" }));
+  expect(heading()).toBe("Week of Jan 26 · Jan 26 – Feb 1");
+  for (let i = 0; i < 4; i++) click("Previous week");
+  expect(heading()).toBe("Week of Dec 29 · Dec 29 – Jan 4");
+  expect(monthText()).toContain("December 2025");
+  expect(
+    screen.getByRole("img", { name: /Dec 30, spent 7, Bills 7/ }),
+  ).toBeTruthy();
+  expect(
+    screen.getByRole("img", { name: /Jan 2, spent 9, Bills 9/ }),
+  ).toBeTruthy();
+});
+
+it("searches items by category and sorts them", () => {
+  setup([expense("Coffee", "2026-12-03", 300, "Eating out"), milk(1)]);
+  click("By item");
+  fireEvent.change(screen.getByLabelText("Search items"), {
+    target: { value: "eating" },
+  });
+  const names = () =>
+    [...document.querySelectorAll(".itemRow bdi")].map((n) => n.textContent);
+  expect(names()).toEqual(["Lunch", "Pizza", "Coffee"]);
+  fireEvent.change(screen.getByLabelText("Search items"), {
+    target: { value: "" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Most spent" }));
+  expect(names()[0]).toBe("Shop");
+  fireEvent.click(screen.getByRole("button", { name: "Most recent" }));
+  expect(names()[0]).toBe("Shop");
+});
+
+it("lists an item's purchases and opens the order or expense", () => {
+  const openOrder = vi.fn(),
+    openExpense = vi.fn();
+  const bought = milk(1);
+  const tea = expense("milk", "2026-12-03", 300);
+  render(
+    <Confirmations>
+      <Spending
+        items={[prefs, tea, bought]}
+        today={today}
+        put={vi.fn()}
+        help={vi.fn()}
+        menuButton={null}
+        initialItem="p:milk"
+        openOrder={openOrder}
+        openExpense={openExpense}
+      />
+    </Confirmations>,
+  );
+  expect(screen.getByRole("heading", { name: "Milk" })).toBeTruthy();
+  const list = within(
+    screen.getByRole("heading", { name: "Purchases" }).closest("section")!,
+  );
+  fireEvent.click(list.getByText("Buying list").closest("button")!);
+  expect(openOrder).toHaveBeenCalledWith(bought.id);
+  fireEvent.click(list.getByText("Expense").closest("button")!);
+  expect(openExpense).toHaveBeenCalledWith(tea.id);
+});
+
+it("shows at most four unit-price labels and the year only when it changes", () => {
+  const dates = [
+    "2025-03-01",
+    "2025-08-10",
+    "2025-12-20",
+    "2026-02-02",
+    "2026-04-04",
+    "2026-06-06",
+  ];
+  setup([
+    purchase(dates.map((date, i) => ({ date, qty: 1, unit: 100 + i * 10 }))),
+  ]);
+  click("By item");
+  const labels = [...document.querySelectorAll(".pi-label")].map(
+    (n) => n.textContent ?? "",
+  );
+  expect(labels.length).toBeLessThanOrEqual(4);
+  expect(labels[0]).toMatch(/2025/);
+  const years = labels.map((l) => /(\d{4})/.exec(l)?.[1]);
+  years.slice(1).forEach((y, i) => {
+    const before = years
+      .slice(0, i + 1)
+      .filter(Boolean)
+      .at(-1);
+    expect(!!y).toBe(!!y && y !== before);
+  });
 });

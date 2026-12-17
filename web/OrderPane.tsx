@@ -44,12 +44,12 @@ type Props = {
   save: (o: Order) => Promise<Order>;
   remove: (o: Order) => Promise<void>;
   close: () => void;
-  insights: () => void;
   paymentIndex?: number;
   addCategory?: (name: string) => Promise<boolean>;
   guard?: SaveGuard;
   hasHistory?: boolean;
   change?: () => void;
+  seeSpending?: () => void;
 };
 function Description({
   value,
@@ -280,12 +280,12 @@ export function OrderPane({
   save,
   remove,
   close,
-  insights,
   paymentIndex,
   addCategory,
   guard,
   hasHistory = false,
   change = () => {},
+  seeSpending,
 }: Props) {
   const { displayDate } = useCalendar();
   const [draft, set] = useState(() => ({
@@ -595,27 +595,23 @@ export function OrderPane({
           )}
         </div>
         <Description value={d.body || ""} change={(body) => update({ body })} />
-        {hasHistory &&
-          !d.payments.length &&
-          (fresh ? (
-            <div className="orderLine">
-              <small className="mint">
-                <Check /> Linked to {order.title}
-              </small>
-              <button onClick={() => leave(change)}>Change</button>
-            </div>
-          ) : (
-            <button className="mint" onClick={() => leave(insights)}>
-              <ChartNoAxesCombined /> All purchases in Insights
-            </button>
-          ))}
+        {!fresh && seeSpending && (
+          <button className="mint" onClick={() => leave(seeSpending)}>
+            <ChartNoAxesCombined /> See in Spending
+          </button>
+        )}
+        {hasHistory && !d.payments.length && fresh && (
+          <div className="orderLine">
+            <small className="mint">
+              <Check /> Linked to {order.title}
+            </small>
+            <button onClick={() => leave(change)}>Change</button>
+          </div>
+        )}
         {!!d.payments.length && (
           <div>
             <div className="orderLine">
               <b>This order</b>
-              <button className="mint" onClick={() => leave(insights)}>
-                <ChartNoAxesCombined /> Insights
-              </button>
             </div>
             {d.payments
               .map((p, i) => ({ ...p, i }))
@@ -675,17 +671,13 @@ export function OrderPane({
               </button>
             ) : (
               <>
-                {remaining(latest) > 0 ? (
+                {remaining(latest) > 0 && (
                   <button
                     className="primary"
                     disabled={!!problem}
                     onClick={() => pay(-1)}
                   >
                     <Plus /> Add purchase
-                  </button>
-                ) : (
-                  <button className="primary" onClick={() => leave(insights)}>
-                    <Check /> Purchased · View spending
                   </button>
                 )}
                 <button

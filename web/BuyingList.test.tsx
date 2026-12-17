@@ -421,3 +421,25 @@ it("does not reuse a product for a near-miss title", async () => {
     expect(call[0]).not.toHaveProperty("id");
   }
 });
+
+it("opens the order's item in Spending from the order pane", () => {
+  const soap = order("Soap");
+  const openSpending = vi.fn();
+  render(
+    <Confirmations>
+      <BuyingList
+        items={[soap]}
+        today={today}
+        put={vi.fn()}
+        remove={vi.fn()}
+        guard={{ current: null }}
+        help={vi.fn()}
+        menuButton={null}
+        openSpending={openSpending}
+      />
+    </Confirmations>,
+  );
+  fireEvent.click(document.querySelector(".taskName")!);
+  click(/See in Spending/);
+  expect(openSpending).toHaveBeenCalledWith("p:p-Soap");
+});

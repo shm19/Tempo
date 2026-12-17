@@ -193,3 +193,142 @@
 .spEachValue small {
   color: var(--muted);
 }
+.spCard {
+  --cat0: #87e2c0;
+  --cat1: #f7b954;
+  --cat2: #84aaff;
+  --cat3: #b2adff;
+  --cat4: #f5ba89;
+  --cat5: #ff807b;
+  --cat6: #e7a6f0;
+  --cat7: #6fc7e8;
+  --cat8: #9a9aa3;
+}
+.weekNav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.weekNav button {
+  padding: var(--space-8);
+  color: var(--muted);
+}
+.spVerdict small {
+  margin-left: var(--space-8);
+  color: var(--muted);
+}
+.wkBars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-8);
+  margin-top: var(--space-16);
+  border-bottom: 1px solid var(--line);
+}
+.wkDay {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 210px;
+  font-size: 12px;
+  color: var(--muted);
+  border-radius: 8px 8px 0 0;
+}
+.wkDay > span {
+  color: var(--text);
+  font-size: 11px;
+  height: 20px;
+}
+.wkDay b {
+  display: flex;
+  flex-direction: column-reverse;
+  width: 58%;
+  max-width: 48px;
+  border-radius: 6px 6px 2px 2px;
+  overflow: hidden;
+  gap: var(--space-4);
+}
+.wkDay b i {
+  display: block;
+  min-height: 2px;
+}
+.wkDay small {
+  height: 28px;
+  line-height: 28px;
+  color: inherit;
+}
+.wkDay.today {
+  background: var(--accent-soft);
+  color: var(--mint);
+}
+.wkDay.future {
+  opacity: 0.45;
+}
+.track {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+.track i {
+  display: block;
+  height: 100%;
+}
+.itemCols {
+  display: grid;
+  grid-template-columns: minmax(260px, 32%) minmax(0, 1fr);
+  gap: var(--space-28);
+  align-items: start;
+}
+.itemList {
+  border-right: 1px solid var(--line);
+  padding-right: var(--space-20);
+  min-width: 0;
+}
+.itemList .searchBox {
+  width: 100%;
+}
+.itemNote {
+  display: block;
+  margin: var(--space-8) 0;
+  color: var(--muted);
+}
+.itemRow {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  gap: var(--space-12);
+  padding: var(--space-8);
+}
+.itemRow small {
+  display: block;
+  color: var(--muted);
+}
+.itemRow[aria-pressed="true"] {
+  background: var(--selected);
+}
+.itemRow[aria-pressed="true"] b {
+  color: var(--mint);
+}
+.itemDetail {
+  min-width: 0;
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  margin-bottom: var(--space-16);
+}
+@container (max-width: 760px) {
+  .itemCols {
+    grid-template-columns: 1fr;
+  }
+  .itemList {
+    border: 0;
+    padding: 0;
+    max-height: 320px;
+    overflow: auto;
+  }
+}

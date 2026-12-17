@@ -7,7 +7,14 @@ import { Counter } from "./Counter";
 import { useCalendar, useMonth } from "./CalendarContext";
 import { Limits } from "./Limits";
 import { useSettingsWrite } from "./useSettingsWrite";
-import { MonthPicker, SpendingTiles, count } from "./SpendingParts";
+import {
+  MonthBars,
+  MonthPicker,
+  SpendingTiles,
+  count,
+  type Line,
+} from "./SpendingParts";
+import { ByItem, Weekly } from "./SpendingItems";
 import {
   categoriesOf,
   categoryTotals,
@@ -22,7 +29,6 @@ import {
   total,
   trend,
   verdict,
-  type LimitState,
 } from "./expenseData";
 import { money } from "./purchases";
 import "./BuyingList.css";
@@ -35,138 +41,35 @@ type Props = {
   put: (x: Item | Draft, quiet?: boolean) => Promise<Item>;
   help: (text: string, error?: boolean) => void;
   menuButton: ReactNode;
+  initialItem?: string;
+  openOrder?: (id: number) => void;
+  openExpense?: (id: number) => void;
 };
 const tabs = [
   { value: "Overview", label: "Overview" },
   { value: "By category", label: "By category" },
   { value: "Trends", label: "Trends" },
+  { value: "Weekly", label: "Weekly" },
+  { value: "By item", label: "By item" },
 ] as const;
 type Tab = (typeof tabs)[number]["value"];
 const labels = { near: "Near limit", over: "Over limit" } as const;
 const signed = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "");
 
-type Line = { value: number; label: string; kind: "average" | "limit" };
-function MonthBars({
-  series,
-  month,
+export function Spending({
+  items,
   today,
-  label,
-  lines = [],
-  category,
-  projected,
-  pick,
-}: {
-  series: ReturnType<typeof trend>["series"];
-  month: string;
-  today: string;
-  label: string;
-  lines?: Line[];
-  category?: ExpenseCategory;
-  projected?: number;
-  pick: (month: string) => void;
-}) {
-  const cal = useCalendar();
-  const now = cal.monthKey(today);
-  const peak = Math.max(
-    1,
-    ...series.map((s) => s.total),
-    ...lines.map((l) => l.value),
-    projected ?? 0,
-  );
-  const status = (n: number): LimitState => stateFor(n, category);
-  return (
-    <div className="spPlot">
-      <div className="spLegend">
-        <span>
-          <i />
-          Expenses
-        </span>
-        <span>
-          <i className="buying" />
-          Buying list
-        </span>
-        {lines.map((l) => (
-          <span key={l.kind} className={l.kind}>
-            <i />
-            {l.label} {money(l.value)}
-          </span>
-        ))}
-        {projected !== undefined && (
-          <span className="pace">
-            <i />
-            On pace {money(projected)}
-          </span>
-        )}
-      </div>
-      <div className="spBars" role="group" aria-label={label}>
-        {lines.map((l) => (
-          <u
-            key={l.kind}
-            aria-hidden="true"
-            className={l.kind}
-            style={{
-              bottom:
-                "calc(var(--spLabel) + var(--spBar) * " + l.value / peak + ")",
-            }}
-          />
-        ))}
-        {series.map((s) => {
-          const ghost =
-            projected !== undefined && s.month === now && month === now
-              ? projected - s.total
-              : 0;
-          return (
-            <button
-              key={s.month}
-              type="button"
-              aria-pressed={s.month === month}
-              aria-label={
-                (category ? category.name + ", " : "") +
-                cal.monthLabel(s.month) +
-                (s.month === now ? " so far" : "") +
-                ", spent " +
-                money(s.total) +
-                ", " +
-                money(s.buying) +
-                " from the Buying list" +
-                (ghost > 0 ? ", on pace for " + money(projected ?? 0) : "")
-              }
-              onClick={() => pick(s.month)}
-            >
-              <span>{money(s.total)}</span>
-              {ghost > 0 && (
-                <em
-                  aria-hidden="true"
-                  style={{ height: (ghost * 140) / peak }}
-                />
-              )}
-              <b
-                className={status(s.total)}
-                style={{
-                  height: s.total ? Math.max(4, (s.total * 140) / peak) : 2,
-                }}
-              >
-                <i
-                  style={{ height: (100 * s.buying) / (s.total || 1) + "%" }}
-                />
-              </b>
-              <small>
-                {cal.displayDate(cal.monthStart(s.month), { month: "short" })}
-                {s.month === now ? " so far" : ""}
-              </small>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-export function Spending({ items, today, put, help, menuButton }: Props) {
+  put,
+  help,
+  menuButton,
+  initialItem,
+  openOrder,
+  openExpense,
+}: Props) {
   const cal = useCalendar();
   const now = cal.monthKey(today);
   const [month, setMonth] = useMonth(() => now);
-  const [tab, setTab] = useState<Tab>("Overview"),
+  const [tab, setTab] = useState<Tab>(initialItem ? "By item" : "Overview"),
     [chosen, choose] = useState("Eating out"),
     [limits, showLimits] = useState(false);
   const prefs = preference(items, today);
@@ -373,6 +276,26 @@ export function Spending({ items, today, put, help, menuButton }: Props) {
               })}
             </div>
           </section>
+        )}
+        {tab === "Weekly" && (
+          <Weekly
+            setMonth={setMonth}
+            rows={rows}
+            categories={categories}
+            month={month}
+            today={today}
+          />
+        )}
+        {tab === "By item" && (
+          <ByItem
+            rows={rows}
+            month={month}
+            today={today}
+            pick={setMonth}
+            initialItem={initialItem}
+            openOrder={openOrder}
+            openExpense={openExpense}
+          />
         )}
         {tab === "Trends" && (
           <>

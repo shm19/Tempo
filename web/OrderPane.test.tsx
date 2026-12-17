@@ -1,4 +1,10 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+} from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { OrderPane } from "./OrderPane";
 import { Confirmations } from "./Feedback";
@@ -22,7 +28,12 @@ const order: Order = {
     payments: [{ date: "2026-12-15", qty: 1, unit: 13000 }],
   },
 };
-function setup(current = order, index?: number, withCategory = true) {
+function setup(
+  current = order,
+  index?: number,
+  withCategory = true,
+  seeSpending?: () => void,
+) {
   const addCategory = vi.fn(async (_: string) => true);
   const save = vi.fn(async (o: Order) => ({
     ...o,
@@ -39,9 +50,9 @@ function setup(current = order, index?: number, withCategory = true) {
         close={close}
         remove={remove}
         save={save}
-        insights={vi.fn()}
         addCategory={withCategory ? addCategory : undefined}
         paymentIndex={index}
+        seeSpending={seeSpending}
       />
     </Confirmations>,
   );
@@ -200,4 +211,23 @@ it("offers no New category option without an addCategory handler", () => {
   setup(order, undefined, false);
   fireEvent.click(screen.getByRole("combobox", { name: "Category" }));
   expect(screen.queryByRole("option", { name: /New category/ })).toBeNull();
+});
+
+it("links to Spending for an open and a fully paid order", () => {
+  const see = vi.fn();
+  setup(order, undefined, true, see);
+  fireEvent.click(screen.getByRole("button", { name: /See in Spending/ }));
+  expect(see).toHaveBeenCalledTimes(1);
+  cleanup();
+  const paid: Order = {
+    ...order,
+    data: {
+      ...order.data,
+      payments: [{ date: "2026-12-15", qty: 6, unit: 1 }],
+    },
+  };
+  setup(paid, undefined, true, see);
+  expect(screen.queryByRole("button", { name: /Add purchase/ })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /See in Spending/ }));
+  expect(see).toHaveBeenCalledTimes(2);
 });

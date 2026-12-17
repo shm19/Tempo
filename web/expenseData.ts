@@ -1,6 +1,12 @@
 import { gregorianCalendar, type Calendar } from "./calendar";
 import { shift, type ExpenseCategory, type Item } from "./model";
-import { money, parsePrice, productIcon, type Order } from "./purchases";
+import {
+  latinDigits,
+  money,
+  parsePrice,
+  productIcon,
+  type Order,
+} from "./purchases";
 
 export type Expense = Item & {
   kind: "expense";
@@ -424,7 +430,7 @@ export function verdict(
 export function topDescriptions(rows: Row[], n = 6) {
   const groups = new Map<string, { row: Row; count: number; total: number }>();
   for (const row of rows) {
-    const key = row.description.trim().toLocaleLowerCase();
+    const key = itemKey(row.description);
     const group = groups.get(key) ?? { row, count: 0, total: 0 };
     group.count++;
     group.total += row.amount;
@@ -452,4 +458,84 @@ export function clearNoSpend(settings: Item | undefined, saved: Item) {
   const next = days?.filter((d) => !spentOn(saved, d));
   if (settings && days && next && next.length !== days.length)
     return { ...settings, data: { ...settings.data, noSpendDays: next } };
+}
+
+export const itemKey = (text: string) =>
+  persian(latinDigits(text)).trim().replace(/\s+/g, " ").toLocaleLowerCase();
+export const productKey = (productId: string) => "p:" + productId;
+type ItemGroup = {
+  key: string;
+  title: string;
+  category: string;
+  icon: string;
+  rows: Row[];
+  total: number;
+  buying: boolean;
+};
+export function itemGroups(rows: Row[]) {
+  const sorted = [...rows].sort(
+    (a, b) => a.date.localeCompare(b.date) || a.seq - b.seq,
+  );
+  const groups = new Map<string, ItemGroup>();
+  const titles = new Map<string, Set<string>>();
+  const add = (key: string, row: Row) => {
+    const group = groups.get(key) ?? {
+      key,
+      title: row.description,
+      category: row.category,
+      icon: row.icon,
+      rows: [],
+      total: 0,
+      buying: false,
+    };
+    group.rows.push(row);
+    group.total += row.amount;
+    group.category = row.category;
+    group.icon = row.icon;
+    groups.set(key, group);
+    return group;
+  };
+  for (const row of sorted) {
+    if (!row.order) continue;
+    const key = productKey(row.order.data.productId);
+    const group = add(key, row);
+    group.buying = true;
+    if (!titles.has(key)) titles.set(key, new Set());
+    titles.get(key)!.add(itemKey(row.description));
+  }
+  const latest = (group: ItemGroup) => group.rows[group.rows.length - 1].date;
+  for (const row of sorted) {
+    if (row.order) continue;
+    const name = itemKey(row.description);
+    const product = [...groups.values()]
+      .filter((g) => titles.get(g.key)?.has(name))
+      .sort((a, b) => latest(b).localeCompare(latest(a)))[0];
+    add(product?.key ?? "t:" + name, row);
+  }
+  for (const group of groups.values()) {
+    group.rows.sort((a, b) => a.date.localeCompare(b.date) || a.seq - b.seq);
+    const last = [...group.rows].reverse().find((r) => r.order) ?? group.rows[0];
+    group.title = last.description;
+    group.category = last.category;
+    group.icon = last.icon;
+  }
+  return [...groups.values()].sort(
+    (a, b) => b.rows.length - a.rows.length || b.total - a.total,
+  );
+}
+export const weekDays = (day: string, cal: Calendar = gregorianCalendar) =>
+  Array.from({ length: 7 }, (_, i) => shift(day, i - cal.weekOffset(day)));
+export function weeklySplit(rows: Row[], days: string[]) {
+  return days.map((date) => {
+    const scoped = rows.filter((r) => r.date === date);
+    const names = [...new Set(scoped.map((r) => r.category))];
+    return {
+      date,
+      total: total(scoped),
+      categories: names.map((name) => ({
+        name,
+        total: total(scoped.filter((r) => r.category === name)),
+      })),
+    };
+  });
 }

@@ -47,6 +47,7 @@ type Props = {
   help: (text: string, error?: boolean) => void;
   menuButton: ReactNode;
   openOrder: (id: number) => void;
+  expenseId?: number;
 };
 
 export function Expenses({
@@ -58,12 +59,18 @@ export function Expenses({
   help,
   menuButton,
   openOrder,
+  expenseId,
 }: Props) {
   const cal = useCalendar();
-  const [month, setMonth] = useMonth(({ monthKey }) => monthKey(today));
+  const target = items.find((x) => x.id === expenseId && isExpense(x));
+  const [month, setMonth] = useMonth(({ monthKey }) =>
+    monthKey(target?.date ?? today),
+  );
   const [query, search] = useState(""),
     [quick, setQuick] = useState(""),
-    [pane, setPane] = useState<ExpenseDraft>(),
+    [pane, setPane] = useState<ExpenseDraft | undefined>(
+      target as ExpenseDraft | undefined,
+    ),
     [fresh, setFresh] = useState(0),
     [saving, setSaving] = useState(false),
     [added, setAdded] = useState<Item>(),

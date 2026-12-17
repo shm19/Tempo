@@ -9,6 +9,8 @@ import {
   defaultCategories,
   expenseRows,
   guessCategory,
+  itemGroups,
+  itemKey,
   inMonth,
   keywordsOf,
   limitState,
@@ -20,7 +22,10 @@ import {
   total,
   trend,
   verdict,
+  weekDays,
+  weeklySplit,
 } from "./expenseData";
+import { gregorianCalendar, shamsiCalendar } from "./calendar";
 import type { ExpenseCategory, Item } from "./model";
 import type { Order } from "./purchases";
 
@@ -452,4 +457,104 @@ it("clears the no-spend mark for the day of a saved expense or payment only", ()
     clearNoSpend(prefs, expense("Old", "2026-12-16", 100)),
   ).toBeUndefined();
   expect(clearNoSpend(undefined, expense("Tea", today, 100))).toBeUndefined();
+});
+
+it("normalizes item names by case and spacing", () => {
+  expect(itemKey("  Milk  2%")).toBe("milk 2%");
+  expect(itemKey("MILK")).toBe(itemKey(" milk "));
+});
+
+it("merges expenses and Buying list purchases of the same name into one item", () => {
+  const rows = ledger(
+    expense("milk", "2026-12-03", 300),
+    expense("  MILK ", "2026-11-05", 200),
+    order("Groceries", [{ date: "2026-12-16", qty: 2, unit: 250 }]),
+    expense("Milkshake", "2026-12-04", 900, "Eating out"),
+  );
+  const groups = itemGroups(rows);
+  expect(groups.map((g) => g.title)).toEqual(["Milk", "Milkshake"]);
+  expect(groups[0]).toMatchObject({
+    total: 1000,
+    buying: true,
+    category: "Groceries",
+  });
+  expect(groups[0].rows).toHaveLength(3);
+  expect(groups[1].buying).toBe(false);
+});
+
+it("sums an item by Gregorian and Shamsi months", () => {
+  const rows = ledger(
+    expense("Tea", "2026-11-21", 100),
+    expense("tea", "2026-11-22", 200),
+    expense("Tea", "2026-12-21", 400),
+    expense("Tea", "2026-12-22", 800),
+  );
+  const tea = itemGroups(rows)[0].rows;
+  const gregorian = trend(tea, "2026-12", today, "", 6, gregorianCalendar);
+  expect(gregorian.series.slice(-2).map((s) => s.total)).toEqual([300, 1200]);
+  const month = shamsiCalendar.monthKey(today);
+  const shamsi = trend(tea, month, today, "", 6, shamsiCalendar);
+  expect(shamsi.series.slice(-2).map((s) => s.total)).toEqual([100, 600]);
+});
+
+it("starts the week on Monday, or Saturday under Shamsi", () => {
+  expect(weekDays(today)[0]).toBe("2026-12-14");
+  expect(weekDays(today)[6]).toBe("2026-12-20");
+  const shamsi = weekDays(today, shamsiCalendar);
+  expect([shamsi[0], shamsi[6]]).toEqual(["2026-12-12", "2026-12-18"]);
+});
+
+it("splits each weekday by category over expenses and purchases once", () => {
+  const rows = ledger(
+    expense("Cab", "2026-12-15", 1200, "Transport"),
+    expense("Bread", "2026-12-15", 300),
+    order("Groceries", [{ date: "2026-12-16", qty: 2, unit: 250 }]),
+    expense("Outside", "2026-12-21", 999),
+  );
+  const week = weeklySplit(rows, weekDays(today));
+  expect(week.map((d) => d.total)).toEqual([0, 1500, 500, 0, 0, 0, 0]);
+  expect(week[1].categories).toEqual([
+    { name: "Transport", total: 1200 },
+    { name: "Groceries", total: 300 },
+  ]);
+  expect(week[2].categories).toEqual([{ name: "Groceries", total: 500 }]);
+});
+
+it("keeps a renamed order as one item and joins expenses by any of its titles", () => {
+  const first = order("Groceries", [{ date: "2026-11-01", qty: 1, unit: 200 }]);
+  const renamed = {
+    ...order("Groceries", [{ date: "2026-12-01", qty: 1, unit: 250 }]),
+    title: "Milk 2%",
+  };
+  const groups = itemGroups(
+    ledger(first, renamed, expense("milk 2%", "2026-12-05", 300)),
+  );
+  expect(groups).toHaveLength(1);
+  expect(groups[0].rows).toHaveLength(3);
+  expect(groups[0].title).toBe("Milk 2%");
+});
+
+it("keeps two products with the same title apart and groups loose expenses by title", () => {
+  const other = order("Groceries", [{ date: "2026-12-02", qty: 1, unit: 900 }]);
+  other.data.productId = "other-milk";
+  const groups = itemGroups(
+    ledger(
+      order("Groceries", [{ date: "2026-12-01", qty: 1, unit: 200 }]),
+      other,
+      expense("Bread", "2026-12-03", 100),
+      expense("bread", "2026-12-04", 100),
+    ),
+  );
+  expect(groups.map((g) => g.key).sort()).toEqual([
+    "p:milk",
+    "p:other-milk",
+    "t:bread",
+  ]);
+  expect(groups.find((g) => g.key === "t:bread")?.rows).toHaveLength(2);
+});
+
+it("folds Persian letter variants and Eastern digits in item names", () => {
+  expect(itemKey("چاي")).toBe(itemKey("چای"));
+  expect(itemKey("شیر ۲")).toBe("شیر 2");
+  expect(itemKey("كتاب")).toBe(itemKey("کتاب"));
 });
