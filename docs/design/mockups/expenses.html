@@ -116,6 +116,13 @@ aside{position:sticky;top:0;height:100dvh;min-height:0;overflow:auto;scrollbar-w
 .tstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.tstats small{display:block}.tstats b{font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}.tstats .near{color:#f4b752}.tstats .over{color:#ff938b}
 .krow{display:grid;grid-template-columns:48px minmax(0,1fr) 140px 100px 150px;gap:12px;align-items:center;padding:8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.krow.head{font-size:12px;color:var(--muted)}.krow .art{width:36px;height:36px;font-size:22px}.kicon{padding:2px}.kname{padding:8px 0;font-weight:550}.kfield{display:flex;align-items:center;gap:4px;border-bottom:1px solid #ffffff24;color:var(--muted)}.kfield:focus-within{border-color:var(--mint)}.kfield input{width:100%;padding:8px 0;color:var(--text)}.kfield.dim{opacity:.45}.klab{display:none;font-size:12px;white-space:nowrap;margin-right:6px}.kspent{text-align:right;font-weight:550}.kspent small{display:block;font-weight:400}.kspent.near,.kspent.near small{color:#f4b752}.kspent.over,.kspent.over small{color:#ff938b}.ksub{margin:32px 0 4px;font-size:16px}.grow-row{display:flex;align-items:center;gap:12px;padding:10px 8px;border-bottom:1px solid var(--line);max-width:520px}
 @media(max-width:700px){.krow{grid-template-columns:40px minmax(0,1fr) 92px;grid-template-areas:"i n s" ". l w"}.krow>:nth-child(1){grid-area:i}.krow .kname{grid-area:n}.krow .kspent{grid-area:s}.krow .kfield:nth-of-type(1){grid-area:l}.krow .kfield:nth-of-type(2){grid-area:w}.krow.head{display:none}.klab{display:inline}.tstats{grid-template-columns:repeat(2,1fr)}}
+.todo{font-size:10.5px;color:#f4b752;background:#f4b7521f;border-radius:6px;padding:2px 6px;font-weight:550;white-space:nowrap}.mobilebar button.due{position:relative}.mobilebar button.due:after{content:'';position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#f4b752}
+.todayBanner{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:12px;background:#f4b75214;box-shadow:inset 0 0 0 1px #f4b75233;margin:16px 0 -4px;color:#f8cf86;flex-wrap:wrap}.todayBanner>svg{color:#f4b752}.todayBanner small{display:block;color:#c9b48c}.todayBanner .grow{min-width:180px}.ghostBig{background:#232326;padding:9px 14px;font-size:13px;font-weight:550}.todayBanner .ghostBig{background:#f4b7521a;color:#f8cf86}.add:disabled{opacity:.4;cursor:default}
+.sub{margin:6px 0 20px}.nomatch{padding:24px 0;text-align:center;color:var(--muted)}.daily{max-width:640px;margin:0 auto}.dstate{font-size:12px;padding:4px 10px;border-radius:999px;font-weight:550;white-space:nowrap}.dstate.due{color:#f4b752;background:#f4b7521a}.dstate.ok{color:var(--mint);background:#87e2c01a}.dentry{display:grid;gap:12px;margin:20px 0 8px}.drow{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line)}.drow:focus-within{border-color:var(--mint)}.drow input{flex:1;min-width:0;padding:10px 0;font-size:16px;font-weight:550}.dfoot{display:flex;align-items:center;gap:12px}.dfoot2{display:flex;gap:12px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}.nospend{display:flex;gap:16px;align-items:flex-start;margin:20px 0 8px}.nospend>svg{color:var(--mint);width:24px;height:24px}.nospend p{margin:4px 0 12px}.dremind{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:16px}.dremind svg{width:14px}.linkBtn{color:var(--mint);padding:2px 4px;font-size:12px}
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer}input[type=time]{color-scheme:dark}.grow-row .kfield{width:120px}.seg{display:inline-flex;gap:2px;background:#202022;border-radius:8px;padding:2px;margin-left:6px;vertical-align:middle}.seg button{padding:4px 10px;font-size:12px;color:var(--muted)}.seg [aria-pressed=true]{background:#333336;color:var(--text)}
+.stabs{display:flex;padding:4px;gap:2px;background:#1e1e20;border-radius:12px;font-size:13px;margin-left:8px}.stabs button{padding:8px 16px;white-space:nowrap;color:var(--muted)}.stabs button.on{background:#333336;color:var(--text);box-shadow:0 2px 4px #0002,inset 0 1px #ffffff08}.shead .monthNav{margin-left:auto}
+@media(max-width:900px){.stabs{order:5;flex-basis:100%;margin:0}.stabs button{flex:1;padding:8px 6px}}
+@media(max-width:640px){.dfoot small{display:none}.todayBanner{gap:8px}.todayBanner .grow{flex-basis:calc(100% - 40px)}.todayBanner .add,.todayBanner .ghostBig{flex:1;white-space:nowrap}}
 </style></head><body>
 <header class="mobilebar"><button type="button" aria-label="Open menu" aria-expanded="false" aria-controls="workspace" onclick="toggleNav(true)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button><span class="logo"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg></span><b>Tempo</b><span class="where"></span></header><div class="frame"><aside id="workspace" aria-label="Workspace"></aside><main></main><section class="detail" aria-label="Item details"></section></div><div id="menu" hidden></div><div class="scrim" onclick="toggleNav(false)"></div><div id="toast" role="status" aria-live="polite" hidden></div>
 <script>
@@ -628,19 +635,19 @@ function seed(){
  const weights=['Groceries','Groceries','Groceries','Groceries','Eating out','Eating out','Eating out','Transport','Transport','Home','Health','Other']
  for(let m=5;m>=0;m--){
   const y=new Date(now.getFullYear(),now.getMonth()-m,1).getFullYear(),mo=new Date(now.getFullYear(),now.getMonth()-m,1).getMonth()
-  const last=m?new Date(y,mo+1,0).getDate():now.getDate(),at=d=>d<=last?iso(new Date(y,mo,d)):null
+  const last=m?new Date(y,mo+1,0).getDate():now.getDate()-1,at=d=>d<=last?iso(new Date(y,mo,d)):null
   add(at(1),'Rent','Rent',1450);add(at(2),'Transit pass','Transport',49);add(at(6),'قبض برق','Bills',amt(41,74));add(at(10),'Internet','Bills',39.9);add(at(14),'Phone plan','Bills',19);add(at(21),'قبض گاز','Bills',amt(16+(5-m)*7,28+(5-m)*9))
   const count=m?16:Math.round(16*last/31)+1
   for(let i=0;i<count;i++){const cat=pick(weights),[desc,lo,hi]=pick(pools[cat]);add(at(1+Math.floor(r()*last)),desc,cat,amt(lo,hi))}
  }
- add(offset(0),'Weekly groceries','Groceries',44.6,{note:'Big shop before the weekend',receipt:'sample'})
+ add(offset(-1),'Weekly groceries','Groceries',44.6,{note:'Big shop before the weekend',receipt:'sample'})
  add(offset(-1),'پیتزا','Eating out',18.5,{note:'Friday night with Sara'})
  add(offset(-3),'Pharmacy','Health',23.75,{receipt:'sample'})
  return out
 }
 let expenses=seed(),eseq=1000,toastTimer
-const ex={trend:'Eating out',month:offset(0).slice(0,7),q:'',cat:'',pane:null,draft:null,done:null,noteOpen:true}
-const routes=['expenses','add','insights','buying','convert','categories'],titles={categories:'Categories',expenses:'Expenses',add:'Expenses',insights:'Spending',buying:'Buying list',convert:'Review import'}
+const ex={stab:0,noSpend:null,day:{amount:null,desc:'',cat:'Other',picked:false},remind:{on:true,time:'21:00'},trend:'Eating out',month:offset(0).slice(0,7),q:'',cat:'',pane:null,draft:null,done:null,noteOpen:true}
+const routes=['expenses','add','insights','buying','convert','categories','daily'],titles={daily:'Today',categories:'Categories',expenses:'Expenses',add:'Expenses',insights:'Spending',buying:'Buying list',convert:'Review import'}
 const route=()=>{const h=location.hash.slice(1);return routes.includes(h)?h:'expenses'}
 const pendingImports=()=>items.filter(x=>x.imported&&!x.reviewed)
 function ledger(){
@@ -657,14 +664,14 @@ function soon(t){toggleNav(false);toast(t+' is not part of this mockup')}
 function toggleNav(v){document.body.classList.toggle('navOpen',v);$('.mobilebar button').setAttribute('aria-expanded',v);if(v)$('aside .navitem')?.focus()}
 function toast(text,undo){const t=$('#toast');t.innerHTML='<span>'+esc(text)+'</span>'+(undo?'<button type="button">Undo</button>':'');t.hidden=false;if(undo)t.querySelector('button').onclick=()=>{t.hidden=true;undo()};clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,10000)}
 function sidebar(){
- const r=route(),here=t=>((r==='expenses'||r==='add')&&t==='Expenses')||((r==='buying'||r==='convert')&&t==='Buying list')||((r==='insights'||r==='categories')&&t==='Spending')
+ const r=route(),here=t=>((r==='expenses'||r==='add'||r==='daily')&&t==='Expenses')||((r==='buying'||r==='convert')&&t==='Buying list')||((r==='insights'||r==='categories')&&t==='Spending')
  const nav=(i,t,n='',c='',to='')=>'<button type="button" class="navitem flex'+(here(t)?' active':'')+'"'+(here(t)?' aria-current="page"':'')+' onclick="'+(to?"spending=false;go('"+to+"')":"soon('"+t+"')")+'"><span class="flex" style="color:'+c+'">'+icon(i)+'</span><span class="grow">'+t+'</span><small>'+n+'</small></button>'
  const label=(t,extra='')=>'<div class="lists flex"><span class="grow">'+t+'</span>'+extra+'</div>'
  return '<div class="brand flex"><span class="logo">'+icon('AudioLines')+'</span><span class="grow">Tempo</span><span class="muted collapse">'+icon('PanelLeftClose')+'</span><button type="button" class="navClose" aria-label="Close menu" title="Close menu" onclick="toggleNav(false)">'+icon('X')+'</button></div>'+
  [['CalendarDays','Today',11],['ListChecks','Tasks'],['CalendarRange','Calendar'],['Timer','Focus'],['Activity','Activity'],['ChartNoAxesCombined','Insights']].map(a=>nav(...a)).join('')+
  label('LISTS',btn('Create a list',"soon('New list')",icon('Plus')))+nav('Inbox','Inbox',4)+nav('Guitar','Hobbies',6,'#bcacff')+nav('Heart','Soul',8,'#87e2c0')+nav('Laptop','Career',4,'#84aaff')+nav('BriefcaseBusiness','Work',7,'#f5ba89')+
  label('REFLECT')+nav('BookHeart','Journal')+nav('Target','Habits',3)+
- label('MONEY')+nav('ReceiptText','Expenses','','','expenses')+nav('ShoppingBag','Buying list',items.filter(x=>remaining(x)>0).length,'','buying')+nav('ChartColumn','Spending','','','insights')+'<div class="grow"></div>'+
+ label('MONEY')+nav('ReceiptText','Expenses',todayLogged()?'':'<span class="todo" title="Today’s spending isn’t added">Add today<span class="sr">, not added yet</span></span>','','expenses')+nav('ShoppingBag','Buying list',items.filter(x=>remaining(x)>0).length,'','buying')+nav('ChartColumn','Spending','','','insights')+'<div class="grow"></div>'+
  nav('Settings2','Settings')
 }
 function monthNav(){
@@ -704,7 +711,7 @@ function chips(rows){
 const importBanner=()=>'<div class="banner">'+icon('ArrowLeftRight')+'<span class="grow">'+plural(pendingImports().length,'imported Buying list row')+' look like bills or one-off costs, not items.</span>'+btn('Review imported rows',"go('convert')",'Review'+icon('ChevronRight'))+'</div>'
 function expensesPage(){
  const rows=inMonth(ledger(),ex.month)
- return '<div class="xbar"><span class="badgeBuy">'+icon('Wallet')+'</span><h1>Expenses</h1><form class="quick" onsubmit="quickAdd(event)">'+icon('Plus')+'<input id="quickIn" name="q" dir="auto" autocomplete="off" aria-label="Quick add an expense, for example 44.60 groceries" placeholder="Quick add · 44.60 groceries"><kbd aria-hidden="true">↵</kbd></form>'+btn('Add expense',"go('add')",icon('Plus')+' Add expense','add')+'</div>'+tiles()+
+ return '<div class="xbar"><span class="badgeBuy">'+icon('Wallet')+'</span><h1>Expenses</h1><form class="quick" onsubmit="quickAdd(event)">'+icon('Plus')+'<input id="quickIn" name="q" dir="auto" autocomplete="off" aria-label="Quick add an expense, for example 44.60 groceries" placeholder="Quick add · 44.60 groceries"><kbd aria-hidden="true">↵</kbd></form>'+btn('Add expense',"go('add')",icon('Plus')+' Add expense','add')+'</div>'+todayBanner()+tiles()+
  '<div class="tools">'+monthNav()+'<label class="find">'+icon('Search')+'<input id="esearch" type="search" autocomplete="off" aria-label="Search all months" placeholder="Search all months" value="'+esc(ex.q)+'" oninput="searchLedger(this.value)">'+btn('Clear search',"searchLedger('')",icon('X'),ex.q?'':'hide')+'</label>'+btn('Spending insights',"go('insights')",icon('ChartNoAxesCombined')+'<span class="wide">Spending</span>','insightBtn')+'</div>'+
  chips(rows)+(pendingImports().length?importBanner():'')+'<div id="elist">'+listRows()+'</div>'
 }
@@ -723,6 +730,7 @@ function quickAdd(e){
  all();toast('Added '+money(x.amount)+' · '+x.cat,()=>{expenses=expenses.filter(y=>y!==x);ex.pane=null;all()});$('#quickIn').focus()
 }
 function openRow(id){
+ if(route()==='daily'){ex.pane=id[0]==='b'?'order':id;if(id[0]==='b')active=Number(id.slice(1).split('-')[0]);go('expenses');return}
  if(id[0]==='b'){ex.pane='order';ex.draft=null;openItem(Number(id.slice(1).split('-')[0]));return}
  ex.pane=id;ex.draft=null
  if(route()==='add')go('expenses');else all()
@@ -813,8 +821,41 @@ function categoriesPage(){
  '<div class="krow head" aria-hidden="true"><span>Icon</span><span>Name</span><span>Monthly limit</span><span>Warn at</span><span>'+mName(m)+'</span></div>'+
  cats.map((c,i)=>{const v=tot(rows.filter(r=>r.cat===c.name)),st=limitState(c,v)
   return '<div class="krow">'+btn('Icon for '+c.name,'catIcon(this,'+i+')','<span class="art">'+c.emoji+'</span>','kicon')+'<input class="kname textline" dir="auto" maxlength="32" aria-label="Category name" value="'+esc(c.name)+'" onchange="renameCat('+i+',this.value)"><label class="kfield"><span class="sr">Monthly limit for '+esc(c.name)+'</span><span class="klab" aria-hidden="true">Limit</span><input inputmode="decimal" placeholder="No limit" value="'+(c.limit?money(c.limit):'')+'" onchange="setLimit('+i+',this.value)"></label><label class="kfield'+(c.limit?'':' dim')+'"><span class="sr">Warn at percent for '+esc(c.name)+'</span><span class="klab" aria-hidden="true">Warn at</span><input type="number" min="50" max="100" step="5" value="'+c.warn+'" onchange="setWarn('+i+',this.value)"'+(c.limit?'':' disabled')+'><span aria-hidden="true">%</span></label><span class="kspent '+st+'">'+money(v)+(c.limit?'<small>'+Math.round(v*100/c.limit)+'% of limit'+(st==='over'?' · over':st==='near'?' · near':'')+'</small>':'<small>No limit</small>')+'</span></div>'}).join('')+
+ '<h2 class="ksub">Daily check-in</h2><p class="muted">If today isn’t added by this time, Tempo shows a reminder in the open app, with optional Telegram, like the journal prompt.</p><div class="grow-row"><label class="switch"><input type="checkbox" role="switch"'+(ex.remind.on?' checked':'')+' onchange="ex.remind.on=this.checked;all()"><span>Evening reminder</span></label><span class="grow"></span><label class="kfield'+(ex.remind.on?'':' dim')+'"><span class="sr">Reminder time</span><input type="time" value="'+ex.remind.time+'"'+(ex.remind.on?'':' disabled')+' onchange="ex.remind.time=this.value||\'21:00\';all()"></label></div>'+
  '<h2 class="ksub">Buying list groups</h2><p class="muted">Purchases from each group count in this category. An order can still pick its own.</p>'+
  groups.map((g,gi)=>'<div class="grow-row"><span class="grow">'+esc(g)+'</span><button type="button" class="catBtn" aria-label="Category for '+esc(g)+' group, '+esc(groupCat[g]||'Other')+'" onclick="groupCatMenu(this,groups['+gi+'])">'+esc(catOf(groupCat[g]||'Other').emoji+' '+(groupCat[g]||'Other'))+icon('ChevronDown')+'</button></div>').join('')
+}
+const todayRows=()=>ledger().filter(r=>r.date===offset(0))
+const todayLogged=()=>ex.noSpend===offset(0)||todayRows().length>0
+function setNoSpend(v=true){ex.noSpend=v?offset(0):null;all();if(v)toast('Today marked as no spend',()=>setNoSpend(false))}
+function demoState(logged){if(logged){if(!todayLogged())expenses.push({...blank(),desc:'Coffee',cat:'Eating out',amount:4.2})}else{expenses=expenses.filter(e=>e.date!==offset(0));ex.noSpend=null}all()}
+const todayBanner=()=>todayLogged()?'':'<div class="todayBanner" role="status">'+icon('CalendarDays')+'<span class="grow"><b>Today’s spending isn’t added yet</b><small>Add what you spent, or mark the day as no spend.</small></span>'+btn('Add now',"go('daily')",icon('Plus')+' Add now','add')+btn('No spend today','setNoSpend()','No spend today','ghostBig')+'</div>'
+function dayExpense(){return {id:null,date:offset(0),cat:ex.day.cat,amount:ex.day.amount}}
+function dayRefresh(){const c=catOf(ex.day.cat),b=$('#dCat');if(b){b.innerHTML=esc(c.emoji+' '+c.name)+icon('ChevronDown');b.setAttribute('aria-label','Category, '+c.name)}const n=$('#dLimit');if(n)n.innerHTML=limitNote(dayExpense())}
+function dayAmount(el){const raw=el.value.replaceAll(',','').trim();if(!/^\d{0,9}(\.\d{0,2})?$/.test(raw)||raw==='.'){el.setCustomValidity('Enter an amount with up to two decimals.');el.reportValidity();return}el.setCustomValidity('');ex.day.amount=raw?Number(raw):null;dayRefresh()}
+function dayDesc(v){ex.day.desc=v;if(!ex.day.picked)ex.day.cat=guess(v);dayRefresh()}
+function dayCat(el){picker(el,cats.map(c=>c.emoji+' '+esc(c.name)),cats.findIndex(c=>c.name===ex.day.cat),i=>{ex.day.cat=cats[i].name;ex.day.picked=true;dayRefresh();$('#dAmount').focus()})}
+function dayAdd(e){
+ e.preventDefault()
+ const d=ex.day,a=$('#dAmount')
+ if(!(d.amount>0)){a.setCustomValidity('Enter the amount spent.');a.reportValidity();a.focus();return}
+ const x={...blank(),desc:d.desc.trim()||d.cat,cat:d.cat,amount:d.amount}
+ expenses.push(x);ex.noSpend=null;ex.day={amount:null,desc:'',cat:'Other',picked:false};all();$('#dAmount').focus()
+ toast('Added '+money(x.amount)+' · '+x.cat,()=>{expenses=expenses.filter(y=>y!==x);all()})
+}
+function dayDone(){const t=tot(todayRows());toast(todayRows().length?'Today added · '+money(t):'Today marked as no spend');go('expenses')}
+function dailyPage(){
+ const rows=todayRows(),ns=ex.noSpend===offset(0),d=ex.day,c=catOf(d.cat)
+ const state=ns?['ok','No spend']:rows.length?['ok','Added']:['due','Not added yet']
+ return '<div class="daily"><div class="crumbs">'+btn('Back to Expenses',"go('expenses')",icon('ReceiptText')+'Expenses')+icon('ChevronRight')+'Today</div>'+
+ '<div class="xbar"><span class="badgeBuy">'+icon('CalendarDays')+'</span><span class="grow"><h1>Today’s spending</h1><small class="muted">'+new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+'</small></span><span class="dstate '+state[0]+'">'+state[1]+'</span></div>'+
+ (ns?'<section class="card nospend">'+icon('CircleCheck')+'<div class="grow"><h3>No spend today</h3><p class="muted">The day is done. If something comes up later, add it anyway.</p><div class="flex">'+btn('Add an expense anyway','setNoSpend(false)',icon('Plus')+' Add an expense','ghostBig')+btn('Undo no spend','setNoSpend(false)',icon('Undo2')+' Undo','ghostBig')+'</div></div></section>':
+ '<form class="card dentry" onsubmit="dayAdd(event)" novalidate><label class="bigAmount"><span class="sr">Amount</span><input id="dAmount" inputmode="decimal" autocomplete="off" placeholder="0" value="'+(d.amount==null?'':d.amount)+'" oninput="dayAmount(this)"></label>'+
+ '<div class="drow"><input id="dDesc" dir="auto" autocomplete="off" aria-label="Description" placeholder="What was it for?" value="'+esc(d.desc)+'" oninput="dayDesc(this.value)"><button type="button" id="dCat" class="catBtn" aria-label="Category, '+esc(c.name)+'" onclick="dayCat(this)">'+esc(c.emoji+' '+c.name)+icon('ChevronDown')+'</button></div>'+
+ '<div id="dLimit">'+limitNote(dayExpense())+'</div><div class="dfoot"><small class="muted grow">Enter saves it and clears the form for the next one.</small><button type="submit" class="add">'+icon('Plus')+' Add</button></div></form>')+
+ '<section class="dlist"><h3 class="dayhead"><span>Added today</span><small>'+plural(rows.length,'expense')+' · '+money(tot(rows))+'</small></h3>'+(rows.length?rows.map(erow).join(''):'<p class="nomatch">Nothing added yet today.</p>')+'</section>'+
+ '<div class="dfoot2">'+(rows.length||ns?'':btn('No spend today','setNoSpend()',icon('CircleCheck')+' No spend today','ghostBig'))+'<button type="button" class="add" onclick="dayDone()"'+(rows.length||ns?'':' disabled')+'>'+icon('Check')+' Done for today</button></div>'+
+ '<p class="dremind">'+icon('Clock3')+(ex.remind.on?'Evening reminder at '+ex.remind.time:'Evening reminder is off')+btn('Change reminder',"go('categories')",'Change','linkBtn')+'</p></div>'
 }
 function card(title,sub,body){return '<section class="card"><header><h3>'+title+'</h3><small>'+sub+'</small></header>'+body+'</section>'}
 function spendPage(){
@@ -828,8 +869,11 @@ function spendPage(){
  const mom='<table class="mom"><thead><tr><th scope="col">Category</th><th scope="col">'+mName(c.p,{month:'short'})+span+'</th><th scope="col">'+mName(ex.month,{month:'short'})+span+'</th><th scope="col">Change</th></tr></thead><tbody>'+changes.map(k=>'<tr><td>'+k.emoji+' '+esc(k.name)+'</td><td>'+money(k.b)+'</td><td>'+money(k.a)+'</td>'+cell(k)+'</tr>').join('')+'</tbody></table>'
  const groups_=new Map();rows.forEach(r=>{const k=normalize(r.desc),g=groups_.get(k)||{r,n:0,total:0};g.n++;g.total=round2(g.total+r.amount);groups_.set(k,g)})
  const top=[...groups_.values()].sort((a,b)=>b.total-a.total).slice(0,6).map(g=>'<button type="button" class="topline" onclick="ex.q=this.dataset.q;ex.cat=\'\';go(\'expenses\')" data-q="'+esc(g.r.desc)+'" title="Search expenses for this">'+(g.r.kind==='buy'?art(g.r.item):'<span class="art">'+esc(g.r.emoji||catOf(g.r.cat).emoji)+'</span>')+'<span class="grow"><bdi>'+esc(g.r.desc)+'</bdi><small>'+esc(g.r.cat)+' · '+g.n+'×</small></span><b>'+money(g.total)+'</b></button>').join('')
- return '<div class="xbar"><span class="badgeBuy">'+icon('ChartColumn')+'</span><h1 class="grow">Spending</h1>'+monthNav()+btn('Categories and limits',"go('categories')",icon('Settings2')+'<span class="wide">Categories</span>','insightBtn')+'</div><p class="muted sub">Expenses and Buying list purchases together, each counted once.</p>'+tiles()+
- '<div class="sgrid"><div class="scol">'+card('Last 6 months','Pick a month',bars)+trendCard()+'</div><div class="scol">'+card('By category',monthLabel(ex.month),byCat)+card('Change vs '+mName(c.p),c.cur?'Same days of both months':'Whole months',changes.length?mom:'<p class="nomatch">No spending in either month.</p>')+card('Top descriptions',monthLabel(ex.month),top||'<p class="nomatch">Nothing spent this month.</p>')+'</div></div>'
+ const tabs=['Overview','By category','Trends']
+ return '<div class="xbar shead"><span class="badgeBuy">'+icon('ChartColumn')+'</span><h1>Spending</h1><div class="segment stabs" role="group" aria-label="Spending views">'+tabs.map((t,i)=>'<button type="button" class="'+(ex.stab===i?'on':'')+'" aria-pressed="'+(ex.stab===i)+'" onclick="ex.stab='+i+';all()">'+t+'</button>').join('')+'</div><span class="grow"></span>'+monthNav()+btn('Categories and limits',"go('categories')",icon('Settings2')+'<span class="wide">Limits</span>','insightBtn')+'</div><p class="muted sub">Expenses and Buying list purchases together, each counted once.</p>'+
+ (ex.stab===0?tiles()+'<div class="sgrid">'+card('Last 6 months','Pick a month',bars)+card('Top descriptions',monthLabel(ex.month),top||'<p class="nomatch">Nothing spent this month.</p>')+'</div>':
+ ex.stab===1?'<div class="sgrid">'+card('By category',monthLabel(ex.month),byCat)+card('Change vs '+mName(c.p),c.cur?'Same days of both months':'Whole months',changes.length?mom:'<p class="nomatch">No spending in either month.</p>')+'</div>':
+ trendCard())
 }
 function selRow(id,v){items.find(x=>x.id===id).sel=v;all()}
 function selAll(v){pendingImports().forEach(x=>x.sel=v);all()}
@@ -863,21 +907,22 @@ function ownerNote(){
   '<li>The core <b>Insights</b> stays the task, focus and activity view. <b>Spending</b> is Money’s view. The Buying list keeps its own per-item price history behind its Insights button.</li>'+
  '<li>Buying list orders count as expenses once. Each Buying list group gets a category on the Categories screen; an order can still set its own.</li>'+
  '<li>Limits are optional per category. Amber from the warn-at percent, red once spending passes the limit. The new-expense pane warns before you save.</li>'+
+ '<li><b>Demo state:</b> today is <span class="seg" role="group" aria-label="Demo state for today"><button type="button" aria-pressed="'+!todayLogged()+'" onclick="demoState(false)">Not added</button><button type="button" aria-pressed="'+todayLogged()+'" onclick="demoState(true)">Added</button></span></li>'+
  '<li>“vs last month” compares the same days of both months while the current month is still running.</li></ul></details>'
 }
 function renderList(){
  items.forEach(x=>x.done=!remaining(x))
  const r=route()
  if(r==='buying'){buyList();if(!spending&&pendingImports().length)$('.sums')?.insertAdjacentHTML('afterend',importBanner())}
- else{$('aside').innerHTML=sidebar();main.innerHTML=r==='insights'?spendPage():r==='categories'?categoriesPage():r==='convert'?convertPage():expensesPage()}
+ else{$('aside').innerHTML=sidebar();main.innerHTML=r==='insights'?spendPage():r==='categories'?categoriesPage():r==='daily'?dailyPage():r==='convert'?convertPage():expensesPage()}
  main.insertAdjacentHTML('beforeend',ownerNote())
- $('.mobilebar .where').textContent=spending&&r==='buying'?'Purchase insights':titles[r]
+ $('.mobilebar button').classList.toggle('due',!todayLogged());$('.mobilebar .where').textContent=spending&&r==='buying'?'Purchase insights':titles[r]
  const sa=$('#selAll');if(sa){const p=pendingImports(),n=p.filter(x=>x.sel).length;sa.indeterminate=n>0&&n<p.length}
 }
 function panel(){
  const r=route()
  if(r==='buying')return buyPanel()
- if(ex.pane==='order'&&r==='expenses'&&current()){buyPanel();detail.querySelector('.bar')?.insertAdjacentHTML('afterend','<div class="fromList">'+icon('ShoppingBag')+'<span class="grow">Logged on the Buying list. It counts here once.</span>'+btn('Open in Buying list','openInList()','Open list '+icon('ArrowUpRight'),'miniBtn accent')+'</div>');return}
+ if(ex.pane==='order'&&r==='expenses'&&current()){buyPanel();detail.querySelector('.bar')?.insertAdjacentHTML('afterend','<div class="fromList">'+icon('ShoppingBag')+'<span class="grow">Added on the Buying list. It counts here once.</span>'+btn('Open in Buying list','openInList()','Open list '+icon('ArrowUpRight'),'miniBtn accent')+'</div>');return}
  const e=(r==='expenses'||r==='add')&&paneObj()
  $('.frame').classList.toggle('closed',!e)
  detail.setAttribute('aria-label',e?'Expense details':'Item details')
