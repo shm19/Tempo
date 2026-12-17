@@ -3,6 +3,7 @@ import { it, expect, vi } from "vitest";
 import { TaskSchedule } from "./TaskSchedule";
 import { dayKey, taskDraft } from "./model";
 import { gregorianCalendar } from "./calendar";
+import { CalendarProvider } from "./CalendarContext";
 const { longDate } = gregorianCalendar;
 const button = (name: string) => screen.getByRole("button", { name });
 const click = (name: string) => fireEvent.click(button(name));
@@ -179,4 +180,56 @@ it("switches schedule sections by keyboard without committing the draft", () => 
   fireEvent.keyDown(button("Duration"), { key: "Escape" });
   expect(document.activeElement).toBe(button("Schedule task"));
   expect(save).not.toHaveBeenCalled();
+});
+
+it("labels Monthly with the Shamsi day only under Shamsi", () => {
+  const value = {
+    ...taskDraft("Rent", "2026-12-17", "Work"),
+    id: 6,
+    version: 1,
+    data: { list: "Work", repeat: "monthly" as const },
+  };
+  const view = (system: "gregorian" | "shamsi") =>
+    render(
+      <CalendarProvider system={system}>
+        <TaskSchedule value={value} onChange={vi.fn()} />
+      </CalendarProvider>,
+    );
+  const first = view("shamsi");
+  fireEvent.click(screen.getByRole("button", { name: "Schedule task" }));
+  fireEvent.click(screen.getByRole("button", { name: "Repeat" }));
+  expect(
+    screen.getByRole("combobox", { name: "Repeat" }).textContent,
+  ).toContain("Monthly on day 26");
+  first.unmount();
+  view("gregorian");
+  fireEvent.click(screen.getByRole("button", { name: "Schedule task" }));
+  fireEvent.click(screen.getByRole("button", { name: "Repeat" }));
+  expect(screen.getByRole("combobox", { name: "Repeat" }).textContent).toBe(
+    "Monthly",
+  );
+});
+
+it("ignores a stored monthly day made under another calendar", () => {
+  const value = {
+    ...taskDraft("Rent", "2026-12-17", "Work"),
+    id: 7,
+    version: 1,
+    data: {
+      list: "Work",
+      repeat: "monthly" as const,
+      monthDay: 31,
+      monthCal: "gregorian" as const,
+    },
+  };
+  render(
+    <CalendarProvider system="shamsi">
+      <TaskSchedule value={value} onChange={vi.fn()} />
+    </CalendarProvider>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Schedule task" }));
+  fireEvent.click(screen.getByRole("button", { name: "Repeat" }));
+  expect(
+    screen.getByRole("combobox", { name: "Repeat" }).textContent,
+  ).toContain("Monthly on day 26");
 });

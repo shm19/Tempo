@@ -22,6 +22,12 @@ pub fn validate(data: &Value) -> Result<()> {
         }
         _ => return Err(anyhow!("Invalid repetition")),
     }
+    if let Some(cal) = data.get("monthCal") {
+        ensure!(
+            matches!(cal.as_str(), Some("gregorian" | "shamsi")),
+            "Invalid monthly calendar"
+        )
+    }
     if let Some(anchor) = data.get("monthDay") {
         ensure!(
             anchor.as_u64().is_some_and(|n| (1..=31).contains(&n)),
@@ -31,7 +37,7 @@ pub fn validate(data: &Value) -> Result<()> {
     Ok(())
 }
 
-pub fn next(item: &Item) -> Result<Item> {
+pub fn next(item: &Item, shamsi: bool) -> Result<Item> {
     let date = item.date.parse::<NaiveDate>()?;
     let mut next = item.clone();
     let d = &mut next.data;
@@ -44,9 +50,22 @@ pub fn next(item: &Item) -> Result<Item> {
                     .as_array()
                     .is_some_and(|days| days.contains(&json!(day.weekday().num_days_from_sunday())))
             }),
-        Some("monthly") => {
-            let anchor = d["monthDay"].as_u64().unwrap_or(date.day() as u64) as u32;
+        Some("monthly") if shamsi => {
+            let kept = (d["monthCal"] == "shamsi")
+                .then(|| d["monthDay"].as_u64())
+                .flatten();
+            let anchor = kept.unwrap_or(crate::jalali::to_jalali(date).2 as u64);
             d["monthDay"] = anchor.into();
+            d["monthCal"] = "shamsi".into();
+            crate::jalali::next_month(date, anchor as i64)
+        }
+        Some("monthly") => {
+            let kept = (d["monthCal"] != "shamsi")
+                .then(|| d["monthDay"].as_u64())
+                .flatten();
+            let anchor = kept.unwrap_or(date.day() as u64) as u32;
+            d["monthDay"] = anchor.into();
+            d["monthCal"] = "gregorian".into();
             date.checked_add_months(Months::new(1))
                 .and_then(|day| (1..=anchor).rev().find_map(|n| day.with_day(n)))
         }

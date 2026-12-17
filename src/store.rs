@@ -751,6 +751,16 @@ pub fn save(db: &Connection, id: Option<i64>, item: Item) -> Result<Item> {
     Ok(item)
 }
 
+fn shamsi_calendar(db: &Connection) -> Result<bool> {
+    Ok(db
+        .query_row("SELECT data FROM items WHERE kind='settings'", [], |r| {
+            r.get::<_, String>(0)
+        })
+        .optional()?
+        .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+        .is_some_and(|settings| settings["calendar"] == "shamsi"))
+}
+
 pub fn save_in(tx: &Connection, id: Option<i64>, mut item: Item) -> Result<Item> {
     item.validate()?;
     for m in media_ids(&item.data) {
@@ -804,7 +814,7 @@ pub fn save_in(tx: &Connection, id: Option<i64>, mut item: Item) -> Result<Item>
             && item.data.get("repeat").is_some()
             && tx.execute("INSERT OR IGNORE INTO spawned(task) VALUES(?)", [id])? == 1
         {
-            let child = crate::recurring::next(&item)?;
+            let child = crate::recurring::next(&item, shamsi_calendar(tx)?)?;
             save_in(tx, None, child)?;
         }
         prune(tx, &old)?

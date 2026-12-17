@@ -29,6 +29,7 @@ export type Data = {
   repeat?: "daily" | "weekly" | "monthly";
   weekdays?: number[];
   monthDay?: number;
+  monthCal?: "gregorian" | "shamsi";
   calendar?: "gregorian" | "shamsi";
   lead?: number;
   due?: string;

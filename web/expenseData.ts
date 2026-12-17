@@ -514,7 +514,8 @@ export function itemGroups(rows: Row[]) {
   }
   for (const group of groups.values()) {
     group.rows.sort((a, b) => a.date.localeCompare(b.date) || a.seq - b.seq);
-    const last = [...group.rows].reverse().find((r) => r.order) ?? group.rows[0];
+    const last =
+      [...group.rows].reverse().find((r) => r.order) ?? group.rows[0];
     group.title = last.description;
     group.category = last.category;
     group.icon = last.icon;

@@ -1,5 +1,55 @@
 import { parse } from "chrono-node";
 import { dayKey, taskDraft } from "./model";
+import {
+  jalaliMonthLength,
+  toGregorian,
+  toJalali,
+  type CalendarSystem,
+} from "./calendar";
+const spellings = [
+  ["farvardin", "farvardeen"],
+  ["ordibehesht", "ordibehest", "ordibahesht"],
+  ["khordad", "khordaad", "xordad"],
+  ["tir", "teer"],
+  ["mordad", "mordaad", "amordad"],
+  ["shahrivar", "shahriwar"],
+  ["mehr"],
+  ["aban", "abaan"],
+  ["azar", "azer"],
+  ["dey", "dei"],
+  ["bahman"],
+  ["esfand", "esfend", "espand", "esfahnd"],
+];
+const monthWord = spellings.flat().join("|");
+const shamsiDate = new RegExp(
+  "\\b(?:(\\d{1,2})\\s+(" +
+    monthWord +
+    ")|(" +
+    monthWord +
+    ")\\s+(\\d{1,2}))(?!\\d|\\s*(?:am|pm|:|h\\b|o'?clock)|\\s+(?!1[34]\\d\\d)\\d{4})(?:\\s+(1[34]\\d\\d)(?!\\d))?\\b",
+  "gi",
+);
+const pad = (n: number) => String(n).padStart(2, "0");
+function shamsiDates(text: string, now: Date) {
+  const today = toJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  const todayKey = dayKey(now);
+  return text.replace(shamsiDate, (all, d1, m1, m2, d2, year) => {
+    const word = String(m1 ?? m2).toLowerCase();
+    const month = spellings.findIndex((names) => names.includes(word)) + 1;
+    const day = Number(d1 ?? d2);
+    const place = (y: number) => {
+      if (day < 1 || day > jalaliMonthLength(y, month)) return;
+      const g = toGregorian(y, month, day);
+      return g.y + "-" + pad(g.m) + "-" + pad(g.d);
+    };
+    if (year) return place(Number(year)) ?? all;
+    for (let y = today.y; y <= today.y + 4; y++) {
+      const found = place(y);
+      if (found && found >= todayKey) return found;
+    }
+    return all;
+  });
+}
 function duration(n: string, u: string) {
   return Number(n) * (u.startsWith("h") ? 60 : 1);
 }
@@ -9,9 +59,10 @@ export function recognize(
   list: string,
   now = new Date(),
   defaultDate = dayKey(now),
+  system: CalendarSystem = "gregorian",
 ) {
   const task = taskDraft(raw.trim(), defaultDate || dayKey(now), list);
-  let text = raw,
+  let text = system === "shamsi" ? shamsiDates(raw, now) : raw,
     lead: number | undefined;
   const data = task.data;
   const relative =

@@ -41,14 +41,25 @@ function RepeatControl({
   data: Data;
   patch: (update: Data) => void;
 }) {
-  const { weekdayOf } = useCalendar();
+  const { weekdayOf, dayOfMonth, system } = useCalendar();
   const days = data.weekdays ?? [];
   return (
     <>
       <Dropdown
         label="Repeat"
         value={data.repeat || ""}
-        options={repeats}
+        options={repeats.map((r) =>
+          r.value === "monthly" && system === "shamsi"
+            ? {
+                ...r,
+                label:
+                  "Monthly on day " +
+                  (data.monthCal === system && data.monthDay
+                    ? data.monthDay
+                    : dayOfMonth(date || dayKey(new Date()))),
+              }
+            : r,
+        )}
         onChange={(v) => {
           if (v !== (data.repeat || ""))
             patch({

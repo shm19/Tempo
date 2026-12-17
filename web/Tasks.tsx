@@ -129,7 +129,7 @@ export function Capture({
   announce,
   inline,
 }: TaskProps & { onSaved?: () => void; inline?: boolean }) {
-  const { displayDate, taskDate } = useCalendar();
+  const { displayDate, taskDate, system } = useCalendar();
   const [error, fail] = useState("");
   const cacheKey = list ?? "";
   const defaults = newTask(items, today, inline ? (list ?? "Inbox") : list);
@@ -156,9 +156,9 @@ export function Capture({
   const base = useMemo(
     () =>
       smart
-        ? recognize(title, selected, new Date(), defaultDay)
+        ? recognize(title, selected, new Date(), defaultDay, system)
         : taskDraft(title.trim(), defaultDay, selected),
-    [smart, title, selected, defaultDay, today],
+    [smart, title, selected, defaultDay, today, system],
   );
   const withPriority = priority
     ? { ...base, data: { ...base.data, priority } }

@@ -1285,3 +1285,172 @@ fn expense_attachments_are_pruned_on_edit_and_return_on_restore() -> Result<()> 
     );
     Ok(())
 }
+
+fn jalali_day(y: i64, m: i64, d: i64) -> String {
+    crate::jalali::to_gregorian(y, m, d).unwrap().to_string()
+}
+
+#[test]
+fn jalali_conversion_matches_known_dates_and_round_trips() {
+    use crate::jalali::{month_length, to_gregorian, to_jalali};
+    assert_eq!(jalali_day(1405, 1, 1), "2026-03-21");
+    assert_eq!(jalali_day(1403, 12, 30), "2025-03-20");
+    assert_eq!(jalali_day(1404, 12, 29), "2026-03-20");
+    assert_eq!(month_length(1403, 12), 30);
+    assert_eq!(month_length(1404, 12), 29);
+    assert_eq!(month_length(1405, 6), 31);
+    assert_eq!(month_length(1405, 7), 30);
+    let mut day = chrono::NaiveDate::from_ymd_opt(2020, 1, 1).unwrap();
+    while day.to_string().as_str() < "2032-01-01" {
+        let (y, m, d) = to_jalali(day);
+        assert_eq!(to_gregorian(y, m, d), Some(day));
+        assert!(d <= month_length(y, m));
+        day = day.succ_opt().unwrap();
+    }
+}
+
+fn shamsi_chain(db: &Connection, start: &str, steps: usize) -> Vec<String> {
+    let mut task = record(
+        "task",
+        json!({"list":"Work","done":false,"repeat":"monthly"}),
+    );
+    task.date = start.into();
+    let mut task = store::save(db, None, task).unwrap();
+    let mut days = vec![];
+    for _ in 0..steps {
+        store::done(db, task.id).unwrap();
+        task = store::items(db, None).unwrap().remove(0);
+        days.push(task.date.clone());
+    }
+    days
+}
+
+#[test]
+fn shamsi_monthly_repeats_keep_the_shamsi_day_and_clamp() {
+    let db = database();
+    store::save(
+        &db,
+        None,
+        record("settings", json!({"reminder":"","calendar":"shamsi"})),
+    )
+    .unwrap();
+    assert_eq!(
+        shamsi_chain(&db, &jalali_day(1405, 5, 31), 3),
+        vec![
+            jalali_day(1405, 6, 31),
+            jalali_day(1405, 7, 30),
+            jalali_day(1405, 8, 30)
+        ]
+    );
+}
+
+#[test]
+fn shamsi_monthly_repeat_respects_leap_esfand() {
+    let db = database();
+    store::save(
+        &db,
+        None,
+        record("settings", json!({"reminder":"","calendar":"shamsi"})),
+    )
+    .unwrap();
+    assert_eq!(
+        shamsi_chain(&db, &jalali_day(1403, 11, 30), 2),
+        vec![jalali_day(1403, 12, 30), jalali_day(1404, 1, 30)]
+    );
+    assert_eq!(
+        shamsi_chain(&db, &jalali_day(1404, 11, 30), 2),
+        vec![jalali_day(1404, 12, 29), jalali_day(1405, 1, 30)]
+    );
+}
+
+#[test]
+fn shamsi_monthly_repeat_uses_the_shamsi_day_of_a_plain_date() {
+    let db = database();
+    store::save(
+        &db,
+        None,
+        record("settings", json!({"reminder":"","calendar":"shamsi"})),
+    )
+    .unwrap();
+    assert_eq!(
+        shamsi_chain(&db, &jalali_day(1405, 9, 26), 2),
+        vec![jalali_day(1405, 10, 26), jalali_day(1405, 11, 26)]
+    );
+}
+
+#[test]
+fn gregorian_setting_keeps_gregorian_monthly_repeats() {
+    let db = database();
+    store::save(
+        &db,
+        None,
+        record("settings", json!({"reminder":"","calendar":"gregorian"})),
+    )
+    .unwrap();
+    assert_eq!(
+        shamsi_chain(&db, "2028-01-31", 2),
+        vec!["2028-02-29", "2028-03-31"]
+    );
+}
+
+#[test]
+fn shamsi_day_31_returns_in_farvardin_after_the_clamped_months() {
+    let db = database();
+    store::save(
+        &db,
+        None,
+        record("settings", json!({"reminder":"","calendar":"shamsi"})),
+    )
+    .unwrap();
+    assert_eq!(
+        shamsi_chain(&db, &jalali_day(1405, 6, 31), 7),
+        vec![
+            jalali_day(1405, 7, 30),
+            jalali_day(1405, 8, 30),
+            jalali_day(1405, 9, 30),
+            jalali_day(1405, 10, 30),
+            jalali_day(1405, 11, 30),
+            jalali_day(1405, 12, 29),
+            jalali_day(1406, 1, 31)
+        ]
+    );
+}
+
+#[test]
+fn switching_the_calendar_mid_series_recomputes_the_monthly_anchor() {
+    let db = database();
+    let mut prefs = store::save(
+        &db,
+        None,
+        record("settings", json!({"reminder":"","calendar":"gregorian"})),
+    )
+    .unwrap();
+    let mut task = record(
+        "task",
+        json!({"list":"Work","done":false,"repeat":"monthly"}),
+    );
+    task.date = "2026-12-31".into();
+    let task = store::save(&db, None, task).unwrap();
+    store::done(&db, task.id).unwrap();
+    let child = store::items(&db, None).unwrap().remove(0);
+    assert_eq!(child.date, "2027-01-31");
+    assert_eq!(child.data["monthDay"], 31);
+    assert_eq!(child.data["monthCal"], "gregorian");
+    prefs.data["calendar"] = "shamsi".into();
+    store::save(&db, Some(prefs.id), prefs.clone()).unwrap();
+    store::done(&db, child.id).unwrap();
+    let next = store::items(&db, None).unwrap().remove(0);
+    assert_eq!(next.date, jalali_day(1405, 12, 11));
+    assert_eq!(next.data["monthDay"], 11);
+    assert_eq!(next.data["monthCal"], "shamsi");
+    prefs.version += 1;
+    prefs.data["calendar"] = "gregorian".into();
+    store::save(&db, Some(prefs.id), prefs).unwrap();
+    store::done(&db, next.id).unwrap();
+    let back = store::items(&db, None).unwrap().remove(0);
+    assert_eq!(back.data["monthCal"], "gregorian");
+    assert_eq!(
+        back.data["monthDay"],
+        next.date[8..].parse::<u64>().unwrap()
+    );
+}
