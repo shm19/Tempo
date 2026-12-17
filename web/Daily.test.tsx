@@ -1,10 +1,16 @@
 import { ConflictError } from "./api";
 import { Confirmations } from "./Feedback";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Editor } from "./Editor";
 import { preference, Habits, Daily, Writing, Settings } from "./Personal";
-import { Tasks } from "./Tasks";
+import { Capture, Tasks } from "./Tasks";
 import {
   dayKey,
   taskDraft,
@@ -116,7 +122,7 @@ it("saves checklist and dates with a task", async () => {
   );
 });
 it("can disable parsing and leave times in the original task title", async () => {
-  render(<Tasks {...base} page="Today" />);
+  render(<Capture {...base} page="Today" />);
   fireEvent.click(screen.getByLabelText("Recognize dates and times"));
   fireEvent.change(screen.getByLabelText("Quick task"), {
     target: { value: "Read tomorrow at 3pm" },
@@ -276,6 +282,8 @@ it("sorts high first and persists priority from quick capture", async () => {
     "Rank 1",
     "Rank 0",
   ]);
+  cleanup();
+  render(<Capture {...base} page="Today" />);
   fireEvent.click(screen.getByRole("combobox", { name: "Priority" }));
   fireEvent.click(screen.getByRole("option", { name: "High" }));
   fireEvent.change(screen.getByLabelText("Quick task"), {

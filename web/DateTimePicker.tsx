@@ -151,6 +151,7 @@ type Props = {
   baseDate?: string;
   baseTime?: string;
   clearable?: boolean;
+  display?: string;
   onChange: (value: string) => void;
 };
 export function DateTimePicker({
@@ -162,6 +163,7 @@ export function DateTimePicker({
   baseDate,
   baseTime,
   clearable,
+  display,
 }: Props) {
   const id = useId(),
     today = dayKey(new Date());
@@ -212,7 +214,8 @@ export function DateTimePicker({
         }
       >
         <span id={id + "-value"}>
-          {summary ||
+          {display ||
+            summary ||
             (kind === "date"
               ? "Choose date"
               : kind === "time"

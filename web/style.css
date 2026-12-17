@@ -981,3 +981,35 @@ nav form input.grow {
     height: 18px;
   }
 }
+.inlineAdd .dateChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex: none;
+  padding: var(--space-4) var(--space-8);
+  border-radius: 999px;
+  background: var(--control);
+  color: var(--mint);
+  font-size: 12px;
+}
+.inlineAdd .dateChip svg {
+  width: 13px;
+  height: 13px;
+}
+.inlineAdd textarea {
+  width: 100%;
+  background: none;
+  border: 0;
+  color: var(--text);
+  resize: none;
+  padding: var(--space-4) 0 var(--space-4) var(--space-24);
+}
+.inlineAdd textarea:focus {
+  outline: none;
+}
+.inlineAdd .addHint {
+  display: block;
+  text-align: right;
+  color: var(--muted);
+  font-size: 11px;
+}

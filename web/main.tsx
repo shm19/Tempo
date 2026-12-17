@@ -109,6 +109,7 @@ function Workspace() {
       error: boolean;
     }>(),
     [deleted, setDeleted] = useState<Item[]>([]),
+    [added, setAdded] = useState<{ item: Item; detail?: string }>(),
     [listEmoji, chooseEmoji] = useState(""),
     [savingIcon, setSavingIcon] = useState(false),
     [listName, rename] = useState(""),
@@ -130,8 +131,7 @@ function Workspace() {
   const quickInput = useRef<HTMLInputElement>(null);
   const capture = useCallback(() => {
     open(false);
-    if (quickInput.current) quickInput.current.focus();
-    else setQuick(true);
+    setQuick(true);
   }, []);
   useLayoutEffect(() => {
     if (locked || !ready || quick || searching) return;
@@ -351,6 +351,32 @@ function Workspace() {
   }
   function dismissUndo(x: Item) {
     setDeleted((prev) => prev.filter((item) => item !== x));
+  }
+  function announce(item: Item, detail?: string) {
+    const entry = { item, detail };
+    setAdded(entry);
+    window.setTimeout(
+      () => setAdded((a) => (a === entry ? undefined : a)),
+      10000,
+    );
+  }
+  async function undoAdd(button: HTMLButtonElement) {
+    if (!added) return;
+    const x = items.find((t) => t.id === added.item.id) ?? added.item;
+    button.disabled = true;
+    try {
+      await request("items/" + x.id + "?version=" + x.version, {
+        method: "DELETE",
+      });
+      await deletionMotion(x.id);
+      version.current++;
+      setItems((prev) => prev.filter((t) => t.id !== x.id));
+      setAdded(undefined);
+      help("Removed “" + x.title + "”");
+    } catch (e) {
+      button.disabled = false;
+      help(String(e), true);
+    }
   }
   async function undo(x: Item, button: HTMLButtonElement) {
     button.disabled = true;
@@ -849,6 +875,8 @@ function Workspace() {
               <Tasks
                 key={selected || page}
                 {...props}
+                put={(x) => put(x, !("id" in x))}
+                announce={announce}
                 page={page}
                 taskDrag={taskDrag}
                 quickInput={quickInput}
@@ -933,6 +961,18 @@ function Workspace() {
                 </button>
               </Alert>
             ))}
+            {added && (
+              <Alert key={added.item.id} dismiss={() => setAdded(undefined)}>
+                Added “{added.item.title}”{added.detail && " · " + added.detail}{" "}
+                <button
+                  type="button"
+                  className="mint"
+                  onClick={(e) => void undoAdd(e.currentTarget)}
+                >
+                  Undo
+                </button>
+              </Alert>
+            )}
             {message && (
               <Alert
                 key={message.text}

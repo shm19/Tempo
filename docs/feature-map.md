@@ -8,6 +8,7 @@ See BACKLOG.md for features under development.
 
 ## Text scheduling
 - Quick capture · Toggle the wand to detect dates, time, task estimate, due date and reminders.
+- Inline add · Today, Tasks and each list start with one "Add task" field and a date chip (Today on Today, none elsewhere); typed dates are recognised. Enter adds in place and keeps focus, Shift+Enter adds a description line, Undo follows. ⌘/Ctrl+Shift+Enter opens the full Quick capture form.
 - Parsed schedule · Open the preview to edit the time fields or type a literal title with the wand disabled.
 
 ## Personal workspace
