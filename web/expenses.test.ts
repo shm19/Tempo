@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import {
   byDay,
+  clearNoSpend,
   categoryTotals,
   comparison,
   coverage,
@@ -12,8 +13,11 @@ import {
   inMonth,
   keywordsOf,
   limitState,
+  markNoSpend,
   matches,
   parseQuickAdd,
+  spendingReminderOf,
+  todayDone,
   topDescriptions,
   total,
   trend,
@@ -400,4 +404,77 @@ it("ranks repeated descriptions by total", () => {
     ["Lunch", 2, 2500],
     ["Taxi", 1, 2000],
   ]);
+});
+
+it("counts today as done with an expense, a Buying list payment today or a no-spend mark", () => {
+  const settings = (noSpendDays: string[]): Item => ({
+    id: ++id,
+    kind: "settings",
+    title: "Preferences",
+    date: today,
+    data: { noSpendDays },
+  });
+  expect(todayDone([], today)).toBe(false);
+  expect(todayDone([expense("Old", "2026-12-16", 100)], today)).toBe(false);
+  expect(todayDone([expense("Tea", today, 100)], today)).toBe(true);
+  expect(
+    todayDone([order("Everyday", [{ date: today, qty: 1, unit: 5 }])], today),
+  ).toBe(true);
+  expect(
+    todayDone(
+      [order("Everyday", [{ date: "2026-12-16", qty: 1, unit: 5 }])],
+      today,
+    ),
+  ).toBe(false);
+  expect(todayDone([settings([today])], today)).toBe(true);
+  expect(todayDone([settings(["2026-12-16"])], today)).toBe(false);
+});
+
+it("toggles a no-spend day without duplicates and caps the list", () => {
+  expect(markNoSpend(undefined, today, true)).toEqual([today]);
+  expect(markNoSpend([today], today, true)).toEqual([today]);
+  expect(markNoSpend(["2026-12-18", "2026-12-01"], today, true)).toEqual([
+    "2026-12-01",
+    today,
+    "2026-12-18",
+  ]);
+  expect(markNoSpend([today, "2026-12-01"], today, false)).toEqual([
+    "2026-12-01",
+  ]);
+  expect(markNoSpend(undefined, today, false)).toEqual([]);
+  const full = Array.from(
+    { length: 4000 },
+    (_, i) => "2000-01-" + String(i).padStart(4, "0"),
+  );
+  const next = markNoSpend(full, today, true);
+  expect(next).toHaveLength(4000);
+  expect(next[3999]).toBe(today);
+  expect(next).not.toContain(full[0]);
+});
+
+it("defaults the spending reminder to 21:00 and keeps an empty one off", () => {
+  expect(spendingReminderOf({})).toBe("21:00");
+  expect(spendingReminderOf({ spendingReminder: "" })).toBe("");
+  expect(spendingReminderOf({ spendingReminder: "20:15" })).toBe("20:15");
+});
+
+it("clears the no-spend mark for the day of a saved expense or payment only", () => {
+  const prefs: Item = {
+    id: 500,
+    kind: "settings",
+    title: "Preferences",
+    date: today,
+    data: { noSpendDays: [today, "2026-12-01"] },
+  };
+  expect(
+    clearNoSpend(prefs, expense("Tea", today, 100))?.data.noSpendDays,
+  ).toEqual(["2026-12-01"]);
+  expect(
+    clearNoSpend(prefs, order("Everyday", [{ date: today, qty: 1, unit: 5 }]))
+      ?.data.noSpendDays,
+  ).toEqual(["2026-12-01"]);
+  expect(
+    clearNoSpend(prefs, expense("Old", "2026-12-16", 100)),
+  ).toBeUndefined();
+  expect(clearNoSpend(undefined, expense("Tea", today, 100))).toBeUndefined();
 });

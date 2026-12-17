@@ -1,4 +1,10 @@
-import { displayDate, shift, type ExpenseCategory, type Item } from "./model";
+import {
+  displayDate,
+  shift,
+  type Data,
+  type ExpenseCategory,
+  type Item,
+} from "./model";
 import { money, parsePrice, productIcon, type Order } from "./purchases";
 
 export type Expense = Item & {
@@ -419,4 +425,28 @@ export function topDescriptions(rows: Row[], n = 6) {
     groups.set(key, group);
   }
   return [...groups.values()].sort((a, b) => b.total - a.total).slice(0, n);
+}
+export const defaultSpendingReminder = "21:00";
+export const spendingReminderOf = (data: Data) =>
+  data.spendingReminder ?? defaultSpendingReminder;
+export const maxNoSpendDays = 4000;
+export function markNoSpend(days: string[] = [], day: string, on: boolean) {
+  const rest = days.filter((d) => d !== day);
+  return on ? [...rest, day].sort().slice(-maxNoSpendDays) : rest;
+}
+const spentOn = (x: Item, day: string) =>
+  (isExpense(x) && x.date === day) ||
+  (x.kind === "purchase" &&
+    (x as Order).data.payments.some((p) => p.date === day));
+export const todayDone = (items: Item[], today: string) =>
+  items.some(
+    (x) =>
+      (x.kind === "settings" && !!x.data.noSpendDays?.includes(today)) ||
+      spentOn(x, today),
+  );
+export function clearNoSpend(settings: Item | undefined, saved: Item) {
+  const days = settings?.data.noSpendDays;
+  const next = days?.filter((d) => !spentOn(saved, d));
+  if (settings && days && next && next.length !== days.length)
+    return { ...settings, data: { ...settings.data, noSpendDays: next } };
 }

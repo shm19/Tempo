@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { Bell, X } from "lucide-react";
+import { spendingReminderOf, todayDone } from "./expenseData";
 import { habitDue, journalFor, timeNow, type Props } from "./model";
 export function Reminder({
   items,
   today,
   edit,
   go,
-}: Props & { go?: (page: string) => void }) {
+  addToday,
+}: Props & { go?: (page: string) => void; addToday?: () => void }) {
   const [clock, update] = useState(timeNow);
   const [dismissed, hide] = useState<string[]>([]);
   useEffect(() => {
@@ -36,6 +38,10 @@ export function Reminder({
       !x.data.days?.includes(today) &&
       !dismissed.includes(x.id + "/" + today + "/" + x.data.habitReminder),
   );
+  const spendAt = spendingReminderOf(
+    items.find((x) => x.kind === "settings")?.data ?? {},
+  );
+  const spendKey = "spend/" + today;
   const alert = task || habit;
   const key = task
     ? task.id + "/" + task.data.reminder
@@ -64,34 +70,47 @@ export function Reminder({
       window.removeEventListener("keydown", play);
     };
   }, [key, alert]);
-  if (
-    !alert &&
-    (!at ||
-      at > clock ||
-      dismissed.includes(key) ||
-      items.some((x) => x.kind === "journal" && x.date === today))
-  )
-    return null;
+  const journalDue =
+    !!at &&
+    at <= clock &&
+    !dismissed.includes(key) &&
+    !items.some((x) => x.kind === "journal" && x.date === today);
+  const spendDue =
+    !!addToday &&
+    !!spendAt &&
+    spendAt <= clock &&
+    !dismissed.includes(spendKey) &&
+    !sessionStorage.getItem(spendKey) &&
+    !todayDone(items, today);
+  if (!alert && !journalDue && !spendDue) return null;
+  const spending = !alert && spendDue;
   return (
     <div className="flex reminder" role="status">
       <Bell />
       <button
         className="grow"
         onClick={() =>
-          !task && habit && go
-            ? go("Habits")
-            : edit(alert || journalFor(items, today))
+          spending
+            ? addToday?.()
+            : !task && habit && go
+              ? go("Habits")
+              : edit(alert || journalFor(items, today))
         }
       >
         {task
           ? task.data.reminder?.slice(-5) + " · " + task.title
           : habit
             ? habit.data.habitReminder + " · " + habit.title + " · Check in"
-            : "How was your day? Write a journal entry."}
+            : spending
+              ? "Today’s spending isn’t added yet. Add it now."
+              : "How was your day? Write a journal entry."}
       </button>
       <button
         aria-label="Dismiss reminder"
-        onClick={() => hide([...dismissed, key])}
+        onClick={() => {
+          if (spending) sessionStorage.setItem(spendKey, "1");
+          hide([...dismissed, spending ? spendKey : key]);
+        }}
       >
         <X />
       </button>

@@ -10,6 +10,7 @@ import { preference } from "./Personal";
 import { SegmentedControl } from "./SegmentedControl";
 import { Counter } from "./Counter";
 import { Limits } from "./Limits";
+import { useSettingsWrite } from "./useSettingsWrite";
 import { MonthPicker, SpendingTiles, count } from "./SpendingParts";
 import {
   categoriesOf,
@@ -182,6 +183,7 @@ export function Spending({
     [chosen, choose] = useState("Eating out"),
     [limits, showLimits] = useState(false);
   const prefs = preference(items, today);
+  const settings = useSettingsWrite(prefs, put, help);
   const categories = categoriesOf(prefs.data.expenseCategories);
   const mapping = prefs.data.groupCategories;
   const rows = useMemo(
@@ -242,7 +244,7 @@ export function Spending({
         rows={rows}
         categories={categories}
         prefs={prefs}
-        put={put}
+        settings={settings}
         help={help}
         menuButton={menuButton}
         back={() => showLimits(false)}

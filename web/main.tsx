@@ -1,5 +1,6 @@
 import { BuyingList } from "./BuyingList";
 import { Expenses } from "./Expenses";
+import { clearNoSpend, todayDone } from "./expenseData";
 import { Spending } from "./Spending";
 import { isOrder, remaining } from "./purchases";
 import { deletionMotion, restoreItem } from "./deletion";
@@ -101,6 +102,7 @@ function Workspace() {
     [today, day] = useState(dayKey(new Date())),
     [page, setPage] = useState("Today"),
     [spendingMonth, setSpendingMonth] = useState<string>(),
+    [daily, setDaily] = useState(false),
     [selected, select] = useState<string>(),
     [orderId, setOrderId] = useState<number>(),
     [editor, edit] = useState<Draft | Item>(),
@@ -283,11 +285,18 @@ function Workspace() {
   function navigate(target: string, filter?: string) {
     setHabitTarget(undefined);
     setPage(target);
+    setDaily(false);
     select(filter);
     setOrderId(undefined);
     open(false);
     choose(undefined);
     window.scrollTo(0, 0);
+  }
+  function openDaily() {
+    leave(() => {
+      navigate("Expenses");
+      setDaily(true);
+    });
   }
   function openOrder(id: number) {
     leave(() => {
@@ -303,6 +312,23 @@ function Workspace() {
         (a, b) => b.id - a.id,
       ),
     );
+    const cleared = clearNoSpend(
+      items.find((t) => t.kind === "settings"),
+      saved,
+    );
+    if (cleared) {
+      try {
+        const next = await write(cleared);
+        version.current++;
+        setItems((prev) =>
+          [next, ...prev.filter((t) => t.id !== next.id)].sort(
+            (a, b) => b.id - a.id,
+          ),
+        );
+      } catch (e) {
+        help(e instanceof Error ? e.message : String(e), true);
+      }
+    }
     if (saved.kind === "task" && saved.data.done && saved.data.repeat)
       await refresh();
     const noun = {
@@ -642,6 +668,12 @@ function Workspace() {
           >
             <Wallet />
             <span className="grow ellipsis">Expenses</span>
+            {ready && !todayDone(items, today) && (
+              <span className="todayBadge">
+                Add today
+                <span className="srOnly">, not added yet</span>
+              </span>
+            )}
           </button>
           <button
             title="Buying list"
@@ -726,7 +758,12 @@ function Workspace() {
               </div>
             )}
           {error && <Alert error>{error}</Alert>}
-          {page !== "Focus" && <Reminder {...props} />}
+          {page !== "Focus" && (
+            <Reminder
+              {...props}
+              addToday={page === "Expenses" && daily ? undefined : openDaily}
+            />
+          )}
           {page === "Expenses" && (
             <Expenses
               {...props}
@@ -734,6 +771,8 @@ function Workspace() {
               guard={guard}
               menuButton={menuButton}
               openOrder={openOrder}
+              daily={daily}
+              setDaily={setDaily}
               openSpending={(month) => {
                 setSpendingMonth(month);
                 go("Spending");

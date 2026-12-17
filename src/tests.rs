@@ -1075,6 +1075,36 @@ fn group_categories_in_settings_are_validated() {
     }
 }
 
+#[test]
+fn daily_check_in_settings_are_validated() -> Result<()> {
+    let db = database();
+    let many: Vec<String> = (0..4001)
+        .map(|i| {
+            (chrono::NaiveDate::from_ymd_opt(2000, 1, 1).unwrap() + chrono::Days::new(i))
+                .to_string()
+        })
+        .collect();
+    for data in [
+        json!({"reminder":"","noSpendDays":"2026-12-17"}),
+        json!({"reminder":"","noSpendDays":["2026-12-17","2026-12-17"]}),
+        json!({"reminder":"","noSpendDays":["2026-13-01"]}),
+        json!({"reminder":"","noSpendDays":[5]}),
+        json!({"reminder":"","noSpendDays":many}),
+        json!({"reminder":"","spendingReminder":"25:00"}),
+        json!({"reminder":"","spendingReminder":5}),
+        json!({"reminder":"","spendingReminder":"9:00"}),
+    ] {
+        assert!(store::save(&db, None, record("settings", data)).is_err());
+    }
+    for data in [
+        json!({"reminder":"","noSpendDays":["2026-12-16","2026-12-17"],"spendingReminder":"21:30"}),
+        json!({"reminder":"","noSpendDays":[],"spendingReminder":""}),
+    ] {
+        store::save(&database(), None, record("settings", data))?;
+    }
+    Ok(())
+}
+
 fn media_exists(db: &Connection, id: i64) -> bool {
     db.prepare("SELECT 1 FROM media WHERE id=?")
         .unwrap()

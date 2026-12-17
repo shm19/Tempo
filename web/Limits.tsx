@@ -1,6 +1,7 @@
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { ChevronLeft, Plus, Tag, Trash2, X } from "lucide-react";
-import type { Data, Draft, ExpenseCategory, Item } from "./model";
+import type { Draft, ExpenseCategory, Item } from "./model";
+import { DateTimePicker } from "./DateTimePicker";
 import { Dropdown } from "./Dropdown";
 import { EmojiPicker } from "./EmojiPicker";
 import { useConfirm } from "./Feedback";
@@ -11,10 +12,13 @@ import {
   groupCategory,
   keywordsOf,
   limitState,
+  defaultSpendingReminder,
   monthName,
   otherCategory,
+  spendingReminderOf,
   type Row,
 } from "./expenseData";
+import type { SettingsWrite } from "./useSettingsWrite";
 import { money, parsePrice } from "./purchases";
 import "./BuyingList.css";
 import "./Expenses.css";
@@ -25,7 +29,7 @@ type Props = {
   rows: Row[];
   categories: ExpenseCategory[];
   prefs: Item | Draft;
-  put: (x: Item | Draft, quiet?: boolean) => Promise<Item>;
+  settings: SettingsWrite;
   help: (text: string, error?: boolean) => void;
   menuButton: ReactNode;
   back: () => void;
@@ -35,7 +39,6 @@ type Patch = Partial<ExpenseCategory>;
 type Change = Patch | ((current: ExpenseCategory) => Patch);
 const decimal = (cents?: number) =>
   !cents ? "" : cents % 100 ? (cents / 100).toFixed(2) : String(cents / 100);
-const versionOf = (x: Item | Draft) => ("version" in x ? (x.version ?? 0) : 0);
 const labels = { near: "Near limit", over: "Over limit" } as const;
 const same = (a: string, b: string) =>
   a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
@@ -46,20 +49,16 @@ export function Limits({
   rows,
   categories,
   prefs,
-  put,
+  settings: { write, busy },
   help,
   menuButton,
   back,
   backLabel = "Expenses",
 }: Props) {
   const [creating, create] = useState(false),
-    [name, setName] = useState(""),
-    [pending, setPending] = useState(0);
-  const latest = useRef(prefs),
-    queue = useRef<Promise<unknown>>(Promise.resolve());
-  if (versionOf(prefs) >= versionOf(latest.current)) latest.current = prefs;
-  const busy = pending > 0;
+    [name, setName] = useState("");
   const month = today.slice(0, 7);
+  const reminder = spendingReminderOf(prefs.data);
   const mapping = prefs.data.groupCategories;
   const groups = buyingGroups(items, prefs.data.buyingGroups);
   const resolved = (g: string) => groupCategory(g, categories, mapping);
@@ -73,24 +72,6 @@ export function Limits({
         .filter((c) => !categories.some((k) => k.name === c)),
     ),
   ];
-  function write(build: (data: Data) => Partial<Data>) {
-    setPending((n) => n + 1);
-    const run = queue.current.then(async () => {
-      const base = latest.current;
-      const next = { ...base, data: { ...base.data, ...build(base.data) } };
-      if (JSON.stringify(next.data) === JSON.stringify(base.data)) return true;
-      try {
-        latest.current = await put(next, true);
-        return true;
-      } catch (e) {
-        help(e instanceof Error ? e.message : String(e), true);
-        return false;
-      }
-    });
-    queue.current = run;
-    void run.then(() => setPending((n) => n - 1));
-    return run;
-  }
   const change = (edit: (categories: ExpenseCategory[]) => ExpenseCategory[]) =>
     write((data) => ({
       expenseCategories: edit(categoriesOf(data.expenseCategories)),
@@ -140,6 +121,30 @@ export function Limits({
           A monthly limit is optional and only informs you. Nothing is blocked
           when a category goes over.
         </p>
+        <div className="limitsGroup limitsReminder">
+          <label className="flex">
+            <input
+              type="checkbox"
+              disabled={busy}
+              checked={!!reminder}
+              onChange={(e) => {
+                const on = e.target.checked;
+                void write(() => ({
+                  spendingReminder: on ? defaultSpendingReminder : "",
+                }));
+              }}
+            />
+            Evening reminder
+          </label>
+          {reminder && (
+            <DateTimePicker
+              kind="time"
+              label="Evening reminder time"
+              value={reminder}
+              onChange={(v) => v && void write(() => ({ spendingReminder: v }))}
+            />
+          )}
+        </div>
         {creating && (
           <NewGroupForm
             className="limitsNew"

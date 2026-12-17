@@ -22,6 +22,8 @@ export type Data = {
   expenseCategories?: ExpenseCategory[];
   buyingGroups?: string[];
   groupCategories?: Record<string, string>;
+  noSpendDays?: string[];
+  spendingReminder?: string;
   position?: string;
   priority?: number;
   defaultPriority?: number;

@@ -411,6 +411,20 @@ impl Item {
                 if let Some(mapping) = d.get("groupCategories") {
                     validate_group_categories(mapping)?;
                 }
+                if let Some(days) = d.get("noSpendDays") {
+                    ensure!(
+                        days.as_array().is_some_and(|a| a.len() <= 4000
+                            && a.iter().all(|v| v.as_str().is_some_and(date_ok))
+                            && a.iter().collect::<std::collections::HashSet<_>>().len() == a.len()),
+                        "Invalid no-spend days"
+                    );
+                }
+                if let Some(time) = d.get("spendingReminder") {
+                    ensure!(
+                        time.as_str().is_some_and(|s| s.is_empty() || time_ok(s)),
+                        "Use HH:mm or empty text for the spending reminder"
+                    );
+                }
                 if let Some(groups) = d.get("buyingGroups") {
                     ensure!(
                         groups

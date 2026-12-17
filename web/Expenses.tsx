@@ -1,14 +1,12 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import {
-  AlignLeft,
+  CalendarDays,
   ChartColumn,
-  Paperclip,
   Plus,
   Settings2,
-  ShoppingBag,
   Wallet,
 } from "lucide-react";
-import { displayDate, type Draft, type Item } from "./model";
+import { dayKey, type Draft, type Item } from "./model";
 import { preference } from "./Personal";
 import { Alert } from "./Feedback";
 import { SearchBox } from "./SearchBox";
@@ -17,21 +15,26 @@ import { ExpensePane, type ExpenseDraft } from "./ExpensePane";
 import {
   byDay,
   categoriesOf,
-  categoryIcon,
   categoryTotals,
   dayLabel,
   expenseRows,
   inMonth,
   isExpense,
+  markNoSpend,
   matches,
+  spendingReminderOf,
   monthName,
   monthsOf,
   otherCategory,
   parseQuickAdd,
+  todayDone,
   total,
   type Row,
 } from "./expenseData";
+import { ExpenseRow } from "./ExpenseRow";
 import { Limits } from "./Limits";
+import { TodaySpending } from "./TodaySpending";
+import { useSettingsWrite } from "./useSettingsWrite";
 import { MonthPicker, SpendingTiles, count } from "./SpendingParts";
 import { money } from "./purchases";
 import "./BuyingList.css";
@@ -47,6 +50,8 @@ type Props = {
   menuButton: ReactNode;
   openOrder: (id: number) => void;
   openSpending: (month: string) => void;
+  daily: boolean;
+  setDaily: (open: boolean) => void;
 };
 
 export function Expenses({
@@ -59,6 +64,8 @@ export function Expenses({
   menuButton,
   openOrder,
   openSpending,
+  daily,
+  setDaily,
 }: Props) {
   const [month, setMonth] = useState(today.slice(0, 7)),
     [query, search] = useState(""),
@@ -68,7 +75,8 @@ export function Expenses({
     [fresh, setFresh] = useState(0),
     [saving, setSaving] = useState(false),
     [added, setAdded] = useState<Item>(),
-    [limits, showLimits] = useState(false);
+    [limits, showLimits] = useState(false),
+    [notice, setNotice] = useState<{ text: string; undo?: () => void }>();
   const adding = useRef(false),
     quickInput = useRef<HTMLInputElement>(null);
   const prefs = preference(items, today);
@@ -84,6 +92,12 @@ export function Expenses({
   const searched = q ? rows.filter((r) => matches(r, q)) : monthly;
   const shown = searched.filter((r) => !category || r.category === category);
   const viewed = monthName(month);
+  const settings = useSettingsWrite(prefs, put, help);
+  const noSpendMark = !!prefs.data.noSpendDays?.includes(today);
+  const spentToday = rows.some((r) => r.date === today);
+  const done = todayDone(items, today);
+  const { write } = settings;
+  const marked = noSpendMark && !spentToday;
   const current = pane?.id
     ? ((items.find((x) => x.id === pane.id && isExpense(x)) as
         ExpenseDraft | undefined) ?? pane)
@@ -132,7 +146,7 @@ export function Expenses({
         {
           kind: "expense",
           title: parsed.description,
-          date: today,
+          date: dayKey(new Date()),
           data: { amount: parsed.amount, category: parsed.category },
         },
         true,
@@ -160,6 +174,82 @@ export function Expenses({
       else if (row.expense) setPane(row.expense);
     });
   }
+  function announce(text: string, undo?: () => void) {
+    const next = { text, undo };
+    setNotice(next);
+    window.setTimeout(
+      () => setNotice((n) => (n === next ? undefined : n)),
+      10000,
+    );
+  }
+  const unmark = () =>
+    write((d) => ({
+      noSpendDays: markNoSpend(d.noSpendDays, today, false),
+    }));
+  const noSpend = () => {
+    void write((d) => ({
+      noSpendDays: markNoSpend(d.noSpendDays, today, true),
+    })).then((ok) => ok && announce("Today marked as no spend", unmark));
+  };
+  const todayRows = rows.filter((r) => r.date === today);
+  const finish = () => {
+    setDaily(false);
+    announce(
+      todayRows.length
+        ? "Today added · " + money(total(todayRows))
+        : "Today marked as no spend",
+    );
+  };
+  const toast = notice && (
+    <Alert dismiss={() => setNotice(undefined)}>
+      {notice.text}{" "}
+      {notice.undo && (
+        <button
+          type="button"
+          className="mint"
+          onClick={() => {
+            void notice.undo?.();
+            setNotice(undefined);
+          }}
+        >
+          Undo
+        </button>
+      )}
+    </Alert>
+  );
+  const openDaily = () =>
+    leave(() => {
+      setPane(undefined);
+      setDaily(true);
+    });
+  if (daily)
+    return (
+      <>
+        <TodaySpending
+          today={today}
+          rows={todayRows}
+          categories={categories}
+          marked={marked}
+          reminder={spendingReminderOf(prefs.data)}
+          unmark={() => void unmark()}
+          noSpend={noSpend}
+          put={put}
+          help={help}
+          menuButton={menuButton}
+          open={(row) => {
+            setDaily(false);
+            open(row);
+          }}
+          back={() => setDaily(false)}
+          done={finish}
+          changeReminder={() => {
+            setDaily(false);
+            showLimits(true);
+          }}
+        />
+        {toast}
+      </>
+    );
   if (limits)
     return (
       <Limits
@@ -168,7 +258,7 @@ export function Expenses({
         rows={rows}
         categories={categories}
         prefs={prefs}
-        put={put}
+        settings={settings}
         help={help}
         menuButton={menuButton}
         back={() => showLimits(false)}
@@ -211,11 +301,29 @@ export function Expenses({
             <Settings2 />
             <span>Limits</span>
           </button>
+          <button onClick={openDaily}>
+            <CalendarDays />
+            <span>Add today</span>
+          </button>
           <button className="primary" onClick={() => draft("", otherCategory)}>
             <Plus />
             <span>Add expense</span>
           </button>
         </div>
+        {!done && (
+          <div className="todayBanner" role="status">
+            <CalendarDays />
+            <span className="grow">
+              <b>Today’s spending isn’t added yet</b>
+              <small>Add what you spent, or mark the day as no spend.</small>
+            </span>
+            <button className="primary" onClick={openDaily}>
+              <Plus />
+              <span>Add now</span>
+            </button>
+            <button onClick={noSpend}>No spend today</button>
+          </div>
+        )}
         <SpendingTiles rows={rows} month={month} today={today} />
         <div className="buyTools">
           <MonthPicker
@@ -284,60 +392,18 @@ export function Expenses({
               </small>
             </h3>
             {day.rows.map((r) => (
-              <button
+              <ExpenseRow
                 key={r.key}
-                className="expenseRow"
-                data-record={r.expense?.id}
-                aria-pressed={
-                  r.expense ? r.expense.id === current?.id : undefined
-                }
-                title={r.order ? "Open this Buying list order" : "Edit expense"}
-                onClick={() => open(r)}
-              >
-                <span className="expenseDate">
-                  {displayDate(r.date, { month: "short", day: "numeric" })}
-                </span>
-                <span className="buyArt">{r.icon}</span>
-                <span className="expenseWhat">
-                  <bdi>{r.description}</bdi>
-                  <small>
-                    {r.order && (
-                      <span className="expenseTag">
-                        <ShoppingBag />
-                        Buying list
-                      </span>
-                    )}
-                    {r.qty !== undefined && r.qty > 1 && (
-                      <span>
-                        {r.qty} × {money(r.unit ?? 0)}
-                      </span>
-                    )}
-                    {r.note && (
-                      <span>
-                        <AlignLeft />
-                        <bdi>{r.note}</bdi>
-                      </span>
-                    )}
-                    {r.receipt && (
-                      <span>
-                        <Paperclip />
-                        Receipt
-                      </span>
-                    )}
-                  </small>
-                </span>
-                <span className="expenseCategory">
-                  <span aria-hidden="true">
-                    {categoryIcon(categories, r.category)}
-                  </span>{" "}
-                  {r.category}
-                </span>
-                <b>{money(r.amount)}</b>
-              </button>
+                row={r}
+                categories={categories}
+                pressed={r.expense?.id === current?.id}
+                open={open}
+              />
             ))}
           </section>
         ))}
       </section>
+      {toast}
       {added && (
         <Alert dismiss={() => setAdded(undefined)}>
           Added {money(added.data.amount ?? 0)} · {added.data.category}{" "}

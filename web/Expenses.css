@@ -251,3 +251,110 @@
   min-width: 32px;
   min-height: 32px;
 }
+.todayBadge {
+  font-size: 10.5px;
+  font-weight: 550;
+  white-space: nowrap;
+  padding: var(--space-4) var(--space-8);
+  border-radius: 6px;
+  color: var(--priority-medium);
+  background: color-mix(in srgb, var(--priority-medium) 14%, transparent);
+}
+.todayBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+  margin: var(--space-16) 0;
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+  border-radius: 12px;
+  color: var(--priority-medium);
+  background: color-mix(in srgb, var(--priority-medium) 8%, transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--priority-medium) 20%, transparent);
+}
+.todayBanner .grow {
+  min-width: 180px;
+}
+.todayBanner small {
+  display: block;
+  color: var(--muted);
+}
+.todayPage {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.todayState {
+  font-size: 12px;
+  font-weight: 550;
+  padding: var(--space-4) var(--space-12);
+  border-radius: 999px;
+  color: var(--priority-medium);
+  background: color-mix(in srgb, var(--priority-medium) 10%, transparent);
+}
+.todayState.done {
+  color: var(--mint);
+  background: color-mix(in srgb, var(--mint) 10%, transparent);
+}
+.todayForm {
+  display: grid;
+  gap: var(--space-12);
+  margin: var(--space-16) 0;
+}
+.todayAmount {
+  font-size: 32px;
+  font-weight: 600;
+  padding: var(--space-8) 0;
+  border-bottom: 1px solid var(--line);
+}
+.todayAmount:focus {
+  border-color: var(--mint);
+}
+.todayRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.todayRow > input {
+  flex: 1;
+  min-width: 0;
+}
+.todayFoot {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  margin-top: var(--space-24);
+}
+.limitsReminder {
+  margin-bottom: var(--space-16);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.todayNone {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-16);
+  margin: var(--space-16) 0;
+}
+.todayNone > svg {
+  color: var(--mint);
+}
+.todayNone .flex {
+  gap: var(--space-12);
+  flex-wrap: wrap;
+}
+.todayRemind {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-top: var(--space-16);
+  color: var(--muted);
+  font-size: 12px;
+}
