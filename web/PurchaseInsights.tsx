@@ -34,7 +34,7 @@ type Props = {
   back: () => void;
   open: (order: Order, index?: number) => void;
 };
-type Data = { rows: Entry[]; groups: string[]; open: Props["open"] };
+type Data = { rows: Entry[]; categories: string[]; open: Props["open"] };
 const tabs = ["Weekly", "By item", "All purchases"].map((value) => ({
   value,
   label: value,
@@ -85,7 +85,7 @@ export function PurchaseInsights({
         ),
     [orders],
   );
-  const groups = [...new Set(orders.map((o) => o.data.group))].sort();
+  const categories = [...new Set(orders.map((o) => o.data.category))].sort();
   return (
     <div className="pl purchaseInsights">
       <div className="pi-crumb">
@@ -106,11 +106,11 @@ export function PurchaseInsights({
         />
       </div>
       {tab === "Weekly" ? (
-        <Weekly {...{ orders, rows, today, groups, open }} />
+        <Weekly {...{ orders, rows, today, categories, open }} />
       ) : tab === "By item" ? (
         <ByItem {...{ initialProduct, rows, open }} />
       ) : (
-        <AllPurchases {...{ rows, groups, open }} />
+        <AllPurchases {...{ rows, categories, open }} />
       )}
     </div>
   );
@@ -120,7 +120,7 @@ function Weekly({
   orders,
   rows,
   today,
-  groups,
+  categories,
   open,
 }: Data & Pick<Props, "orders" | "today">) {
   const { short, full, displayDate } = useDates();
@@ -134,25 +134,25 @@ function Weekly({
     setWeek(next);
     select("");
   };
-  const choose = (group: string) => {
-    setFilter(group === filter ? "" : group);
+  const choose = (category: string) => {
+    setFilter(category === filter ? "" : category);
     select("");
   };
   const all = rows.filter((r) => dates.includes(r.date));
-  const matches = (o: Order) => !filter || o.data.group === filter;
+  const matches = (o: Order) => !filter || o.data.category === filter;
   const visible = all.filter((r) => matches(r.order));
   const totals = dates.map((d) => sum(visible.filter((r) => r.date === d)));
   const peak = Math.max(1, ...totals);
   const pending = orders.filter((o) => matches(o) && remaining(o) > 0);
   const unknown = pending.filter((o) => o.data.estimate == null).length;
   const estimate = pending.reduce((s, o) => s + outstanding(o), 0);
-  const groupTotals = new Map<string, number>();
+  const categoryTotals = new Map<string, number>();
   for (const r of all)
-    groupTotals.set(
-      r.order.data.group,
-      (groupTotals.get(r.order.data.group) ?? 0) + r.cost,
+    categoryTotals.set(
+      r.order.data.category,
+      (categoryTotals.get(r.order.data.category) ?? 0) + r.cost,
     );
-  const subtotal = (group: string) => groupTotals.get(group) ?? 0;
+  const subtotal = (category: string) => categoryTotals.get(category) ?? 0;
   const total = sum(all);
   const history = visible
     .filter((r) => !selected || r.date === selected)
@@ -162,11 +162,11 @@ function Weekly({
       <div
         className="pl-line"
         role="group"
-        aria-label="Filter purchases by group"
+        aria-label="Filter purchases by category"
       >
-        {["", ...groups].map((g) => (
+        {["", ...categories].map((g) => (
           <button key={g} aria-pressed={filter === g} onClick={() => choose(g)}>
-            {g || "All groups"}
+            {g || "All categories"}
           </button>
         ))}
       </div>
@@ -194,7 +194,7 @@ function Weekly({
             <Counter value={sum(visible)} format={money} />
           </strong>
           <small>
-            {count(visible.length)} · {filter || "All groups"}
+            {count(visible.length)} · {filter || "All categories"}
           </small>
           <div className="pi-bars">
             {dates.map((d, i) => (
@@ -234,11 +234,11 @@ function Weekly({
         <div className="pi-side">
           <section className="pi-card">
             <div className="pi-between">
-              <h3>Spent by group</h3>
-              <small>All groups · 7 days</small>
+              <h3>Spent by category</h3>
+              <small>All categories · 7 days</small>
             </div>
-            {!groups.length && <small>No purchases yet</small>}
-            {[...groups]
+            {!categories.length && <small>No purchases yet</small>}
+            {[...categories]
               .sort((a, b) => subtotal(b) - subtotal(a))
               .map((g) => (
                 <button
@@ -301,7 +301,7 @@ function Weekly({
             <span>
               {r.order.title}
               <small>
-                {short(r.date)} · {r.order.data.group}
+                {short(r.date)} · {r.order.data.category}
               </small>
             </span>
             <span>
@@ -380,7 +380,7 @@ function History({
               <span className="pi-icon">{productIcon(r.order)}</span>
               <span>
                 {r.order.title}
-                <small>{r.order.data.group}</small>
+                <small>{r.order.data.category}</small>
                 <small className="pi-mobile">{full(r.date)}</small>
               </span>
             </span>
@@ -400,19 +400,19 @@ function History({
     </div>
   );
 }
-function AllPurchases({ rows, groups, open }: Data) {
+function AllPurchases({ rows, categories, open }: Data) {
   const { full } = useDates();
   const [query, set] = useState(""),
-    [group, setGroup] = useState(""),
+    [category, setCategory] = useState(""),
     [newest, sort] = useState(true);
   const terms = normalize(query).split(/\s+/);
   const filtered = rows.filter((r) => {
-    if (group && r.order.data.group !== group) return false;
+    if (category && r.order.data.category !== category) return false;
     if (!query) return true;
     const text = normalize(
       [
         r.order.title,
-        r.order.data.group,
+        r.order.data.category,
         r.date,
         full(r.date),
         money(r.unit),
@@ -426,14 +426,14 @@ function AllPurchases({ rows, groups, open }: Data) {
       <div className="pl-line pi-finder">
         <SearchBox value={query} set={set} label="Search item, date or price" />
         <Dropdown
-          label="Filter by group"
+          label="Filter by category"
           compact
-          value={group}
-          options={["", ...groups].map((value) => ({
+          value={category}
+          options={["", ...categories].map((value) => ({
             value,
-            label: value || "All groups",
+            label: value || "All categories",
           }))}
-          onChange={setGroup}
+          onChange={setCategory}
         />
         <DateOrder newest={newest} toggle={() => sort(!newest)} />
       </div>
@@ -480,7 +480,7 @@ function ByItem({
       return { id, entries, last, order: last.order, total: sum(entries) };
     })
     .filter((p) =>
-      normalize(p.order.title + " " + p.order.data.group).includes(
+      normalize(p.order.title + " " + p.order.data.category).includes(
         normalize(query),
       ),
     )
@@ -536,7 +536,7 @@ function ByItem({
             <div>
               <h2>{item.order.title}</h2>
               <small>
-                {item.order.data.group} · {count(item.entries.length)} ·{" "}
+                {item.order.data.category} · {count(item.entries.length)} ·{" "}
                 {count(units, "unit")}
               </small>
             </div>

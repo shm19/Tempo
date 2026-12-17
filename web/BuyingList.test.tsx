@@ -10,6 +10,7 @@ import {
 import { BuyingList } from "./BuyingList";
 import { Confirmations } from "./Feedback";
 import type { Item } from "./model";
+import { defaultCategories } from "./expenseData";
 import type { Order, Payment } from "./purchases";
 
 afterEach(cleanup);
@@ -27,7 +28,7 @@ const order = (
   date: today,
   data: {
     productId: "p-" + title,
-    group: "Everyday",
+    category: "Groceries",
     quantity: 1,
     priority: 0,
     estimate: 100,
@@ -73,11 +74,11 @@ const names = () =>
     (n) => n.firstElementChild?.nextElementSibling?.firstChild?.textContent,
   );
 
-it("orders the to-buy rows by group, due date, priority and highest total", () => {
+it("orders the to-buy rows by category, due date, priority and highest total", () => {
   setup([
     order("Apples", { due: "2026-12-30", priority: 1, estimate: 500 }),
     order("Batteries", {
-      group: "Electronics",
+      category: "Big purchases",
       due: "2026-12-20",
       priority: 3,
       quantity: 2,
@@ -145,28 +146,45 @@ it("reuses the saved product id and last paid price for a repeat order", async (
   });
 });
 
-it("saves a new group to settings and rejects a duplicate name", async () => {
+it("saves a new category to the shared list and rejects a duplicate name", async () => {
   const { put, help } = setup([order("Soap")]);
   const create = async (name: string) => {
-    click("New group");
-    fireEvent.change(screen.getByLabelText("Group name"), {
+    click("New category");
+    fireEvent.change(screen.getByLabelText("Category name"), {
       target: { value: name },
     });
     click("Create");
   };
-  await create("everyday");
+  await create("groceries");
   await waitFor(() =>
     expect(help).toHaveBeenCalledWith(expect.any(String), true),
   );
   expect(put).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText("Cancel"));
   await create("Pets");
-  await waitFor(() => expect(help).toHaveBeenCalledWith("Group created"));
-  expect(put.mock.calls[0][0]).toMatchObject({
-    kind: "settings",
-    data: { buyingGroups: ["Pets"] },
-  });
+  await waitFor(() => expect(help).toHaveBeenCalledWith("Category created"));
+  const saved = put.mock.calls[0][0];
+  expect(saved.kind).toBe("settings");
+  expect(saved.data.expenseCategories).toEqual([
+    ...defaultCategories,
+    { name: "Pets" },
+  ]);
   expect(put.mock.calls[0][1]).toBe(true);
+});
+
+it("groups the to-buy list by category with its icon, hiding empty categories", () => {
+  setup([
+    order("Soap", { category: "Home" }),
+    order("Bone", { category: "Pets" }),
+  ]);
+  const heading = (name: string) =>
+    screen.getByRole("button", {
+      expanded: true,
+      name: new RegExp("^" + name),
+    });
+  expect(heading("Home").textContent).toContain("🛋️");
+  expect(heading("Pets").textContent).toContain("🏷️");
+  expect(screen.queryByRole("button", { name: /^Groceries/ })).toBeNull();
 });
 
 it("removes an order through the shared confirmation and the app remove handler", async () => {

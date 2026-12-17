@@ -25,7 +25,7 @@ const milk = (id: number, payments: Payment[], productId = "milk"): Order => ({
     productId,
     quantity: 10,
     priority: 0,
-    group: "Everyday",
+    category: "Groceries",
     estimate: 100,
     payments,
   },
@@ -45,7 +45,7 @@ const click = (name: string | RegExp) =>
 const metric = (label: string) =>
   screen.getByText(label).nextElementSibling?.textContent;
 
-it("opens Weekly first and filters actual payments by day, week and group while retaining outstanding quantities", () => {
+it("opens Weekly first and filters actual payments by day, week and category while retaining outstanding quantities", () => {
   const first = milk(1, [
     payment("2026-12-10", 2),
     payment(today, 2, 99),
@@ -53,7 +53,7 @@ it("opens Weekly first and filters actual payments by day, week and group while 
   ]);
   const second = milk(2, [payment(today, 1, 9000)], "bread");
   second.title = "Bread";
-  second.data.group = "Bakery";
+  second.data.category = "Bakery";
   second.data.estimate = undefined;
   render(view([first, second]));
   const tabs = screen.getByRole("group", { name: "Purchase insights" });
@@ -69,17 +69,17 @@ it("opens Weekly first and filters actual payments by day, week and group while 
   expect(screen.getByText("1 unpriced item excluded")).toBeTruthy();
   fireEvent.click(
     within(
-      screen.getByRole("group", { name: "Filter purchases by group" }),
-    ).getByText("Everyday"),
+      screen.getByRole("group", { name: "Filter purchases by category" }),
+    ).getByText("Groceries"),
   );
   expect(metric("Still to buy · Estimate")).toBe("5");
-  expect(screen.getByText("2 purchases · Everyday")).toBeTruthy();
+  expect(screen.getByText("2 purchases · Groceries")).toBeTruthy();
   click(/Show purchases for Dec 17/);
   expect(screen.getByText("Purchases · Dec 17")).toBeTruthy();
   click(/Milk/);
   expect(open).toHaveBeenCalledWith(first, 1);
   click("Previous week");
-  expect(screen.getByText("1 purchase · Everyday")).toBeTruthy();
+  expect(screen.getByText("1 purchase · Groceries")).toBeTruthy();
   expect(screen.getByText("Recent purchases")).toBeTruthy();
 });
 
@@ -97,7 +97,7 @@ it("isolates lookalike products, links repeat orders by ID and graphs six purcha
     screen.getByText("1 more purchase to see the unit price chart."),
   ).toBeTruthy();
   const next = milk(3, [payment(today, 2, 250)]);
-  next.data.group = "Groceries";
+  next.data.category = "Groceries";
   rerender(view([next, other, old], "milk"));
   expect(metric("Total spent")).toBe("14");
   expect(metric("Avg. unit price")).toBe("1.75");

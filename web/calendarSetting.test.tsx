@@ -172,7 +172,7 @@ const order = (title: string, date: string, unit: number): Order => ({
   date: today,
   data: {
     productId: "p-" + title,
-    group: "Everyday",
+    category: "Groceries",
     quantity: 1,
     priority: 0,
     estimate: 100,

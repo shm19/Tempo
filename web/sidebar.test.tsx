@@ -91,4 +91,6 @@ it("labels the Expenses badge as plain text with a screen-reader note", async ()
   expect(badge.closest("button")).toBe(button);
   expect(badge.textContent).toContain(", not added yet");
   expect(badge.getAttribute("role")).toBeNull();
+  expect(button.getAttribute("aria-label")).toBeNull();
+  expect(button.textContent).toBe("ExpensesAdd today, not added yet");
 });

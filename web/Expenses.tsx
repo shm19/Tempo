@@ -82,10 +82,9 @@ export function Expenses({
     quickInput = useRef<HTMLInputElement>(null);
   const prefs = preference(items, today);
   const categories = categoriesOf(prefs.data.expenseCategories);
-  const mapping = prefs.data.groupCategories;
   const rows = useMemo(
-    () => expenseRows(items, categories, mapping),
-    [items, categories, mapping],
+    () => expenseRows(items, categories),
+    [items, categories],
   );
   const months = monthsOf(rows, today, month, cal);
   const monthly = inMonth(rows, month, cal);

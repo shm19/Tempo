@@ -36,7 +36,7 @@ const expense = (
   date,
   data: { amount, category, note },
 });
-const order = (title: string, group: string, date: string): Order => ({
+const order = (title: string, category: string, date: string): Order => ({
   id: ++id,
   version: 1,
   kind: "purchase",
@@ -44,7 +44,7 @@ const order = (title: string, group: string, date: string): Order => ({
   date: today,
   data: {
     productId: "p-" + title,
-    group,
+    category,
     quantity: 5,
     priority: 0,
     icon: "🥛",
@@ -246,7 +246,7 @@ it("keeps the amount error linked to the field and saves a new expense on Enter"
 });
 
 it("shows Buying list payments as tagged rows that open their order", () => {
-  const milk = order("Milk", "Everyday", "2026-12-16");
+  const milk = order("Milk", "Groceries", "2026-12-16");
   const { put, openOrder } = setup([
     expense("Rent", "2026-12-01", 90000, "Rent"),
     milk,
@@ -479,8 +479,8 @@ it("changes warn-at, rejects an invalid limit and blocks renaming used categorie
   ).toBeTruthy();
 });
 
-it("maps a Buying list group to a category and counts its payments there", async () => {
-  const { put } = setup([
+it("counts a Buying list order as use of its category and has no group mapping", () => {
+  setup([
     prefs({
       expenseCategories: [
         { name: "Groceries" },
@@ -488,15 +488,15 @@ it("maps a Buying list group to a category and counts its payments there", async
         { name: "Other" },
       ],
     }),
-    order("Milk", "Everyday", "2026-12-16"),
+    order("Milk", "Home", "2026-12-16"),
   ]);
   click("Limits");
-  fireEvent.click(
-    screen.getByRole("combobox", { name: /Category for Everyday/ }),
-  );
-  fireEvent.click(screen.getByRole("option", { name: /Home/ }));
-  await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
-  expect(lastWrite(put).data.groupCategories).toEqual({ Everyday: "Home" });
+  expect(screen.queryByText("Buying list groups")).toBeNull();
+  expect(
+    within(screen.getByRole("region", { name: "Home" })).getByText(
+      "In use, cannot be renamed",
+    ),
+  ).toBeTruthy();
 });
 
 it("adds a category through the shared form and edits keywords", async () => {

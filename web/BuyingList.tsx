@@ -4,7 +4,6 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronLeft,
-  FolderPlus,
   Plus,
   ReceiptText,
   ShoppingBag,
@@ -21,7 +20,9 @@ import { Priority } from "./Priority";
 import { SegmentedControl } from "./SegmentedControl";
 import type { Proceed, SaveGuard } from "./Autosave";
 import { SearchBox } from "./SearchBox";
-import { NewGroupForm } from "./NewGroupForm";
+import { NewCategoryForm } from "./NewCategoryForm";
+import { useSettingsWrite } from "./useSettingsWrite";
+import { categoriesOf, categoryIcon } from "./expenseData";
 import { OrderPane } from "./OrderPane";
 import { PurchaseInsights } from "./PurchaseInsights";
 import {
@@ -71,7 +72,7 @@ function ChooseItem({
   const [name, set] = useState("");
   const saved = useMemo(() => catalog(orders), [orders]);
   const matches = saved.filter(({ order: o }) =>
-    (o.title + " " + o.data.group)
+    (o.title + " " + o.data.category)
       .toLocaleLowerCase()
       .includes(name.trim().toLocaleLowerCase()),
   );
@@ -116,7 +117,7 @@ function ChooseItem({
             <span className="grow">
               {r.order.title}
               <small>
-                {r.order.data.group} ·{" "}
+                {r.order.data.category} ·{" "}
                 {r.count
                   ? r.count + " purchase" + (r.count === 1 ? "" : "s")
                   : "Planned"}
@@ -177,7 +178,7 @@ function Archive({
   const q = query.trim().toLocaleLowerCase();
   const rows = dates.filter(({ o, date }) =>
     q
-      ? [o.title, o.data.group, date, dateName(date), money(spent(o))]
+      ? [o.title, o.data.category, date, dateName(date), money(spent(o))]
           .join(" ")
           .toLocaleLowerCase()
           .includes(q)
@@ -263,7 +264,7 @@ function Archive({
             <span className="grow">
               {o.title}
               <small>
-                {o.data.group} · {o.data.quantity} unit
+                {o.data.category} · {o.data.quantity} unit
                 {o.data.quantity === 1 ? "" : "s"}
               </small>
             </span>
@@ -297,19 +298,19 @@ export function BuyingList({
         ? monthKey(lastDay(target))
         : monthKey(today),
     );
-  const [sort, sortBy] = useState("By group"),
+  const [sort, sortBy] = useState("By category"),
     [fold, setFold] = useState<string[]>([]),
-    [group, nameGroup] = useState<string>(),
+    [category, nameCategory] = useState<string>(),
     [busy, setBusy] = useState(false);
   const [view, show] = useState<{ product?: string }>();
   const orders = useMemo(() => items.filter(isOrder), [items]);
   const prefs = preference(items, today);
-  const groups = [
+  const settings = useSettingsWrite(prefs, put, help);
+  const categories = categoriesOf(prefs.data.expenseCategories);
+  const names = [
     ...new Set([
-      "Everyday",
-      "Electronics",
-      ...(prefs.data.buyingGroups ?? []),
-      ...orders.map((o) => o.data.group),
+      ...categories.map((c) => c.name),
+      ...orders.map((o) => o.data.category),
     ]),
   ];
   const selected =
@@ -337,24 +338,18 @@ export function BuyingList({
   function create(target?: string) {
     leave(() => select({ target }));
   }
-  async function addGroup(raw: string) {
+  async function addCategory(raw: string) {
     const name = raw.trim();
     if (
       !name ||
-      groups.some((g) => g.toLocaleLowerCase() === name.toLocaleLowerCase())
+      names.some((g) => g.toLocaleLowerCase() === name.toLocaleLowerCase())
     )
-      throw Error("Choose a new group name.");
-    await put(
-      {
-        ...prefs,
-        data: {
-          ...prefs.data,
-          buyingGroups: [...(prefs.data.buyingGroups ?? []), name],
-        },
-      },
-      true,
-    );
-    help("Group created");
+      throw Error("Choose a new category name.");
+    const saved = await settings.write((data) => ({
+      expenseCategories: [...categoriesOf(data.expenseCategories), { name }],
+    }));
+    if (saved) help("Category created");
+    return saved;
   }
   async function save(order: Order) {
     const result = await put(
@@ -371,7 +366,7 @@ export function BuyingList({
     if (!isOrder(result)) throw Error("Unexpected purchase response");
     if (!order.id) {
       select({ order: result });
-      setFold((f) => f.filter((g) => g !== result.data.group));
+      setFold((f) => f.filter((g) => g !== result.data.category));
     }
     const done = !remaining(result);
     if (done) setMonth(monthKey(lastDay(result)));
@@ -433,8 +428,8 @@ export function BuyingList({
             <small>
               {d.quantity > 1
                 ? bought(o) + " / " + d.quantity + " bought"
-                : sort !== "By group"
-                  ? d.group
+                : sort !== "By category"
+                  ? d.category
                   : d.body
                     ? "Notes"
                     : ""}
@@ -538,7 +533,7 @@ export function BuyingList({
               label="Organize list"
               value={sort}
               options={options([
-                "By group",
+                "By category",
                 "Due date",
                 "Priority",
                 "Highest total",
@@ -565,9 +560,10 @@ export function BuyingList({
               <span>Priority</span>
               <span>Remaining</span>
             </div>
-            {sort === "By group"
-              ? groups.map((g) => {
-                  const rows = pending.filter((o) => o.data.group === g);
+            {sort === "By category"
+              ? names.map((g) => {
+                  const rows = pending.filter((o) => o.data.category === g);
+                  if (!rows.length) return null;
                   const folded = fold.includes(g);
                   return (
                     <section key={g}>
@@ -583,6 +579,9 @@ export function BuyingList({
                           }
                         >
                           {folded ? <ChevronRight /> : <ChevronDown />}
+                          <span aria-hidden="true">
+                            {categoryIcon(categories, g)}
+                          </span>
                           {g}
                           <small>{rows.length}</small>
                         </button>
@@ -605,24 +604,23 @@ export function BuyingList({
                 Add an item to plan your next purchase.
               </p>
             )}
-            {sort === "By group" &&
-              (group === undefined ? (
-                <button onClick={() => nameGroup("")}>
-                  <FolderPlus />
-                  New group
+            {sort === "By category" &&
+              (category === undefined ? (
+                <button onClick={() => nameCategory("")}>
+                  <Plus />
+                  New category
                 </button>
               ) : (
-                <NewGroupForm
+                <NewCategoryForm
                   className="flex"
-                  value={group}
-                  set={nameGroup}
+                  value={category}
+                  set={nameCategory}
                   busy={busy}
-                  cancel={() => nameGroup(undefined)}
+                  cancel={() => nameCategory(undefined)}
                   submit={async () => {
                     setBusy(true);
                     try {
-                      await addGroup(group);
-                      nameGroup(undefined);
+                      if (await addCategory(category)) nameCategory(undefined);
                     } catch (e) {
                       help(String(e), true);
                     } finally {
@@ -647,7 +645,7 @@ export function BuyingList({
               }
               order={current}
               today={today}
-              groups={groups}
+              categories={categories}
               save={save}
               remove={async (o) => {
                 await remove(o);
@@ -659,7 +657,7 @@ export function BuyingList({
                 show({ product: current.data.productId });
               }}
               paymentIndex={selection.paymentIndex}
-              addGroup={addGroup}
+              addCategory={addCategory}
               guard={guard}
               hasHistory={orders.some(
                 (o) =>

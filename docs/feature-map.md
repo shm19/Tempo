@@ -26,16 +26,16 @@ See BACKLOG.md for features under development.
 - Expenses · Money spent, grouped by day within a month, with month picker, search across months and category chips. Tiles for spent this month, the percent change from the same days last month and days covered with a daily average.
 - Quick add · Type an amount and description anywhere in one line, e.g. "lunch 9.80". The category is guessed from words; Undo follows. No amount opens the editor.
 - Expense details · Amount, description, date, category, note and receipt media. Delete asks first and offers Undo.
-- Limits · Expenses → Limits. Per category: icon, name (editable while unused), optional monthly limit and warn-at percent, this month's spend with Near/Over limit text, and keywords used to guess categories. New category, delete unused ones, add missing categories in use, and map each Buying list group to a category. Limits only inform.
+- Limits · Expenses → Limits. Per category: icon, name (editable while unused), optional monthly limit and warn-at percent, this month's spend with Near/Over limit text, and keywords used to guess categories. New category, delete unused ones, add missing categories in use. Limits only inform.
 - Spending · Money → Spending, also linked from Expenses. Overview (tiles, last 6 months split into expenses and Buying list, top descriptions), By category (month totals, change vs previous month, limit status) and Trends (one category or all across 6 months with average, limit, on-pace projection and a verdict). Month picker and Limits link shared by all tabs.
 - Today's spending · Expenses → Add today (also the banner and the evening reminder). Amount first, then description with a guessed category; Enter adds and clears for the next one. Today's list with total, No spend today (with Undo), Done for today, and the evening reminder line. Until today has spending or a no-spend mark, Expenses shows an amber Add today label in the sidebar and a banner. The reminder time is set on Limits.
 - Buying list in Expenses · Each Buying list purchase shows as a tagged row and opens its order; it is never entered twice.
 - Buying list · Sidebar page with a count of orders still to buy. Tiles for estimated remaining, spent this month and unpriced items.
-- To buy · Orders grouped by Group, Due date, Priority or Highest total. Quick-log a purchase with + and create groups with New group.
+- To buy · Orders grouped by Category (only categories with orders), Due date, Priority or Highest total. Add a purchase with +.
 - Add item · Search saved items to start a repeat order linked by product, or create a new item. Enter picks only an exact match.
-- Purchase details · Quantity, estimated unit price, due date, priority, group, description and this order's purchases. Log partial purchases. Remove asks for confirmation and offers Undo.
+- Purchase details · Quantity, estimated unit price, due date, priority, category (shared with Expenses, with New category), description and this order's purchases. Log partial purchases. Remove asks for confirmation and offers Undo.
 - Purchased · Completed orders grouped by day within a month, 20 per page. Search covers all months.
-- Purchase insights · Weekly spending by day and group, By item totals with a unit-price chart from the sixth purchase, and searchable All purchases.
+- Purchase insights · Weekly spending by day and category, By item totals with a unit-price chart from the sixth purchase, and searchable All purchases.
 
 ## Settings
 - Activity · Add or edit manual entries and review recorded time by day.

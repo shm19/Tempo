@@ -9,7 +9,6 @@ import {
   defaultCategories,
   expenseRows,
   guessCategory,
-  groupCategory,
   inMonth,
   keywordsOf,
   limitState,
@@ -43,7 +42,7 @@ const expense = (
   data: { amount, category, note },
 });
 const order = (
-  group: string,
+  category: string,
   payments: { date: string; qty: number; unit: number }[],
 ): Order => ({
   id: ++id,
@@ -53,7 +52,7 @@ const order = (
   date: today,
   data: {
     productId: "milk",
-    group,
+    category,
     quantity: 10,
     priority: 0,
     icon: "🥛",
@@ -151,7 +150,7 @@ it("parses quick add with a leading amount and a category by name", () => {
 });
 
 it("turns each Buying list payment into one ledger row and never an expense", () => {
-  const milk = order("Everyday", [
+  const milk = order("Groceries", [
     { date: "2026-12-16", qty: 2, unit: 250 },
     { date: "2026-12-17", qty: 1, unit: 300 },
   ]);
@@ -165,20 +164,15 @@ it("turns each Buying list payment into one ledger row and never an expense", ()
   expect(rows[0]).toMatchObject({ qty: 2, unit: 250, description: "Milk" });
 });
 
-it("maps order groups to categories by name, Everyday to Groceries, else Other", () => {
-  expect(groupCategory("Health", defaultCategories)).toBe("Health");
-  expect(groupCategory("health", defaultCategories)).toBe("Health");
-  expect(groupCategory("Everyday", defaultCategories)).toBe("Groceries");
-  expect(groupCategory("Electronics", defaultCategories)).toBe("Big purchases");
-  expect(groupCategory("Electronics", [{ name: "Electronics" }])).toBe(
-    "Electronics",
+it("takes an order's payment category directly from the order", () => {
+  const rows = ledger(
+    order("Toys", [{ date: "2026-12-16", qty: 1, unit: 100 }]),
+    order("Health", [{ date: "2026-12-16", qty: 1, unit: 100 }]),
   );
-  expect(groupCategory("Electronics", [{ name: "Fun" }])).toBe("Other");
+  expect(rows.map((r) => r.category)).toEqual(["Toys", "Health"]);
   expect(defaultCategories.find((c) => c.name === "Big purchases")?.icon).toBe(
     "🛍️",
   );
-  expect(groupCategory("Toys", defaultCategories)).toBe("Other");
-  expect(groupCategory("Everyday", [{ name: "Fun" }])).toBe("Other");
 });
 
 it("matches description, category, note, amount and date across terms", () => {
@@ -243,18 +237,6 @@ it("guesses from saved keywords and falls back to defaults when none are saved",
   expect(keywordsOf({ name: "Fun" })).toEqual([]);
 });
 
-it("maps order groups through the saved group categories", () => {
-  const mapping = { Everyday: "Home", Gone: "Missing" };
-  expect(groupCategory("Everyday", defaultCategories, mapping)).toBe("Home");
-  expect(groupCategory("Gone", defaultCategories, mapping)).toBe("Other");
-  const rows = expenseRows(
-    [order("Everyday", [{ date: "2026-12-16", qty: 1, unit: 100 }])],
-    defaultCategories,
-    mapping,
-  );
-  expect(rows[0].category).toBe("Home");
-});
-
 it("derives limit state from expenses and Buying list payments inside the month", () => {
   const food = { name: "Groceries", limit: 10000 };
   const state = (
@@ -275,7 +257,7 @@ it("derives limit state from expenses and Buying list payments inside the month"
     expense("b", "2026-11-30", 90000),
     expense("c", "2027-01-01", 90000),
     expense("d", "2026-12-31", 2000, "Bills"),
-    order("Everyday", [
+    order("Groceries", [
       { date: "2026-12-10", qty: 2, unit: 2500 },
       { date: "2026-11-10", qty: 1, unit: 99999 },
     ]),
@@ -418,11 +400,11 @@ it("counts today as done with an expense, a Buying list payment today or a no-sp
   expect(todayDone([expense("Old", "2026-12-16", 100)], today)).toBe(false);
   expect(todayDone([expense("Tea", today, 100)], today)).toBe(true);
   expect(
-    todayDone([order("Everyday", [{ date: today, qty: 1, unit: 5 }])], today),
+    todayDone([order("Groceries", [{ date: today, qty: 1, unit: 5 }])], today),
   ).toBe(true);
   expect(
     todayDone(
-      [order("Everyday", [{ date: "2026-12-16", qty: 1, unit: 5 }])],
+      [order("Groceries", [{ date: "2026-12-16", qty: 1, unit: 5 }])],
       today,
     ),
   ).toBe(false);
@@ -470,7 +452,7 @@ it("clears the no-spend mark for the day of a saved expense or payment only", ()
     clearNoSpend(prefs, expense("Tea", today, 100))?.data.noSpendDays,
   ).toEqual(["2026-12-01"]);
   expect(
-    clearNoSpend(prefs, order("Everyday", [{ date: today, qty: 1, unit: 5 }]))
+    clearNoSpend(prefs, order("Groceries", [{ date: today, qty: 1, unit: 5 }]))
       ?.data.noSpendDays,
   ).toEqual(["2026-12-01"]);
   expect(

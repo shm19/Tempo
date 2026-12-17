@@ -4,6 +4,7 @@ import { OrderPane } from "./OrderPane";
 import { Confirmations } from "./Feedback";
 import { type Order } from "./purchases";
 import { ConflictError } from "./api";
+import { defaultCategories } from "./expenseData";
 
 const order: Order = {
   id: 1,
@@ -14,7 +15,7 @@ const order: Order = {
   data: {
     productId: "d221797e-2221-467d-9a89-bfdb1ed0ac73",
     priority: 1,
-    group: "Everyday",
+    category: "Groceries",
     quantity: 6,
     estimate: 15045,
     body: "https://example.org/detail",
@@ -22,6 +23,7 @@ const order: Order = {
   },
 };
 function setup(current = order, index?: number) {
+  const addCategory = vi.fn(async (_: string) => true);
   const save = vi.fn(async (o: Order) => ({
     ...o,
     version: (o.version ?? 0) + 1,
@@ -33,17 +35,17 @@ function setup(current = order, index?: number) {
       <OrderPane
         order={current}
         today="2026-12-17"
-        groups={["Everyday"]}
+        categories={defaultCategories}
         close={close}
         remove={remove}
         save={save}
         insights={vi.fn()}
-        addGroup={vi.fn()}
+        addCategory={addCategory}
         paymentIndex={index}
       />
     </Confirmations>,
   );
-  return { save, close, remove };
+  return { save, close, remove, addCategory };
 }
 function change(label: string, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -163,4 +165,33 @@ it("names the purchase action Add purchase, never Log", () => {
   setup();
   expect(screen.getByRole("button", { name: "Add purchase" })).toBeTruthy();
   expect(screen.queryByText(/log purchase/i)).toBeNull();
+});
+
+it("changes the category from the shared list with icons and saves it", async () => {
+  const { save } = setup();
+  fireEvent.click(screen.getByRole("combobox", { name: "Category" }));
+  fireEvent.click(screen.getByRole("option", { name: /Health/ }));
+  await waitFor(() =>
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ category: "Health" }),
+      }),
+    ),
+  );
+  expect(screen.getByText("💊")).toBeTruthy();
+});
+it("adds a new category from the pane and selects it", async () => {
+  const { save, addCategory } = setup();
+  fireEvent.click(screen.getByRole("combobox", { name: "Category" }));
+  fireEvent.click(screen.getByRole("option", { name: /New category/ }));
+  change("Category name", "Pets");
+  click("Create");
+  await waitFor(() => expect(addCategory).toHaveBeenCalledWith("Pets"));
+  await waitFor(() =>
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ category: "Pets" }),
+      }),
+    ),
+  );
 });

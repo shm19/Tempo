@@ -111,24 +111,9 @@ export const categoryIcon = (categories: ExpenseCategory[], name: string) =>
   categories.find((c) => c.name === name)?.icon || "🏷️";
 const same = (a: string, b: string) =>
   a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
-export function groupCategory(
-  group: string,
-  categories: ExpenseCategory[],
-  mapping: Record<string, string> = {},
-) {
-  const chosen = categories.find((c) => c.name === mapping[group]);
-  if (chosen) return chosen.name;
-  const named = categories.find((c) => same(c.name, group));
-  if (named) return named.name;
-  const groceries = categories.find((c) => same(c.name, "Groceries"));
-  if (same(group, "Everyday") && groceries) return groceries.name;
-  const big = categories.find((c) => same(c.name, "Big purchases"));
-  return same(group, "Electronics") && big ? big.name : otherCategory;
-}
 export function expenseRows(
   items: Item[],
   categories: ExpenseCategory[],
-  mapping?: Record<string, string>,
 ): Row[] {
   const rows: Row[] = [];
   for (const x of items) {
@@ -154,7 +139,7 @@ export function expenseRows(
           date: p.date,
           description: order.title,
           icon: productIcon(order),
-          category: groupCategory(order.data.group, categories, mapping),
+          category: order.data.category,
           amount: p.qty * p.unit,
           order,
           qty: p.qty,
@@ -361,16 +346,6 @@ export function limitState(
   );
   return { state: stateFor(spent, category), spent, limit: category.limit };
 }
-export const buyingGroups = (items: Item[], saved: string[] = []) => [
-  ...new Set([
-    "Everyday",
-    "Electronics",
-    ...saved,
-    ...items
-      .filter((x) => x.kind === "purchase")
-      .map((x) => (x as Order).data.group),
-  ]),
-];
 export const monthsEnding = (
   month: string,
   n: number,

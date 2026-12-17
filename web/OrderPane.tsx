@@ -6,7 +6,6 @@ import {
   Check,
   ChevronRight,
   Flag,
-  Folder,
   Hash,
   Minus,
   Pencil,
@@ -33,19 +32,21 @@ import {
   type Order,
   type Payment,
 } from "./purchases";
-import { NewGroupForm } from "./NewGroupForm";
+import { NewCategoryForm } from "./NewCategoryForm";
+import { categoryIcon } from "./expenseData";
+import type { ExpenseCategory } from "./model";
 import "./OrderPane.css";
 
 type Props = {
   order: Order;
   today: string;
-  groups: string[];
+  categories: ExpenseCategory[];
   save: (o: Order) => Promise<Order>;
   remove: (o: Order) => Promise<void>;
   close: () => void;
   insights: () => void;
   paymentIndex?: number;
-  addGroup: (name: string) => Promise<void>;
+  addCategory: (name: string) => Promise<boolean>;
   guard?: SaveGuard;
   hasHistory?: boolean;
   change?: () => void;
@@ -275,13 +276,13 @@ function PaymentEditor({
 export function OrderPane({
   order,
   today,
-  groups,
+  categories,
   save,
   remove,
   close,
   insights,
   paymentIndex,
-  addGroup,
+  addCategory,
   guard,
   hasHistory = false,
   change = () => {},
@@ -296,7 +297,7 @@ export function OrderPane({
   const [paymentDirty, mark] = useState(false);
   const [busy, wait] = useState(false);
   const [error, fail] = useState("");
-  const [group, newGroup] = useState<string>();
+  const [category, newCategory] = useState<string>();
   const [iconEdit, showIcon] = useState(false);
   const [custom, setCustom] = useState("");
   const ask = useConfirm();
@@ -338,7 +339,7 @@ export function OrderPane({
     if (
       paymentDirty ||
       (fresh && x !== order) ||
-      group?.trim() ||
+      category?.trim() ||
       custom.trim() ||
       (fresh &&
         (draft.qty !== String(order.data.quantity) ||
@@ -393,13 +394,12 @@ export function OrderPane({
   function changeQty(q: string) {
     set({ ...draft, qty: q });
   }
-  const submitGroup = () =>
+  const submitCategory = () =>
     void action(async () => {
-      const name = group?.trim();
-      if (!name) return;
-      await addGroup(name);
-      newGroup(undefined);
-      update({ group: name });
+      const name = category?.trim();
+      if (!name || !(await addCategory(name))) return;
+      newCategory(undefined);
+      update({ category: name });
     });
   return (
     <section className="orderPane" aria-label="Purchase details">
@@ -443,7 +443,7 @@ export function OrderPane({
                 set({ ...draft, order: { ...x, title: e.target.value } })
               }
             />
-            <small>{d.group}</small>
+            <small>{d.category}</small>
           </div>
         </div>
         {iconEdit && (
@@ -556,31 +556,39 @@ export function OrderPane({
           </div>
           <div className="orderLine">
             <span>
-              <Folder />
-              Group
+              <Tag />
+              Category
             </span>
             <Dropdown
-              label="Group"
-              value={d.group}
+              label="Category"
+              value={d.category}
               options={[
-                ...Array.from(new Set([...groups, d.group])).map((label) => ({
+                ...Array.from(
+                  new Set([...categories.map((c) => c.name), d.category]),
+                ).map((label) => ({
                   label,
                   value: label,
+                  icon: (
+                    <span aria-hidden="true">
+                      {categoryIcon(categories, label)}
+                    </span>
+                  ),
                 })),
-                { label: "New group", value: "", icon: <Plus /> },
+                { label: "New category", value: "", icon: <Plus /> },
               ]}
               onChange={(name) =>
-                name ? update({ group: name }) : newGroup("")
+                name ? update({ category: name }) : newCategory("")
               }
             />
           </div>
-          {group !== undefined && (
-            <NewGroupForm
+          {category !== undefined && (
+            <NewCategoryForm
               className="orderLine"
-              value={group}
-              set={newGroup}
-              submit={submitGroup}
-              cancel={() => newGroup(undefined)}
+              value={category}
+              set={newCategory}
+              busy={busy}
+              submit={submitCategory}
+              cancel={() => newCategory(undefined)}
             />
           )}
         </div>

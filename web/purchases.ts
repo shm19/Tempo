@@ -2,7 +2,7 @@ import type { Item } from "./model";
 export type Payment = { date: string; qty: number; unit: number };
 export type OrderData = {
   productId: string;
-  group: string;
+  category: string;
   quantity: number;
   estimate?: number;
   priority: number;
@@ -66,7 +66,7 @@ export function catalog(orders: Order[]) {
 export function newOrder(
   today: string,
   title: string,
-  group?: string,
+  category?: string,
   record?: ReturnType<typeof catalog>[number],
 ): Order {
   const prior = record?.order.data;
@@ -77,7 +77,7 @@ export function newOrder(
     date: today,
     data: {
       productId: prior?.productId ?? crypto.randomUUID(),
-      group: group ?? prior?.group ?? "Everyday",
+      category: category ?? prior?.category ?? "Other",
       priority: prior?.priority ?? 0,
       icon: prior?.icon,
       body: prior?.body,

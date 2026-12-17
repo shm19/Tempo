@@ -1,13 +1,13 @@
 import { Check, X } from "lucide-react";
 
-export function NewGroupForm({
+export function NewCategoryForm({
   value,
   set,
   submit,
   cancel,
   busy,
   className,
-  label = "Group name",
+  label = "Category name",
 }: {
   value: string;
   set: (s: string) => void;

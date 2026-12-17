@@ -20,8 +20,6 @@ export type Data = {
   category?: string;
   note?: string;
   expenseCategories?: ExpenseCategory[];
-  buyingGroups?: string[];
-  groupCategories?: Record<string, string>;
   noSpendDays?: string[];
   spendingReminder?: string;
   position?: string;

@@ -32,7 +32,7 @@ fn nonempty(v: &Value) -> bool {
     v.as_str().is_some_and(|s| !s.trim().is_empty())
 }
 
-fn buying_group(v: &Value) -> bool {
+fn category_name(v: &Value) -> bool {
     v.as_str()
         .is_some_and(|name| !name.trim().is_empty() && name.chars().count() <= 80)
 }
@@ -55,7 +55,7 @@ fn validate_purchase(d: &Value) -> Result<()> {
             .is_some_and(|fields| fields.keys().all(|key| matches!(
                 key.as_str(),
                 "productId"
-                    | "group"
+                    | "category"
                     | "quantity"
                     | "estimate"
                     | "priority"
@@ -75,8 +75,8 @@ fn validate_purchase(d: &Value) -> Result<()> {
         "Description must be text"
     );
     ensure!(
-        buying_group(&d["group"]),
-        "Enter a group of at most 80 characters"
+        category_name(&d["category"]),
+        "Enter a category of at most 80 characters"
     );
     ensure!(
         d["priority"].as_u64().is_some_and(|p| p <= 3),
@@ -129,7 +129,7 @@ fn validate_expense(title: &str, d: &Value) -> Result<()> {
         "Enter an amount in whole cents above zero"
     );
     ensure!(
-        buying_group(&d["category"]),
+        category_name(&d["category"]),
         "Enter a category of at most 80 characters"
     );
     ensure!(
@@ -148,7 +148,7 @@ fn validate_expense_categories(v: &Value) -> Result<()> {
                     .is_some_and(|fields| fields.keys().all(|key| matches!(
                         key.as_str(),
                         "name" | "icon" | "limit" | "warnAt" | "keywords"
-                    )) && buying_group(&c["name"])
+                    )) && category_name(&c["name"])
                         && c.get("icon").is_none_or(|icon| icon
                             .as_str()
                             .is_some_and(|s| s.chars().count() <= 16))
@@ -166,17 +166,6 @@ fn validate_expense_categories(v: &Value) -> Result<()> {
                                         |k| !k.trim().is_empty() && k.chars().count() <= 40
                                     ))))))),
         "Invalid expense categories"
-    );
-    Ok(())
-}
-
-fn validate_group_categories(v: &Value) -> Result<()> {
-    ensure!(
-        v.as_object().is_some_and(|m| m.len() <= 200
-            && m.iter()
-                .all(|(group, name)| buying_group(&Value::from(group.as_str()))
-                    && buying_group(name))),
-        "Invalid group categories"
     );
     Ok(())
 }
@@ -408,9 +397,10 @@ impl Item {
                 if let Some(categories) = d.get("expenseCategories") {
                     validate_expense_categories(categories)?;
                 }
-                if let Some(mapping) = d.get("groupCategories") {
-                    validate_group_categories(mapping)?;
-                }
+                ensure!(
+                    d.get("buyingGroups").is_none() && d.get("groupCategories").is_none(),
+                    "This setting was removed; reload the app"
+                );
                 if let Some(days) = d.get("noSpendDays") {
                     ensure!(
                         days.as_array().is_some_and(|a| a.len() <= 4000
@@ -423,14 +413,6 @@ impl Item {
                     ensure!(
                         time.as_str().is_some_and(|s| s.is_empty() || time_ok(s)),
                         "Use HH:mm or empty text for the spending reminder"
-                    );
-                }
-                if let Some(groups) = d.get("buyingGroups") {
-                    ensure!(
-                        groups
-                            .as_array()
-                            .is_some_and(|a| a.iter().all(buying_group)),
-                        "Invalid buying groups"
                     );
                 }
                 if let Some(template) = d.get("journalTemplate") {
@@ -497,7 +479,107 @@ pub fn immediate(db: &Connection) -> Result<Transaction<'_>> {
     )?)
 }
 
-const SCHEMA_VERSION: i64 = 1;
+const SCHEMA_VERSION: i64 = 2;
+const DEFAULT_CATEGORIES: [&str; 9] = [
+    "Groceries",
+    "Eating out",
+    "Bills",
+    "Transport",
+    "Home",
+    "Health",
+    "Entertainment",
+    "Big purchases",
+    "Other",
+];
+
+fn same_name(a: &str, b: &str) -> bool {
+    a.trim().to_lowercase() == b.trim().to_lowercase()
+}
+
+fn order_category(group: &str, names: &[String], mapping: &Value) -> String {
+    let named = |wanted: &str| names.iter().find(|n| same_name(n, wanted)).cloned();
+    mapping[group]
+        .as_str()
+        .and_then(|chosen| names.iter().find(|n| *n == chosen).cloned())
+        .or_else(|| named(group))
+        .or_else(|| {
+            if same_name(group, "Everyday") {
+                named("Groceries")
+            } else if same_name(group, "Electronics") {
+                named("Big purchases")
+            } else {
+                None
+            }
+        })
+        .unwrap_or_else(|| "Other".to_string())
+}
+
+fn migrate_order_categories(tx: &Transaction) -> Result<()> {
+    let saved: Option<(i64, String)> = tx
+        .query_row("SELECT id,data FROM items WHERE kind='settings'", [], |r| {
+            Ok((r.get(0)?, r.get(1)?))
+        })
+        .optional()?;
+    let mut settings = match &saved {
+        Some((_, text)) => serde_json::from_str::<Value>(text).unwrap_or_else(|_| json!({})),
+        None => json!({}),
+    };
+    let names: Vec<String> = match settings["expenseCategories"].as_array() {
+        Some(list) if !list.is_empty() => list
+            .iter()
+            .filter_map(|c| c["name"].as_str().map(str::to_string))
+            .collect(),
+        _ => DEFAULT_CATEGORIES.iter().map(|n| n.to_string()).collect(),
+    };
+    let mapping = settings["groupCategories"].clone();
+    let orders = tx
+        .prepare("SELECT id,data FROM items WHERE kind='purchase'")?
+        .query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    for (id, text) in orders {
+        let mut data: Value = serde_json::from_str(&text)?;
+        let Some(fields) = data.as_object_mut() else {
+            continue;
+        };
+        let group = fields.remove("group");
+        if group.is_none() && fields.contains_key("category") {
+            continue;
+        }
+        let category = match group.as_ref().and_then(Value::as_str).map(str::trim) {
+            Some(name) if !name.is_empty() => order_category(name, &names, &mapping),
+            _ => "Other".to_string(),
+        };
+        fields.insert("category".into(), Value::from(category));
+        tx.execute(
+            "UPDATE items SET data=?1, version=version+1 WHERE id=?2",
+            params![data.to_string(), id],
+        )?;
+    }
+    if let (Some((id, _)), Some(fields)) = (&saved, settings.as_object_mut()) {
+        let stale = fields.remove("buyingGroups").is_some();
+        if fields.remove("groupCategories").is_some() || stale {
+            tx.execute(
+                "UPDATE items SET data=?1, version=version+1 WHERE id=?2",
+                params![settings.to_string(), id],
+            )?;
+        }
+    }
+    Ok(())
+}
+
+fn backup_before_v2(db: &Connection, version: i64) -> Result<()> {
+    let Some(path) = db.path().filter(|p| !p.is_empty()) else {
+        return Ok(());
+    };
+    let has_items = db
+        .prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='items'")?
+        .exists([])?;
+    let copy = format!("{path}.before-v2.sqlite3");
+    if version < 2 && has_items && !Path::new(&copy).exists() {
+        db.execute("VACUUM INTO ?1", [copy])?;
+    }
+    Ok(())
+}
 
 fn migrate(db: &Connection) -> Result<()> {
     let version: i64 = db.query_row("PRAGMA user_version", [], |r| r.get(0))?;
@@ -509,6 +591,7 @@ fn migrate(db: &Connection) -> Result<()> {
     if version == SCHEMA_VERSION {
         return Ok(());
     }
+    backup_before_v2(db, version)?;
     let tx = immediate(db)?;
     tx.execute_batch(
         "CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTOINCREMENT, version INTEGER NOT NULL DEFAULT 1, kind TEXT NOT NULL, date TEXT NOT NULL, title TEXT NOT NULL, data TEXT NOT NULL);
@@ -530,6 +613,9 @@ fn migrate(db: &Connection) -> Result<()> {
             "ALTER TABLE items ADD COLUMN version INTEGER NOT NULL DEFAULT 1",
             [],
         )?;
+    }
+    if version < 2 {
+        migrate_order_categories(&tx)?;
     }
     tx.pragma_update(None, "user_version", SCHEMA_VERSION)?;
     Ok(tx.commit()?)

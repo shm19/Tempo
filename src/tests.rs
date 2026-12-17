@@ -701,10 +701,10 @@ fn user_version(db: &Connection) -> i64 {
 fn fresh_database_starts_at_the_current_schema_version() {
     let path = temp_database_path("fresh");
     let db = store::open(&path).unwrap();
-    assert_eq!(user_version(&db), 1);
+    assert_eq!(user_version(&db), 2);
     store::save(&db, None, store::Item::task("New", "2026-12-14", "Work")).unwrap();
     drop(db);
-    assert_eq!(user_version(&store::open(&path).unwrap()), 1);
+    assert_eq!(user_version(&store::open(&path).unwrap()), 2);
     remove_database(&path);
 }
 
@@ -720,12 +720,187 @@ fn old_database_without_version_column_migrates_with_data_intact() {
     assert_eq!(user_version(&old), 0);
     drop(old);
     let db = store::open(&path).unwrap();
-    assert_eq!(user_version(&db), 1);
+    assert_eq!(user_version(&db), 2);
     let items = store::items(&db, None).unwrap();
     assert_eq!(
         (items.len(), items[0].title.as_str(), items[0].version),
         (1, "Kept", 1)
     );
+    drop(db);
+    remove_database(&path);
+}
+
+fn legacy_database(name: &str, settings: Option<Value>, groups: &[&str]) -> std::path::PathBuf {
+    let path = temp_database_path(name);
+    let db = store::open(&path).unwrap();
+    db.pragma_update(None, "user_version", 1).unwrap();
+    if let Some(data) = settings {
+        db.execute(
+            "INSERT INTO items(kind,date,title,data) VALUES('settings','2026-12-17','',?1)",
+            [data.to_string()],
+        )
+        .unwrap();
+    }
+    for (i, group) in groups.iter().enumerate() {
+        let data = json!({"productId":"4caefacd-74e1-4b46-8efa-b761019fe2bf","group":group,"quantity":1,"priority":0,"payments":[]});
+        db.execute(
+            "INSERT INTO items(kind,date,title,data) VALUES('purchase','2026-12-17',?1,?2)",
+            rusqlite::params![format!("Item {i}"), data.to_string()],
+        )
+        .unwrap();
+    }
+    path
+}
+
+fn order_categories(path: &std::path::Path) -> Vec<Value> {
+    let db = store::open(path).unwrap();
+    let mut orders = store::items(&db, Some("purchase")).unwrap();
+    orders.sort_by(|a, b| a.title.cmp(&b.title));
+    orders
+        .into_iter()
+        .map(|o| {
+            assert!(o.data.get("group").is_none());
+            o.data["category"].clone()
+        })
+        .collect()
+}
+
+#[test]
+fn order_groups_migrate_to_categories_by_mapping_name_alias_then_other() {
+    let path = legacy_database(
+        "groups",
+        Some(json!({
+            "reminder":"",
+            "expenseCategories":[{"name":"Food"},{"name":"Pets"},{"name":"Groceries"},{"name":"Other"}],
+            "groupCategories":{"Everyday":"Food","Zoo":"Gone"},
+            "buyingGroups":["Zoo"]
+        })),
+        &["Everyday", "pets", "Zoo", "Toys"],
+    );
+    assert_eq!(
+        order_categories(&path),
+        [json!("Food"), json!("Pets"), json!("Other"), json!("Other")]
+    );
+    let db = store::open(&path).unwrap();
+    let settings = store::items(&db, Some("settings")).unwrap().pop().unwrap();
+    assert!(settings.data.get("buyingGroups").is_none());
+    assert!(settings.data.get("groupCategories").is_none());
+    assert_eq!(settings.data["expenseCategories"][0]["name"], "Food");
+    assert_eq!(user_version(&db), 2);
+    drop(db);
+    remove_database(&path);
+}
+
+#[test]
+fn order_groups_use_the_default_categories_without_saved_ones() {
+    let path = legacy_database(
+        "defaults",
+        None,
+        &["Everyday", "health", "Electronics", "Toys"],
+    );
+    assert_eq!(
+        order_categories(&path),
+        [
+            json!("Groceries"),
+            json!("Health"),
+            json!("Big purchases"),
+            json!("Other")
+        ]
+    );
+    remove_database(&path);
+}
+
+#[test]
+fn everyday_becomes_other_when_groceries_was_removed() {
+    let path = legacy_database(
+        "nogroceries",
+        Some(json!({"reminder":"","expenseCategories":[{"name":"Fun"}]})),
+        &["Everyday"],
+    );
+    assert_eq!(order_categories(&path), [json!("Other")]);
+    remove_database(&path);
+}
+
+#[test]
+fn bad_groups_become_other_and_malformed_settings_do_not_fail_open() {
+    let path = legacy_database("bad", None, &["x", "x", "x", "x"]);
+    let db = Connection::open(&path).unwrap();
+    for (i, data) in [
+        json!({"productId":"4caefacd-74e1-4b46-8efa-b761019fe2bf","quantity":1,"priority":0,"payments":[]}),
+        json!({"productId":"4caefacd-74e1-4b46-8efa-b761019fe2bf","group":"  ","quantity":1,"priority":0,"payments":[]}),
+        json!({"productId":"4caefacd-74e1-4b46-8efa-b761019fe2bf","group":5,"quantity":1,"priority":0,"payments":[]}),
+    ]
+    .iter()
+    .enumerate()
+    {
+        db.execute(
+            "UPDATE items SET data=?1 WHERE title=?2",
+            rusqlite::params![data.to_string(), format!("Item {i}")],
+        )
+        .unwrap();
+    }
+    db.execute(
+        "INSERT INTO items(kind,date,title,data) VALUES('settings','2026-12-17','','{broken')",
+        [],
+    )
+    .unwrap();
+    drop(db);
+    assert_eq!(
+        order_categories(&path),
+        [
+            json!("Other"),
+            json!("Other"),
+            json!("Other"),
+            json!("Other")
+        ]
+    );
+    remove_database(&path);
+}
+
+#[test]
+fn migration_keeps_a_file_backup_that_still_has_groups() {
+    let path = legacy_database("backup", None, &["Everyday"]);
+    let copy = format!("{}.before-v2.sqlite3", path.display());
+    assert!(!std::path::Path::new(&copy).exists());
+    drop(store::open(&path).unwrap());
+    let backup = Connection::open(&copy).unwrap();
+    let data: String = backup
+        .query_row("SELECT data FROM items WHERE kind='purchase'", [], |r| {
+            r.get(0)
+        })
+        .unwrap();
+    assert!(data.contains("\"group\":\"Everyday\""));
+    assert_eq!(user_version(&backup), 1);
+    drop(backup);
+    let _ = std::fs::remove_file(&copy);
+    remove_database(&path);
+}
+
+#[test]
+fn removed_group_settings_are_rejected() {
+    let db = database();
+    for key in ["buyingGroups", "groupCategories"] {
+        let error = store::save(
+            &db,
+            None,
+            record("settings", json!({"reminder":"", key:[]})),
+        )
+        .unwrap_err();
+        assert!(error.to_string().contains("removed"), "{key}");
+    }
+}
+
+#[test]
+fn order_category_migration_runs_once() {
+    let path = legacy_database("once", None, &["Everyday"]);
+    let db = store::open(&path).unwrap();
+    let first = store::items(&db, Some("purchase")).unwrap();
+    drop(db);
+    let db = store::open(&path).unwrap();
+    let second = store::items(&db, Some("purchase")).unwrap();
+    assert_eq!(first[0].version, 2);
+    assert_eq!(first[0].data, second[0].data);
+    assert_eq!(second[0].version, 2);
     drop(db);
     remove_database(&path);
 }
@@ -736,7 +911,7 @@ fn current_schema_without_user_version_is_stamped_not_altered() {
     let db = store::open(&path).unwrap();
     db.pragma_update(None, "user_version", 0).unwrap();
     drop(db);
-    assert_eq!(user_version(&store::open(&path).unwrap()), 1);
+    assert_eq!(user_version(&store::open(&path).unwrap()), 2);
     remove_database(&path);
 }
 
@@ -779,7 +954,7 @@ fn purchase_order() -> store::Item {
         "purchase",
         json!({
             "productId":"4caefacd-74e1-4b46-8efa-b761019fe2bf",
-            "group":"Groceries", "quantity":6, "estimate":14995, "icon":"🐟",
+            "category":"Groceries", "quantity":6, "estimate":14995, "icon":"🐟",
             "priority":3, "due":"2026-12-21", "body":"In olive oil", "payments":[]
         }),
     )
@@ -849,8 +1024,9 @@ fn purchase_constraints_protect_quantities_and_exact_prices() -> Result<()> {
     order.data["payments"] =
         json!([{"date":"2026-12-14","qty":2,"unit":0},{"date":"2026-12-14","qty":4,"unit":15000}]);
     for (key, value) in [
-        ("group", json!(" ")),
-        ("group", json!("a".repeat(81))),
+        ("category", json!(" ")),
+        ("category", json!("a".repeat(81))),
+        ("group", json!("Groceries")),
         ("productId", json!("Milk")),
         ("productId", json!("4CAEFACD-74E1-4B46-8EFA-B761019FE2BF")),
         ("body", json!(5)),
@@ -887,22 +1063,6 @@ fn purchase_constraints_protect_quantities_and_exact_prices() -> Result<()> {
     assert!(store::items(&db, Some("purchase"))?.is_empty());
     order.data.as_object_mut().unwrap().remove("estimate");
     store::save(&db, None, order)?;
-    for groups in [json!([""]), json!(["x".repeat(81)]), json!("Groceries")] {
-        assert!(store::save(
-            &db,
-            None,
-            record("settings", json!({"reminder":"","buyingGroups":groups}))
-        )
-        .is_err());
-    }
-    store::save(
-        &db,
-        None,
-        record(
-            "settings",
-            json!({"reminder":"","buyingGroups":["Groceries"]}),
-        ),
-    )?;
     Ok(())
 }
 
@@ -1060,35 +1220,10 @@ fn expense_categories_in_settings_are_validated() -> Result<()> {
         None,
         record(
             "settings",
-            json!({"reminder":"","expenseCategories":[{"name":"Food","icon":"🍽️","limit":90_000_000_000u64,"warnAt":100,"keywords":["milk","شیر"]},{"name":"Other","warnAt":1}],"groupCategories":{"Everyday":"Food"}}),
+            json!({"reminder":"","expenseCategories":[{"name":"Food","icon":"🍽️","limit":90_000_000_000u64,"warnAt":100,"keywords":["milk","شیر"]},{"name":"Other","warnAt":1}]}),
         ),
     )?;
     Ok(())
-}
-
-#[test]
-fn group_categories_in_settings_are_validated() {
-    let db = database();
-    let mut too_many = serde_json::Map::new();
-    for i in 0..201 {
-        too_many.insert(format!("g{i}"), json!("Food"));
-    }
-    for mapping in [
-        json!(["Everyday"]),
-        json!({"Everyday":5}),
-        json!({"Everyday":""}),
-        json!({"":"Food"}),
-        json!({"x".repeat(81):"Food"}),
-        json!({"Everyday":"x".repeat(81)}),
-        Value::Object(too_many),
-    ] {
-        assert!(store::save(
-            &db,
-            None,
-            record("settings", json!({"reminder":"","groupCategories":mapping}))
-        )
-        .is_err());
-    }
 }
 
 #[test]

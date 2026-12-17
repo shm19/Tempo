@@ -182,10 +182,9 @@ export function Spending({
   const prefs = preference(items, today);
   const settings = useSettingsWrite(prefs, put, help);
   const categories = categoriesOf(prefs.data.expenseCategories);
-  const mapping = prefs.data.groupCategories;
   const rows = useMemo(
-    () => expenseRows(items, categories, mapping),
-    [items, categories, mapping],
+    () => expenseRows(items, categories),
+    [items, categories],
   );
   const months = monthsOf(rows, today, month, cal).filter((m) => m <= now);
   const monthly = inMonth(rows, month, cal);

@@ -2,15 +2,12 @@ import { useId, useState, type ReactNode } from "react";
 import { ChevronLeft, Plus, Tag, Trash2, X } from "lucide-react";
 import type { Draft, ExpenseCategory, Item } from "./model";
 import { DateTimePicker } from "./DateTimePicker";
-import { Dropdown } from "./Dropdown";
 import { useCalendar } from "./CalendarContext";
 import { EmojiPicker } from "./EmojiPicker";
 import { useConfirm } from "./Feedback";
-import { NewGroupForm } from "./NewGroupForm";
+import { NewCategoryForm } from "./NewCategoryForm";
 import {
-  buyingGroups,
   categoriesOf,
-  groupCategory,
   keywordsOf,
   limitState,
   defaultSpendingReminder,
@@ -60,12 +57,12 @@ export function Limits({
   const cal = useCalendar();
   const month = cal.monthKey(today);
   const reminder = spendingReminderOf(prefs.data);
-  const mapping = prefs.data.groupCategories;
-  const groups = buyingGroups(items, prefs.data.buyingGroups);
-  const resolved = (g: string) => groupCategory(g, categories, mapping);
   const uses = (c: string) =>
-    items.filter((x) => x.kind === "expense" && x.data.category === c).length +
-    groups.filter((g) => resolved(g) === c).length;
+    items.filter(
+      (x) =>
+        (x.kind === "expense" || x.kind === "purchase") &&
+        x.data.category === c,
+    ).length;
   const orphans = [
     ...new Set(
       rows
@@ -147,9 +144,8 @@ export function Limits({
           )}
         </div>
         {creating && (
-          <NewGroupForm
+          <NewCategoryForm
             className="limitsNew"
-            label="Category name"
             value={name}
             set={setName}
             busy={busy}
@@ -197,30 +193,6 @@ export function Limits({
               void change((all) => all.filter((k) => k.name !== c.name))
             }
           />
-        ))}
-        <h2 className="limitsSub">Buying list groups</h2>
-        <p className="limitsLead">
-          Purchases from each group count in this category.
-        </p>
-        {groups.map((g) => (
-          <div className="limitsGroup" key={g}>
-            <span>{g}</span>
-            <Dropdown
-              label={"Category for " + g}
-              value={resolved(g)}
-              disabled={busy}
-              options={categories.map((c) => ({
-                value: c.name,
-                label: c.name,
-                icon: <span aria-hidden="true">{c.icon || "🏷️"}</span>,
-              }))}
-              onChange={(value) =>
-                void write((data) => ({
-                  groupCategories: { ...data.groupCategories, [g]: value },
-                }))
-              }
-            />
-          </div>
         ))}
       </section>
     </div>
