@@ -7,6 +7,7 @@ import {
   Paperclip,
   Plus,
   ReceiptText,
+  Settings2,
   ShoppingBag,
   TrendingDown,
   TrendingUp,
@@ -38,6 +39,7 @@ import {
   total,
   type Row,
 } from "./expenseData";
+import { Limits } from "./Limits";
 import { money } from "./purchases";
 import "./BuyingList.css";
 import "./Expenses.css";
@@ -72,15 +74,16 @@ export function Expenses({
     [pane, setPane] = useState<ExpenseDraft>(),
     [fresh, setFresh] = useState(0),
     [saving, setSaving] = useState(false),
-    [added, setAdded] = useState<Item>();
+    [added, setAdded] = useState<Item>(),
+    [limits, showLimits] = useState(false);
   const adding = useRef(false),
     quickInput = useRef<HTMLInputElement>(null);
-  const categories = categoriesOf(
-    preference(items, today).data.expenseCategories,
-  );
+  const prefs = preference(items, today);
+  const categories = categoriesOf(prefs.data.expenseCategories);
+  const mapping = prefs.data.groupCategories;
   const rows = useMemo(
-    () => expenseRows(items, categories),
-    [items, categories],
+    () => expenseRows(items, categories, mapping),
+    [items, categories, mapping],
   );
   const months = monthsOf(rows, today, month);
   const monthly = inMonth(rows, month);
@@ -169,6 +172,20 @@ export function Expenses({
     });
   }
   const percent = versus.percent;
+  if (limits)
+    return (
+      <Limits
+        items={items}
+        today={today}
+        rows={rows}
+        categories={categories}
+        prefs={prefs}
+        put={put}
+        help={help}
+        menuButton={menuButton}
+        back={() => showLimits(false)}
+      />
+    );
   return (
     <div className={"buyPage" + (pane ? " hasOrder" : "")}>
       <section className="buyMain">
@@ -195,6 +212,17 @@ export function Expenses({
               onChange={(e) => setQuick(e.target.value)}
             />
           </form>
+          <button
+            onClick={() =>
+              leave(() => {
+                setPane(undefined);
+                showLimits(true);
+              })
+            }
+          >
+            <Settings2 />
+            <span>Limits</span>
+          </button>
           <button className="primary" onClick={() => draft("", otherCategory)}>
             <Plus />
             <span>Add expense</span>

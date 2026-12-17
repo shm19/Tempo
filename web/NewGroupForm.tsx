@@ -7,6 +7,7 @@ export function NewGroupForm({
   cancel,
   busy,
   className,
+  label = "Group name",
 }: {
   value: string;
   set: (s: string) => void;
@@ -14,6 +15,7 @@ export function NewGroupForm({
   cancel: () => void;
   busy?: boolean;
   className?: string;
+  label?: string;
 }) {
   return (
     <form
@@ -26,8 +28,8 @@ export function NewGroupForm({
       <input
         autoFocus
         maxLength={80}
-        placeholder="Group name"
-        aria-label="Group name"
+        placeholder={label}
+        aria-label={label}
         value={value}
         onChange={(e) => set(e.target.value)}
       />

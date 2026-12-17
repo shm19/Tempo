@@ -8,13 +8,20 @@ export type Kind =
   | "focus"
   | "activity"
   | "settings";
-export type ExpenseCategory = { name: string; icon?: string };
+export type ExpenseCategory = {
+  name: string;
+  icon?: string;
+  limit?: number;
+  warnAt?: number;
+  keywords?: string[];
+};
 export type Data = {
   amount?: number;
   category?: string;
   note?: string;
   expenseCategories?: ExpenseCategory[];
   buyingGroups?: string[];
+  groupCategories?: Record<string, string>;
   position?: string;
   priority?: number;
   defaultPriority?: number;

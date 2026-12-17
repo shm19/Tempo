@@ -23,13 +23,85 @@ export type Row = {
 };
 export const otherCategory = "Other";
 export const defaultCategories: ExpenseCategory[] = [
-  { name: "Groceries", icon: "🛒" },
-  { name: "Eating out", icon: "🍽️" },
-  { name: "Bills", icon: "🧾" },
-  { name: "Rent", icon: "🏠" },
-  { name: "Transport", icon: "🚌" },
-  { name: "Home", icon: "🛋️" },
-  { name: "Health", icon: "💊" },
+  {
+    name: "Groceries",
+    icon: "🛒",
+    keywords: [
+      "grocery",
+      "groceries",
+      "supermarket",
+      "market",
+      "chips",
+      "milk",
+      "meat",
+      "chicken",
+      "fruit",
+      "fruits",
+      "tuna",
+      "beans",
+      "bread",
+      "rice",
+      "چیپس",
+      "شیر",
+      "گوشت",
+      "مرغ",
+      "میوه",
+      "تن",
+      "لوبیا",
+      "نان",
+      "رب",
+    ],
+  },
+  {
+    name: "Eating out",
+    icon: "🍽️",
+    keywords: [
+      "pizza",
+      "پیتزا",
+      "lunch",
+      "dinner",
+      "coffee",
+      "cafe",
+      "sushi",
+      "falafel",
+      "restaurant",
+      "رستوران",
+    ],
+  },
+  {
+    name: "Bills",
+    icon: "🧾",
+    keywords: [
+      "bill",
+      "bills",
+      "قبض",
+      "internet",
+      "phone",
+      "electric",
+      "electricity",
+      "gas",
+      "water",
+      "rent",
+      "اجاره",
+    ],
+  },
+  {
+    name: "Transport",
+    icon: "🚌",
+    keywords: ["taxi", "uber", "bus", "metro", "train", "fuel", "اسنپ"],
+  },
+  {
+    name: "Home",
+    icon: "🛋️",
+    keywords: ["ikea", "clean", "cleaning", "bulb", "plant", "furniture"],
+  },
+  {
+    name: "Health",
+    icon: "💊",
+    keywords: ["pharmacy", "pharma", "doctor", "dentist", "gym", "دارو"],
+  },
+  { name: "Entertainment", icon: "🎬" },
+  { name: "Electronics", icon: "🔌" },
   { name: otherCategory, icon: "📦" },
 ];
 export const categoriesOf = (saved?: ExpenseCategory[]) =>
@@ -38,7 +110,13 @@ export const categoryIcon = (categories: ExpenseCategory[], name: string) =>
   categories.find((c) => c.name === name)?.icon || "🏷️";
 const same = (a: string, b: string) =>
   a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
-export function groupCategory(group: string, categories: ExpenseCategory[]) {
+export function groupCategory(
+  group: string,
+  categories: ExpenseCategory[],
+  mapping: Record<string, string> = {},
+) {
+  const chosen = categories.find((c) => c.name === mapping[group]);
+  if (chosen) return chosen.name;
   const named = categories.find((c) => same(c.name, group));
   if (named) return named.name;
   const groceries = categories.find((c) => same(c.name, "Groceries"));
@@ -47,6 +125,7 @@ export function groupCategory(group: string, categories: ExpenseCategory[]) {
 export function expenseRows(
   items: Item[],
   categories: ExpenseCategory[],
+  mapping?: Record<string, string>,
 ): Row[] {
   const rows: Row[] = [];
   for (const x of items) {
@@ -72,7 +151,7 @@ export function expenseRows(
           date: p.date,
           description: order.title,
           icon: productIcon(order),
-          category: groupCategory(order.data.group, categories),
+          category: groupCategory(order.data.group, categories, mapping),
           amount: p.qty * p.unit,
           order,
           qty: p.qty,
@@ -133,77 +212,29 @@ export function coverage(month: string, today: string, spent: number) {
     current,
   };
 }
-const hints: [string, string[]][] = [
-  [
-    "Groceries",
-    [
-      "grocery",
-      "groceries",
-      "supermarket",
-      "market",
-      "milk",
-      "bread",
-      "fruit",
-      "rice",
-      "نان",
-      "رب",
-      "میوه",
-      "شیر",
-    ],
-  ],
-  [
-    "Eating out",
-    [
-      "pizza",
-      "پیتزا",
-      "lunch",
-      "dinner",
-      "coffee",
-      "cafe",
-      "sushi",
-      "falafel",
-      "restaurant",
-      "رستوران",
-    ],
-  ],
-  [
-    "Bills",
-    [
-      "bill",
-      "bills",
-      "قبض",
-      "internet",
-      "phone",
-      "electric",
-      "electricity",
-      "gas",
-      "water",
-    ],
-  ],
-  ["Rent", ["rent", "اجاره"]],
-  ["Transport", ["taxi", "uber", "bus", "metro", "train", "fuel", "اسنپ"]],
-  ["Health", ["pharmacy", "pharma", "doctor", "dentist", "gym", "دارو"]],
-  ["Home", ["ikea", "clean", "cleaning", "bulb", "plant", "furniture"]],
-];
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const persian = (text: string) =>
+  text.replaceAll("\u064a", "\u06cc").replaceAll("\u0643", "\u06a9");
 const wholeWords = (words: string[]) =>
   new RegExp(
     "(?<![\\p{L}\\p{N}])(?:" +
-      words.map(escape).join("|") +
+      words.map((w) => escape(persian(w))).join("|") +
       ")(?![\\p{L}\\p{N}])",
     "iu",
   );
+export const keywordsOf = (c: ExpenseCategory) =>
+  c.keywords ??
+  defaultCategories.find((d) => same(d.name, c.name))?.keywords ??
+  [];
 export function guessCategory(text: string, categories: ExpenseCategory[]) {
-  const named = categories.find((c) => wholeWords([c.name]).test(text));
+  const spelled = persian(text);
+  const named = categories.find((c) => wholeWords([c.name]).test(spelled));
   if (named) return named.name;
-  const hint = hints.find(
-    ([name, words]) =>
-      categories.some((c) => same(c.name, name)) &&
-      wholeWords(words).test(text),
-  );
-  return hint
-    ? (categories.find((c) => same(c.name, hint[0]))?.name ?? otherCategory)
-    : otherCategory;
+  const hit = categories.find((c) => {
+    const words = keywordsOf(c);
+    return words.length > 0 && wholeWords(words).test(spelled);
+  });
+  return hit?.name ?? otherCategory;
 }
 export function parseQuickAdd(text: string, categories: ExpenseCategory[]) {
   const words = text.trim().split(/\s+/).filter(Boolean);
@@ -278,3 +309,33 @@ export const categoryTotals = (rows: Row[], categories: ExpenseCategory[]) => {
     total: total(rows.filter((r) => r.category === name)),
   }));
 };
+
+export type LimitState = "none" | "ok" | "near" | "over";
+export function limitState(
+  rows: Row[],
+  category: ExpenseCategory,
+  month: string,
+) {
+  const spent = total(
+    inMonth(rows, month).filter((r) => r.category === category.name),
+  );
+  const limit = category.limit;
+  const state: LimitState = !limit
+    ? "none"
+    : spent > limit
+      ? "over"
+      : spent * 100 >= limit * (category.warnAt ?? 80)
+        ? "near"
+        : "ok";
+  return { state, spent, limit };
+}
+export const buyingGroups = (items: Item[], saved: string[] = []) => [
+  ...new Set([
+    "Everyday",
+    "Electronics",
+    ...saved,
+    ...items
+      .filter((x) => x.kind === "purchase")
+      .map((x) => (x as Order).data.group),
+  ]),
+];

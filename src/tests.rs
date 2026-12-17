@@ -1016,7 +1016,17 @@ fn expense_categories_in_settings_are_validated() -> Result<()> {
         json!([{"name":"x".repeat(81)}]),
         json!([{"name":"Food","icon":"i".repeat(17)}]),
         json!([{"name":"Food","icon":5}]),
-        json!([{"name":"Food","limit":5}]),
+        json!([{"name":"Food","limit":0}]),
+        json!([{"name":"Food","limit":90_000_000_001u64}]),
+        json!([{"name":"Food","limit":"5"}]),
+        json!([{"name":"Food","warnAt":0}]),
+        json!([{"name":"Food","warnAt":101}]),
+        json!([{"name":"Food","warnAt":50.5}]),
+        json!([{"name":"Food","keywords":"milk"}]),
+        json!([{"name":"Food","keywords":[""]}]),
+        json!([{"name":"Food","keywords":["k".repeat(41)]}]),
+        json!([{"name":"Food","keywords":vec!["k"; 101]}]),
+        json!([{"name":"Food","other":1}]),
         json!([{"icon":"🍽️"}]),
     ] {
         assert!(store::save(
@@ -1034,10 +1044,35 @@ fn expense_categories_in_settings_are_validated() -> Result<()> {
         None,
         record(
             "settings",
-            json!({"reminder":"","expenseCategories":[{"name":"Food","icon":"🍽️"},{"name":"Other"}]}),
+            json!({"reminder":"","expenseCategories":[{"name":"Food","icon":"🍽️","limit":90_000_000_000u64,"warnAt":100,"keywords":["milk","شیر"]},{"name":"Other","warnAt":1}],"groupCategories":{"Everyday":"Food"}}),
         ),
     )?;
     Ok(())
+}
+
+#[test]
+fn group_categories_in_settings_are_validated() {
+    let db = database();
+    let mut too_many = serde_json::Map::new();
+    for i in 0..201 {
+        too_many.insert(format!("g{i}"), json!("Food"));
+    }
+    for mapping in [
+        json!(["Everyday"]),
+        json!({"Everyday":5}),
+        json!({"Everyday":""}),
+        json!({"":"Food"}),
+        json!({"x".repeat(81):"Food"}),
+        json!({"Everyday":"x".repeat(81)}),
+        Value::Object(too_many),
+    ] {
+        assert!(store::save(
+            &db,
+            None,
+            record("settings", json!({"reminder":"","groupCategories":mapping}))
+        )
+        .is_err());
+    }
 }
 
 fn media_exists(db: &Connection, id: i64) -> bool {

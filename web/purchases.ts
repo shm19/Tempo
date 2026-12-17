@@ -20,8 +20,11 @@ const fraction = new Intl.NumberFormat("en-US", {
 });
 export const money = (cents: number) =>
   (Number.isInteger(cents / 100) ? whole : fraction).format(cents / 100);
+const eastern = /[\u06f0-\u06f9\u0660-\u0669\u066b\u066c]/g;
+const latin = (c: string) =>
+  c === "\u066b" ? "." : c === "\u066c" ? "," : String(c.charCodeAt(0) & 15);
 export function parsePrice(text: string) {
-  const v = text.trim();
+  const v = text.trim().replace(eastern, latin);
   const match = /^(\d+|\d{1,3}(?:,\d{3})+)(?:\.(\d{1,2}))?([Kk])?$/.exec(v);
   if (!match) return;
   const cents =

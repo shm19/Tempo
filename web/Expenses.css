@@ -152,3 +152,102 @@
     margin-left: 0;
   }
 }
+.limitsLead {
+  color: var(--muted);
+  margin: var(--space-8) 0 var(--space-16);
+}
+.limitsNew {
+  display: flex;
+  gap: var(--space-8);
+  margin-bottom: var(--space-16);
+}
+.limitsRow {
+  display: grid;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-8);
+  border-bottom: 1px solid var(--line);
+}
+.limitsMain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+}
+.limitsMain > b {
+  flex: 1;
+  min-width: 120px;
+}
+.limitsMain > small {
+  color: var(--muted);
+}
+.limitsMain label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--muted);
+  font-size: 12px;
+}
+.limitsMain label input {
+  width: 96px;
+}
+.limitsSpent {
+  display: grid;
+  gap: var(--space-4);
+  font-size: 13px;
+  color: var(--muted);
+}
+.limitsSpent progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--mint);
+}
+.limitsSpent.near,
+.limitsSpent.near progress {
+  color: var(--priority-medium);
+  accent-color: var(--priority-medium);
+}
+.limitsSpent.over,
+.limitsSpent.over progress {
+  color: var(--warning);
+  accent-color: var(--warning);
+}
+.limitsWords {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+.limitsWords > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-4) 0 var(--space-8);
+  border-radius: 999px;
+  background: var(--selected);
+  font-size: 12px;
+}
+.limitsWords > span svg {
+  width: 12px;
+}
+.limitsSub {
+  margin-top: var(--space-32);
+}
+.limitsGroup {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  max-width: 520px;
+  padding: var(--space-8);
+  border-bottom: 1px solid var(--line);
+}
+.limitsFields,
+.limitsName {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.limitsWords > span button {
+  min-width: 32px;
+  min-height: 32px;
+}

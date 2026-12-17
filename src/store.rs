@@ -142,13 +142,41 @@ fn validate_expense(title: &str, d: &Value) -> Result<()> {
 fn validate_expense_categories(v: &Value) -> Result<()> {
     ensure!(
         v.as_array().is_some_and(|a| a.len() <= 100
-            && a.iter().all(|c| c.as_object().is_some_and(|fields| fields
-                .keys()
-                .all(|key| matches!(key.as_str(), "name" | "icon"))
-                && buying_group(&c["name"])
-                && c.get("icon")
-                    .is_none_or(|icon| icon.as_str().is_some_and(|s| s.chars().count() <= 16))))),
+            && a.iter()
+                .all(|c| c
+                    .as_object()
+                    .is_some_and(|fields| fields.keys().all(|key| matches!(
+                        key.as_str(),
+                        "name" | "icon" | "limit" | "warnAt" | "keywords"
+                    )) && buying_group(&c["name"])
+                        && c.get("icon").is_none_or(|icon| icon
+                            .as_str()
+                            .is_some_and(|s| s.chars().count() <= 16))
+                        && c.get("limit").is_none_or(|n| n
+                            .as_u64()
+                            .is_some_and(|n| (1..=90_000_000_000).contains(&n)))
+                        && c.get("warnAt")
+                            .is_none_or(|n| n.as_u64().is_some_and(|n| (1..=100).contains(&n)))
+                        && c.get("keywords")
+                            .is_none_or(|words| words.as_array().is_some_and(|w| w.len()
+                                <= 100
+                                && w.iter().all(|k| k
+                                    .as_str()
+                                    .is_some_and(
+                                        |k| !k.trim().is_empty() && k.chars().count() <= 40
+                                    ))))))),
         "Invalid expense categories"
+    );
+    Ok(())
+}
+
+fn validate_group_categories(v: &Value) -> Result<()> {
+    ensure!(
+        v.as_object().is_some_and(|m| m.len() <= 200
+            && m.iter()
+                .all(|(group, name)| buying_group(&Value::from(group.as_str()))
+                    && buying_group(name))),
+        "Invalid group categories"
     );
     Ok(())
 }
@@ -379,6 +407,9 @@ impl Item {
             "settings" => {
                 if let Some(categories) = d.get("expenseCategories") {
                     validate_expense_categories(categories)?;
+                }
+                if let Some(mapping) = d.get("groupCategories") {
+                    validate_group_categories(mapping)?;
                 }
                 if let Some(groups) = d.get("buyingGroups") {
                     ensure!(

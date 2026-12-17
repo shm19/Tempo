@@ -50,12 +50,15 @@ const order = (title: string, group: string, date: string): Order => ({
     payments: [{ date, qty: 2, unit: 250 }],
   },
 });
-function setup(items: Item[]) {
-  const put = vi.fn(async (x: Item | Omit<Item, "id">, _quiet?: boolean) => ({
-    ...x,
-    id: (x as Item).id || 999,
-    version: ((x as Item).version ?? 0) + 1,
-  })) as unknown as ReturnType<typeof vi.fn> &
+function setup(items: Item[], gate?: () => Promise<void>) {
+  const put = vi.fn(async (x: Item | Omit<Item, "id">, _quiet?: boolean) => {
+    await gate?.();
+    return {
+      ...x,
+      id: (x as Item).id || 999,
+      version: ((x as Item).version ?? 0) + 1,
+    };
+  }) as unknown as ReturnType<typeof vi.fn> &
     Parameters<typeof Expenses>[0]["put"];
   const help = vi.fn(),
     remove = vi.fn(async (_: Item) => {}),
@@ -364,4 +367,293 @@ it("changes month the same way from the picker and the arrows", () => {
   expect(rows()).toEqual(["Dec"]);
   click("Previous month");
   expect(rows()).toEqual(["Mar"]);
+});
+
+const prefs = (data: Record<string, unknown>): Item => ({
+  id: 500,
+  version: 1,
+  kind: "settings",
+  title: "Preferences",
+  date: today,
+  data: { reminder: "", ...data },
+});
+const lastWrite = (put: ReturnType<typeof setup>["put"]) =>
+  put.mock.calls[put.mock.calls.length - 1][0] as Item;
+const categoryOf = (item: Item, name: string) =>
+  item.data.expenseCategories?.find((c) => c.name === name);
+
+it("opens the Limits screen from the header and returns", () => {
+  setup([expense("Shop", "2026-12-12", 4460)]);
+  click("Limits");
+  expect(screen.getByRole("heading", { name: "Limits" })).toBeTruthy();
+  click("Expenses");
+  expect(screen.getByRole("heading", { name: "Expenses" })).toBeTruthy();
+});
+
+it("sets a limit and a warn-at percent and shows spend against it", async () => {
+  const { put } = setup([expense("Shop", "2026-12-12", 9000)]);
+  click("Limits");
+  const limit = screen.getByLabelText("Monthly limit for Groceries");
+  expect(
+    (screen.getByLabelText("Warn at percent for Groceries") as HTMLInputElement)
+      .disabled,
+  ).toBe(true);
+  fireEvent.change(limit, { target: { value: "100" } });
+  fireEvent.blur(limit);
+  await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+  expect(categoryOf(lastWrite(put), "Groceries")).toMatchObject({
+    limit: 10000,
+  });
+  expect(lastWrite(put).kind).toBe("settings");
+});
+
+it("shows near and over text for categories with a limit", () => {
+  setup([
+    prefs({
+      expenseCategories: [
+        { name: "Groceries", limit: 10000 },
+        { name: "Bills", limit: 5000, warnAt: 50 },
+        { name: "Other", limit: 100000 },
+      ],
+    }),
+    expense("Shop", "2026-12-12", 8500),
+    expense("Power", "2026-12-12", 6000, "Bills"),
+    expense("Small", "2026-12-12", 100, "Other"),
+  ]);
+  click("Limits");
+  expect(
+    within(screen.getByRole("region", { name: "Groceries" })).getByText(
+      /Near limit/,
+    ),
+  ).toBeTruthy();
+  expect(
+    within(screen.getByRole("region", { name: "Bills" })).getByText(
+      /Over limit/,
+    ),
+  ).toBeTruthy();
+  expect(
+    within(screen.getByRole("region", { name: "Other" })).queryByText(
+      /Near limit|Over limit/,
+    ),
+  ).toBeNull();
+});
+
+it("changes warn-at, rejects an invalid limit and blocks renaming used categories", async () => {
+  const { put } = setup([
+    prefs({
+      expenseCategories: [{ name: "Groceries", limit: 10000 }, { name: "Fun" }],
+    }),
+    expense("Shop", "2026-12-12", 100),
+  ]);
+  click("Limits");
+  const warn = screen.getByLabelText("Warn at percent for Groceries");
+  fireEvent.change(warn, { target: { value: "60" } });
+  fireEvent.blur(warn);
+  await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+  expect(categoryOf(lastWrite(put), "Groceries")).toMatchObject({ warnAt: 60 });
+  const fun = screen.getByLabelText("Monthly limit for Fun");
+  fireEvent.change(fun, { target: { value: "abc" } });
+  fireEvent.blur(fun);
+  expect(fun.getAttribute("aria-invalid")).toBe("true");
+  expect(put).toHaveBeenCalledTimes(1);
+  expect(
+    within(screen.getByRole("region", { name: "Groceries" })).getByText(
+      "In use, cannot be renamed",
+    ),
+  ).toBeTruthy();
+});
+
+it("maps a Buying list group to a category and counts its payments there", async () => {
+  const { put } = setup([
+    prefs({
+      expenseCategories: [
+        { name: "Groceries" },
+        { name: "Home" },
+        { name: "Other" },
+      ],
+    }),
+    order("Milk", "Everyday", "2026-12-16"),
+  ]);
+  click("Limits");
+  fireEvent.click(
+    screen.getByRole("combobox", { name: /Category for Everyday/ }),
+  );
+  fireEvent.click(screen.getByRole("option", { name: /Home/ }));
+  await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+  expect(lastWrite(put).data.groupCategories).toEqual({ Everyday: "Home" });
+});
+
+it("adds a category through the shared form and edits keywords", async () => {
+  const { put } = setup([]);
+  click("Limits");
+  click("New category");
+  fireEvent.change(screen.getByLabelText("Category name"), {
+    target: { value: "Pets" },
+  });
+  click("Create");
+  await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+  expect(categoryOf(lastWrite(put), "Pets")).toEqual({ name: "Pets" });
+  expect(lastWrite(put).data.expenseCategories).toHaveLength(10);
+  click("Remove keyword chips from Groceries");
+  await waitFor(() => expect(put).toHaveBeenCalledTimes(2));
+  expect(categoryOf(lastWrite(put), "Groceries")?.keywords).not.toContain(
+    "chips",
+  );
+  const add = screen.getByLabelText("Add keyword to Groceries");
+  fireEvent.change(add, { target: { value: "kale" } });
+  fireEvent.submit(add.closest("form") as HTMLFormElement);
+  await waitFor(() => expect(put).toHaveBeenCalledTimes(3));
+  expect(categoryOf(lastWrite(put), "Groceries")?.keywords).toContain("kale");
+});
+
+it("never colours the chips or warns in the pane when a limit is passed", () => {
+  setup([
+    prefs({ expenseCategories: [{ name: "Groceries", limit: 100 }] }),
+    expense("Shop", "2026-12-12", 9000),
+  ]);
+  expect(chips().getByRole("button", { name: /Groceries/ }).className).toBe("");
+  expect(screen.queryByText(/near limit|over limit/i)).toBeNull();
+});
+
+const limitInput = (name: string) =>
+  screen.getByLabelText("Monthly limit for " + name) as HTMLInputElement;
+const enter = (name: string, value: string) => {
+  fireEvent.change(limitInput(name), { target: { value } });
+  fireEvent.blur(limitInput(name));
+};
+
+it("queues limit edits so two in a row both persist, disabling controls meanwhile", async () => {
+  let release = () => {};
+  const first = new Promise<void>((resolve) => (release = resolve));
+  let calls = 0;
+  const { put } = setup(
+    [
+      prefs({
+        expenseCategories: [{ name: "Groceries" }, { name: "Bills" }],
+      }),
+    ],
+    () => (calls++ === 0 ? first : Promise.resolve()),
+  );
+  click("Limits");
+  enter("Groceries", "100");
+  await waitFor(() => expect(limitInput("Bills").disabled).toBe(true));
+  expect(
+    (screen.getByRole("button", { name: "New category" }) as HTMLButtonElement)
+      .disabled,
+  ).toBe(true);
+  enter("Bills", "50");
+  expect(put).toHaveBeenCalledTimes(1);
+  release();
+  await waitFor(() => expect(put).toHaveBeenCalledTimes(2));
+  const saved = lastWrite(put);
+  expect(categoryOf(saved, "Groceries")?.limit).toBe(10000);
+  expect(categoryOf(saved, "Bills")?.limit).toBe(5000);
+  await waitFor(() => expect(limitInput("Bills").disabled).toBe(false));
+});
+
+it("shows a failed write through help instead of throwing", async () => {
+  const { help } = setup(
+    [prefs({ expenseCategories: [{ name: "Groceries" }] })],
+    async () => {
+      throw Error("Version conflict");
+    },
+  );
+  click("Limits");
+  enter("Groceries", "100");
+  await waitFor(() =>
+    expect(help).toHaveBeenCalledWith("Version conflict", true),
+  );
+});
+
+it("saves a limit and a warn-at percent on Enter", async () => {
+  const { put } = setup([
+    prefs({ expenseCategories: [{ name: "Groceries", limit: 10000 }] }),
+  ]);
+  click("Limits");
+  const warn = screen.getByLabelText("Warn at percent for Groceries");
+  fireEvent.change(warn, { target: { value: "70" } });
+  fireEvent.submit(warn.closest("form") as HTMLFormElement);
+  await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+  expect(categoryOf(lastWrite(put), "Groceries")).toMatchObject({ warnAt: 70 });
+  fireEvent.change(limitInput("Groceries"), { target: { value: "۲۰۰" } });
+  fireEvent.submit(limitInput("Groceries").closest("form") as HTMLFormElement);
+  await waitFor(() => expect(put).toHaveBeenCalledTimes(2));
+  expect(categoryOf(lastWrite(put), "Groceries")?.limit).toBe(20000);
+});
+
+it("explains an invalid warn-at value and links the message to the field", () => {
+  setup([prefs({ expenseCategories: [{ name: "Groceries", limit: 10000 }] })]);
+  click("Limits");
+  const warn = screen.getByLabelText("Warn at percent for Groceries");
+  for (const value of ["1.5", "0", "101"]) {
+    fireEvent.change(warn, { target: { value } });
+    const message = screen.getByText("Enter a whole number from 1 to 100.");
+    expect(warn.getAttribute("aria-describedby")).toBe(message.id);
+  }
+  fireEvent.change(warn, { target: { value: "50" } });
+  expect(screen.queryByText("Enter a whole number from 1 to 100.")).toBeNull();
+});
+
+it("renames and deletes unused categories but keeps used ones read-only", async () => {
+  const { put } = setup([
+    prefs({
+      expenseCategories: [
+        { name: "Groceries" },
+        { name: "Fun" },
+        { name: "Pets" },
+        { name: "Other" },
+      ],
+    }),
+    expense("Shop", "2026-12-12", 100),
+  ]);
+  click("Limits");
+  expect(screen.queryByLabelText("Name of Groceries")).toBeNull();
+  expect(screen.queryByLabelText("Name of Other")).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Delete category Groceries" }),
+  ).toBeNull();
+  const fun = screen.getByLabelText("Name of Fun");
+  fireEvent.change(fun, { target: { value: "pets" } });
+  fireEvent.blur(fun);
+  expect(put).not.toHaveBeenCalled();
+  expect(fun.getAttribute("aria-invalid")).toBe("true");
+  fireEvent.change(fun, { target: { value: "Games" } });
+  fireEvent.blur(fun);
+  await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+  expect(lastWrite(put).data.expenseCategories?.map((c) => c.name)).toEqual([
+    "Groceries",
+    "Games",
+    "Pets",
+    "Other",
+  ]);
+  click("Delete category Pets");
+  fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+  await waitFor(() => expect(put).toHaveBeenCalledTimes(2));
+  expect(lastWrite(put).data.expenseCategories?.map((c) => c.name)).toEqual([
+    "Groceries",
+    "Games",
+    "Other",
+  ]);
+});
+
+it("lists categories used by expenses but missing from settings and adds them", async () => {
+  const { put } = setup([
+    prefs({ expenseCategories: [{ name: "Groceries" }, { name: "Other" }] }),
+    expense("Flat", "2026-12-01", 90000, "Rent"),
+  ]);
+  click("Limits");
+  expect(screen.queryByRole("region", { name: "Rent" })).toBeNull();
+  click("Add Rent to categories");
+  await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+  expect(categoryOf(lastWrite(put), "Rent")).toEqual({ name: "Rent" });
+});
+
+it("keeps a category with no keywords left empty", async () => {
+  const { put } = setup([
+    prefs({ expenseCategories: [{ name: "Home", keywords: ["ikea"] }] }),
+  ]);
+  click("Limits");
+  click("Remove keyword ikea from Home");
+  await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+  expect(categoryOf(lastWrite(put), "Home")?.keywords).toEqual([]);
 });

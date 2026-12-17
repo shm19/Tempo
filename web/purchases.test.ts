@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { money } from "./purchases";
+import { money, parsePrice } from "./purchases";
 
 it("shows two decimals for fractional amounts and none for whole amounts", () => {
   expect([4460, 1450, 1498, 5].map(money)).toEqual([
@@ -14,4 +14,12 @@ it("shows two decimals for fractional amounts and none for whole amounts", () =>
     "125,000",
     "0",
   ]);
+});
+
+it("parses Persian and Arabic-Indic digits like Latin ones", () => {
+  expect(parsePrice("۱۲٫۵۰")).toBe(1250);
+  expect(parsePrice("٤٤.٦")).toBe(4460);
+  expect(parsePrice("۱٬۲۵۰")).toBe(125000);
+  expect(parsePrice("۱۲k")).toBe(1200000);
+  expect(parsePrice("۱x")).toBeUndefined();
 });

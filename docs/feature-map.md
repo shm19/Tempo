@@ -26,6 +26,7 @@ See BACKLOG.md for features under development.
 - Expenses · Money spent, grouped by day within a month, with month picker, search across months and category chips. Tiles for spent this month, the percent change from the same days last month and days covered with a daily average.
 - Quick add · Type an amount and description anywhere in one line, e.g. "lunch 9.80". The category is guessed from words; Undo follows. No amount opens the editor.
 - Expense details · Amount, description, date, category, note and receipt media. Delete asks first and offers Undo.
+- Limits · Expenses → Limits. Per category: icon, name (editable while unused), optional monthly limit and warn-at percent, this month's spend with Near/Over limit text, and keywords used to guess categories. New category, delete unused ones, add missing categories in use, and map each Buying list group to a category. Limits only inform.
 - Buying list in Expenses · Each Buying list purchase shows as a tagged row and opens its order; it is never entered twice.
 - Buying list · Sidebar page with a count of orders still to buy. Tiles for estimated remaining, spent this month and unpriced items.
 - To buy · Orders grouped by Group, Due date, Priority or Highest total. Quick-log a purchase with + and create groups with New group.

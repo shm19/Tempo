@@ -10,11 +10,13 @@ import {
   guessCategory,
   groupCategory,
   inMonth,
+  keywordsOf,
+  limitState,
   matches,
   parseQuickAdd,
   total,
 } from "./expenseData";
-import type { Item } from "./model";
+import type { ExpenseCategory, Item } from "./model";
 import type { Order } from "./purchases";
 
 const today = "2026-12-17";
@@ -121,7 +123,7 @@ it("parses quick add with a leading amount and a category by name", () => {
   expect(parseQuickAdd("1,250 Rent for December", defaultCategories)).toEqual({
     amount: 125000,
     description: "Rent for December",
-    category: "Rent",
+    category: "Bills",
   });
   expect(parseQuickAdd("7", defaultCategories)).toMatchObject({
     amount: 700,
@@ -160,7 +162,8 @@ it("maps order groups to categories by name, Everyday to Groceries, else Other",
   expect(groupCategory("Health", defaultCategories)).toBe("Health");
   expect(groupCategory("health", defaultCategories)).toBe("Health");
   expect(groupCategory("Everyday", defaultCategories)).toBe("Groceries");
-  expect(groupCategory("Electronics", defaultCategories)).toBe("Other");
+  expect(groupCategory("Electronics", defaultCategories)).toBe("Electronics");
+  expect(groupCategory("Toys", defaultCategories)).toBe("Other");
   expect(groupCategory("Everyday", [{ name: "Fun" }])).toBe("Other");
 });
 
@@ -203,10 +206,87 @@ it("guesses categories from whole words only", () => {
   const guess = (text: string) => guessCategory(text, defaultCategories);
   expect(guess("parents gift")).toBe("Other");
   expect(guess("homemade jam")).toBe("Other");
-  expect(guess("Rent for December")).toBe("Rent");
+  expect(guess("Rent for December")).toBe("Bills");
+  expect(guess("chicken and tuna")).toBe("Groceries");
+  expect(guess("مرغ")).toBe("Groceries");
   expect(guess("lunch")).toBe("Eating out");
   expect(guess("Lunch, with Sam")).toBe("Eating out");
   expect(guess("IKEA lamp")).toBe("Home");
   expect(guess("قبض برق")).toBe("Bills");
   expect(guessCategory("lunch", [{ name: "Fun" }])).toBe("Other");
+});
+
+it("guesses from saved keywords and falls back to defaults when none are saved", () => {
+  const saved = [
+    { name: "Groceries", keywords: ["kale"] },
+    { name: "Bills" },
+    { name: "Fun", keywords: [] },
+  ];
+  expect(guessCategory("kale", saved)).toBe("Groceries");
+  expect(guessCategory("milk", saved)).toBe("Other");
+  expect(guessCategory("internet", saved)).toBe("Bills");
+  expect(keywordsOf({ name: "bills" })).toContain("rent");
+  expect(keywordsOf({ name: "Fun" })).toEqual([]);
+});
+
+it("maps order groups through the saved group categories", () => {
+  const mapping = { Everyday: "Home", Gone: "Missing" };
+  expect(groupCategory("Everyday", defaultCategories, mapping)).toBe("Home");
+  expect(groupCategory("Gone", defaultCategories, mapping)).toBe("Other");
+  const rows = expenseRows(
+    [order("Everyday", [{ date: "2026-12-16", qty: 1, unit: 100 }])],
+    defaultCategories,
+    mapping,
+  );
+  expect(rows[0].category).toBe("Home");
+});
+
+it("derives limit state from expenses and Buying list payments inside the month", () => {
+  const food = { name: "Groceries", limit: 10000 };
+  const state = (
+    amount: number,
+    c: ExpenseCategory = food,
+    month = "2026-12",
+  ) => limitState(ledger(expense("x", "2026-12-05", amount)), c, month).state;
+  expect(state(1, { name: "Groceries" } as typeof food)).toBe("none");
+  expect(state(7999)).toBe("ok");
+  expect(state(8000)).toBe("near");
+  expect(state(10000)).toBe("near");
+  expect(state(10001)).toBe("over");
+  expect(state(5000, { ...food, warnAt: 50 })).toBe("near");
+  expect(state(4999, { ...food, warnAt: 50 })).toBe("ok");
+  expect(state(9000, food, "2026-11")).toBe("ok");
+  const rows = ledger(
+    expense("a", "2026-12-01", 3000),
+    expense("b", "2026-11-30", 90000),
+    expense("c", "2027-01-01", 90000),
+    expense("d", "2026-12-31", 2000, "Bills"),
+    order("Everyday", [
+      { date: "2026-12-10", qty: 2, unit: 2500 },
+      { date: "2026-11-10", qty: 1, unit: 99999 },
+    ]),
+  );
+  expect(limitState(rows, food, "2026-12")).toEqual({
+    state: "near",
+    spent: 8000,
+    limit: 10000,
+  });
+});
+
+it("keeps a category with an empty keyword list empty instead of the defaults", () => {
+  expect(keywordsOf({ name: "Home", keywords: [] })).toEqual([]);
+  expect(guessCategory("ikea", [{ name: "Home", keywords: [] }])).toBe("Other");
+  expect(guessCategory("ikea", [{ name: "Home" }])).toBe("Home");
+});
+
+it("matches Persian keywords as whole words with Arabic letter variants", () => {
+  expect(guessCategory("شیر کم چرب", defaultCategories)).toBe("Groceries");
+  expect(guessCategory("شیرینی", defaultCategories)).toBe("Other");
+  expect(guessCategory("شير", defaultCategories)).toBe("Groceries");
+  expect(guessCategory("كباب", [{ name: "Food", keywords: ["کباب"] }])).toBe(
+    "Food",
+  );
+  expect(guessCategory("کباب", [{ name: "Food", keywords: ["كباب"] }])).toBe(
+    "Food",
+  );
 });
