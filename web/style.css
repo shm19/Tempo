@@ -27,6 +27,7 @@
   --line: #ffffff17;
   --text: #f4f4f5;
   --muted: #bcbcc5;
+  --done-meta: #8a8a93;
   --mint: #87e2c0;
   --selected: #233c35;
   --accent-soft: #87e2c01c;
@@ -1012,4 +1013,12 @@ nav form input.grow {
   text-align: right;
   color: var(--muted);
   font-size: 11px;
+}
+.taskRow[data-done] .meta,
+.taskRow .doneDate {
+  color: var(--done-meta);
+}
+.taskRow .doneDate {
+  margin-left: auto;
+  white-space: nowrap;
 }

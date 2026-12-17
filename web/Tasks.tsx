@@ -1,4 +1,4 @@
-import { Disclosure } from "./Disclosure";
+import { Disclosure, stored } from "./Disclosure";
 import { SortedGroup } from "./SortedGroup";
 import { Counter } from "./Counter";
 import { useQuickDialog } from "./useQuickDialog";
@@ -352,7 +352,7 @@ export function Capture({
 }
 function TaskGroup({
   title,
-  rows,
+  rows: given,
   idx,
   options,
   expandDone,
@@ -380,7 +380,22 @@ function TaskGroup({
     press.current = undefined;
   };
   useEffect(() => cancelPress, []);
-  const [closed, collapse] = useState(idx === -2 && !expandDone);
+  const memory =
+    "tempo.completed." + options.page + "." + (options.list ?? "all");
+  const [closed, collapse] = useState(
+    idx === -2 && !expandDone && stored.get(memory) === "closed",
+  );
+  const rows =
+    idx === -2
+      ? [...given].sort(
+          (a, b) =>
+            Number(!!b.data.completedOn) - Number(!!a.data.completedOn) ||
+            (b.data.completedOn ?? "").localeCompare(
+              a.data.completedOn ?? "",
+            ) ||
+            b.id - a.id,
+        )
+      : given;
   if (!rows.length) return null;
   return (
     <SortedGroup sequence={rows.map((t) => t.id).join(",")}>
@@ -388,7 +403,10 @@ function TaskGroup({
         {...(idx >= 0 ? options.taskDrag?.listTarget(title) : {})}
         className="groupLabel"
         open={!closed}
-        onClick={() => collapse(!closed)}
+        onClick={() => {
+          if (idx === -2) stored.set(memory, closed ? "open" : "closed");
+          collapse(!closed);
+        }}
       >
         {idx === -1 ? (
           <Pin />
@@ -418,6 +436,7 @@ function TaskGroup({
             <div
               key={t.id}
               className="taskRow"
+              data-done={idx === -2 || undefined}
               data-record={t.id}
               {...options.taskDrag?.row(t, manual)}
               onContextMenu={(e) => {
@@ -444,7 +463,11 @@ function TaskGroup({
             >
               <input
                 type="checkbox"
-                aria-label={"Complete " + t.title}
+                aria-label={
+                  d.done
+                    ? "Mark " + t.title + " not done"
+                    : "Complete " + t.title
+                }
                 checked={!!d.done}
                 onChange={() => {
                   const change = (current: Item = t) =>
@@ -511,12 +534,16 @@ function TaskGroup({
                   )}
                   {d.reminder && <Bell />}
                   {d.due && (
-                    <span className={d.due < today ? "red" : ""}>
+                    <span className={!d.done && d.due < today ? "red" : ""}>
                       Due {taskDate(d.due, today)}
                     </span>
                   )}
                   {t.date !== today && t.date !== d.due && (
-                    <span className={!!t.date && t.date < today ? "red" : ""}>
+                    <span
+                      className={
+                        !d.done && !!t.date && t.date < today ? "red" : ""
+                      }
+                    >
                       {!!t.date && t.date < today && !d.done
                         ? "Scheduled "
                         : ""}
@@ -532,6 +559,11 @@ function TaskGroup({
                   )}
                 </span>
               </button>
+              {idx === -2 && d.completedOn && (
+                <small className="doneDate">
+                  {taskDate(d.completedOn, today)}
+                </small>
+              )}
               <Dropdown
                 compact
                 iconOnly
