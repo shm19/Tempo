@@ -21,7 +21,6 @@ export type Data = {
   note?: string;
   expenseCategories?: ExpenseCategory[];
   noSpendDays?: string[];
-  spendingReminder?: string;
   position?: string;
   priority?: number;
   defaultPriority?: number;

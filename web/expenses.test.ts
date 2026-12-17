@@ -15,7 +15,6 @@ import {
   markNoSpend,
   matches,
   parseQuickAdd,
-  spendingReminderOf,
   todayDone,
   topDescriptions,
   total,
@@ -432,12 +431,6 @@ it("toggles a no-spend day without duplicates and caps the list", () => {
   expect(next).toHaveLength(4000);
   expect(next[3999]).toBe(today);
   expect(next).not.toContain(full[0]);
-});
-
-it("defaults the spending reminder to 21:00 and keeps an empty one off", () => {
-  expect(spendingReminderOf({})).toBe("21:00");
-  expect(spendingReminderOf({ spendingReminder: "" })).toBe("");
-  expect(spendingReminderOf({ spendingReminder: "20:15" })).toBe("20:15");
 });
 
 it("clears the no-spend mark for the day of a saved expense or payment only", () => {

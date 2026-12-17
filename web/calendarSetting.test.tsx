@@ -61,9 +61,6 @@ function Host() {
           remove={async () => {}}
           menuButton={null}
           openOrder={() => {}}
-          openSpending={() => {}}
-          daily={false}
-          setDaily={() => {}}
         />
       </Confirmations>
     </CalendarProvider>

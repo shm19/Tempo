@@ -1,7 +1,6 @@
 import { useId, useState, type ReactNode } from "react";
 import { ChevronLeft, Plus, Tag, Trash2, X } from "lucide-react";
-import type { Draft, ExpenseCategory, Item } from "./model";
-import { DateTimePicker } from "./DateTimePicker";
+import type { ExpenseCategory, Item } from "./model";
 import { useCalendar } from "./CalendarContext";
 import { EmojiPicker } from "./EmojiPicker";
 import { useConfirm } from "./Feedback";
@@ -10,9 +9,7 @@ import {
   categoriesOf,
   keywordsOf,
   limitState,
-  defaultSpendingReminder,
   otherCategory,
-  spendingReminderOf,
   type Row,
 } from "./expenseData";
 import type { SettingsWrite } from "./useSettingsWrite";
@@ -25,7 +22,6 @@ type Props = {
   today: string;
   rows: Row[];
   categories: ExpenseCategory[];
-  prefs: Item | Draft;
   settings: SettingsWrite;
   help: (text: string, error?: boolean) => void;
   menuButton: ReactNode;
@@ -45,7 +41,6 @@ export function Limits({
   today,
   rows,
   categories,
-  prefs,
   settings: { write, busy },
   help,
   menuButton,
@@ -56,7 +51,6 @@ export function Limits({
     [name, setName] = useState("");
   const cal = useCalendar();
   const month = cal.monthKey(today);
-  const reminder = spendingReminderOf(prefs.data);
   const uses = (c: string) =>
     items.filter(
       (x) =>
@@ -119,30 +113,6 @@ export function Limits({
           A monthly limit is optional and only informs you. Nothing is blocked
           when a category goes over.
         </p>
-        <div className="limitsGroup limitsReminder">
-          <label className="flex">
-            <input
-              type="checkbox"
-              disabled={busy}
-              checked={!!reminder}
-              onChange={(e) => {
-                const on = e.target.checked;
-                void write(() => ({
-                  spendingReminder: on ? defaultSpendingReminder : "",
-                }));
-              }}
-            />
-            Evening reminder
-          </label>
-          {reminder && (
-            <DateTimePicker
-              kind="time"
-              label="Evening reminder time"
-              value={reminder}
-              onChange={(v) => v && void write(() => ({ spendingReminder: v }))}
-            />
-          )}
-        </div>
         {creating && (
           <NewCategoryForm
             className="limitsNew"

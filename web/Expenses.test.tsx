@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   cleanup,
   fireEvent,
@@ -9,11 +9,20 @@ import {
   within,
 } from "@testing-library/react";
 import { Expenses } from "./Expenses";
+import { Spending } from "./Spending";
+import { CalendarProvider } from "./CalendarContext";
 import { Confirmations } from "./Feedback";
 import type { Item } from "./model";
 import type { Order } from "./purchases";
 
-afterEach(cleanup);
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(2026, 11, 17, 12, 0));
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 HTMLDialogElement.prototype.showModal = function () {
   this.open = true;
 };
@@ -51,7 +60,13 @@ const order = (title: string, category: string, date: string): Order => ({
     payments: [{ date, qty: 2, unit: 250 }],
   },
 });
-function setup(items: Item[], gate?: () => Promise<void>, live = false) {
+function setup(
+  items: Item[],
+  gate?: () => Promise<void>,
+  live = false,
+  spending = false,
+  system: "gregorian" | "shamsi" = "gregorian",
+) {
   let store: (next: (all: Item[]) => Item[]) => void = () => {};
   const put = vi.fn(async (x: Item | Omit<Item, "id">, _quiet?: boolean) => {
     await gate?.();
@@ -66,13 +81,19 @@ function setup(items: Item[], gate?: () => Promise<void>, live = false) {
     Parameters<typeof Expenses>[0]["put"];
   const help = vi.fn(),
     remove = vi.fn(async (_: Item) => {}),
-    openOrder = vi.fn(),
-    openSpending = vi.fn();
+    openOrder = vi.fn();
   function Host() {
-    const [all, setAll] = useState(items),
-      [daily, setDaily] = useState(false);
+    const [all, setAll] = useState(items);
     store = setAll;
-    return (
+    return spending ? (
+      <Spending
+        items={all}
+        today={today}
+        put={put}
+        help={help}
+        menuButton={null}
+      />
+    ) : (
       <Expenses
         items={all}
         today={today}
@@ -82,18 +103,17 @@ function setup(items: Item[], gate?: () => Promise<void>, live = false) {
         help={help}
         menuButton={null}
         openOrder={openOrder}
-        openSpending={openSpending}
-        daily={daily}
-        setDaily={setDaily}
       />
     );
   }
   render(
-    <Confirmations>
-      <Host />
-    </Confirmations>,
+    <CalendarProvider system={system}>
+      <Confirmations>
+        <Host />
+      </Confirmations>
+    </CalendarProvider>,
   );
-  return { put, help, remove, openOrder, openSpending };
+  return { put, help, remove, openOrder };
 }
 const click = (name: string | RegExp) =>
   fireEvent.click(screen.getByRole("button", { name }));
@@ -101,8 +121,8 @@ const rows = () =>
   [...document.querySelectorAll(".expenseRow bdi:first-child")].map(
     (n) => n.textContent,
   );
-const chips = () =>
-  within(screen.getByRole("group", { name: "Filter by category" }));
+const limitsSetup = (items: Item[], gate?: () => Promise<void>, live = false) =>
+  setup(items, gate, live, true);
 
 it("adds an expense from the pane with amount, description, date and category", async () => {
   const { put } = setup([]);
@@ -136,7 +156,7 @@ it("adds an expense from the pane with amount, description, date and category", 
 
 it("quick add saves a dated expense with the amount anywhere in the text", async () => {
   const { put } = setup([]);
-  const input = screen.getByLabelText(/Quick add an expense/);
+  const input = screen.getByLabelText(/Add an expense/);
   fireEvent.change(input, { target: { value: "44.60 groceries" } });
   fireEvent.submit(input.closest("form")!);
   await waitFor(() => expect(put).toHaveBeenCalled());
@@ -174,9 +194,7 @@ it("quick add saves once when Enter is pressed twice and disables the input mean
           });
       }),
   );
-  const input = screen.getByLabelText(
-    /Quick add an expense/,
-  ) as HTMLInputElement;
+  const input = screen.getByLabelText(/Add an expense/) as HTMLInputElement;
   fireEvent.change(input, { target: { value: "1 tea" } });
   fireEvent.submit(input.closest("form")!);
   fireEvent.submit(input.closest("form")!);
@@ -188,7 +206,7 @@ it("quick add saves once when Enter is pressed twice and disables the input mean
 
 it("quick add without an amount opens the new-expense pane with the text and no error", () => {
   const { put, help } = setup([]);
-  const input = screen.getByLabelText(/Quick add an expense/);
+  const input = screen.getByLabelText(/Add an expense/);
   fireEvent.change(input, { target: { value: "pizza night" } });
   fireEvent.submit(input.closest("form")!);
   expect(put).not.toHaveBeenCalled();
@@ -206,7 +224,7 @@ it("quick add without an amount opens the new-expense pane with the text and no 
 
 it("announces a quick add and undoes it by removing the new item", async () => {
   const { remove } = setup([]);
-  const input = screen.getByLabelText(/Quick add an expense/);
+  const input = screen.getByLabelText(/Add an expense/);
   fireEvent.change(input, { target: { value: "44.60 groceries" } });
   fireEvent.submit(input.closest("form")!);
   await screen.findByText(/Added 44.60 · Groceries/);
@@ -222,7 +240,7 @@ it("announces a quick add and undoes it by removing the new item", async () => {
 it("reports a failed quick add with the error message", async () => {
   const { put, help } = setup([]);
   put.mockRejectedValueOnce(new Error("Enter an amount"));
-  const input = screen.getByLabelText(/Quick add an expense/);
+  const input = screen.getByLabelText(/Add an expense/);
   fireEvent.change(input, { target: { value: "5 tea" } });
   fireEvent.submit(input.closest("form")!);
   await waitFor(() =>
@@ -285,38 +303,73 @@ it("searches every month and goes back to the picked month when cleared", () => 
   expect(rows()).toEqual(["Lunch"]);
 });
 
-it("filters the ledger by category chip with per-category totals", () => {
-  setup([
-    expense("Lunch", "2026-12-10", 1500, "Eating out"),
-    expense("Dinner", "2026-12-11", 2500, "Eating out"),
-    expense("Shop", "2026-12-12", 4460),
-    expense("Past", "2026-11-12", 999, "Eating out"),
-  ]);
+const filterButton = () =>
+  screen.getByRole("button", { name: /^Filter/ }) as HTMLButtonElement;
+const openFilter = () => fireEvent.click(filterButton());
+const box = (name: RegExp) =>
+  screen.getByRole("checkbox", { name }) as HTMLInputElement;
+const ledger = [
+  expense("Lunch", "2026-12-10", 1500, "Eating out"),
+  expense("Dinner", "2026-12-11", 2500, "Eating out"),
+  expense("Shop", "2026-12-12", 4460),
+  expense("Past", "2026-11-12", 999, "Eating out"),
+];
+
+it("filters the ledger from the Filter menu with counts, All and Clear", () => {
+  localStorage.clear();
+  setup(ledger);
+  expect(filterButton().textContent).toBe("Filter");
   expect(rows()).toEqual(["Shop", "Dinner", "Lunch"]);
-  expect(
-    chips().getByRole("button", { name: /Eating out/ }).textContent,
-  ).toContain("40");
-  fireEvent.click(chips().getByRole("button", { name: /Eating out/ }));
-  expect(rows()).toEqual(["Dinner", "Lunch"]);
-  expect(screen.getByText("2 expenses in Eating out")).toBeTruthy();
-  fireEvent.click(chips().getByRole("button", { name: /Eating out/ }));
+  openFilter();
+  const menu = within(screen.getByRole("dialog", { name: "Filter expenses" }));
+  expect(menu.getByText("Eating out").closest("label")!.textContent).toContain(
+    "2",
+  );
+  expect(menu.getByText("Groceries").closest("label")!.textContent).toContain(
+    "1",
+  );
+  expect(box(/Eating out/).checked).toBe(true);
+  fireEvent.click(box(/Eating out/));
+  expect(rows()).toEqual(["Shop"]);
+  expect(filterButton().textContent).toContain("8 categories");
+  fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+  expect(rows()).toEqual([]);
+  expect(filterButton().textContent).toContain("No categories");
+  expect(screen.getByText(/No categories ticked/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "All" }));
   expect(rows()).toEqual(["Shop", "Dinner", "Lunch"]);
+  expect(filterButton().textContent).toBe("Filter");
+  expect(document.querySelector(".fchip")).toBeNull();
 });
 
-it("moves between months and compares with the previous one", () => {
+it("remembers the ticked categories and Esc closes the Filter menu", () => {
+  localStorage.clear();
+  const first = setup(ledger);
+  openFilter();
+  fireEvent.click(box(/Groceries/));
+  fireEvent.keyDown(box(/Groceries/), { key: "Escape" });
+  expect(screen.queryByRole("dialog", { name: "Filter expenses" })).toBeNull();
+  expect(rows()).toEqual(["Dinner", "Lunch"]);
+  cleanup();
+  setup(ledger);
+  expect(rows()).toEqual(["Dinner", "Lunch"]);
+  expect(filterButton().textContent).toContain("8 categories");
+  openFilter();
+  expect(box(/Groceries/).checked).toBe(false);
+  expect(first.put).not.toHaveBeenCalled();
+  localStorage.clear();
+});
+
+it("moves between months and shows no tiles", () => {
   setup([
     expense("Dec shop", "2026-12-05", 1000),
     expense("Nov shop", "2026-11-05", 500),
     expense("Nov late", "2026-11-25", 700),
   ]);
-  expect(screen.getByText("+100%")).toBeTruthy();
-  expect(screen.getByText("17 of 31 days")).toBeTruthy();
-  expect(screen.getByText("14 days left · 0.59 a day")).toBeTruthy();
-  expect(screen.getByText("Dec 1–17: 10 vs 5")).toBeTruthy();
+  expect(screen.queryByText("Days covered")).toBeNull();
+  expect(screen.queryByText(/Spent this month/)).toBeNull();
   click("Previous month");
   expect(rows()).toEqual(["Nov late", "Nov shop"]);
-  expect(screen.getByText("Spent in November 2026")).toBeTruthy();
-  expect(screen.getByText("30 of 30 days")).toBeTruthy();
   click("Next month");
   expect(rows()).toEqual(["Dec shop"]);
 });
@@ -344,7 +397,8 @@ it("autosaves edits to an expense and deletes through the confirmation and app r
   expect(remove.mock.calls[0][0]).toMatchObject({ id: shop.id });
 });
 
-it("builds the chips from the searched set and names the viewed month when empty", () => {
+it("counts the Filter menu from the searched set and names the viewed month when empty", () => {
+  localStorage.clear();
   setup([
     expense("Lunch", "2026-12-10", 1500, "Eating out"),
     expense("Zinc tablets", "2026-03-05", 1250, "Health"),
@@ -353,20 +407,16 @@ it("builds the chips from the searched set and names the viewed month when empty
   fireEvent.change(screen.getByLabelText("Search all months"), {
     target: { value: "zinc" },
   });
-  expect(chips().getByRole("button", { name: /^All/ }).textContent).toBe(
-    "All 2",
-  );
-  expect(chips().getByRole("button", { name: /Health/ }).textContent).toContain(
-    "17.50",
-  );
-  expect(
-    chips().getByRole("button", { name: /Eating out/ }).textContent,
-  ).toContain("0");
+  openFilter();
+  expect(box(/Health/).closest("label")!.textContent).toContain("2");
+  expect(box(/Eating out/).closest("label")!.textContent).toContain("0");
   fireEvent.change(screen.getByLabelText("Search all months"), {
     target: { value: "" },
   });
-  fireEvent.click(chips().getByRole("button", { name: /Health/ }));
-  expect(screen.getByText("No Health expenses in December 2026.")).toBeTruthy();
+  fireEvent.click(box(/Health/));
+  fireEvent.click(box(/Eating out/));
+  expect(screen.getByText("No expenses in December 2026.")).toBeTruthy();
+  localStorage.clear();
 });
 
 it("names the viewed month when it has no expenses", () => {
@@ -398,16 +448,16 @@ const lastWrite = (put: ReturnType<typeof setup>["put"]) =>
 const categoryOf = (item: Item, name: string) =>
   item.data.expenseCategories?.find((c) => c.name === name);
 
-it("opens the Limits screen from the header and returns", () => {
-  setup([expense("Shop", "2026-12-12", 4460)]);
+it("opens the Limits screen from Spending and returns", () => {
+  limitsSetup([expense("Shop", "2026-12-12", 4460)]);
   click("Limits");
   expect(screen.getByRole("heading", { name: "Limits" })).toBeTruthy();
-  click("Expenses");
-  expect(screen.getByRole("heading", { name: "Expenses" })).toBeTruthy();
+  click("Spending");
+  expect(screen.getByRole("heading", { name: "Spending" })).toBeTruthy();
 });
 
 it("sets a limit and a warn-at percent and shows spend against it", async () => {
-  const { put } = setup([expense("Shop", "2026-12-12", 9000)]);
+  const { put } = limitsSetup([expense("Shop", "2026-12-12", 9000)]);
   click("Limits");
   const limit = screen.getByLabelText("Monthly limit for Groceries");
   expect(
@@ -424,7 +474,7 @@ it("sets a limit and a warn-at percent and shows spend against it", async () => 
 });
 
 it("shows near and over text for categories with a limit", () => {
-  setup([
+  limitsSetup([
     prefs({
       expenseCategories: [
         { name: "Groceries", limit: 10000 },
@@ -455,7 +505,7 @@ it("shows near and over text for categories with a limit", () => {
 });
 
 it("changes warn-at, rejects an invalid limit and blocks renaming used categories", async () => {
-  const { put } = setup([
+  const { put } = limitsSetup([
     prefs({
       expenseCategories: [{ name: "Groceries", limit: 10000 }, { name: "Fun" }],
     }),
@@ -480,7 +530,7 @@ it("changes warn-at, rejects an invalid limit and blocks renaming used categorie
 });
 
 it("counts a Buying list order as use of its category and has no group mapping", () => {
-  setup([
+  limitsSetup([
     prefs({
       expenseCategories: [
         { name: "Groceries" },
@@ -500,7 +550,7 @@ it("counts a Buying list order as use of its category and has no group mapping",
 });
 
 it("adds a category through the shared form and edits keywords", async () => {
-  const { put } = setup([]);
+  const { put } = limitsSetup([]);
   click("Limits");
   click("New category");
   fireEvent.change(screen.getByLabelText("Category name"), {
@@ -522,12 +572,12 @@ it("adds a category through the shared form and edits keywords", async () => {
   expect(categoryOf(lastWrite(put), "Groceries")?.keywords).toContain("kale");
 });
 
-it("never colours the chips or warns in the pane when a limit is passed", () => {
+it("never warns in the pane or menu when a limit is passed", () => {
   setup([
     prefs({ expenseCategories: [{ name: "Groceries", limit: 100 }] }),
     expense("Shop", "2026-12-12", 9000),
   ]);
-  expect(chips().getByRole("button", { name: /Groceries/ }).className).toBe("");
+  openFilter();
   expect(screen.queryByText(/near limit|over limit/i)).toBeNull();
 });
 
@@ -542,7 +592,7 @@ it("queues limit edits so two in a row both persist, disabling controls meanwhil
   let release = () => {};
   const first = new Promise<void>((resolve) => (release = resolve));
   let calls = 0;
-  const { put } = setup(
+  const { put } = limitsSetup(
     [
       prefs({
         expenseCategories: [{ name: "Groceries" }, { name: "Bills" }],
@@ -568,7 +618,7 @@ it("queues limit edits so two in a row both persist, disabling controls meanwhil
 });
 
 it("shows a failed write through help instead of throwing", async () => {
-  const { help } = setup(
+  const { help } = limitsSetup(
     [prefs({ expenseCategories: [{ name: "Groceries" }] })],
     async () => {
       throw Error("Version conflict");
@@ -582,7 +632,7 @@ it("shows a failed write through help instead of throwing", async () => {
 });
 
 it("saves a limit and a warn-at percent on Enter", async () => {
-  const { put } = setup([
+  const { put } = limitsSetup([
     prefs({ expenseCategories: [{ name: "Groceries", limit: 10000 }] }),
   ]);
   click("Limits");
@@ -598,7 +648,9 @@ it("saves a limit and a warn-at percent on Enter", async () => {
 });
 
 it("explains an invalid warn-at value and links the message to the field", () => {
-  setup([prefs({ expenseCategories: [{ name: "Groceries", limit: 10000 }] })]);
+  limitsSetup([
+    prefs({ expenseCategories: [{ name: "Groceries", limit: 10000 }] }),
+  ]);
   click("Limits");
   const warn = screen.getByLabelText("Warn at percent for Groceries");
   for (const value of ["1.5", "0", "101"]) {
@@ -611,7 +663,7 @@ it("explains an invalid warn-at value and links the message to the field", () =>
 });
 
 it("renames and deletes unused categories but keeps used ones read-only", async () => {
-  const { put } = setup([
+  const { put } = limitsSetup([
     prefs({
       expenseCategories: [
         { name: "Groceries" },
@@ -653,7 +705,7 @@ it("renames and deletes unused categories but keeps used ones read-only", async 
 });
 
 it("lists categories used by expenses but missing from settings and adds them", async () => {
-  const { put } = setup([
+  const { put } = limitsSetup([
     prefs({ expenseCategories: [{ name: "Groceries" }, { name: "Other" }] }),
     expense("Flat", "2026-12-01", 90000, "Rent"),
   ]);
@@ -665,23 +717,13 @@ it("lists categories used by expenses but missing from settings and adds them", 
 });
 
 it("keeps a category with no keywords left empty", async () => {
-  const { put } = setup([
+  const { put } = limitsSetup([
     prefs({ expenseCategories: [{ name: "Home", keywords: ["ikea"] }] }),
   ]);
   click("Limits");
   click("Remove keyword ikea from Home");
   await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
   expect(categoryOf(lastWrite(put), "Home")?.keywords).toEqual([]);
-});
-
-it("links to the Spending page from the header", () => {
-  const { openSpending } = setup([
-    expense("Shop", "2026-12-12", 4460),
-    expense("Old", "2026-11-12", 1000),
-  ]);
-  click("Previous month");
-  click("Spending");
-  expect(openSpending).toHaveBeenCalledWith("2026-11");
 });
 
 const settings = (data: Item["data"]): Item => ({
@@ -692,175 +734,80 @@ const settings = (data: Item["data"]): Item => ({
   date: today,
   data: { reminder: "", ...data },
 });
-const amountField = () => screen.getByLabelText("Amount") as HTMLInputElement;
-function addToday(amount: string, description: string) {
-  fireEvent.change(amountField(), { target: { value: amount } });
-  fireEvent.change(screen.getByLabelText("Description"), {
-    target: { value: description },
-  });
-  fireEvent.submit(amountField().closest("form")!);
-}
 
-it("shows the banner until today is added, then opens the page from it", () => {
-  setup([]);
-  expect(screen.getByRole("status").textContent).toContain("isn’t added yet");
-  click("Add now");
+it("has a single add field, an Add expense button and none of the removed parts", () => {
+  setup([expense("Shop", "2026-12-12", 4460)]);
+  expect(screen.getByLabelText(/Add an expense/)).toBeTruthy();
+  for (const gone of ["Limits", "Spending", "Add today", "Add now"])
+    expect(screen.queryByRole("button", { name: gone })).toBeNull();
+  expect(screen.queryByText(/isn’t added yet/)).toBeNull();
+  expect(screen.queryByText("Days covered")).toBeNull();
   expect(
-    screen.getByRole("heading", { name: "Today’s spending" }),
-  ).toBeTruthy();
-  expect(document.activeElement).toBe(amountField());
-});
-
-it("opens the page from the header button and Done returns", () => {
-  setup([expense("Tea", today, 100)]);
-  click("Add today");
-  click("Done for today");
-  expect(screen.getByRole("heading", { name: "Expenses" })).toBeTruthy();
-});
-
-it("Enter adds today's expense with the guessed category, clears and refocuses", async () => {
-  const { put } = setup([], undefined, true);
-  click("Add today");
-  fireEvent.change(screen.getByLabelText("Description"), {
-    target: { value: "milk" },
-  });
-  expect(
-    screen.getByRole("combobox", { name: "Category" }).textContent,
-  ).toContain("Groceries");
-  addToday("12.50", "milk");
-  await waitFor(() => expect(amountField().value).toBe(""));
-  expect(put.mock.calls[0][0]).toEqual({
-    kind: "expense",
-    title: "milk",
-    date: today,
-    data: { amount: 1250, category: "Groceries" },
-  });
-  expect((screen.getByLabelText("Description") as HTMLInputElement).value).toBe(
-    "",
-  );
-  await waitFor(() => expect(document.activeElement).toBe(amountField()));
-  expect(screen.getByText("1 expense · 12.50")).toBeTruthy();
-});
-
-it("keeps the chosen category and needs an amount", async () => {
-  const { put, help } = setup([], undefined, true);
-  click("Add today");
-  addToday("", "milk");
-  expect(help).toHaveBeenCalledWith("Enter the amount spent.", true);
-  expect(put).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("combobox", { name: "Category" }));
-  fireEvent.click(screen.getByRole("option", { name: "Transport" }));
-  addToday("3", "milk");
-  await waitFor(() => expect(put).toHaveBeenCalled());
-  expect(put.mock.calls[0][0].data.category).toBe("Transport");
-});
-
-it("No spend today marks the day and clears the banner", async () => {
-  const { put } = setup([], undefined, true);
-  click("No spend today");
-  await waitFor(() => expect(screen.queryByText(/isn’t added yet/)).toBeNull());
-  expect(lastWrite(put).data.noSpendDays).toEqual([today]);
-});
-
-it("disables No spend once something is added", () => {
-  setup([expense("Shop", today, 100)]);
-  click("Add today");
-  expect(
-    (
-      screen.getByRole("button", {
-        name: "No spend today",
-      }) as HTMLButtonElement
-    ).disabled,
-  ).toBe(true);
-});
-
-it("opens an expense from the today list in the normal pane", () => {
-  setup([expense("Shop", today, 4460)]);
-  click("Add today");
-  fireEvent.click(document.querySelector(".expenseRow")!);
-  expect(screen.getByLabelText("Expense inspector")).toBeTruthy();
-});
-
-it("turns the evening reminder off and sets its time on Limits", async () => {
-  const { put } = setup([settings({})], undefined, true);
-  click("Limits");
-  const on = screen.getByLabelText("Evening reminder") as HTMLInputElement;
-  expect(on.checked).toBe(true);
-  fireEvent.click(on);
-  await waitFor(() => expect(lastWrite(put).data.spendingReminder).toBe(""));
-  expect(
-    screen.queryByRole("button", { name: "Evening reminder time" }),
+    screen.queryByRole("group", { name: "Filter by category" }),
   ).toBeNull();
-  fireEvent.click(screen.getByLabelText("Evening reminder"));
-  await waitFor(() =>
-    expect(lastWrite(put).data.spendingReminder).toBe("21:00"),
+});
+
+it("Add expense opens the pane dated today", async () => {
+  const { put } = setup([]);
+  click("Add expense");
+  fireEvent.change(screen.getByLabelText("Amount"), { target: { value: "3" } });
+  fireEvent.click(screen.getByRole("button", { name: /Save expense/ }));
+  await waitFor(() => expect(put).toHaveBeenCalled());
+  expect(put.mock.calls[0][0].date).toBe(today);
+});
+
+it("shows one muted today line until today has spending, and No spend marks it with Undo", async () => {
+  const { put } = setup([], undefined, true);
+  const line = screen.getByRole("status");
+  expect(line.textContent).toBe("Nothing added for today·No spend today");
+  click("No spend today");
+  await waitFor(() => expect(screen.queryByText(/Nothing added/)).toBeNull());
+  expect(lastWrite(put).data.noSpendDays).toEqual([today]);
+  click("Undo");
+  await waitFor(() => expect(lastWrite(put).data.noSpendDays).toEqual([]));
+  await screen.findByText(/Nothing added for today/);
+});
+
+it("hides the today line when today has an expense or a no-spend mark", () => {
+  setup([expense("Tea", today, 100)]);
+  expect(screen.queryByText(/Nothing added/)).toBeNull();
+  cleanup();
+  setup([settings({ noSpendDays: [today] })]);
+  expect(screen.queryByText(/Nothing added/)).toBeNull();
+});
+
+it("dates a quick add by the clock and shows the month of that date", async () => {
+  const { put } = setup([], undefined, true);
+  vi.setSystemTime(new Date(2027, 0, 1, 0, 5));
+  const input = screen.getByLabelText(/Add an expense/);
+  fireEvent.change(input, { target: { value: "4 tea" } });
+  fireEvent.submit(input.closest("form")!);
+  await waitFor(() => expect(put).toHaveBeenCalled());
+  expect(put.mock.calls[0][0].date).toBe("2027-01-01");
+  await waitFor(() => expect(rows()).toEqual(["tea"]));
+  expect(screen.getByRole("combobox", { name: "Month" }).textContent).toContain(
+    "January 2027",
   );
 });
 
-it("ignores a stale no-spend mark once the day has an expense", () => {
-  setup([settings({ noSpendDays: [today] }), expense("Tea", today, 100)]);
-  click("Add today");
-  expect(screen.queryByText("No spend today", { selector: "h3" })).toBeNull();
-  expect(screen.getByLabelText("Amount")).toBeTruthy();
+it("undoes a quick add with the latest saved version and no second deleted toast", async () => {
+  const { put, remove } = setup([], undefined, true);
+  const input = screen.getByLabelText(/Add an expense/);
+  fireEvent.change(input, { target: { value: "5 tea" } });
+  fireEvent.submit(input.closest("form")!);
+  await screen.findByText(/Added 5 · Other/);
+  fireEvent.click(document.querySelector(".expenseRow")!);
+  fireEvent.change(screen.getByLabelText("Note"), { target: { value: "x" } });
+  await waitFor(() => expect(put).toHaveBeenCalledTimes(2));
+  click("Undo");
+  await waitFor(() => expect(remove).toHaveBeenCalled());
+  expect(remove.mock.calls[0][0]).toMatchObject({ version: 2 });
+  expect(remove.mock.calls[0][1]).toBe(true);
 });
 
-it("shows the no-spend card with Add an expense and Undo, and a toast with Undo after marking", async () => {
-  const { put } = setup([], undefined, true);
-  click("Add today");
-  click("No spend today");
-  await screen.findByRole("heading", { name: "No spend today" });
-  expect(lastWrite(put).data.noSpendDays).toEqual([today]);
-  const undo = screen.getAllByRole("button", { name: "Undo" });
-  expect(undo).toHaveLength(2);
-  fireEvent.click(undo[undo.length - 1]);
-  await waitFor(() => expect(lastWrite(put).data.noSpendDays).toEqual([]));
-  await waitFor(() => expect(screen.getByLabelText("Amount")).toBeTruthy());
-});
-
-it("Add an expense on the no-spend card brings the form back", async () => {
-  setup([settings({ noSpendDays: [today] })], undefined, true);
-  click("Add today");
-  click("Add an expense");
-  await waitFor(() => expect(screen.getByLabelText("Amount")).toBeTruthy());
-});
-
-it("keeps Done for today disabled until the day has an expense or no-spend, then confirms and returns", async () => {
-  setup([], undefined, true);
-  click("Add today");
-  const done = () =>
-    screen.getByRole("button", { name: "Done for today" }) as HTMLButtonElement;
-  expect(done().disabled).toBe(true);
-  addToday("4", "tea");
-  await waitFor(() => expect(done().disabled).toBe(false));
-  fireEvent.click(done());
-  expect(screen.getByRole("heading", { name: "Expenses" })).toBeTruthy();
-  expect(screen.getByText(/Today added · 4/)).toBeTruthy();
-});
-
-it("states the evening reminder on the page and Change opens Limits", () => {
-  setup([settings({ spendingReminder: "20:30" })]);
-  click("Add today");
-  expect(screen.getByText("Evening reminder at 20:30")).toBeTruthy();
-  click("Change");
-  expect(screen.getByRole("heading", { name: "Limits" })).toBeTruthy();
-});
-
-it("says the evening reminder is off", () => {
-  setup([settings({ spendingReminder: "" })]);
-  click("Add today");
-  expect(screen.getByText("Evening reminder is off")).toBeTruthy();
-});
-
-it("dates a new expense by the clock at submit, not the stale today", async () => {
-  vi.useFakeTimers({ toFake: ["Date"] });
-  try {
-    const { put } = setup([], undefined, true);
-    click("Add today");
-    vi.setSystemTime(new Date(2026, 11, 18, 0, 5));
-    addToday("4", "tea");
-    await waitFor(() => expect(put).toHaveBeenCalled());
-    expect(put.mock.calls[0][0].date).toBe("2026-12-18");
-  } finally {
-    vi.useRealTimers();
-  }
+it("shows the today line under the Shamsi calendar", () => {
+  setup([], undefined, false, false, "shamsi");
+  expect(screen.getByRole("status").textContent).toContain(
+    "Nothing added for today",
+  );
 });

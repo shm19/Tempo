@@ -45,7 +45,7 @@ const items = () => [
   expense("Shop", "2026-12-12", 8500),
   expense("Power", "2026-12-12", 6000, "Bills"),
 ];
-function setup(initialMonth?: string, extra: Item[] = []) {
+function setup(extra: Item[] = []) {
   render(
     <Confirmations>
       <Spending
@@ -54,7 +54,6 @@ function setup(initialMonth?: string, extra: Item[] = []) {
         put={vi.fn()}
         help={vi.fn()}
         menuButton={null}
-        initialMonth={initialMonth}
       />
     </Confirmations>,
   );
@@ -145,21 +144,13 @@ it("keeps the window on today's month while a past month is selected", () => {
 });
 
 it("leaves future months out of the choices and charts", () => {
-  setup(undefined, [expense("Later", "2027-01-05", 70000)]);
+  setup([expense("Later", "2027-01-05", 70000)]);
   expect(
     (screen.getByRole("button", { name: "Next month" }) as HTMLButtonElement)
       .disabled,
   ).toBe(true);
   expect(screen.queryByLabelText(/January 2027/)).toBeNull();
   expect(text()).not.toContain("700");
-});
-
-it("opens on the month it was given, but never a future one", () => {
-  setup("2026-11");
-  expect(text()).toContain("Spent in November 2026");
-  cleanup();
-  setup("2027-03");
-  expect(text()).toContain("Spent this month");
 });
 
 it("labels bars and charts for assistive tech", () => {

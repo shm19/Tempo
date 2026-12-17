@@ -2,7 +2,7 @@ import { BuyingList } from "./BuyingList";
 import { Expenses } from "./Expenses";
 import { calendarOf, makeCalendar } from "./calendar";
 import { CalendarProvider } from "./CalendarContext";
-import { clearNoSpend, todayDone } from "./expenseData";
+import { clearNoSpend } from "./expenseData";
 import { Spending } from "./Spending";
 import { isOrder, remaining } from "./purchases";
 import { deletionMotion, restoreItem } from "./deletion";
@@ -97,8 +97,6 @@ function Workspace() {
   const [items, setItems] = useState<Item[]>([]),
     [today, day] = useState(dayKey(new Date())),
     [page, setPage] = useState("Today"),
-    [spendingMonth, setSpendingMonth] = useState<string>(),
-    [daily, setDaily] = useState(false),
     [selected, select] = useState<string>(),
     [orderId, setOrderId] = useState<number>(),
     [editor, edit] = useState<Draft | Item>(),
@@ -283,18 +281,11 @@ function Workspace() {
   function navigate(target: string, filter?: string) {
     setHabitTarget(undefined);
     setPage(target);
-    setDaily(false);
     select(filter);
     setOrderId(undefined);
     open(false);
     choose(undefined);
     window.scrollTo(0, 0);
-  }
-  function openDaily() {
-    leave(() => {
-      navigate("Expenses");
-      setDaily(true);
-    });
   }
   function openOrder(id: number) {
     leave(() => {
@@ -343,13 +334,14 @@ function Workspace() {
     if (!quiet) help(noun + ("id" in x ? " updated" : " saved"));
     return saved;
   }
-  async function remove(x: Item) {
+  async function remove(x: Item, quiet = false) {
     await request("items/" + x.id + "?version=" + x.version, {
       method: "DELETE",
     });
     await deletionMotion(x.id);
     version.current++;
     setItems((prev) => prev.filter((t) => t.id !== x.id));
+    if (quiet) return;
     setDeleted((prev) => [x, ...prev]);
     window.setTimeout(() => dismissUndo(x), 10000);
   }
@@ -668,12 +660,6 @@ function Workspace() {
             >
               <Wallet />
               <span className="grow ellipsis">Expenses</span>
-              {ready && !todayDone(items, today) && (
-                <span className="todayBadge">
-                  Add today
-                  <span className="srOnly">, not added yet</span>
-                </span>
-              )}
             </button>
             <button
               title="Buying list"
@@ -695,10 +681,7 @@ function Workspace() {
               aria-label="Spending"
               aria-current={page === "Spending" ? "page" : undefined}
               className={page === "Spending" ? "current" : ""}
-              onClick={() => {
-                setSpendingMonth(undefined);
-                go("Spending");
-              }}
+              onClick={() => go("Spending")}
             >
               <ChartColumn />
               <span className="grow ellipsis">Spending</span>
@@ -762,12 +745,7 @@ function Workspace() {
                 </div>
               )}
             {error && <Alert error>{error}</Alert>}
-            {page !== "Focus" && (
-              <Reminder
-                {...props}
-                addToday={page === "Expenses" && daily ? undefined : openDaily}
-              />
-            )}
+            {page !== "Focus" && <Reminder {...props} />}
             {page === "Expenses" && (
               <Expenses
                 {...props}
@@ -775,20 +753,10 @@ function Workspace() {
                 guard={guard}
                 menuButton={menuButton}
                 openOrder={openOrder}
-                daily={daily}
-                setDaily={setDaily}
-                openSpending={(month) => {
-                  setSpendingMonth(month);
-                  go("Spending");
-                }}
               />
             )}
             {page === "Spending" && (
-              <Spending
-                {...props}
-                menuButton={menuButton}
-                initialMonth={spendingMonth}
-              />
+              <Spending {...props} menuButton={menuButton} />
             )}
             {page === "Buying list" && (
               <BuyingList

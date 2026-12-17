@@ -49,9 +49,12 @@ beforeEach(() => {
     this.open = false;
   };
   localStorage.clear();
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(2026, 11, 14, 12, 0));
 });
 afterEach(() => {
   vi.clearAllMocks();
+  vi.useRealTimers();
 });
 it("keeps Today shortcuts without a journal prompt or mood buttons", () => {
   render(<Daily {...base} />);

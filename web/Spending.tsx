@@ -35,7 +35,6 @@ type Props = {
   put: (x: Item | Draft, quiet?: boolean) => Promise<Item>;
   help: (text: string, error?: boolean) => void;
   menuButton: ReactNode;
-  initialMonth?: string;
 };
 const tabs = [
   { value: "Overview", label: "Overview" },
@@ -163,19 +162,10 @@ function MonthBars({
   );
 }
 
-export function Spending({
-  items,
-  today,
-  put,
-  help,
-  menuButton,
-  initialMonth,
-}: Props) {
+export function Spending({ items, today, put, help, menuButton }: Props) {
   const cal = useCalendar();
   const now = cal.monthKey(today);
-  const [month, setMonth] = useMonth(() =>
-    initialMonth && initialMonth < now ? initialMonth : now,
-  );
+  const [month, setMonth] = useMonth(() => now);
   const [tab, setTab] = useState<Tab>("Overview"),
     [chosen, choose] = useState("Eating out"),
     [limits, showLimits] = useState(false);
@@ -241,7 +231,6 @@ export function Spending({
         today={today}
         rows={rows}
         categories={categories}
-        prefs={prefs}
         settings={settings}
         help={help}
         menuButton={menuButton}

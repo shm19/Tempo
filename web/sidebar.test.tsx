@@ -83,14 +83,9 @@ it("groups the nav into core, Reflect and Money with Buying list under Money", a
   expect(after(buying, within(nav).getByLabelText("Settings"))).toBe(true);
 });
 
-it("labels the Expenses badge as plain text with a screen-reader note", async () => {
+it("shows no Add today badge on Expenses", async () => {
   render(<App />);
   const nav = within(await screen.findByRole("navigation"));
   const button = await nav.findByTitle("Expenses");
-  const badge = within(button).getByText("Add today");
-  expect(badge.closest("button")).toBe(button);
-  expect(badge.textContent).toContain(", not added yet");
-  expect(badge.getAttribute("role")).toBeNull();
-  expect(button.getAttribute("aria-label")).toBeNull();
-  expect(button.textContent).toBe("ExpensesAdd today, not added yet");
+  expect(button.textContent).toBe("Expenses");
 });
