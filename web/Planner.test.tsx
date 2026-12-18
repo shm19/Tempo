@@ -722,3 +722,20 @@ it("keeps unscheduled tasks out of the time grid and labels focus blocks", () =>
     screen.getByRole("button", { name: /^Focus · .*Practice$/ }),
   ).toBeTruthy();
 });
+it("deletes a focus record only after confirming", async () => {
+  const p = props();
+  const remove = vi.fn(async () => {});
+  render(
+    <Confirmations>
+      <Focus {...p} remove={remove} />
+    </Confirmations>,
+  );
+  click("Delete Practice 10:45");
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(remove).not.toHaveBeenCalled();
+  click("Delete Practice 10:45");
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+  });
+  expect(remove).toHaveBeenCalledWith(expect.objectContaining({ id: 8 }));
+});

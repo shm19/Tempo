@@ -20,7 +20,8 @@ import { DateTimePicker } from "./DateTimePicker";
 
 import { PriorityFlag, priorityNames } from "./Priority";
 import { useEffect, useState, useRef } from "react";
-import { ChevronLeft, ChevronRight, Clock3, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock3, Plus, Trash2 } from "lucide-react";
+import { useConfirm } from "./Feedback";
 import {
   getLists,
   newTask,
@@ -577,7 +578,15 @@ function Overflow({
     </dialog>
   );
 }
-export function Focus({ items, edit, put, today, focusId }: Props) {
+export function Focus({
+  items,
+  edit,
+  put,
+  today,
+  focusId,
+  remove,
+}: Props & { remove?: (x: Item) => Promise<void> }) {
+  const ask = useConfirm();
   const { displayDate } = useCalendar();
   const pretty = (iso: string, options: DayFormat) => displayDate(iso, options);
   const history = items
@@ -646,17 +655,38 @@ export function Focus({ items, edit, put, today, focusId }: Props) {
                   })}
             </h3>
             {records.map((x) => (
-              <button
-                className="focusRecord"
-                data-record={x.id}
-                key={x.id}
-                onClick={() => edit(x)}
-              >
-                <Clock3 />
-                <small>{x.data.time}</small>
-                <small>{mins(x.data.minutes || 0)}</small>
-                <strong>{x.title}</strong>
-              </button>
+              <div className="focusRow" key={x.id}>
+                <button
+                  className="focusRecord"
+                  data-record={x.id}
+                  onClick={() => edit(x)}
+                >
+                  <Clock3 />
+                  <small>{x.data.time}</small>
+                  <small>{mins(x.data.minutes || 0)}</small>
+                  <strong>{x.title}</strong>
+                </button>
+                {remove && (
+                  <button
+                    className="focusDelete"
+                    aria-label={"Delete " + x.title + " " + x.data.time}
+                    title="Delete focus record"
+                    onClick={() =>
+                      ask({
+                        title: "Delete this focus record?",
+                        description:
+                          "“" +
+                          x.title +
+                          "” will be deleted. You can undo this for 10 seconds.",
+                        action: "Delete",
+                        accept: () => void remove(x).catch(() => {}),
+                      })
+                    }
+                  >
+                    <Trash2 />
+                  </button>
+                )}
+              </div>
             ))}
           </section>
         ))}
