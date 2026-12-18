@@ -90,3 +90,18 @@ it("stored list drops unknown names and survives a failing storage write", () =>
   });
   expect(() => saved(["b"])).not.toThrow();
 });
+
+it("uses the shared secondary button, and the primary one while a filter is on", () => {
+  const { rerender } = render(
+    <FilterMenu label="Filter things" summary="">
+      <span />
+    </FilterMenu>,
+  );
+  expect(button().className).toBe("filterBtn secondary");
+  rerender(
+    <FilterMenu label="Filter things" summary="Overdue">
+      <span />
+    </FilterMenu>,
+  );
+  expect(button().className).toBe("filterBtn primary");
+});

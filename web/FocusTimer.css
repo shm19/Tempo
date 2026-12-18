@@ -149,10 +149,8 @@
   justify-content: center;
   gap: var(--space-8);
 }
-.clockControls button {
-  border-radius: 24px;
+.clockControls :is(.primary, .secondary) {
   min-height: 44px;
-  padding-inline: var(--space-16);
 }
 .clockControls .primary {
   min-width: 112px;

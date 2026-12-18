@@ -66,7 +66,7 @@ function Confirmation({
         <button
           type="button"
           className={
-            decision.action === "Delete" ? "destructive" : "secondary danger"
+            decision.action === "Delete" ? "primary danger" : "secondary danger"
           }
           onClick={() => {
             close();

@@ -406,7 +406,11 @@ export function OrderPane({
       <div className="orderLine orderHead">
         <ShoppingBag />
         <b>{fresh ? "New purchase" : "Purchase details"}</b>
-        <button aria-label="Close details" onClick={() => leave(close)}>
+        <button
+          className="iconButton"
+          aria-label="Close details"
+          onClick={() => leave(close)}
+        >
           <X />
         </button>
       </div>

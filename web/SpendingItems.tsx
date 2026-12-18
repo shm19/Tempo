@@ -85,7 +85,11 @@ export function Weekly({
       <section className="spCard">
         <div className="spHead">
           <div className="weekNav">
-            <button aria-label="Previous week" onClick={() => move(-1)}>
+            <button
+              className="iconButton"
+              aria-label="Previous week"
+              onClick={() => move(-1)}
+            >
               <ChevronLeft />
             </button>
             <h3>
@@ -93,6 +97,7 @@ export function Weekly({
               {label(days[0])} – {label(days[6])}
             </h3>
             <button
+              className="iconButton"
               aria-label="Next week"
               disabled={current}
               onClick={() => move(1)}

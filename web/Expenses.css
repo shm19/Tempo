@@ -4,13 +4,6 @@
   gap: var(--space-8);
   font: italic 400 18px var(--serif);
 }
-.expenseMonth > button {
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border-radius: 50%;
-  color: var(--ink-2);
-}
 .expenseMonth .pickerTrigger {
   font: italic 400 18px var(--serif);
   background: transparent;
@@ -322,18 +315,6 @@
 }
 .todayLine.ok svg {
   color: var(--success);
-}
-.todayLine button {
-  padding: 0;
-  font-size: 13px;
-  color: var(--ink-2);
-  text-decoration: underline;
-  text-decoration-color: var(--rule);
-  text-underline-offset: 3px;
-}
-.todayLine button:hover:not(:disabled) {
-  background: transparent;
-  color: var(--text);
 }
 .listBar {
   display: flex;

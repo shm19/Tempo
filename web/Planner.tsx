@@ -615,6 +615,7 @@ export function Focus({ items, edit, put, today, focusId }: Props) {
         <div className="pl-tools">
           <h2>Focus record</h2>
           <button
+            className="iconButton"
             aria-label="Add focus record"
             onClick={() =>
               edit({

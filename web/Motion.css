@@ -64,32 +64,6 @@ button:not(:disabled):active {
   }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  button.primary:enabled {
-    position: relative;
-    isolation: isolate;
-  }
-  button.primary:enabled,
-  button.primary:enabled:hover {
-    background: transparent;
-  }
-  button.primary:enabled::before {
-    content: "";
-    pointer-events: none;
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: var(--mint);
-    translate: var(--lean-x, 0px) var(--lean-y, 0px);
-    transition:
-      translate 140ms var(--tempo-ease),
-      background-color 140ms;
-  }
-  button.primary:enabled:hover::before {
-    background: var(--accent-hover);
-  }
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   :is(
     .taskRow,
     .hbRow,

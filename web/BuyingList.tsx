@@ -490,6 +490,7 @@ export function BuyingList({
               : "Nothing left to buy."}{" "}
             {summary && (
               <button
+                className="ghost"
                 onClick={() => {
                   hide([]);
                   pickPriority([]);

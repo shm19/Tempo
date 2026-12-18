@@ -58,9 +58,6 @@ main:has(.library) {
   min-height: 0;
   overflow: auto;
 }
-.libraryList .primary {
-  padding: var(--space-8);
-}
 .libraryList .entryDay .dtTrigger {
   width: 100%;
   min-height: 32px;

@@ -85,6 +85,7 @@ function Command({
       <span>{text}</span>
       <button
         type="button"
+        className="secondary"
         aria-label={"Copy " + text}
         onClick={() => void copy(text)}
       >
@@ -316,6 +317,7 @@ export function Settings({
                 <span>Smart lists</span>
                 <button
                   type="button"
+                  className="ghost"
                   onClick={() =>
                     help(
                       "On Tasks or a list, open Filter, pick a filter, then Save as smart list.",
@@ -354,7 +356,7 @@ export function Settings({
               <div className="subhead">
                 <span>Lists</span>
                 {newList && (
-                  <button type="button" onClick={newList}>
+                  <button type="button" className="ghost" onClick={newList}>
                     <Plus />
                     New list
                   </button>

@@ -312,6 +312,7 @@ export function Editor({
         )}{" "}
         <button
           type="button"
+          className="iconButton"
           aria-label="Close editor"
           disabled={busy}
           onClick={dismiss}

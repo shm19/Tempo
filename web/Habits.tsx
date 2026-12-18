@@ -376,10 +376,18 @@ export function Habits({
           <div className="flex">
             <Badge habit={selected} />
             <h2 className="grow">{selected.title}</h2>
-            <button aria-label="Edit habit" onClick={() => edit(selected)}>
+            <button
+              className="iconButton"
+              aria-label="Edit habit"
+              onClick={() => edit(selected)}
+            >
               <Pencil />
             </button>
-            <button aria-label="Close habit" onClick={close}>
+            <button
+              className="iconButton"
+              aria-label="Close habit"
+              onClick={close}
+            >
               <X />
             </button>
           </div>

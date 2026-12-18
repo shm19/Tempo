@@ -56,6 +56,10 @@ for (const [foreground, background] of [
   ["ink-2", "selected"],
   ["ink-2", "paper-deep"],
   ["warn", "panel"],
+  ["text", "nav-active"],
+  ["on-accent", "danger"],
+  ["on-accent", "danger-hover"],
+  ["on-accent", "accent-hover"],
 ]) {
   const pair = [luminance(foreground), luminance(background)];
   if ((Math.max(...pair) + 0.05) / (Math.min(...pair) + 0.05) < 4.5)
@@ -79,6 +83,16 @@ for (const [foreground, background] of [
         " needs 3:1 contrast on --" +
         background +
         ". --rule stays decorative; use --field-line for control edges.",
+    );
+}
+
+for (const token of ["nav-active", "nav-mark"]) {
+  const pair = [luminance(token), luminance("bg")];
+  if ((Math.max(...pair) + 0.05) / (Math.min(...pair) + 0.05) < 3)
+    throw Error(
+      "Sidebar --" +
+        token +
+        " needs 3:1 contrast on --bg so the current page stands out.",
     );
 }
 
@@ -182,3 +196,109 @@ for (const state of new Set(shaded)) {
   }
 }
 if (missing.length) throw Error(missing.join("\n"));
+
+for (const r of rules)
+  if (
+    /var\(--nav-active\)/.test(r.body) &&
+    !/(?:^|[;{\s])color:\s*var\(--text\)/.test(r.body)
+  )
+    throw Error(
+      "web/" +
+        r.file +
+        " " +
+        r.selector +
+        " Use --text on --nav-active; quieter inks drop below 4.5:1.",
+    );
+
+const currentAt = theme.indexOf(
+  "button:not(.navChevron, .smartMenuButton).current",
+);
+const dropAt = theme.indexOf('> button[data-destination="true"]');
+if (
+  currentAt < 0 ||
+  dropAt < currentAt ||
+  !theme.slice(dropAt - 80, dropAt).includes("#workspaceNav")
+)
+  throw Error(
+    "web/style.css Keep the #workspaceNav data-destination drop highlight after the current-page rule so dragging onto the current page still shows the target.",
+  );
+
+const shared = /\.(primary|secondary|ghost|iconButton)\b/;
+const paint =
+  /(?:^|[;{\s])(?:background|color|border|box-shadow|outline|text-decoration|font-weight)(?:-[\w-]+)?:/;
+const bareButton = /\bbutton(?::hover(?::not\(:disabled\))?)?$/;
+const buttonAllow = [
+  [".feedback", "toast actions sit on the dark toast surface"],
+  [".buyGroup", "group heading disclosure, styled as a heading"],
+  [".calOverflow", "corner radius only, matched to its container"],
+  [".moveFlyout", "corner radius only, menu rows"],
+  [".expenseChips", "category filter chips toggle with aria-pressed"],
+  [".limitsWords", "16px inline info dot inside a sentence"],
+  [".limitsGroup", "compact choice chips inside a limits row"],
+  [".pl-tabs", "segmented tabs with an underline indicator"],
+  [".spTabs", "segmented tabs with an underline indicator"],
+  [".tsTabs", "segmented tabs with an underline indicator"],
+  [".secNav", "settings section tabs"],
+  [".tsWeekdays", "weekday toggles"],
+  [".hbWeek", "habit week cells"],
+  [".hbGrid", "habit check grid cells"],
+  [".hbPaneDays", "weekday toggles"],
+  [".journalDays", "journal day strip"],
+  [".moodPick", "mood choice toggles"],
+  [".insBars", "chart bars as buttons"],
+  [".pl-bars", "chart bars as buttons"],
+  [".spBars", "chart bars as buttons"],
+  [".orderQty", "quantity stepper"],
+  [".stepRow", "inline checklist step tools"],
+  [".taskMore", "disclosure heading in the task editor"],
+  [".tsQuick", "quick date choices inside the date picker"],
+  [".tsMonth", "date picker month navigation"],
+  [".tsGrid", "date picker day cells"],
+];
+const toggle =
+  /\[aria-(?:pressed|selected|checked|current)|:checked|\.is-today|\.on\b/;
+const inkFill =
+  /background:\s*var\(--(?:text|mint|danger|terra|olive|accent-hover)\)/;
+const paperText = /(?:^|[;{\s])color:\s*var\(--(?:panel|on-accent|bg|sheet)\)/;
+const rowHover = /^[^\s]*(?:Row|\.buySaved|\.spCat)\b[^\s]*:hover/;
+const buttons = [];
+for (const r of rules) {
+  if (r.file === "style.css") continue;
+  const where = "web/" + r.file + " " + r.selector;
+  const kind = r.selector.match(shared)?.[1];
+  if (
+    !kind &&
+    bareButton.test(r.selector) &&
+    paint.test(r.body) &&
+    !buttonAllow.some(([scope]) => r.selector.includes(scope))
+  )
+    buttons.push(
+      where +
+        " paints a bare button; give it .primary, .secondary, .ghost or .iconButton from web/style.css, or allow-list it in scripts/theme.mjs with a reason.",
+    );
+  if (kind && paint.test(r.body))
+    buttons.push(
+      where +
+        " restyles ." +
+        kind +
+        "; keep button looks in web/style.css and only size or place it here.",
+    );
+  else if (
+    !toggle.test(r.selector) &&
+    inkFill.test(r.body) &&
+    paperText.test(r.body)
+  )
+    buttons.push(
+      where +
+        ' paints its own primary button; use className="primary" (or "primary danger") from web/style.css.',
+    );
+  if (
+    rowHover.test(r.selector.replace(/\(\s+/g, "(").split(" ").pop()) &&
+    /(?:^|[;{\s])background(?:-color|-image)?:/.test(r.body)
+  )
+    buttons.push(
+      where +
+        " sets its own row hover; add the row to the shared row hover in web/style.css.",
+    );
+}
+if (buttons.length) throw Error(buttons.join("\n"));

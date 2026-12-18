@@ -760,7 +760,7 @@ function Workspace() {
                 <PanelLeftClose />
               </button>
               <button
-                className="mobile"
+                className="mobile iconButton"
                 aria-label="Close menu"
                 onClick={() => open(false)}
               >

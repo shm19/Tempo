@@ -101,6 +101,7 @@ export function QuickDialog({
       <div className="flex">
         <h2 className="grow">Quick capture</h2>
         <button
+          className="iconButton"
           aria-label="Close quick capture"
           disabled={pending}
           onClick={dismiss}
@@ -775,6 +776,7 @@ function TasksView(props: TaskProps) {
             <ListFilter />
             <span>Smart list · {describeFilter(smart.filter)}</span>
             <button
+              className="ghost"
               onClick={() => {
                 setDraftFilter(smart.filter);
                 props.setEditingSmart?.(!props.editingSmart);
@@ -871,7 +873,7 @@ function TasksView(props: TaskProps) {
               />
             ) : (
               <button
-                className="saveSmartOpen"
+                className="saveSmartOpen ghost"
                 onClick={() => setSavingSmart(true)}
               >
                 <ListFilterPlus />
@@ -902,7 +904,7 @@ function TasksView(props: TaskProps) {
               </button>
             </span>
           ))}
-          <button className="clearBtn" onClick={() => setFilters(base)}>
+          <button className="clearBtn ghost" onClick={() => setFilters(base)}>
             Clear
           </button>
         </div>
@@ -971,7 +973,7 @@ function TasksView(props: TaskProps) {
                 {done.length} {done.length === 1 ? "task" : "tasks"} finished.
               </span>
               {tomorrowCount > 0 && (
-                <button onClick={props.openTomorrow}>
+                <button className="ghost" onClick={props.openTomorrow}>
                   Tomorrow has {tomorrowCount}{" "}
                   {tomorrowCount === 1 ? "task" : "tasks"}
                 </button>

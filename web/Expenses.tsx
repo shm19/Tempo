@@ -287,7 +287,9 @@ export function Expenses({
             {!picked.length ? (
               <>
                 No categories ticked.{" "}
-                <button onClick={() => hide([])}>Show all</button>
+                <button className="ghost" onClick={() => hide([])}>
+                  Show all
+                </button>
               </>
             ) : q ? (
               "No expenses match your search."

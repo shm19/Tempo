@@ -246,15 +246,6 @@ u.tick span {
   text-align: left;
   font-size: 14px;
 }
-.spCat:hover:not(:disabled) {
-  background: linear-gradient(
-    90deg,
-    transparent,
-    #efe7d699 20%,
-    #efe7d699 80%,
-    transparent
-  );
-}
 .spCatMain {
   flex: 1;
   min-width: 0;
@@ -345,13 +336,6 @@ u.tick span {
 }
 .weekNav h3 {
   font: italic 400 18px var(--serif);
-}
-.weekNav button {
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border-radius: 50%;
-  color: var(--ink-2);
 }
 .wkDay {
   position: relative;

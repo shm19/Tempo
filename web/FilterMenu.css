@@ -2,21 +2,9 @@
   position: relative;
   margin-left: auto;
 }
-.filterBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-4);
-  color: var(--muted);
-  font-size: 13px;
-  padding: var(--space-8);
-}
 .filterBtn svg {
   width: 15px;
   height: 15px;
-}
-.filterBtn[aria-expanded="true"],
-.filterBtn.on {
-  color: var(--mint);
 }
 .filterMenu {
   position: absolute;
@@ -47,14 +35,6 @@
 }
 .fhead span {
   flex: 1;
-}
-.fhead button {
-  color: var(--mint);
-  font-size: 12px;
-  letter-spacing: 0;
-  text-transform: none;
-  padding: var(--space-4) var(--space-8);
-  border-radius: 6px;
 }
 .fhead button:disabled {
   color: var(--muted);
@@ -160,11 +140,6 @@
   margin: 0;
   color: var(--muted);
   font-size: 13px;
-}
-.smartLine button {
-  color: var(--mint);
-  font-size: 13px;
-  padding: var(--space-4) var(--space-8);
 }
 .smartEdit {
   position: relative;

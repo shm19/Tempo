@@ -28,21 +28,6 @@
   justify-content: flex-end;
   margin-top: var(--space-16);
 }
-.decisionActions button {
-  padding: var(--space-4) var(--space-16);
-  min-height: 32px;
-  font-size: 13px;
-  border-radius: var(--r-pill);
-  font-weight: 500;
-}
-.decisionActions .destructive {
-  background: var(--danger);
-  border: 1px solid var(--danger);
-  color: var(--panel);
-}
-.decisionActions .destructive:hover:not(:disabled) {
-  background: #8e3f22;
-}
 .decisionActions svg {
   width: 15px;
   height: 15px;

@@ -67,7 +67,7 @@ export function FilterMenu({
       }}
     >
       <button
-        className={"filterBtn" + (summary ? " on" : "")}
+        className={"filterBtn " + (summary ? "primary" : "secondary")}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
@@ -114,10 +114,14 @@ export function FilterSection({
     <section aria-label={title}>
       <div className="fhead">
         <span>{title}</span>
-        <button disabled={all} onClick={() => change(values)}>
+        <button className="ghost" disabled={all} onClick={() => change(values)}>
           All
         </button>
-        <button disabled={!picked.length} onClick={() => change([])}>
+        <button
+          className="ghost"
+          disabled={!picked.length}
+          onClick={() => change([])}
+        >
           Clear
         </button>
       </div>

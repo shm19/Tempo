@@ -140,16 +140,6 @@
   width: 16px;
   color: var(--ink-3);
 }
-:is(.buySaved, .expenseRow, .itemRow):hover:not(:disabled),
-.buyMain .taskRow:hover {
-  background: linear-gradient(
-    90deg,
-    transparent,
-    #efe7d699 20%,
-    #efe7d699 80%,
-    transparent
-  );
-}
 :is(.buySaved, .expenseRow, .itemRow)[aria-pressed="true"],
 .taskRow.buySelected {
   background: linear-gradient(
@@ -313,9 +303,4 @@
 }
 .buyEnd .dueToday {
   color: var(--terra);
-}
-.buyEmpty button {
-  color: var(--text);
-  text-decoration: underline;
-  padding: 0 var(--space-4);
 }

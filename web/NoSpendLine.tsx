@@ -16,7 +16,7 @@ export function NoSpendLine({
         {marked ? "No spend today" : "Nothing added for today"}
       </span>
       <span aria-hidden="true">·</span>
-      <button onClick={marked ? undo : mark}>
+      <button className="ghost" onClick={marked ? undo : mark}>
         {marked ? "Undo" : "No spend today"}
       </button>
     </p>

@@ -71,9 +71,6 @@
   border-radius: 0;
   border-bottom: 1px solid var(--rule-soft);
 }
-.library .libraryRow:hover:not(:disabled) {
-  background: #efe7d666;
-}
 .library .libraryRow[aria-current="true"] {
   background: linear-gradient(90deg, #e9dfca, transparent);
   box-shadow: none;

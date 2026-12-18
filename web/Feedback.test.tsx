@@ -23,7 +23,7 @@ function Ask({ action }: { action: "Delete" | "Discard" }) {
 }
 
 it.each([
-  ["Delete", "destructive", true],
+  ["Delete", "primary danger", true],
   ["Discard", "secondary danger", false],
 ] as const)(
   "shows a plain %s confirmation with a %s button",

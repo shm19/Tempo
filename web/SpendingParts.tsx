@@ -72,6 +72,7 @@ export function MonthPicker({
   return (
     <div className="expenseMonth">
       <button
+        className="iconButton"
         aria-label="Previous month"
         disabled={all || at >= months.length - 1}
         onClick={() => pick(months[at + 1])}
@@ -92,6 +93,7 @@ export function MonthPicker({
         />
       )}
       <button
+        className="iconButton"
         aria-label="Next month"
         disabled={all || at <= 0}
         onClick={() => pick(months[at - 1])}

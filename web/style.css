@@ -48,6 +48,7 @@
   --slate-soft: #56687a1a;
   --danger: #a84c2a;
   --danger-soft: var(--terra-soft);
+  --danger-hover: #8e3f22;
   --warn: #8a6220;
   --warn-soft: var(--ochre-soft);
   --success: var(--olive);
@@ -59,6 +60,9 @@
   --accent-line: #b4532f;
   --on-accent: #fbf8f2;
   --accent-hover: #3a362f;
+  --nav-hover: #ece4d4;
+  --nav-active: #9a8468;
+  --nav-mark: #b4532f;
   --priority-high: #b4532f;
   --priority-medium: #8a6220;
   --priority-low: #56687a;
@@ -214,7 +218,9 @@ button[aria-pressed="true"] {
 }
 button.primary,
 .primary {
-  background: var(--mint);
+  --fill: var(--mint);
+  --fill-hover: var(--accent-hover);
+  background: var(--fill);
   color: var(--on-accent);
   border: 1px solid var(--mint);
   border-radius: var(--r-pill);
@@ -224,18 +230,19 @@ button.primary,
   font-size: 13px;
 }
 button.primary:hover:not(:disabled) {
-  background: var(--accent-hover);
+  background: var(--fill-hover);
 }
 .secondary {
   background: transparent;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--field-line);
   border-radius: var(--r-pill);
   min-height: 32px;
   padding: var(--space-4) var(--space-12);
   font-size: 13px;
   font-weight: 400;
 }
-.secondary:hover:not(:disabled) {
+.secondary:hover:not(:disabled),
+.secondary[aria-expanded="true"] {
   background: var(--paper-deep);
 }
 .secondary.danger {
@@ -245,8 +252,57 @@ button.primary:hover:not(:disabled) {
   background: var(--danger);
   color: var(--panel);
 }
-button:is(.danger, .red):hover:not(:disabled) {
+button:is(.danger, .red):not(.primary):hover:not(:disabled) {
   background: var(--danger-soft);
+}
+.primary.danger {
+  --fill: var(--danger);
+  --fill-hover: var(--danger-hover);
+  border-color: var(--danger);
+}
+.ghost {
+  min-height: 32px;
+  padding: var(--space-4) var(--space-8);
+  color: var(--ink-2);
+  font-size: var(--fs-meta);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 3px;
+}
+:is(.todayLine, .setCtl, .buyEmpty) .ghost {
+  min-height: 0;
+  padding: 0 var(--space-4);
+}
+.ghost:hover:not(:disabled) {
+  background: transparent;
+  color: var(--text);
+  text-decoration-color: currentColor;
+}
+.iconButton {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--ink-2);
+}
+.iconButton:hover:not(:disabled),
+.iconButton[aria-expanded="true"] {
+  background: var(--paper-deep);
+  color: var(--text);
+}
+:is(.taskRow, .buySaved, .expenseRow, .itemRow, .spCat, .libraryRow):not(
+    [aria-pressed="true"],
+    [aria-current="true"],
+    [data-selected="true"],
+    .buySelected
+  ):not(:disabled):is(:hover, :focus-within) {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #efe7d699 20%,
+    #efe7d699 80%,
+    transparent
+  );
 }
 .red,
 [role="alert"],
@@ -380,19 +436,39 @@ nav {
   > button:not(.navChevron, .smartMenuButton):hover,
 #workspaceNav .navRow:hover {
   color: var(--text);
-  background: transparent;
+  background: var(--nav-hover);
   translate: 3px 0;
 }
 :is(#workspaceNav, #workspaceNav :is(.navBlock, .navRow, .smartRow))
   > button:not(.navChevron, .smartMenuButton).current,
 #workspaceNav .navRow:has(> button.current) {
   color: var(--text);
-  font-weight: 400;
-  background: var(--panel);
+  font-weight: 500;
+  background: linear-gradient(
+    90deg,
+    var(--nav-mark) 0 3px,
+    var(--bg) 3px 5px,
+    var(--nav-active) 5px
+  );
+  border-radius: 0;
   translate: 1px 0;
-  box-shadow:
-    -1px 1px 0 var(--rule),
-    0 1px 0 var(--rule);
+  box-shadow: none;
+}
+:is(#workspaceNav, #workspaceNav :is(.navBlock, .navRow, .smartRow))
+  > button.current
+  :is(small, svg:not(.listColor)),
+#workspaceNav .navRow:has(> button.current) > :is(small, .navChevron) {
+  color: var(--text);
+}
+:is(#workspaceNav, #workspaceNav :is(.navBlock, .navRow, .smartRow))
+  > button[data-destination="true"]:not(.navChevron, .smartMenuButton):is(
+    .current,
+    :hover,
+    *
+  ) {
+  color: var(--mint);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
 }
 :is(#workspaceNav, #workspaceNav :is(.navBlock, .navRow, .smartRow))
   > button:not(.navChevron, .smartMenuButton)
@@ -410,31 +486,12 @@ nav {
 #workspaceNav .navNested button:not(.smartMenuButton) {
   font-size: 13px;
 }
-#workspaceNav
-  :is(.navBlock, .navRow, .smartRow)
-  > button[data-destination="true"]:not(.navChevron, .smartMenuButton):is(
-    .current,
-    :hover,
-    *
-  ) {
-  color: var(--mint);
-  background: var(--accent-soft);
-  box-shadow: inset 0 0 0 1px var(--accent-line);
-}
 :is(nav, .navBlock, .navRow, .smartRow) > button {
   color: var(--muted);
   justify-content: flex-start;
   text-align: left;
   gap: var(--space-12);
   padding: var(--space-8) var(--space-12);
-}
-:is(nav, .navBlock, .navRow, .smartRow) > button.current {
-  color: var(--mint);
-  background: var(--selected);
-  font-weight: 550;
-}
-:is(nav, .navBlock, .navRow, .smartRow) > button.current small {
-  color: var(--ink-2);
 }
 .brand {
   display: flex;
@@ -1457,4 +1514,30 @@ main[data-dir="back"] {
 }
 .itemRow[aria-pressed="true"] small {
   color: var(--ink-2);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  button.primary:enabled {
+    position: relative;
+    isolation: isolate;
+  }
+  button.primary:enabled,
+  button.primary:enabled:hover {
+    background: transparent;
+  }
+  button.primary:enabled::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--fill);
+    translate: var(--lean-x, 0px) var(--lean-y, 0px);
+    transition:
+      translate 140ms var(--tempo-ease),
+      background-color 140ms;
+  }
+  button.primary:enabled:hover::before {
+    background: var(--fill-hover);
+  }
 }

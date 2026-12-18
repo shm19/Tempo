@@ -161,12 +161,6 @@
 .taskRow[draggable="true"] .taskName:hover {
   background: transparent;
 }
-.taskRow[draggable="true"]:not([data-selected="true"]):is(
-    :hover,
-    :focus-within
-  ) {
-  background: #1f1d1a0b;
-}
 .taskRow[data-dragging="true"] {
   opacity: 0.36;
 }

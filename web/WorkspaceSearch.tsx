@@ -134,7 +134,11 @@ export function WorkspaceSearch({
             }
           }}
         />
-        <button aria-label="Close search" onClick={close}>
+        <button
+          className="iconButton"
+          aria-label="Close search"
+          onClick={close}
+        >
           <X />
         </button>
       </div>

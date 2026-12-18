@@ -124,10 +124,6 @@
 .readonly {
   color: var(--ink-3);
 }
-.ghost {
-  color: var(--ink-2);
-  font-size: var(--fs-meta);
-}
 .switch {
   width: 36px;
   height: 20px;
@@ -169,13 +165,6 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-3);
-}
-.subhead button {
-  color: var(--ink-2);
-  font: 400 var(--fs-meta) var(--sans);
-  letter-spacing: 0;
-  text-transform: none;
-  padding: var(--space-4) var(--space-8);
 }
 .subhead svg {
   width: 13px;
@@ -244,16 +233,6 @@
 }
 .cmd button {
   flex: none;
-  height: 26px;
-  padding: 0 var(--space-8);
-  gap: var(--space-4);
-  border: 1px solid var(--rule);
-  border-radius: var(--r-pill);
-  color: var(--ink-2);
-  font: 12.5px var(--sans);
-}
-.cmd button:hover:not(:disabled) {
-  background: var(--paper-deep);
 }
 .cmd svg {
   width: 12px;

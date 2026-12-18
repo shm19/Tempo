@@ -32,25 +32,6 @@
 .taskSheet .filterWrap {
   margin-left: auto;
 }
-.taskSheet .filterBtn {
-  height: 32px;
-  gap: var(--space-8);
-  padding: 0 var(--space-12);
-  border: 1px solid var(--rule);
-  border-radius: var(--r-pill);
-  color: var(--text);
-  background: none;
-}
-.taskSheet .filterBtn:hover:not(:disabled),
-.taskSheet .filterBtn[aria-expanded="true"] {
-  background: var(--paper-deep);
-  color: var(--text);
-}
-.taskSheet .filterBtn.on {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--panel);
-}
 .taskSheet .filterBtn .fchip {
   background: none;
   color: inherit;
@@ -93,11 +74,6 @@
   background: var(--text);
   border-color: var(--text);
   color: var(--panel);
-}
-.taskSheet .saveSmartOpen,
-.taskSheet .smartLine button,
-.taskSheet .clearBtn {
-  color: var(--ink-2);
 }
 .taskSheet .smartLine {
   color: var(--ink-2);
@@ -228,15 +204,6 @@
   color: var(--ink-2);
   font-size: var(--fs-small);
 }
-.taskSheet .emptyState button {
-  height: 26px;
-  padding: 0 var(--space-12);
-  border: 1px solid var(--rule);
-  border-radius: var(--r-pill);
-  background: none;
-  color: var(--text);
-  font-size: var(--fs-meta);
-}
 .allDone {
   display: flex;
   align-items: center;
@@ -278,14 +245,6 @@
 .allDone .quiet {
   color: var(--ink-2);
   font-size: var(--fs-small);
-}
-.allDone button {
-  padding: 0;
-  color: var(--ink-2);
-  font-size: var(--fs-small);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--rule);
 }
 .taskSheet .taskRow[data-selected="true"] .taskName > .meta,
 .taskSheet .taskRow[data-selected="true"] .listTag,

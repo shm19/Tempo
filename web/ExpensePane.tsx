@@ -147,7 +147,11 @@ export function ExpensePane({
       <div className="orderLine orderHead">
         <ReceiptText />
         <b>{fresh ? "New expense" : "Expense details"}</b>
-        <button aria-label="Close details" onClick={() => leave(close)}>
+        <button
+          className="iconButton"
+          aria-label="Close details"
+          onClick={() => leave(close)}
+        >
           <X />
         </button>
       </div>
