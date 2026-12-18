@@ -48,7 +48,18 @@ import {
 } from "lucide-react";
 import "./style.css";
 import { Calendar, Focus, Insights, useFocusClock } from "./Planner";
-import { onToday, dayKey, getLists, type Draft, type Item } from "./model";
+import {
+  onToday,
+  dayKey,
+  getLists,
+  type Draft,
+  type Item,
+  type SmartList,
+} from "./model";
+import { SmartListNav } from "./SmartListNav";
+import { SmartIcon } from "./SmartIcon";
+import { getSmartLists, uniqueName } from "./smartLists";
+import type { TaskFilter } from "./taskFilter";
 import { Daily, Writing, Habits, Settings, preference } from "./Personal";
 import { EmojiPicker, ListIcon, ListEmojis } from "./EmojiPicker";
 import { Tasks, QuickDialog } from "./Tasks";
@@ -90,6 +101,13 @@ function Workspace() {
     [today, day] = useState(dayKey(new Date())),
     [page, setPage] = useState("Today"),
     [selected, select] = useState<string>(),
+    [smartId, setSmartId] = useState<string>(),
+    [editSmart, setEditSmart] = useState(false),
+    [smartUndo, setSmartUndo] = useState<{
+      text: string;
+      row: SmartList;
+      index: number;
+    }>(),
     [orderId, setOrderId] = useState<number>(),
     [expenseId, setExpenseId] = useState<number>(),
     [spendingItem, setSpendingItem] = useState<string>(),
@@ -129,6 +147,8 @@ function Workspace() {
     () => new Map<string, { title: string; priority: number; list: string }>(),
   );
   const quickInput = useRef<HTMLInputElement>(null);
+  const itemsNow = useRef(items);
+  itemsNow.current = items;
   const addFocus = useRef(false);
   const taskPage = page === "Today" || page === "Tasks";
   const capture = useCallback(() => {
@@ -236,9 +256,11 @@ function Workspace() {
       clearInterval(t);
     };
   }, [refresh, ready, editor, locked]);
+  const smartLists = getSmartLists(items);
+  const smart = smartLists.find((l) => l.id === smartId);
   useEffect(() => {
-    document.title = (selected || page) + " · Tempo";
-  }, [page, selected]);
+    document.title = (smart?.name ?? (selected || page)) + " · Tempo";
+  }, [page, selected, smart?.name]);
   useEffect(() => {
     if (message && !message.error) {
       const t = setTimeout(() => notify(undefined), 3500);
@@ -310,12 +332,64 @@ function Workspace() {
     if (["Expenses", "Buying list", "Spending"].includes(target))
       setMoneyOpen(true);
     select(filter);
+    setSmartId(undefined);
+    setEditSmart(false);
     setOrderId(undefined);
     setExpenseId(undefined);
     setSpendingItem(undefined);
     open(false);
     choose(undefined);
     window.scrollTo(0, 0);
+  }
+  function openSmart(id: string, editing = false) {
+    leave(() => {
+      navigate("Tasks");
+      setListsOpen(true);
+      setSmartId(id);
+      setEditSmart(editing);
+    });
+  }
+  async function writeSmart(next: SmartList[]) {
+    const latest = preference(itemsNow.current, today);
+    await put({ ...latest, data: { ...latest.data, smartLists: next } }, true);
+  }
+  async function changeSmartLists(
+    next: SmartList[],
+    message: string,
+    undo = false,
+  ) {
+    const previous = getSmartLists(items);
+    try {
+      await writeSmart(next);
+      if (smartId && !next.some((l) => l.id === smartId)) navigate("Tasks");
+      const index = previous.findIndex((l) => !next.some((n) => n.id === l.id));
+      if (undo && index >= 0)
+        setSmartUndo({ text: message, row: previous[index], index });
+      else help(message);
+    } catch (e) {
+      help(String(e), true);
+    }
+  }
+  function saveSmart(name: string, icon: string, filter: TaskFilter) {
+    const id = crypto.randomUUID();
+    void changeSmartLists(
+      [...smartLists, { id, name, icon, filter }],
+      "Saved smart list “" + name + "”",
+    );
+  }
+  async function undoSmart() {
+    if (!smartUndo) return;
+    try {
+      const now = getSmartLists(itemsNow.current).filter(
+        (l) => l.id !== smartUndo.row.id,
+      );
+      now.splice(Math.min(smartUndo.index, now.length), 0, smartUndo.row);
+      await writeSmart(now);
+      setSmartUndo(undefined);
+      help("Restored smart list");
+    } catch (e) {
+      help(String(e), true);
+    }
   }
   function openOrder(id: number) {
     leave(() => {
@@ -471,10 +545,10 @@ function Workspace() {
       key={v}
       title={v}
       aria-label={v}
-      aria-current={!selected && page === v ? "page" : undefined}
+      aria-current={!selected && !smartId && page === v ? "page" : undefined}
       aria-describedby={v === "Today" || v === "Focus" ? "nav-" + v : undefined}
       className={
-        (!selected && page === v) ||
+        (!selected && !smartId && page === v) ||
         (v === "Tasks" && page === "Tasks" && !listsShown)
           ? "current"
           : ""
@@ -674,6 +748,17 @@ function Workspace() {
                       </small>
                     </button>
                   ))}
+                  <SmartListNav
+                    items={items}
+                    lists={smartLists}
+                    today={today}
+                    selected={smartId}
+                    open={(id) => openSmart(id)}
+                    edit={(id) => openSmart(id, true)}
+                    change={(next, text, undo) =>
+                      void changeSmartLists(next, text, undo)
+                    }
+                  />
                   {creating && (
                     <form
                       className="flex"
@@ -844,7 +929,7 @@ function Workspace() {
               page !== "Expenses" &&
               page !== "Spending" && (
                 <div className="top flex wrap">
-                  {menuButton}{" "}
+                  {menuButton} {smart && <SmartIcon name={smart.icon} />}
                   {selected && (
                     <EmojiPicker
                       label="List icon"
@@ -856,7 +941,7 @@ function Workspace() {
                       onChange={(icon) => changeIcon(selected, icon)}
                     />
                   )}{" "}
-                  <h1>{selected || page}</h1>
+                  <h1>{smart?.name ?? (selected || page)}</h1>
                   {page === "Today" && <small>{cal.displayDate(today)}</small>}
                 </div>
               )}
@@ -894,8 +979,20 @@ function Workspace() {
             {page === "Today" && <Daily {...props} />}
             {taskPage && (
               <Tasks
-                key={selected || page}
+                key={(smartId ?? selected) || page}
                 {...props}
+                smart={smart}
+                filter={smart?.filter}
+                editingSmart={editSmart}
+                setEditingSmart={setEditSmart}
+                changeSmart={(id, filter) =>
+                  void changeSmartLists(
+                    smartLists.map((l) => (l.id === id ? { ...l, filter } : l)),
+                    "Saved filter",
+                  )
+                }
+                saveSmart={saveSmart}
+                smartNameOk={(name) => uniqueName(name, smartLists)}
                 put={(x) => put(x, !("id" in x))}
                 announce={announce}
                 page={page}
@@ -982,6 +1079,18 @@ function Workspace() {
                 </button>
               </Alert>
             ))}
+            {smartUndo && (
+              <Alert dismiss={() => setSmartUndo(undefined)}>
+                {smartUndo.text}{" "}
+                <button
+                  type="button"
+                  className="mint"
+                  onClick={() => void undoSmart()}
+                >
+                  Undo
+                </button>
+              </Alert>
+            )}
             {added && (
               <Alert key={added.item.id} dismiss={() => setAdded(undefined)}>
                 Added “{added.item.title}”{added.detail && " · " + added.detail}{" "}

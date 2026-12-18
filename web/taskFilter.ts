@@ -52,8 +52,9 @@ export function cleanFilter(raw: unknown, lists: string[]): TaskFilter {
     ),
   };
 }
-export const filterKey = (page: string, list?: string) =>
-  "tempo-task-filter:" + (list ? "list:" + list : page);
+export const filterKey = (page: string, list?: string, smart?: string) =>
+  "tempo-task-filter:" +
+  (smart ? "smart:" + smart : list ? "list:" + list : page);
 export function loadFilter(key: string, lists: string[]) {
   try {
     return cleanFilter(JSON.parse(stored.get(key) ?? "null"), lists);

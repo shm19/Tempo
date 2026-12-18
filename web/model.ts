@@ -15,6 +15,12 @@ export type ExpenseCategory = {
   warnAt?: number;
   keywords?: string[];
 };
+export type SmartList = {
+  id: string;
+  name: string;
+  icon: string;
+  filter: import("./taskFilter").TaskFilter;
+};
 export type Data = {
   amount?: number;
   category?: string;
@@ -56,6 +62,7 @@ export type Data = {
   breakMinutes?: number;
   lists?: string[];
   listIcons?: Record<string, string>;
+  smartLists?: SmartList[];
 };
 export type Draft = { kind: Kind; date: string; title: string; data: Data };
 export type Item = Draft & { id: number; version?: number };

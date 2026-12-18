@@ -462,6 +462,9 @@ impl Item {
                         "Invalid calendar"
                     );
                 }
+                if let Some(lists) = d.get("smartLists") {
+                    smart_lists_ok(lists)?;
+                }
                 if let Some(b) = d.get("breakMinutes") {
                     ensure!(b.is_u64(), "Invalid break interval")
                 }
@@ -470,6 +473,67 @@ impl Item {
         }
         Ok(())
     }
+}
+
+fn smart_lists_ok(lists: &Value) -> Result<()> {
+    let rows = lists.as_array().filter(|a| a.len() <= 50);
+    ensure!(rows.is_some(), "Invalid smart lists");
+    let mut names = std::collections::HashSet::new();
+    let mut ids = std::collections::HashSet::new();
+    for row in rows.unwrap_or(&Vec::new()) {
+        ensure!(
+            row.as_object().is_some_and(|m| m
+                .keys()
+                .all(|k| matches!(k.as_str(), "id" | "name" | "icon" | "filter"))),
+            "Invalid smart list"
+        );
+        let name = row["name"].as_str().map(str::trim).unwrap_or("");
+        ensure!(
+            (1..=60).contains(&name.chars().count()),
+            "Smart list names are 1 to 60 characters"
+        );
+        ensure!(
+            names.insert(name.to_lowercase()),
+            "Smart list names must be unique"
+        );
+        let id = row["id"].as_str().unwrap_or("");
+        ensure!(
+            (1..=40).contains(&id.chars().count()) && ids.insert(id.to_string()),
+            "Invalid smart list id"
+        );
+        ensure!(
+            row["icon"]
+                .as_str()
+                .is_some_and(|s| s.chars().count() <= 16),
+            "Invalid smart list icon"
+        );
+        let f = &row["filter"];
+        ensure!(
+            f.as_object().is_some_and(|m| m
+                .keys()
+                .all(|k| matches!(k.as_str(), "lists" | "prio" | "due" | "sort"))),
+            "Invalid smart list filter"
+        );
+        ensure!(
+            f["lists"].as_array().is_some_and(|a| a.len() <= 100
+                && a.iter()
+                    .all(|n| nonempty(n) && n.as_str().is_some_and(|s| s.chars().count() <= 60))),
+            "Invalid smart list filter"
+        );
+        ensure!(
+            matches!(f["prio"].as_str(), Some("" | "0" | "1" | "2" | "3"))
+                && matches!(
+                    f["due"].as_str(),
+                    Some("" | "overdue" | "today" | "tomorrow" | "week" | "none")
+                )
+                && matches!(
+                    f["sort"].as_str(),
+                    Some("manual" | "due" | "priority" | "title" | "estimate" | "deadline")
+                ),
+            "Invalid smart list filter"
+        );
+    }
+    Ok(())
 }
 
 pub fn immediate(db: &Connection) -> Result<Transaction<'_>> {

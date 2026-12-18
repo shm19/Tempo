@@ -1454,3 +1454,88 @@ fn switching_the_calendar_mid_series_recomputes_the_monthly_anchor() {
         next.date[8..].parse::<u64>().unwrap()
     );
 }
+
+fn smart(id: &str, name: &str) -> Value {
+    json!({"id":id,"name":name,"icon":"flame","filter":{"lists":["Work"],"prio":"3","due":"week","sort":"manual"}})
+}
+
+#[test]
+fn smart_lists_in_settings_are_validated() -> Result<()> {
+    let db = database();
+    let mut bad_filter = smart("c", "C");
+    bad_filter["filter"]["due"] = "later".into();
+    let mut bad_sort = smart("d", "D");
+    bad_sort["filter"]["sort"] = "random".into();
+    let mut no_filter = smart("e", "E");
+    no_filter["filter"] = Value::Null;
+    let mut long_icon = smart("f", "F");
+    long_icon["icon"] = "x".repeat(17).into();
+    for lists in [
+        json!("nope"),
+        json!([smart("a", "")]),
+        json!([smart("a", "   ")]),
+        json!([smart("a", &"n".repeat(61))]),
+        json!([smart("a", "Same"), smart("b", "same")]),
+        json!([smart("a", "One"), smart("a", "Two")]),
+        json!([smart("", "One")]),
+        json!([bad_filter]),
+        json!([bad_sort]),
+        json!([no_filter]),
+        json!([long_icon]),
+    ] {
+        assert!(store::save(
+            &db,
+            None,
+            record("settings", json!({"reminder":"","smartLists":lists}))
+        )
+        .is_err());
+    }
+    let mut extra_row = smart("g", "G");
+    extra_row["colour"] = "red".into();
+    let mut extra_filter = smart("h", "H");
+    extra_filter["filter"]["status"] = "done".into();
+    let mut long_list = smart("i", "I");
+    long_list["filter"]["lists"] = json!(["l".repeat(61)]);
+    for lists in [
+        json!([extra_row]),
+        json!([extra_filter]),
+        json!([long_list]),
+    ] {
+        assert!(store::save(
+            &db,
+            None,
+            record("settings", json!({"reminder":"","smartLists":lists}))
+        )
+        .is_err());
+    }
+    let mut unknown_list = smart("j", "J");
+    unknown_list["filter"]["lists"] = json!(["Not in settings"]);
+    store::save(
+        &database(),
+        None,
+        record(
+            "settings",
+            json!({"reminder":"","lists":["Work"],"smartLists":[unknown_list]}),
+        ),
+    )?;
+    for lists in [
+        json!([]),
+        json!([smart("a", "Tomorrow"), smart("b", "Next 7 days")]),
+        json!([smart("a", &"n".repeat(60))]),
+    ] {
+        store::save(
+            &database(),
+            None,
+            record("settings", json!({"reminder":"","smartLists":lists})),
+        )?;
+    }
+    store::save(
+        &db,
+        None,
+        record(
+            "settings",
+            json!({"reminder":"","spendingReminder":"21:30"}),
+        ),
+    )?;
+    Ok(())
+}

@@ -9,7 +9,7 @@ import { Alert } from "./Feedback";
 import { TaskActions, type Target, type Controls } from "./TaskActions";
 
 import { Dropdown } from "./Dropdown";
-import { priorityOptions, Priority, PriorityFlag } from "./Priority";
+import { Priority, PriorityFlag } from "./Priority";
 import { useMemo, useRef, useEffect, useState, type Ref } from "react";
 import {
   Plus,
@@ -26,6 +26,8 @@ import {
   WandSparkles,
   Check,
   ListTodo,
+  ListFilter,
+  ListFilterPlus,
 } from "lucide-react";
 import {
   onToday,
@@ -35,12 +37,16 @@ import {
   newTask,
   type Props,
   type Item,
+  type SmartList,
 } from "./model";
 import { useCalendar } from "./CalendarContext";
 import { recognize } from "./parse";
 import { DateTimePicker } from "./DateTimePicker";
 import { CaptureField, composing } from "./CaptureField";
-import { FilterChoice, FilterMenu, FilterSection } from "./FilterMenu";
+import { FilterMenu } from "./FilterMenu";
+import { TaskFilterControls, priorityChoices } from "./TaskFilterControls";
+import { SaveSmartForm } from "./SaveSmartForm";
+import { addDateFor, describeFilter } from "./smartLists";
 import {
   blankFilter,
   cleanFilter,
@@ -62,6 +68,13 @@ type TaskProps = Props &
     page: string;
     list?: string;
     query?: string;
+    filter?: TaskFilter;
+    smart?: SmartList;
+    editingSmart?: boolean;
+    setEditingSmart?: (on: boolean) => void;
+    changeSmart?: (id: string, filter: TaskFilter) => void;
+    saveSmart?: (name: string, icon: string, filter: TaskFilter) => void;
+    smartNameOk?: (name: string) => boolean;
   };
 export function QuickDialog({
   close,
@@ -132,14 +145,25 @@ export function Capture({
   page,
   announce,
   inline,
-}: TaskProps & { onSaved?: () => void; inline?: boolean }) {
+  filter,
+  visible,
+}: TaskProps & {
+  onSaved?: () => void;
+  inline?: boolean;
+  visible?: (x: Item) => boolean;
+}) {
   const { displayDate, taskDate, system } = useCalendar();
   const [error, fail] = useState("");
   const cacheKey = list ?? "";
-  const defaults = newTask(items, today, inline ? (list ?? "Inbox") : list);
+  const defaults = newTask(
+    items,
+    today,
+    inline ? (list ?? filter?.lists[0] ?? "Inbox") : list,
+  );
+  if (inline && filter?.prio) defaults.data.priority = Number(filter.prio);
   const [picked, pick] = useState<string | null>(null);
   const defaultDay = inline
-    ? (picked ?? (page === "Today" ? today : ""))
+    ? (picked ?? addDateFor(filter, today) ?? (page === "Today" ? today : ""))
     : defaults.date;
   const [note, describe] = useState<string | null>(null);
   const noteBox = useRef<HTMLTextAreaElement>(null);
@@ -196,7 +220,11 @@ export function Capture({
       if (inline && announce)
         announce(
           saved,
-          page === "Today" && !onToday(saved, today)
+          (
+            visible
+              ? !visible(saved)
+              : page === "Today" && !onToday(saved, today)
+          )
             ? saved.date
               ? "Scheduled for " + displayDate(saved.date)
               : "Added to " + selected + " without a date"
@@ -571,18 +599,24 @@ function TaskGroup({
     </SortedGroup>
   );
 }
-export function Tasks(props: TaskProps & { filter?: TaskFilter }) {
-  return <TasksView key={filterKey(props.page ?? "", props.list)} {...props} />;
+export function Tasks(props: TaskProps) {
+  return (
+    <TasksView
+      key={filterKey(props.page ?? "", props.list, props.smart?.id)}
+      {...props}
+    />
+  );
 }
-const priorityChoices = priorityOptions.map((o) =>
-  o.value === "0" ? { ...o, label: "No priority" } : o,
-);
-function TasksView(props: TaskProps & { filter?: TaskFilter }) {
+function TasksView(props: TaskProps) {
   const [target, openActions] = useState<Target>();
 
-  const { items, today, page, list, query = "", edit } = props,
+  const { items, today, page, list, query = "", edit, smart } = props,
     lists = getLists(items);
-  const key = filterKey(page ?? "", list);
+  const key = filterKey(page ?? "", list, smart?.id);
+  const [savingSmart, setSavingSmart] = useState(false);
+  const [draftFilter, setDraftFilter] = useState<TaskFilter>(
+    props.smart?.filter ?? blankFilter,
+  );
   const [saved, setSaved] = useState(() => loadFilter(key, lists));
   const dueChoices = page === "Today" ? dueOptions.slice(0, 2) : dueOptions;
   const cleaned = cleanFilter(saved, lists);
@@ -637,17 +671,19 @@ function TasksView(props: TaskProps & { filter?: TaskFilter }) {
       : []),
   ];
   const active = chips.length;
+  const visible = (x: Item) =>
+    x.kind === "task" &&
+    (list
+      ? x.data.list === list
+      : page === "Today"
+        ? onToday(x, today)
+        : true) &&
+    matchesFilter(x, list ? { ...filters, lists: [] } : filters, today) &&
+    (!props.filter || matchesFilter(x, props.filter, today));
   const tasks = items
     .filter(
       (x) =>
-        x.kind === "task" &&
-        (list
-          ? x.data.list === list
-          : page === "Today"
-            ? onToday(x, today)
-            : true) &&
-        matchesFilter(x, list ? { ...filters, lists: [] } : filters, today) &&
-        (!props.filter || matchesFilter(x, props.filter, today)) &&
+        visible(x) &&
         [x.title, x.data.body, x.data.list]
           .join(" ")
           .toLowerCase()
@@ -665,7 +701,53 @@ function TasksView(props: TaskProps & { filter?: TaskFilter }) {
   const done = tasks.filter((x) => x.data.done);
   return (
     <>
-      <Capture {...props} inline />
+      <Capture {...props} inline visible={visible} />
+      {smart && (
+        <>
+          <p className="smartLine">
+            <ListFilter />
+            <span>Smart list · {describeFilter(smart.filter)}</span>
+            <button
+              onClick={() => {
+                setDraftFilter(smart.filter);
+                props.setEditingSmart?.(!props.editingSmart);
+              }}
+            >
+              Edit filter
+            </button>
+          </p>
+          {props.editingSmart && (
+            <div
+              className="smartEdit"
+              role="group"
+              aria-label="Edit smart list filter"
+            >
+              <TaskFilterControls
+                filters={draftFilter}
+                lists={lists}
+                change={setDraftFilter}
+              />
+              <div className="flex">
+                <button
+                  className="secondary"
+                  onClick={() => props.setEditingSmart?.(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  className="primary"
+                  onClick={() => {
+                    props.changeSmart?.(smart.id, draftFilter);
+                    props.setEditingSmart?.(false);
+                  }}
+                >
+                  Save filter
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
       {target && (
         <TaskActions
           key={target.item.id}
@@ -677,7 +759,13 @@ function TasksView(props: TaskProps & { filter?: TaskFilter }) {
       )}
       <div className="flex sectionTitle">
         <h2>
-          {list ? "Tasks" : page === "Today" ? "Today’s tasks" : "All tasks"}
+          {smart
+            ? smart.name
+            : list
+              ? "Tasks"
+              : page === "Today"
+                ? "Today’s tasks"
+                : "All tasks"}
         </h2>
         <small>
           <Counter value={tasks.length - done.length} /> open
@@ -687,40 +775,38 @@ function TasksView(props: TaskProps & { filter?: TaskFilter }) {
           label="Filter and sort tasks"
           summary={active ? String(active) : ""}
         >
-          {!list && (
-            <FilterSection
-              title="Lists"
-              options={lists.map((l) => ({ value: l, label: l }))}
-              picked={filters.lists}
-              change={(next) =>
-                setFilters({
-                  ...filters,
-                  lists: next.length === lists.length ? [] : next,
-                })
-              }
-            />
-          )}
-          <FilterChoice
-            title="Priority"
-            options={priorityChoices}
-            value={filters.prio}
-            change={(prio) => setFilters({ ...filters, prio })}
+          <TaskFilterControls
+            filters={filters}
+            lists={lists}
+            dueChoices={dueChoices}
+            showLists={!list}
+            change={setFilters}
           />
-          <FilterChoice
-            title="Due"
-            options={dueChoices}
-            value={filters.due}
-            change={(due) => setFilters({ ...filters, due })}
-          />
-          <FilterChoice
-            title="Sort"
-            options={sortOptions}
-            value={filters.sort === "manual" ? "" : filters.sort}
-            any="Manual"
-            change={(sort) =>
-              setFilters({ ...filters, sort: sort || "manual" })
-            }
-          />
+          {!smart &&
+            active > 0 &&
+            props.saveSmart &&
+            page !== "Today" &&
+            (savingSmart ? (
+              <SaveSmartForm
+                valid={props.smartNameOk ?? (() => true)}
+                cancel={() => setSavingSmart(false)}
+                save={(name, icon) => {
+                  props.saveSmart?.(name, icon, {
+                    ...filters,
+                    lists: list ? [list] : filters.lists,
+                  });
+                  setSavingSmart(false);
+                }}
+              />
+            ) : (
+              <button
+                className="saveSmartOpen"
+                onClick={() => setSavingSmart(true)}
+              >
+                <ListFilterPlus />
+                Save as smart list…
+              </button>
+            ))}
         </FilterMenu>
       </div>
       {active > 0 && (

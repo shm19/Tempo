@@ -129,3 +129,48 @@
   height: 1px;
   pointer-events: none;
 }
+.saveSmart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-8);
+  border-top: 1px solid var(--line);
+}
+.saveSmartOpen {
+  width: 100%;
+  justify-content: flex-start;
+  color: var(--mint);
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 8px 8px;
+}
+.iconPick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+.iconPick button[aria-pressed="true"] {
+  background: var(--selected);
+  color: var(--mint);
+}
+.smartLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.smartLine button {
+  color: var(--mint);
+  font-size: 13px;
+  padding: var(--space-4) var(--space-8);
+}
+.smartEdit {
+  position: relative;
+  max-width: 320px;
+  background: var(--overlay);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: var(--space-4);
+}
