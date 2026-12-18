@@ -219,7 +219,11 @@ function Workspace() {
       ) {
         event.preventDefault();
         if (!event.repeat) setSearching(true);
-      } else if (!editor && event.shiftKey && event.key === "Enter") {
+      } else if (
+        (!editor || editor.kind === "journal" || editor.kind === "note") &&
+        event.shiftKey &&
+        event.key === "Enter"
+      ) {
         event.preventDefault();
         if (!event.repeat) capture();
       }
@@ -1002,7 +1006,8 @@ function Workspace() {
             {page !== "Calendar" &&
               page !== "Buying list" &&
               page !== "Expenses" &&
-              page !== "Spending" && (
+              page !== "Spending" &&
+              page !== "Habits" && (
                 <div className="top flex wrap">
                   {menuButton} {smart && <SmartIcon name={smart.icon} />}
                   {selected && (
@@ -1118,6 +1123,7 @@ function Workspace() {
               <Habits
                 key={habitTarget?.key}
                 initialId={habitTarget?.id}
+                menuButton={menuButton}
                 {...props}
               />
             )}

@@ -1,17 +1,19 @@
 import { DateTimePicker } from "./DateTimePicker";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BookHeart, Paperclip, SquarePen } from "lucide-react";
 import {
   byDate,
   faces,
   moods,
   journalFor,
+  shift,
   type Draft,
   type Item,
   type Props,
 } from "./model";
 import { TodayCards } from "./TodayCards";
 import { useCalendar } from "./CalendarContext";
+import "./Journal.css";
 export type DailyProps = Props & {
   go: (x: string) => void;
   telegram: boolean;
@@ -37,10 +39,18 @@ export function Writing({
   details,
   active,
 }: { details?: ReactNode; active?: number } & DailyProps) {
-  const { displayDate } = useCalendar();
+  const { displayDate, dayOfMonth } = useCalendar();
   const [chosen, set] = useState("");
   const date = chosen || today;
   const current = journalFor(items, date);
+  const stripEnd = date > shift(today, -7) ? today : date;
+  const week = Array.from({ length: 7 }, (_, i) => shift(stripEnd, i - 6));
+  const opened = useRef(!!details);
+  useEffect(() => {
+    if (opened.current) return;
+    opened.current = true;
+    edit(journalFor(items, today));
+  });
   const matches = (x: Item) =>
     (
       x.title +
@@ -121,6 +131,33 @@ export function Writing({
         )}
       </section>
       <div className="writingDetail">
+        <div className="journalDays" role="group" aria-label="Pick a day">
+          {week.map((d) => (
+            <button
+              key={d}
+              aria-pressed={d === date}
+              aria-label={
+                displayDate(d) +
+                (items.some((x) => x.kind === "journal" && x.date === d)
+                  ? ", written"
+                  : "")
+              }
+              className={
+                items.some((x) => x.kind === "journal" && x.date === d)
+                  ? "written"
+                  : undefined
+              }
+              disabled={d > today}
+              onClick={() => {
+                set(d);
+                edit(journalFor(items, d));
+              }}
+            >
+              {displayDate(d, { weekday: "short" })}
+              <b>{dayOfMonth(d)}</b>
+            </button>
+          ))}
+        </div>
         {details || (
           <div className="libraryEmpty">
             <BookHeart />

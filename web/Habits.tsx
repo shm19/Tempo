@@ -1,6 +1,12 @@
 import { useDirection } from "./direction";
 import { Counter } from "./Counter";
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   Check,
   ChevronLeft,
@@ -10,7 +16,6 @@ import {
   Plus,
   Pencil,
   X,
-  Zap,
   Heart,
   BookOpen,
   Sun,
@@ -28,12 +33,30 @@ import {
 } from "./model";
 import { gregorianCalendar, type Calendar } from "./calendar";
 import { useCalendar } from "./CalendarContext";
+import { clearPaneGhosts, closePane } from "./paneClose";
 import "./Habits.css";
 const monthBounds = ({ monthKey, monthStart, shiftMonth }: Calendar) => ({
   monthStart: (date: string) => monthStart(monthKey(date)),
   after: (start: string) => monthStart(shiftMonth(monthKey(start), 1)),
 });
 const count = (h: Item, date: string) => !!h.data.days?.includes(date);
+const weekdayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const weekdays = (h: Item, join: string) =>
+  (h.data.weekdays ?? []).map((i) => weekdayNames[i]).join(join);
+export const schedule = (h: Item) =>
+  (h.data.frequency === "weekly"
+    ? ["Weekly", weekdays(h, " ")].filter(Boolean).join(" · ")
+    : "Daily") + ((h.data.goal || 1) > 1 ? " · " + h.data.goal + " a day" : "");
+const stateText = (state: string, n: number, goal: number) =>
+  state === "off"
+    ? "off day"
+    : goal > 1
+      ? n + " of " + goal + (state === "miss" ? ", missed" : "")
+      : state === "on"
+        ? "checked in"
+        : state === "miss"
+          ? "missed"
+          : "not checked in";
 const dates = (start: string, n: number) =>
   Array.from({ length: n }, (_, i) => shift(start, i));
 export function stats(
@@ -91,7 +114,12 @@ export function Habits({
   put,
   help,
   initialId,
-}: Props & { initialId?: number; help: (s: string, error?: boolean) => void }) {
+  menuButton,
+}: Props & {
+  initialId?: number;
+  help: (s: string, error?: boolean) => void;
+  menuButton?: ReactNode;
+}) {
   const cal = useCalendar();
   const { dayOfMonth, weekOffset, weekdayLabels, displayDate } = cal;
   const { monthStart, after } = monthBounds(cal);
@@ -112,10 +140,47 @@ export function Habits({
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
   }, []);
+  const pane = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (id !== undefined) clearPaneGhosts();
+  }, [id]);
+  function close() {
+    const from = id;
+    closePane(
+      pane.current,
+      () => select(undefined),
+      document.querySelector<HTMLElement>(
+        '[data-record="' + from + '"] .hbName',
+      ),
+    );
+  }
+  function open(next: number) {
+    if (next === id) return close();
+    select(next);
+    setMonth(monthStart(chosen));
+  }
+  useEffect(() => {
+    if (!selected) return;
+    function onKey(e: KeyboardEvent) {
+      if (
+        e.key === "Escape" &&
+        !e.defaultPrevented &&
+        !document.querySelector("dialog[open]")
+      )
+        close();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
   const size = wide && !selected ? 14 : 7;
   const span = size === 14 ? "fourteen days" : "seven days";
   const last = chosen < shift(end, 1 - size) ? shift(chosen, size - 1) : end;
   const week = dates(shift(last, 1 - size), size);
+  const dayLabel = (d: string) => {
+    const eligible = habits.filter((h) => habitDue(h, d));
+    const done = eligible.filter((h) => count(h, d)).length;
+    return displayDate(d) + ", " + done + " of " + eligible.length + " habits";
+  };
   const strip = useDirection(last),
     historyGrid = useDirection(month);
   const toggle = (h: Item, d: string, delta = 1) =>
@@ -136,124 +201,165 @@ export function Habits({
   }
   return (
     <div className={"hb " + (selected ? "hasHabit" : "")}>
-      <section>
-        <div className="flex">
-          <button
-            aria-label={"Previous " + span}
-            onClick={() => move(shift(last, -size))}
-          >
-            <ChevronLeft />
-          </button>
-          <button onClick={() => move(today)}>Today</button>
-          <button
-            aria-label={"Next " + span}
-            disabled={last >= today}
-            onClick={() => move(shift(last, size))}
-          >
-            <ChevronRight />
-          </button>
+      <section className="hbMain">
+        <header className="hbTop">
+          {menuButton}
+          <h1>Habits</h1>
+          <small className="hbDate">
+            {displayDate(chosen)} ·{" "}
+            {
+              habits.filter((h) => habitDue(h, chosen) && count(h, chosen))
+                .length
+            }{" "}
+            of {habits.filter((h) => habitDue(h, chosen)).length} checked
+          </small>
           <span className="grow" />
+          <div className="hbNav">
+            <button
+              aria-label={"Previous " + span}
+              onClick={() => move(shift(last, -size))}
+            >
+              <ChevronLeft />
+            </button>
+            <button onClick={() => move(today)}>Today</button>
+            <button
+              aria-label={"Next " + span}
+              disabled={last >= today}
+              onClick={() => move(shift(last, size))}
+            >
+              <ChevronRight />
+            </button>
+          </div>
           <button className="primary" onClick={() => create()}>
             <Plus /> New habit
           </button>
-        </div>
-        <div
-          ref={strip}
-          className="hbWeek"
-          style={{ gridTemplateColumns: "repeat(" + size + ", minmax(0,1fr))" }}
-        >
-          {week.map((d) => {
-            const eligible = habits.filter((h) => habitDue(h, d));
-            const done = eligible.filter((h) => count(h, d)).length;
-            return (
-              <button
-                key={d}
-                aria-label={
-                  d + ", " + done + " of " + eligible.length + " habits"
-                }
-                aria-pressed={chosen === d}
-                onClick={() => pick(d)}
-              >
-                <small>{displayDate(d, { weekday: "short" })}</small>
-                <b>{dayOfMonth(d)}</b>
-                <i
-                  style={{
-                    background:
-                      "conic-gradient(var(--mint) " +
-                      (done * 100) / (eligible.length || 1) +
-                      "%,var(--line) 0)",
-                  }}
-                />
-              </button>
-            );
-          })}
-        </div>
-        <div className="hbDate">
-          {displayDate(chosen)} ·{" "}
-          {habits.filter((h) => habitDue(h, chosen) && count(h, chosen)).length}{" "}
-          of {habits.filter((h) => habitDue(h, chosen)).length} checked
-        </div>
-        {habits.map((h) => {
-          const s = stats(h, month, today, cal);
-          return (
-            <div
-              key={h.id}
-              data-record={h.id}
-              className={"hbRow " + (id === h.id ? "hbActive" : "")}
-            >
-              <button
-                className="hbName"
-                aria-expanded={id === h.id}
-                onClick={() => {
-                  select(id === h.id ? undefined : h.id);
-                  setMonth(monthStart(chosen));
-                }}
-              >
-                <Badge habit={h} />
-                <span>
-                  {h.title}
-                  <small>
-                    <Zap />
-                    {s.total} total <Flame />
-                    {s.streak} day streak
-                  </small>
-                </span>
-              </button>
-              {!habitDue(h, chosen) ? (
-                <small>Off day</small>
-              ) : (
-                (h.data.goal || 1) > 1 && (
-                  <>
-                    {habitCount(h, chosen) > 0 && (
-                      <button
-                        aria-label={"Remove one check-in for " + h.title}
-                        onClick={() => toggle(h, chosen, -1)}
-                      >
-                        <Minus />
-                      </button>
-                    )}
-                    <small>
-                      {habitCount(h, chosen)}/{h.data.goal}
-                    </small>
-                  </>
-                )
-              )}
-              <button
-                className="hbCheck"
-                aria-label={h.title + " " + chosen}
-                disabled={!habitDue(h, chosen) || chosen > today}
-                aria-pressed={count(h, chosen)}
-                onClick={() => toggle(h, chosen)}
-              >
-                {count(h, chosen) ? (
-                  <Check />
-                ) : habitDue(h, chosen) && (h.data.goal || 1) > 1 ? (
-                  <Plus />
-                ) : null}
-              </button>
+        </header>
+        {habits.length > 0 && (
+          <div
+            ref={strip}
+            className={"hbTable" + (size === 14 ? " hbTwo" : "")}
+            style={{
+              gridTemplateColumns:
+                "minmax(180px, 1.4fr) repeat(" +
+                size +
+                ", minmax(32px, 1fr)) 86px",
+            }}
+          >
+            <div className="hbLine hbWeek">
+              <span className="hbRange">
+                {displayDate(week[0], { month: "short", day: "numeric" })} –{" "}
+                {displayDate(last, { month: "short", day: "numeric" })}
+              </span>
+              {week.map((d) => {
+                return (
+                  <button
+                    key={d}
+                    className={d === today ? "hbToday" : undefined}
+                    aria-label={dayLabel(d)}
+                    aria-pressed={chosen === d}
+                    onClick={() => pick(d)}
+                  >
+                    <small>{displayDate(d, { weekday: "short" })}</small>
+                    <b>{dayOfMonth(d)}</b>
+                  </button>
+                );
+              })}
+              <span>Streak</span>
             </div>
-          );
-        })}
+            {habits.map((h) => {
+              const s = stats(h, month, today, cal);
+              const goal = h.data.goal || 1;
+              return (
+                <div
+                  key={h.id}
+                  data-record={h.id}
+                  className={"hbLine hbRow" + (id === h.id ? " hbActive" : "")}
+                >
+                  <span className="hbNameCell">
+                    <button
+                      className="hbName"
+                      aria-expanded={id === h.id}
+                      onClick={() => open(h.id)}
+                    >
+                      <Badge habit={h} />
+                      <span>
+                        {h.title}
+                        <small>{schedule(h)}</small>
+                      </span>
+                    </button>
+                  </span>
+                  {week.map((d) => {
+                    const due = habitDue(h, d);
+                    const n = habitCount(h, d);
+                    const state = !due
+                      ? "off"
+                      : n >= goal
+                        ? "on"
+                        : n
+                          ? "part"
+                          : d < today
+                            ? "miss"
+                            : "open";
+                    const label = h.title + ", " + displayDate(d);
+                    const counted = goal > 1;
+                    return (
+                      <span
+                        key={d}
+                        className={chosen === d ? "hbChosen" : undefined}
+                      >
+                        <button
+                          className={
+                            "hbCheck " + state + (d === today ? " today" : "")
+                          }
+                          aria-label={label + ", " + stateText(state, n, goal)}
+                          title={stateText(state, n, goal)}
+                          disabled={!due || d > today}
+                          aria-pressed={count(h, d)}
+                          onClick={() =>
+                            !(counted && n >= goal) && toggle(h, d)
+                          }
+                          onContextMenu={(e) => {
+                            if (!counted || !n) return;
+                            e.preventDefault();
+                            toggle(h, d, -1);
+                          }}
+                        >
+                          {state === "on" ? <Check /> : state === "part" && n}
+                        </button>
+                        {counted && n > 0 && d <= today && (
+                          <button
+                            className="hbLess"
+                            aria-label={"Remove one check-in, " + label}
+                            onClick={() => toggle(h, d, -1)}
+                          >
+                            <Minus />
+                          </button>
+                        )}
+                      </span>
+                    );
+                  })}
+                  <span className="hbStreak">
+                    {s.streak ? (
+                      <>
+                        <Flame />
+                        {s.streak} {s.streak === 1 ? "day" : "days"}
+                      </>
+                    ) : (
+                      "—"
+                    )}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {habits.length > 0 && (
+          <p className="hbNote">
+            Dashed circles are off days. A red ring is a missed day. Counted
+            habits add one per tap; hover a row and use − or right-click a day
+            to remove one. Select a name for its history.
+          </p>
+        )}
         {!habits.length && (
           <div className="empty">
             <h3>What would you like to repeat?</h3>
@@ -266,30 +372,65 @@ export function Habits({
         )}
       </section>
       {selected && summary && (
-        <aside className="hbDetails" aria-label="Habit details">
+        <aside ref={pane} className="hbDetails" aria-label="Habit details">
           <div className="flex">
             <Badge habit={selected} />
             <h2 className="grow">{selected.title}</h2>
             <button aria-label="Edit habit" onClick={() => edit(selected)}>
               <Pencil />
             </button>
-            <button aria-label="Close habit" onClick={() => select(undefined)}>
+            <button aria-label="Close habit" onClick={close}>
               <X />
             </button>
           </div>
-          <small>
+          <small className="hbMeta">
             {selected.data.frequency === "weekly"
-              ? selected.data.weekdays
-                  ?.map(
-                    (i) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][i],
-                  )
-                  .join(", ")
+              ? ["Weekly", weekdays(selected, ", ")].filter(Boolean).join(" · ")
               : "Daily"}{" "}
             · {selected.data.goal || 1}×
             {selected.data.habitReminder
               ? " · " + selected.data.habitReminder
               : ""}
           </small>
+          <div className="hbPaneDays" role="group" aria-label="Pick a day">
+            {week.map((d) => (
+              <button
+                key={d}
+                aria-label={dayLabel(d)}
+                aria-pressed={chosen === d}
+                onClick={() => pick(d)}
+              >
+                <small>{displayDate(d, { weekday: "short" })}</small>
+                <b>{dayOfMonth(d)}</b>
+              </button>
+            ))}
+          </div>
+          {(selected.data.goal || 1) > 1 &&
+            habitDue(selected, chosen) &&
+            chosen <= today && (
+              <div className="hbCount">
+                <span className="grow">{displayDate(chosen)}</span>
+                <button
+                  aria-label={"Remove one check-in for " + selected.title}
+                  disabled={!habitCount(selected, chosen)}
+                  onClick={() => toggle(selected, chosen, -1)}
+                >
+                  <Minus />
+                </button>
+                <b>
+                  {habitCount(selected, chosen)}/{selected.data.goal}
+                </b>
+                <button
+                  aria-label={"Add one check-in for " + selected.title}
+                  disabled={
+                    habitCount(selected, chosen) >= (selected.data.goal || 1)
+                  }
+                  onClick={() => toggle(selected, chosen)}
+                >
+                  <Plus />
+                </button>
+              </div>
+            )}
           <div className="hbStats">
             <div>
               Monthly check-ins
@@ -367,7 +508,12 @@ export function Habits({
                   aria-current={d === today ? "date" : undefined}
                   aria-pressed={count(selected, d)}
                   disabled={d > today || !habitDue(selected, d)}
-                  onClick={() => toggle(selected, d)}
+                  onClick={() =>
+                    !(
+                      (selected.data.goal || 1) > 1 &&
+                      habitCount(selected, d) >= (selected.data.goal || 1)
+                    ) && toggle(selected, d)
+                  }
                 >
                   {count(selected, d) && <Check />}
                   {dayOfMonth(d)}
@@ -386,7 +532,7 @@ export function Habits({
             </small>
           </div>
           <div className="hbLog">
-            <b>Habit log</b>
+            <b>Check-ins this month</b>
             <p>
               {summary.checked.length
                 ? summary.checked

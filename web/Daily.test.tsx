@@ -395,7 +395,9 @@ it("clamps the next week after midnight to the new day", () => {
   const v = render(<Habits {...base} items={[habit]} />);
   v.rerender(<Habits {...base} today="2026-12-15" items={[habit]} />);
   fireEvent.click(screen.getByLabelText("Next seven days"));
-  expect(screen.getByLabelText("Play guitar 2026-12-15")).toBeTruthy();
+  expect(
+    screen.getByLabelText("Play guitar, Tue, Dec 15, not checked in"),
+  ).toBeTruthy();
   expect(
     screen.getByRole<HTMLButtonElement>("button", { name: "Next seven days" })
       .disabled,
@@ -663,14 +665,13 @@ it("autosaves journal answers before a mood is selected and updates the same ent
   expect(screen.getByLabelText("Title").closest("header")).toBeTruthy();
   expect(screen.getByLabelText("Attachments").closest("footer")).toBeTruthy();
   expect(screen.getByLabelText("Date").closest(".formGrid")).toBe(
-    screen.getByRole("combobox", { name: "Mood" }).closest(".formGrid"),
+    screen.getByRole("radiogroup", { name: "Mood" }).closest(".formGrid"),
   );
   fireEvent.change(screen.getByLabelText("Journal text"), {
     target: { value: "Why? Because." },
   });
   await waitFor(() => expect(put).toHaveBeenCalledTimes(1));
-  fireEvent.click(screen.getByRole("combobox", { name: "Mood" }));
-  fireEvent.click(screen.getByRole("option", { name: "Good" }));
+  fireEvent.click(screen.getByRole("radio", { name: "Good" }));
   await waitFor(() =>
     expect(put).toHaveBeenLastCalledWith(
       expect.objectContaining({

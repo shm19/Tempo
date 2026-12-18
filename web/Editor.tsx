@@ -367,23 +367,21 @@ export function Editor({
               />
             </div>
             {journal && (
-              <div className="dtField">
-                <Dropdown
-                  compact
-                  label="Mood"
-                  value={String(d.mood ?? "")}
-                  options={[
-                    { label: "No mood", value: "" },
-                    ...moods.map((label, i) => ({
-                      label,
-                      value: String(i + 1),
-                      icon: <span aria-hidden="true">{faces[i]}</span>,
-                    })),
-                  ]}
-                  onChange={(value) =>
-                    update({ mood: Number(value) || undefined })
-                  }
-                />
+              <div className="moodPick" role="radiogroup" aria-label="Mood">
+                {moods.map((label, i) => (
+                  <button
+                    type="button"
+                    role="radio"
+                    key={label}
+                    aria-checked={d.mood === i + 1}
+                    onClick={() =>
+                      update({ mood: d.mood === i + 1 ? undefined : i + 1 })
+                    }
+                  >
+                    <span aria-hidden="true">{faces[i]}</span>
+                    {label}
+                  </button>
+                ))}
               </div>
             )}
             {log && (
