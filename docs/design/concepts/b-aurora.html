@@ -1,0 +1,1421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tempo · Concept B · Aurora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600&family=Vazirmatn:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@property --c1{syntax:'<color>';inherits:true;initial-value:#7c3aed}
+@property --c2{syntax:'<color>';inherits:true;initial-value:#14b8a6}
+@property --c3{syntax:'<color>';inherits:true;initial-value:#3b4bd8}
+@property --glow{syntax:'<number>';inherits:true;initial-value:.42}
+:root{
+  color-scheme:dark;
+  --ink:#06070a;
+  --text:#eef0f6;
+  --muted:#8b91a3;
+  --faint:#5a6072;
+  --teal:#2dd4bf;
+  --violet:#8b5cf6;
+  --amber:#f5b44a;
+  --rose:#fb7185;
+  --sky:#38bdf8;
+  --accent:var(--teal);
+  --on-accent:#04201c;
+  --glass:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.028));
+  --glass-strong:linear-gradient(180deg,rgba(28,30,40,.82),rgba(16,17,24,.86));
+  --edge:rgba(255,255,255,.085);
+  --edge-hi:rgba(255,255,255,.16);
+  --r-xl:28px;--r-lg:22px;--r-md:14px;--r-sm:10px;--r-xs:7px;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;
+  --font:'Inter Tight','Vazirmatn',system-ui,sans-serif;
+  --num:'Space Grotesk','Inter Tight',system-ui,sans-serif;
+  --fa:'Vazirmatn','Inter Tight',system-ui,sans-serif;
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --spring:linear(0,.006,.025 2.8%,.101 6.1%,.539 18.9%,.721 25.3%,.849 31.5%,.937 38.1%,.968 41.8%,.991 45.7%,1.006 50.1%,1.015 55%,1.017 63.9%,1.001 85.9%,1);
+  --spring-bouncy:linear(0,.013 .6%,.05 1.2%,.2 2.5%,.758 7.5%,.917 9.9%,1.035 12.6%,1.087 15.1%,1.098 17.8%,1.075 21%,1.012 27.8%,.991 32.5%,.996 41.8%,1.001 54.1%,1);
+  --c1:#7c3aed;--c2:#14b8a6;--c3:#3b4bd8;--glow:.42;
+}
+body[data-tod=morning]{--c1:#f5b44a;--c2:#2dd4bf;--c3:#f472b6}
+body[data-tod=day]{--c1:#2dd4bf;--c2:#8b5cf6;--c3:#38bdf8}
+body[data-tod=night]{--c1:#7c3aed;--c2:#14b8a6;--c3:#3b4bd8}
+body.focusing{--glow:.78}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100dvh;background:var(--ink);color:var(--text);font:400 14px/1.5 var(--font);-webkit-font-smoothing:antialiased;transition:--c1 1.4s ease,--c2 1.4s ease,--c3 1.4s ease,--glow 1.6s ease}
+[dir=rtl],.fa{font-family:var(--fa)}
+h1,h2,h3,h4,p{margin:0}
+h1{font-size:34px;line-height:1.1;letter-spacing:-.03em;font-weight:600}
+h2{font-size:22px;line-height:1.2;letter-spacing:-.02em;font-weight:600}
+h3{font-size:15px;line-height:1.3;font-weight:600;letter-spacing:-.005em}
+small,.meta{font-size:12px;color:var(--muted)}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+svg.i{width:18px;height:18px;flex:none}
+svg.i.sm{width:15px;height:15px}
+svg.i.lg{width:22px;height:22px}
+
+/* Aurora */
+.aurora{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.aurora .blob{position:absolute;width:70vmax;height:70vmax;border-radius:50%;filter:blur(70px);opacity:var(--glow);mix-blend-mode:screen;animation:drift 32s ease-in-out infinite alternate}
+.aurora .b1{background:radial-gradient(circle at 50% 50%,var(--c1),transparent 62%);top:-38vmax;left:-12vmax}
+.aurora .b2{background:radial-gradient(circle at 50% 50%,var(--c2),transparent 60%);top:-30vmax;right:-26vmax;animation-delay:-11s;animation-duration:38s}
+.aurora .b3{background:radial-gradient(circle at 50% 50%,var(--c3),transparent 58%);bottom:-46vmax;left:18vmax;animation-delay:-19s;animation-duration:44s;opacity:calc(var(--glow)*.7)}
+body.focusing .aurora .blob{animation-duration:14s}
+.aurora .veil{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 120%,var(--ink) 30%,transparent 70%),linear-gradient(180deg,transparent,rgba(6,7,10,.55));}
+.aurora .grain{position:absolute;inset:-50%;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes drift{0%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}50%{transform:translate3d(6vmax,4vmax,0) rotate(18deg) scale(1.08)}100%{transform:translate3d(-4vmax,7vmax,0) rotate(-10deg) scale(.96)}}
+
+/* Concept bar */
+.cbar{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;gap:var(--s3);padding:7px var(--s4);background:rgba(8,9,12,.72);backdrop-filter:blur(18px);border-bottom:1px solid var(--edge);font-size:12px;white-space:nowrap}
+.cbar strong{flex:none}
+@media (max-width:1500px){.cbar .idea{display:none}}
+.cbar strong{font-weight:600;letter-spacing:-.01em}
+.cbar .idea{color:var(--muted);max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbar nav{display:flex;gap:2px;margin-left:auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.cbar nav a{flex:none;padding:4px 8px;border-radius:7px;color:var(--muted)}
+.cbar nav a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.cbar nav a.on{color:var(--text);background:rgba(255,255,255,.1)}
+.seg{flex:none;display:inline-flex;padding:3px;gap:2px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--edge)}
+.seg button{padding:3px 9px;border-radius:7px;color:var(--muted);font-size:12px;transition:background .25s,color .25s}
+.seg button[aria-pressed=true]{background:rgba(255,255,255,.14);color:var(--text)}
+.cbtn{flex:none;padding:5px 10px;border-radius:8px;border:1px solid var(--edge);background:rgba(255,255,255,.05);font-size:12px}
+.cbtn:hover{border-color:var(--edge-hi)}
+
+/* Rationale */
+.rationale{position:fixed;top:52px;right:12px;bottom:12px;width:min(440px,calc(100vw - 24px));z-index:70;overflow:auto;padding:var(--s5);border-radius:var(--r-lg);background:var(--glass-strong);border:1px solid var(--edge);backdrop-filter:blur(30px);box-shadow:0 40px 80px -30px #000;transform:translateX(calc(100% + 24px));transition:transform .55s var(--spring)}
+.rationale.open{transform:none}
+.rationale h2{font-size:18px;margin-bottom:var(--s2)}
+.rationale h4{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:var(--s5) 0 var(--s2);font-weight:500}
+.rationale p,.rationale li{color:#c9cdd8;font-size:13px}
+.rationale ul{margin:0;padding-left:18px}
+.swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}
+.sw{border-radius:12px;border:1px solid var(--edge);overflow:hidden;font-size:11px}
+.sw i{display:block;height:34px}
+.sw span{display:block;padding:5px 8px;color:#c9cdd8}
+.sw code{color:var(--muted);font-size:10.5px}
+.spec{width:100%;border-collapse:collapse;font-size:12.5px}
+.spec td{padding:5px 0;border-bottom:1px solid var(--edge);color:#c9cdd8;vertical-align:top}
+.spec td:first-child{color:var(--muted);width:38%;padding-right:8px}
+
+/* Shell */
+.app{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:96px var(--s6) 150px}
+.page{display:none}
+.page.on{display:block}
+.pagehead{position:relative;z-index:5;display:flex;align-items:flex-end;gap:var(--s4);margin-bottom:var(--s5);flex-wrap:wrap}
+.pagehead .grow{flex:1;min-width:220px}
+.pagehead p{color:var(--muted);margin-top:6px}
+.glass{position:relative;background:var(--glass);border:1px solid var(--edge);border-radius:var(--r-lg);backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 30px 60px -30px rgba(0,0,0,.7)}
+.glass.pad{padding:var(--s5)}
+.card{padding:var(--s5);display:flex;flex-direction:column;gap:var(--s4);transition:border-color .3s,transform .5s var(--spring)}
+.card:hover{border-color:var(--edge-hi)}
+.cardhead{display:flex;align-items:center;gap:var(--s2)}
+.cardhead h3{flex:1}
+.chip-ico{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid var(--edge)}
+.openlink{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--muted);padding:5px 9px;border-radius:9px;transition:color .2s,background .2s}
+.openlink:hover{color:var(--text);background:rgba(255,255,255,.07)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:12px;font-weight:600;font-size:13px;transition:transform .45s var(--spring-bouncy),background .2s,border-color .2s}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:var(--accent);color:var(--on-accent);box-shadow:0 10px 30px -10px color-mix(in srgb,var(--accent) 70%,transparent)}
+.btn.ghost{background:rgba(255,255,255,.06);border:1px solid var(--edge);font-weight:500}
+.btn.ghost:hover{border-color:var(--edge-hi)}
+.btn.ghost[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11.5px;background:rgba(255,255,255,.06);border:1px solid var(--edge);color:#c9cdd8;white-space:nowrap}
+.pill.teal{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 30%,transparent);background:color-mix(in srgb,var(--teal) 10%,transparent)}
+.pill.rose{color:var(--rose);border-color:color-mix(in srgb,var(--rose) 30%,transparent);background:color-mix(in srgb,var(--rose) 10%,transparent)}
+.pill.violet{color:#b9a2ff;border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:color-mix(in srgb,var(--violet) 12%,transparent)}
+.pill.amber{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 30%,transparent);background:color-mix(in srgb,var(--amber) 10%,transparent)}
+
+/* Add field */
+.addfield{display:flex;align-items:center;gap:var(--s2);padding:6px 6px 6px 14px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid var(--edge);transition:border-color .25s,box-shadow .35s}
+.addfield:focus-within{border-color:color-mix(in srgb,var(--accent) 60%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 12%,transparent)}
+.addfield input{flex:1;min-width:0;background:none;border:0;outline:none;padding:7px 0;font-size:14px}
+.addfield input::placeholder{color:var(--faint)}
+.datechip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:10px;font-size:12px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 28%,transparent)}
+.datechip.none{background:rgba(255,255,255,.05);color:var(--muted);border-color:var(--edge)}
+
+/* Tasks */
+.group{margin-top:var(--s3)}
+.grouphead{display:flex;align-items:center;gap:var(--s2);padding:6px 4px;font-size:12px;color:var(--muted);font-weight:500;letter-spacing:.02em;width:100%;text-align:left}
+.grouphead .count{font-family:var(--num);font-size:11px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.06)}
+.grouphead.over{color:var(--rose)}
+.grouphead .chev{transition:transform .3s var(--spring)}
+.grouphead[aria-expanded=false] .chev{transform:rotate(-90deg)}
+.rows{display:flex;flex-direction:column;gap:2px}
+.row{position:relative;display:flex;align-items:center;gap:var(--s3);padding:9px 10px;border-radius:12px;transition:background .2s}
+.row:hover{background:rgba(255,255,255,.04)}
+.row .title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .when{font-family:var(--num);font-size:12px;color:var(--muted);white-space:nowrap}
+.row .when.over{color:var(--rose)}
+.row .time{font-family:var(--num);font-size:12px;color:var(--accent);min-width:40px}
+.row.done .title{color:var(--faint);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.2)}
+.tick{position:relative;width:20px;height:20px;border-radius:50%;border:1.8px solid var(--pc,#6b7184);display:grid;place-items:center;flex:none;transition:background .3s var(--spring),border-color .3s,transform .45s var(--spring-bouncy)}
+.tick:hover{background:color-mix(in srgb,var(--pc,#6b7184) 18%,transparent)}
+.tick:active{transform:scale(.85)}
+.tick svg{width:12px;height:12px;opacity:0;transform:scale(.4);transition:opacity .2s,transform .4s var(--spring-bouncy)}
+.tick[aria-checked=true]{background:var(--pc,var(--accent));border-color:transparent}
+.tick[aria-checked=true] svg{opacity:1;transform:none;color:#081210}
+.p1{--pc:#fb7185}.p2{--pc:#f5b44a}.p3{--pc:#38bdf8}
+.flag{width:14px;height:14px}
+.burst{position:absolute;left:10px;top:50%;width:0;height:0;pointer-events:none}
+.burst i{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--c,var(--accent));animation:pop .65s var(--ease-out) forwards}
+.burst b{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:2px solid var(--accent);animation:ring .55s var(--ease-out) forwards}
+@keyframes pop{0%{transform:translate(-3px,-3px) scale(1);opacity:1}100%{transform:translate(calc(var(--x) - 3px),calc(var(--y) - 3px)) scale(.2);opacity:0}}
+@keyframes ring{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+.listicon{font-size:13px;width:18px;text-align:center}
+
+/* Today */
+.today-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:var(--s4);align-items:start}
+.side{display:grid;gap:var(--s4)}
+@media (max-width:1100px){.today-grid{grid-template-columns:1fr}}
+.hello{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s4);margin-bottom:var(--s6);flex-wrap:wrap}
+.hello h1{font-size:44px}
+.hello .date{font-family:var(--num);color:var(--muted);font-size:14px;margin-top:8px}
+.summary{display:flex;gap:var(--s5)}
+.summary div{text-align:right}
+.summary b{display:block;font-family:var(--num);font-size:26px;font-weight:500;letter-spacing:-.02em}
+.focuscard .big{font-family:var(--num);font-size:40px;font-weight:500;letter-spacing:-.03em;line-height:1}
+.focuscard .mini-ring{width:58px;height:58px}
+.habit-chips{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.hchip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--edge);font-size:13px;transition:background .3s,border-color .3s,transform .45s var(--spring-bouncy)}
+.hchip:active{transform:scale(.95)}
+.hchip .dot{width:22px;height:22px;border-radius:8px;display:grid;place-items:center;font-size:12px;background:rgba(255,255,255,.06)}
+.hchip[aria-pressed=true]{background:color-mix(in srgb,var(--teal) 14%,transparent);border-color:color-mix(in srgb,var(--teal) 38%,transparent)}
+.hchip .n{font-family:var(--num);font-size:11.5px;color:var(--muted)}
+.prompt{font-size:17px;line-height:1.4;letter-spacing:-.01em}
+.spend .big{font-family:var(--num);font-size:30px;font-weight:500;letter-spacing:-.02em}
+.mini-bars{display:flex;align-items:flex-end;gap:4px;height:34px}
+.mini-bars i{flex:1;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,var(--teal),color-mix(in srgb,var(--teal) 30%,transparent));opacity:.55}
+.mini-bars i.today{opacity:1}
+
+/* Tasks page */
+.tasks-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:var(--s4);align-items:start}
+@media (max-width:860px){.tasks-layout{grid-template-columns:1fr}}
+.lists{padding:var(--s3);display:flex;flex-direction:column;gap:2px;position:sticky;top:96px}
+.lists .lbl{padding:10px 10px 4px}
+.lists a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:11px;color:#c9cdd8;transition:background .2s,color .2s}
+.lists a:hover{background:rgba(255,255,255,.05)}
+.lists a.on{background:rgba(255,255,255,.09);color:var(--text)}
+.lists a .c{margin-left:auto;font-family:var(--num);font-size:11.5px;color:var(--muted)}
+.lists a .i{color:var(--muted)}
+.lists a.on .i{color:var(--accent)}
+.newlist{color:var(--muted)!important}
+.taskmain{padding:var(--s5);min-height:420px}
+.taskhead{display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s4);position:relative}
+.taskhead h2{flex:1}
+.empty{display:grid;place-items:center;text-align:center;padding:var(--s8) var(--s4);gap:var(--s2)}
+.empty svg{width:120px;height:96px;margin-bottom:var(--s3)}
+.empty p{color:var(--muted)}
+
+/* Popover */
+.popover{position:absolute;z-index:30;top:calc(100% + 8px);right:0;width:340px;padding:var(--s4);border-radius:var(--r-lg);background:linear-gradient(180deg,rgba(30,32,42,.98),rgba(18,19,26,.98));border:1px solid var(--edge);backdrop-filter:blur(30px);box-shadow:0 30px 60px -20px #000;transform-origin:top right;transform:scale(.94) translateY(-6px);opacity:0;pointer-events:none;transition:transform .45s var(--spring),opacity .2s}
+.popover.open{transform:none;opacity:1;pointer-events:auto}
+.popover h4{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;margin:var(--s3) 0 var(--s2)}
+.popover h4:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:12.5px;background:rgba(255,255,255,.05);border:1px solid var(--edge);transition:background .25s,border-color .25s,color .25s,transform .4s var(--spring-bouncy)}
+.fchip:active{transform:scale(.94)}
+.fchip[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent)}
+.fchip .c{font-family:var(--num);font-size:11px;color:var(--muted)}
+.popfoot{display:flex;gap:var(--s2);justify-content:space-between;margin-top:var(--s4);padding-top:var(--s3);border-top:1px solid var(--edge)}
+.textbtn{font-size:12.5px;color:var(--muted);padding:6px 8px;border-radius:8px}
+.textbtn:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.activefilters{display:flex;gap:6px;margin:-6px 0 var(--s3);flex-wrap:wrap}
+
+/* Focus */
+.focus-stage{display:grid;place-items:center;padding:var(--s7) var(--s5) var(--s6);text-align:center;gap:var(--s5)}
+.ringwrap{position:relative;width:min(360px,72vw);aspect-ratio:1}
+.ringwrap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.breath{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c1) 40%,transparent),transparent 68%);animation:breathe 8s ease-in-out infinite;filter:blur(6px)}
+.paused .breath{animation-play-state:paused;opacity:.4}
+@keyframes breathe{0%,100%{transform:scale(.86);opacity:.55}50%{transform:scale(1.06);opacity:1}}
+.clock{position:absolute;inset:0;display:grid;place-content:center;gap:6px}
+.clock b{font-family:var(--num);font-size:clamp(48px,9vw,76px);font-weight:500;letter-spacing:-.04em;line-height:1}
+.ringprog{transition:stroke-dashoffset 1s linear}
+.focus-controls{display:flex;gap:var(--s3);align-items:center}
+.roundbtn{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid var(--edge);transition:transform .45s var(--spring-bouncy),background .2s}
+.roundbtn.main{width:72px;height:72px;background:var(--text);color:#0a0b10}
+.roundbtn:active{transform:scale(.92)}
+.focus-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s4);margin-top:var(--s4)}
+.stat b{display:block;font-family:var(--num);font-size:24px;font-weight:500;letter-spacing:-.02em}
+.timeline{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s2)}
+.tl{display:flex;align-items:center;gap:var(--s3);font-size:13px}
+.tl .bar{height:6px;border-radius:4px;background:linear-gradient(90deg,var(--teal),var(--violet))}
+
+/* Journal */
+.journal-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:var(--s4);align-items:start}
+@media (max-width:860px){.journal-layout{grid-template-columns:1fr}}
+.entries{padding:var(--s3);display:flex;flex-direction:column;gap:4px}
+.entry{display:block;padding:12px;border-radius:14px;transition:background .2s;text-align:left;width:100%}
+.entry:hover{background:rgba(255,255,255,.05)}
+.entry.on{background:rgba(255,255,255,.09)}
+.entry p{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.writer{padding:var(--s6);display:flex;flex-direction:column;gap:var(--s4);min-height:540px}
+.writer input.title{background:none;border:0;outline:none;font-size:28px;font-weight:600;letter-spacing:-.02em;padding:0}
+.moods{display:flex;gap:6px}
+.mood{width:38px;height:38px;border-radius:12px;font-size:19px;display:grid;place-items:center;background:rgba(255,255,255,.04);border:1px solid var(--edge);transition:transform .45s var(--spring-bouncy),background .2s,border-color .2s}
+.mood[aria-pressed=true]{background:color-mix(in srgb,var(--amber) 16%,transparent);border-color:color-mix(in srgb,var(--amber) 45%,transparent);transform:scale(1.08)}
+.writer textarea{flex:1;min-height:260px;background:none;border:0;outline:none;resize:none;font-size:16px;line-height:1.75;color:#dfe2ea}
+.wtool{display:flex;align-items:center;gap:var(--s2);padding-top:var(--s3);border-top:1px solid var(--edge)}
+.toolbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:10px;color:var(--muted);font-size:12.5px}
+.toolbtn:hover{background:rgba(255,255,255,.06);color:var(--text)}
+.promptcard{padding:14px 16px;border-radius:16px;background:linear-gradient(120deg,color-mix(in srgb,var(--c1) 18%,transparent),color-mix(in srgb,var(--c2) 10%,transparent));border:1px solid var(--edge)}
+
+/* Habits */
+.week{width:100%;border-collapse:separate;border-spacing:0 6px}
+.week th{font-size:11.5px;color:var(--muted);font-weight:500;padding:0 4px 4px}
+.week th .num{display:block;font-size:15px;color:var(--text);margin-top:2px}
+.week th.today .num{color:var(--accent)}
+.week td{padding:0 4px;text-align:center}
+.week td.name{text-align:left;padding-left:4px;white-space:nowrap}
+.week td.name span{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.06);margin-right:10px;font-size:15px;vertical-align:middle}
+.cell{width:40px;height:40px;border-radius:13px;border:1px solid var(--edge);background:rgba(255,255,255,.03);display:inline-grid;place-items:center;transition:background .3s,transform .45s var(--spring-bouncy),border-color .3s}
+.cell:active{transform:scale(.88)}
+.cell[aria-pressed=true]{background:linear-gradient(140deg,var(--teal),color-mix(in srgb,var(--violet) 70%,var(--teal)));border-color:transparent;color:#071513}
+.cell.off{opacity:.25;pointer-events:none}
+.cell.partial{background:radial-gradient(circle,#15171f 52%,transparent 54%),conic-gradient(var(--teal) var(--p),rgba(255,255,255,.08) 0);border-color:transparent}
+.cell svg{width:16px;height:16px}
+.streak{font-family:var(--num);color:var(--amber);font-size:13px;white-space:nowrap}
+
+/* Money */
+.money-tools{display:flex;gap:var(--s2);align-items:center;position:relative;flex-wrap:wrap}
+.search{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--edge);color:var(--muted);min-width:180px}
+.search input{background:none;border:0;outline:none;width:100%}
+.day{margin-top:var(--s5)}
+.dayhead{display:flex;justify-content:space-between;align-items:baseline;padding:0 10px 6px;border-bottom:1px solid var(--edge);margin-bottom:4px}
+.dayhead b{font-family:var(--num);font-weight:500}
+.xrow{display:flex;align-items:center;gap:var(--s3);padding:10px;border-radius:12px;transition:background .2s}
+.xrow:hover{background:rgba(255,255,255,.04)}
+.xrow .emo{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.06);font-size:16px}
+.xrow .d{flex:1;min-width:0}
+.xrow .d div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xrow .amt{font-family:var(--num);font-size:15px;font-weight:500}
+.xrow.new{animation:rowin .6s var(--spring) both}
+@keyframes rowin{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+.tabs{display:inline-flex;gap:2px;padding:4px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--edge);position:relative}
+.tabs button{position:relative;z-index:1;padding:7px 14px;border-radius:10px;font-size:13px;color:var(--muted);transition:color .25s}
+.tabs button[aria-selected=true]{color:var(--text)}
+.tabs .hl{position:absolute;z-index:0;top:4px;bottom:4px;border-radius:10px;background:rgba(255,255,255,.12);transition:left .5s var(--spring),width .5s var(--spring)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s4);margin:var(--s4) 0}
+@media (max-width:760px){.tiles{grid-template-columns:1fr}}
+.tile{padding:var(--s5)}
+.tile b{display:block;font-family:var(--num);font-size:30px;font-weight:500;letter-spacing:-.02em;margin-top:6px}
+.chart-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:var(--s4)}
+@media (max-width:900px){.chart-grid{grid-template-columns:1fr}}
+.chart svg{width:100%;height:auto;display:block}
+.chart .barx{transform-box:fill-box;transform-origin:bottom;animation:grow .9s var(--spring) both;animation-delay:calc(var(--i)*70ms)}
+@keyframes grow{from{transform:scaleY(0)}to{transform:none}}
+.legend{display:flex;gap:var(--s4);font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.catrow{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:8px 0}
+.meter{grid-column:2/4;height:6px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--teal),var(--sky))}
+.meter i.near{background:linear-gradient(90deg,var(--amber),var(--rose))}
+
+/* Settings */
+.settings-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:var(--s4);align-items:start}
+@media (max-width:860px){.settings-layout{grid-template-columns:1fr}}
+.setsec{padding:var(--s5)}
+.setsec+.setsec{margin-top:var(--s4)}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding:14px 0;border-bottom:1px solid var(--edge)}
+.setrow:last-child{border-bottom:0}
+.setrow p{color:var(--muted);font-size:12.5px}
+.switch{width:42px;height:24px;border-radius:999px;background:rgba(255,255,255,.12);position:relative;transition:background .3s;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .45s var(--spring-bouncy)}
+.switch[aria-checked=true]{background:var(--accent)}
+.switch[aria-checked=true]::after{transform:translateX(18px)}
+.saved{display:inline-flex;align-items:center;gap:6px;color:var(--teal);font-size:12.5px}
+.saved i{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 12px var(--teal)}
+
+/* Dock */
+.dock{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;display:flex;align-items:flex-end;gap:4px;padding:8px;border-radius:24px;background:rgba(18,19,26,.62);border:1px solid var(--edge);backdrop-filter:blur(28px) saturate(160%);-webkit-backdrop-filter:blur(28px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 24px 50px -16px rgba(0,0,0,.85)}
+.dock a,.dock button{position:relative;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:#a7adbd;transition:transform .5s var(--spring-bouncy),background .25s,color .25s;transform-origin:bottom center}
+.dock a:hover,.dock button:hover{transform:translateY(-6px) scale(1.18);color:var(--text);background:rgba(255,255,255,.07)}
+.dock a.on{color:var(--text);background:rgba(255,255,255,.1)}
+.dock a.on::after{content:"";position:absolute;bottom:-5px;width:4px;height:4px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.dock .sep{width:1px;align-self:stretch;margin:6px 4px;background:var(--edge)}
+.dock .tip{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%) translateY(4px);white-space:nowrap;padding:4px 9px;border-radius:8px;font-size:12px;background:rgba(20,21,28,.95);border:1px solid var(--edge);color:var(--text);opacity:0;pointer-events:none;transition:opacity .15s,transform .3s var(--spring)}
+.dock a:hover .tip,.dock button:hover .tip,.dock a:focus-visible .tip{opacity:1;transform:translateX(-50%)}
+.dock .live{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber);display:none}
+body.focusing .dock .live{display:block}
+.kbd{font-family:var(--num);font-size:11px;padding:1px 6px;border-radius:6px;border:1px solid var(--edge);color:var(--muted);background:rgba(255,255,255,.04)}
+
+/* Palette */
+.scrim{position:fixed;inset:0;z-index:80;background:rgba(4,5,8,.5);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.open{opacity:1;pointer-events:auto}
+.palette{position:fixed;z-index:81;left:50%;top:16vh;width:min(620px,calc(100vw - 32px));transform:translateX(-50%) scale(.96) translateY(-10px);opacity:0;pointer-events:none;border-radius:var(--r-xl);background:var(--glass-strong);border:1px solid var(--edge-hi);backdrop-filter:blur(40px);box-shadow:0 50px 100px -30px #000,0 0 0 1px rgba(255,255,255,.03);transition:transform .5s var(--spring),opacity .2s;overflow:hidden}
+.palette.open{transform:translateX(-50%);opacity:1;pointer-events:auto}
+.palette .q{display:flex;align-items:center;gap:var(--s3);padding:18px 20px;border-bottom:1px solid var(--edge)}
+.palette .q input{flex:1;background:none;border:0;outline:none;font-size:18px}
+.palette .q input::placeholder{color:var(--faint)}
+.plist{max-height:min(420px,52vh);overflow:auto;padding:8px}
+.plist .pl{padding:10px 12px 4px}
+.pitem{display:flex;align-items:center;gap:var(--s3);padding:10px 12px;border-radius:13px;width:100%;text-align:left;color:#cfd3dd}
+.pitem .hint{margin-left:auto;font-size:12px;color:var(--faint)}
+.pitem[aria-selected=true]{background:rgba(255,255,255,.08);color:var(--text)}
+.pitem[aria-selected=true] .pic{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.pic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--edge);background:rgba(255,255,255,.04)}
+.pfoot{display:flex;gap:var(--s4);padding:10px 16px;border-top:1px solid var(--edge);font-size:12px;color:var(--muted)}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:96px;z-index:55;transform:translate(-50%,20px);opacity:0;display:flex;align-items:center;gap:var(--s3);padding:10px 10px 10px 16px;border-radius:16px;background:var(--glass-strong);border:1px solid var(--edge);backdrop-filter:blur(20px);font-size:13px;transition:transform .5s var(--spring),opacity .2s;pointer-events:none}
+.toast.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.toast button{color:var(--accent);font-weight:600;padding:5px 10px;border-radius:9px}
+.toast button:hover{background:rgba(255,255,255,.06)}
+
+/* Reveal */
+.rise{animation:rise .7s var(--spring) both;animation-delay:calc(var(--i,0)*55ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+
+/* View transitions */
+::view-transition-old(root){animation:vt-out .24s ease both}
+::view-transition-new(root){animation:vt-in .5s var(--spring) both}
+::view-transition-group(hero){animation-duration:.56s;animation-timing-function:var(--spring)}
+::view-transition-old(hero),::view-transition-new(hero){animation-duration:.3s;height:100%;object-fit:cover}
+::view-transition-group(*.row){animation-duration:.45s;animation-timing-function:var(--spring)}
+@keyframes vt-out{to{opacity:0;transform:scale(.985);filter:blur(6px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(10px) scale(1.01)}}
+
+.row .title,.xrow .d div,.entry h3,.entry p{text-align:left}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
+</style>
+</head>
+<body data-tod="night">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor" fill-opacity=".28"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-tasks" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="6" fill="currentColor" fill-opacity=".22"/><rect x="3" y="3" width="18" height="18" rx="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 12.2l2.7 2.7L16.2 9.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-focus" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="currentColor" fill-opacity=".22"/><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 9v4l2.6 1.8M9.5 2.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-journal" viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z" fill="currentColor" fill-opacity=".22"/><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2M9.5 8h5.5M9.5 11.5h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-habits" viewBox="0 0 24 24"><path d="M12 21c4 0 7-2.8 7-6.8 0-4.4-4-6.2-4.6-10.7C11.5 5.6 10 8.4 10 10.6 8.8 9.8 8.3 8.7 8.2 7.6 6.2 9.3 5 11.6 5 14.2 5 18.2 8 21 12 21z" fill="currentColor" fill-opacity=".24"/><path d="M12 21c4 0 7-2.8 7-6.8 0-4.4-4-6.2-4.6-10.7C11.5 5.6 10 8.4 10 10.6 8.8 9.8 8.3 8.7 8.2 7.6 6.2 9.3 5 11.6 5 14.2 5 18.2 8 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="4" fill="currentColor" fill-opacity=".22"/><path d="M17 6V5a2 2 0 0 0-2.5-1.9L5 5.6M3 10a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="16.5" cy="13" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><rect x="4" y="11" width="4" height="9" rx="1.6" fill="currentColor" fill-opacity=".24"/><rect x="10" y="5" width="4" height="15" rx="1.6" fill="currentColor" fill-opacity=".24"/><rect x="16" y="8" width="4" height="12" rx="1.6" fill="currentColor" fill-opacity=".24"/><path d="M4 20h16M6 11v9M12 5v15M18 8v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="currentColor" fill-opacity=".2"/><path d="M12 2.8l1.6 2.3 2.8-.4.6 2.7 2.4 1.5-1 2.6 1 2.6-2.4 1.5-.6 2.7-2.8-.4L12 21.2l-1.6-2.3-2.8.4-.6-2.7-2.4-1.5 1-2.6-1-2.6L7 6.9l.6-2.7 2.8.4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-cmd" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="currentColor" fill-opacity=".22"/><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" fill="currentColor" fill-opacity=".22"/><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="4" fill="currentColor" fill-opacity=".2"/><rect x="3.5" y="5" width="17" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v4M16 3v4M3.5 10h17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3.5 13h5l1.5 2.5h4l1.5-2.5h5V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" fill="currentColor" fill-opacity=".24"/><path d="M3.5 13l2.6-7.2A2 2 0 0 1 8 4.5h8a2 2 0 0 1 1.9 1.3l2.6 7.2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2zM3.5 13h5l1.5 2.5h4l1.5-2.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2.1 5.4L19.5 10l-5.4 2.1L12 17.5l-2.1-5.4L4.5 10l5.4-1.6z" fill="currentColor" fill-opacity=".25"/><path d="M12 3l2.1 5.4L19.5 10l-5.4 2.1L12 17.5l-2.1-5.4L4.5 10l5.4-1.6zM18.5 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 4h11l-2 4 2 4H5z" fill="currentColor" fill-opacity=".35"/><path d="M5 21V4h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3.5" fill="currentColor" fill-opacity=".3"/><rect x="6" y="6" width="12" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 24 24"><path d="M6 6l9 6-9 6z" fill="currentColor" fill-opacity=".3"/><path d="M6 6l9 6-9 6zM18 6v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" fill-opacity=".25"/><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="4" fill="currentColor" fill-opacity=".2"/><rect x="3.5" y="4.5" width="17" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 12h1.5M8 8v8M11.5 5v14M15 9v6M18.5 11v2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" fill="currentColor" fill-opacity=".22"/><path d="M5 8h14l-1 11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="4.5" cy="6.5" r="1.5" fill="currentColor"/><circle cx="4.5" cy="12" r="1.5" fill="currentColor"/><circle cx="4.5" cy="17.5" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor" fill-opacity=".24"/><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-enter" viewBox="0 0 24 24"><path d="M19 5v7a3 3 0 0 1-3 3H6M10 11l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="aurora" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="veil"></div><div class="grain"></div></div>
+
+<header class="cbar">
+  <strong>Concept B · Aurora</strong>
+  <span class="idea">A dark, living canvas that follows your day and deepens when you focus.</span>
+  <div class="seg" role="group" aria-label="Time of day">
+    <button data-tod="auto" aria-pressed="true">Auto</button>
+    <button data-tod="morning" aria-pressed="false">Morning</button>
+    <button data-tod="day" aria-pressed="false">Day</button>
+    <button data-tod="night" aria-pressed="false">Night</button>
+  </div>
+  <nav aria-label="Concept screens">
+    <a href="#today">Today</a><a href="#tasks">Tasks</a><a href="#tasks/tomorrow">Tomorrow</a><a href="#tasks/next7">Next 7 days</a><a href="#tasks/filter">Filter</a><a href="#tasks/empty">Empty</a><a href="#focus">Focus</a><a href="#journal">Journal</a><a href="#habits">Habits</a><a href="#expenses">Expenses</a><a href="#expenses/filter">Expense filter</a><a href="#spending">Spending</a><a href="#settings">Settings</a><a href="#palette">⌘K palette</a>
+  </nav>
+  <button class="cbtn" id="ratBtn" aria-expanded="false" aria-controls="rationale">Rationale</button>
+</header>
+
+<aside class="rationale" id="rationale" aria-label="Design rationale">
+  <h2>Design rationale</h2>
+  <p>Aurora treats Tempo as a calm room rather than a dashboard. A near-black canvas carries a slow, soft light that changes with the hour and grows brighter while a focus session runs, so the app quietly tells you what time of day it is and when you are in deep work. Content sits on frosted glass so the light is felt but never competes with text.</p>
+
+  <h4>Palette</h4>
+  <div class="swatches">
+    <div class="sw"><i style="background:#06070a"></i><span>Ink<br><code>#06070A</code></span></div>
+    <div class="sw"><i style="background:#eef0f6"></i><span>Text<br><code>#EEF0F6</code></span></div>
+    <div class="sw"><i style="background:#8b91a3"></i><span>Muted<br><code>#8B91A3</code></span></div>
+    <div class="sw"><i style="background:#2dd4bf"></i><span>Teal, action<br><code>#2DD4BF</code></span></div>
+    <div class="sw"><i style="background:#8b5cf6"></i><span>Violet<br><code>#8B5CF6</code></span></div>
+    <div class="sw"><i style="background:#f5b44a"></i><span>Amber<br><code>#F5B44A</code></span></div>
+    <div class="sw"><i style="background:#fb7185"></i><span>Rose, overdue / P1<br><code>#FB7185</code></span></div>
+    <div class="sw"><i style="background:#38bdf8"></i><span>Sky, P3<br><code>#38BDF8</code></span></div>
+    <div class="sw"><i style="background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.028)),#0d0e13"></i><span>Glass<br><code>#FFF 6.5→2.8%</code></span></div>
+  </div>
+  <p style="margin-top:8px">Aurora light by time: Morning amber, teal and pink; Day teal, violet and sky; Night violet, deep teal and indigo. Teal stays the single action colour, which keeps Tempo's mint identity.</p>
+
+  <h4>Type</h4>
+  <table class="spec">
+    <tr><td>Families</td><td>Inter Tight for interface, Space Grotesk for numbers and clocks, Vazirmatn for Persian</td></tr>
+    <tr><td>Scale</td><td>11 eyebrow · 12 meta · 14 body · 15 card title · 22 page section · 34 page title · 44 Today greeting · 76 focus clock</td></tr>
+    <tr><td>Weights</td><td>400 body, 500 numbers, 600 titles</td></tr>
+  </table>
+
+  <h4>Spacing and shape</h4>
+  <table class="spec">
+    <tr><td>Spacing</td><td>4px base: 4, 8, 12, 16, 24, 32, 48, 64</td></tr>
+    <tr><td>Radii</td><td>7, 10, 14, 22 (panels), 28 (palette); round ticks and pills</td></tr>
+    <tr><td>Glass</td><td>26px backdrop blur, 150% saturation, 1px white border at 8.5%, inner top highlight</td></tr>
+  </table>
+
+  <h4>Icons</h4>
+  <p>One duotone set drawn inline on a 24px grid: a filled shape at 22 to 28% opacity under a 1.8px rounded outline in the same colour. They take the text colour, so an active icon simply turns bright or teal.</p>
+
+  <h4>Motion</h4>
+  <table class="spec">
+    <tr><td>Spring (soft)</td><td>CSS linear() curve close to stiffness 170, damping 22; small 1.7% overshoot. Panels, popovers, palette, page entry</td></tr>
+    <tr><td>Spring (bouncy)</td><td>About 10% overshoot. Ticks, chips, dock, buttons pressing to 96%</td></tr>
+    <tr><td>Card to page</td><td>Shared-element view transition, 560ms soft spring; the card grows into the page panel and shrinks back on return</td></tr>
+    <tr><td>Page change</td><td>Old view fades and blurs out in 240ms, new view rises 10px in 500ms</td></tr>
+    <tr><td>Staggered reveal</td><td>Blocks rise 14px from 4px blur, 700ms, 55ms apart</td></tr>
+    <tr><td>Task tick</td><td>Ring pulse 550ms plus 10 particles in 650ms, then the row glides to Completed in 450ms</td></tr>
+    <tr><td>Focus ring</td><td>Breathes on an 8s cycle (4s in, 4s out); aurora brightens from 42% to 78% over 1.6s and drifts 2 to 3 times faster</td></tr>
+    <tr><td>Time of day</td><td>Aurora colours cross-fade over 1.4s</td></tr>
+    <tr><td>Reduced motion</td><td>All of the above turn off; states still change instantly</td></tr>
+  </table>
+
+  <h4>Navigation</h4>
+  <ul>
+    <li><b>Dock</b>: a floating glass dock at the bottom holds the daily journeys (Today, Tasks, Focus, Journal, Habits, Expenses, Spending) plus search and Settings. Icons lift and grow under the pointer; a teal dot marks the current page and an amber dot shows a running focus session.</li>
+    <li><b>⌘K palette</b>: the main way to move. It jumps to any page, list or smart list, and runs actions such as Add task, Add expense, Start focus and Write today's entry. Arrow keys move, Enter goes, Escape closes.</li>
+    <li><b>Today</b> is the hub. Every card has Open, which expands that card into its full page; returning to Today folds it back into the card.</li>
+    <li>Lists, smart lists and filters live inside Tasks, so the dock stays short. Calendar, Insights and the Buying list follow the same page pattern and are reached from the palette in the full app.</li>
+  </ul>
+</aside>
+
+<main class="app" id="app">
+
+  <!-- TODAY -->
+  <section class="page" id="p-today" data-page="today">
+    <div class="hello rise">
+      <div>
+        <div class="eyebrow" id="todLabel">Evening</div>
+        <h1 id="greet">Good evening</h1>
+        <div class="date">Friday · Azar 27, 1405</div>
+      </div>
+      <div class="summary">
+        <div><b class="num" id="sumLeft">5</b><small>tasks left</small></div>
+        <div><b class="num" id="sumFocus">52m</b><small>focused</small></div>
+        <div><b class="num">23.40</b><small>spent today</small></div>
+      </div>
+    </div>
+    <div class="today-grid">
+      <article class="glass card rise" style="--i:1" data-card="tasks">
+        <div class="cardhead">
+          <span class="chip-ico" style="color:var(--teal)"><svg class="i"><use href="#i-tasks"/></svg></span>
+          <h3>Tasks</h3>
+          <div class="chips" role="group" aria-label="Show">
+            <button class="fchip" data-tf="any" aria-pressed="true">Any</button>
+            <button class="fchip" data-tf="overdue" aria-pressed="false">Overdue</button>
+            <button class="fchip" data-tf="today" aria-pressed="false">Today</button>
+          </div>
+          <a class="openlink" href="#tasks" data-open="tasks">Open Tasks <svg class="i sm"><use href="#i-arrow"/></svg></a>
+        </div>
+        <form class="addfield" data-add="today">
+          <svg class="i" style="color:var(--muted)"><use href="#i-plus"/></svg>
+          <input placeholder="Add task" aria-label="Add task" autocomplete="off">
+          <span class="datechip"><svg class="i sm"><use href="#i-cal"/></svg>Today</span>
+        </form>
+        <div id="todayTasks"></div>
+      </article>
+
+      <div class="side">
+        <article class="glass card focuscard rise" style="--i:2" data-card="focus">
+          <div class="cardhead">
+            <span class="chip-ico" style="color:var(--amber)"><svg class="i"><use href="#i-focus"/></svg></span>
+            <h3>Focus</h3>
+            <a class="openlink" href="#focus" data-open="focus">Open timer <svg class="i sm"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="flex" style="display:flex;align-items:center;gap:16px">
+            <div style="flex:1">
+              <div class="big" id="focusCardBig">52m</div>
+              <small id="focusCardSub">focused today · 2 sessions</small>
+            </div>
+            <button class="btn primary" id="focusCardBtn" data-start><svg class="i sm"><use href="#i-play"/></svg>Start</button>
+          </div>
+        </article>
+
+        <article class="glass card rise" style="--i:3" data-card="habits">
+          <div class="cardhead">
+            <span class="chip-ico" style="color:var(--rose)"><svg class="i"><use href="#i-habits"/></svg></span>
+            <h3>Habits</h3>
+            <small id="habitCount">2 of 4</small>
+            <a class="openlink" href="#habits" data-open="habits">Open <svg class="i sm"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div class="habit-chips" id="habitChips"></div>
+        </article>
+
+        <article class="glass card rise" style="--i:4" data-card="journal">
+          <div class="cardhead">
+            <span class="chip-ico" style="color:var(--violet)"><svg class="i"><use href="#i-journal"/></svg></span>
+            <h3>Journal</h3>
+            <a class="openlink" href="#journal" data-open="journal">Open <svg class="i sm"><use href="#i-arrow"/></svg></a>
+          </div>
+          <p class="prompt">What gave you energy today?</p>
+          <a class="btn ghost" href="#journal" data-open="journal" style="align-self:flex-start"><svg class="i sm"><use href="#i-journal"/></svg>Write today's entry</a>
+        </article>
+
+        <article class="glass card spend rise" style="--i:5" data-card="expenses">
+          <div class="cardhead">
+            <span class="chip-ico" style="color:var(--sky)"><svg class="i"><use href="#i-wallet"/></svg></span>
+            <h3>Spending today</h3>
+            <a class="openlink" href="#expenses" data-open="expenses">Open <svg class="i sm"><use href="#i-arrow"/></svg></a>
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:16px">
+            <div style="flex:1"><div class="big" id="spendToday">23.40</div><small id="spendCount">3 expenses · Eating out, Groceries, Transport</small></div>
+            <div class="mini-bars" style="width:120px" aria-hidden="true"><i style="height:40%"></i><i style="height:70%"></i><i style="height:35%"></i><i style="height:90%"></i><i style="height:55%"></i><i style="height:30%"></i><i class="today" style="height:48%"></i></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- TASKS -->
+  <section class="page" id="p-tasks" data-page="tasks">
+    <div class="tasks-layout">
+      <nav class="glass lists rise" aria-label="Lists" id="listNav"></nav>
+      <div class="glass taskmain rise" style="--i:1" data-hero="tasks">
+        <div class="taskhead">
+          <span class="chip-ico" id="listIcon" style="color:var(--accent)"><svg class="i"><use href="#i-tasks"/></svg></span>
+          <div style="flex:1"><h2 id="listTitle">All tasks</h2><small id="listSub">11 open</small></div>
+          <button class="btn ghost" id="filterBtn" aria-expanded="false" aria-controls="taskFilter"><svg class="i sm"><use href="#i-filter"/></svg><span id="filterLbl">Filter</span></button>
+          <div class="popover" id="taskFilter" role="dialog" aria-label="Filter tasks">
+            <h4>Lists</h4>
+            <div class="chips" data-fgroup="lists">
+              <button class="fchip" aria-pressed="false" data-v="inbox">📥 Inbox</button>
+              <button class="fchip" aria-pressed="true" data-v="work">💼 Work</button>
+              <button class="fchip" aria-pressed="true" data-v="personal">🌿 Personal</button>
+              <button class="fchip fa" aria-pressed="false" data-v="home" dir="auto">🏠 خانه</button>
+              <button class="fchip" aria-pressed="false" data-v="reading">📚 Reading</button>
+            </div>
+            <h4>Priority</h4>
+            <div class="chips" data-fgroup="prio">
+              <button class="fchip" aria-pressed="true" data-v="1"><svg class="flag" style="color:var(--rose)"><use href="#i-flag"/></svg>High</button>
+              <button class="fchip" aria-pressed="false" data-v="2"><svg class="flag" style="color:var(--amber)"><use href="#i-flag"/></svg>Medium</button>
+              <button class="fchip" aria-pressed="false" data-v="3"><svg class="flag" style="color:var(--sky)"><use href="#i-flag"/></svg>Low</button>
+              <button class="fchip" aria-pressed="false" data-v="0">None</button>
+            </div>
+            <h4>Due</h4>
+            <div class="chips" data-fgroup="due" data-single>
+              <button class="fchip" aria-pressed="false" data-v="any">Any</button>
+              <button class="fchip" aria-pressed="false" data-v="overdue">Overdue <span class="c">1</span></button>
+              <button class="fchip" aria-pressed="false" data-v="today">Today <span class="c">4</span></button>
+              <button class="fchip" aria-pressed="false" data-v="tomorrow">Tomorrow <span class="c">3</span></button>
+              <button class="fchip" aria-pressed="true" data-v="next7">Next 7 days <span class="c">9</span></button>
+              <button class="fchip" aria-pressed="false" data-v="nodate">No date <span class="c">2</span></button>
+            </div>
+            <div class="popfoot">
+              <button class="textbtn" id="clearFilter">Clear</button>
+              <button class="btn ghost" style="padding:6px 12px"><svg class="i sm"><use href="#i-spark"/></svg>Save as smart list</button>
+            </div>
+          </div>
+        </div>
+        <div class="activefilters" id="activeFilters" hidden>
+          <span class="pill teal">Work</span><span class="pill teal">Personal</span><span class="pill rose">High</span><span class="pill teal">Next 7 days</span>
+        </div>
+        <form class="addfield" data-add="tasks">
+          <svg class="i" style="color:var(--muted)"><use href="#i-plus"/></svg>
+          <input placeholder="Add task" aria-label="Add task" autocomplete="off">
+          <span class="datechip none" id="tasksChip"><svg class="i sm"><use href="#i-cal"/></svg>No date</span>
+        </form>
+        <div id="taskBody"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOCUS -->
+  <section class="page" id="p-focus" data-page="focus">
+    <div class="pagehead rise"><div class="grow"><div class="eyebrow">Focus · Pomo</div><h1>Deep work</h1><p>The light deepens while a session runs.</p></div>
+      <div class="tabs" role="tablist" data-tabs><span class="hl"></span><button role="tab" aria-selected="true">Pomo</button><button role="tab" aria-selected="false">Stopwatch</button></div>
+    </div>
+    <div class="glass focus-stage rise" style="--i:1" data-hero="focus" id="focusStage">
+      <span class="pill amber"><svg class="i sm"><use href="#i-tasks"/></svg><span>Draft Q1 planning doc</span> · 💼 Work</span>
+      <div class="ringwrap">
+        <div class="breath"></div>
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".55" stop-color="#8b5cf6"/><stop offset="1" stop-color="#f5b44a"/></linearGradient></defs>
+          <circle cx="100" cy="100" r="88" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="6"/>
+          <circle class="ringprog" id="ringProg" cx="100" cy="100" r="88" fill="none" stroke="url(#rg)" stroke-width="6" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="552.9" stroke-dashoffset="0"/>
+        </svg>
+        <div class="clock"><small id="focusState">Focusing · round 3 of 4</small><b id="clock">18:42</b><small>of 25:00 · break 5:00</small></div>
+      </div>
+      <div class="focus-controls">
+        <button class="roundbtn" aria-label="Finish and save"><svg class="i"><use href="#i-stop"/></svg></button>
+        <button class="roundbtn main" id="pauseBtn" aria-label="Pause"><svg class="i lg" id="pauseIco"><use href="#i-pause"/></svg></button>
+        <button class="roundbtn" aria-label="Skip to break"><svg class="i"><use href="#i-skip"/></svg></button>
+      </div>
+    </div>
+    <div class="focus-meta">
+      <div class="glass pad stat rise" style="--i:2"><small>Today</small><b id="fToday">52m</b></div>
+      <div class="glass pad stat rise" style="--i:3"><small>This week</small><b>6h 40m</b></div>
+      <div class="glass pad stat rise" style="--i:4"><small>Lifetime</small><b>212h</b></div>
+    </div>
+    <div class="glass pad rise" style="--i:5;margin-top:16px">
+      <h3>Sessions today</h3>
+      <div class="timeline">
+        <div class="tl"><span class="num meta" style="width:46px">09:10</span><div class="bar" style="width:25%"></div><span>Review pull request #482</span><small style="margin-left:auto">25m</small></div>
+        <div class="tl"><span class="num meta" style="width:46px">10:05</span><div class="bar" style="width:27%"></div><span>Draft Q1 planning doc</span><small style="margin-left:auto">27m</small></div>
+        <div class="tl"><span class="num meta" style="width:46px">16:20</span><div class="bar" style="width:6%;opacity:.7"></div><span>Draft Q1 planning doc</span><small style="margin-left:auto">running</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOURNAL -->
+  <section class="page" id="p-journal" data-page="journal">
+    <div class="pagehead rise"><div class="grow"><div class="eyebrow">Reflect</div><h1>Journal</h1></div><a class="btn ghost" href="#journal"><svg class="i sm"><use href="#i-list"/></svg>Earlier notes</a></div>
+    <div class="journal-layout">
+      <div class="glass entries rise" style="--i:1">
+        <button class="entry on"><small class="num">Azar 27, 1405 · today</small><h3>A slow Friday</h3><p>Started without an alarm. Read on the balcony…</p></button>
+        <button class="entry"><small class="num">Azar 26, 1405 · 🙂</small><h3>Shipped the filter popover</h3><p>Felt good to close it before the weekend.</p></button>
+        <button class="entry"><small class="num">Azar 25, 1405 · 😌</small><h3 class="fa" dir="auto">شب یلدا نزدیکه</h3><p class="fa" dir="auto">باید انار و هندوانه بخرم و به مامان زنگ بزنم.</p></button>
+        <button class="entry"><small class="num">Azar 23, 1405 · 😐</small><h3>Tired, but moved</h3><p>Short run in the cold. Knees okay.</p></button>
+      </div>
+      <div class="glass writer rise" style="--i:2" data-hero="journal">
+        <div class="promptcard"><small>Tonight's prompt</small><div class="prompt">What gave you energy today?</div></div>
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+          <input class="title" value="A slow Friday" aria-label="Title" style="flex:1;min-width:200px">
+          <div class="moods" role="group" aria-label="Mood">
+            <button class="mood" aria-pressed="false" aria-label="Rough">😣</button>
+            <button class="mood" aria-pressed="false" aria-label="Low">😕</button>
+            <button class="mood" aria-pressed="false" aria-label="Okay">😐</button>
+            <button class="mood" aria-pressed="true" aria-label="Good">🙂</button>
+            <button class="mood" aria-pressed="false" aria-label="Great">😄</button>
+          </div>
+        </div>
+        <small class="num">Friday · Azar 27, 1405 · 16:48</small>
+        <textarea aria-label="Entry" dir="auto">Started without an alarm. Read on the balcony with tea until the sun moved off the chair. Two good focus rounds on the planning doc, the third one is running now.
+
+امروز هوا سرد بود ولی دلم گرم. با مامان حرف زدم، برای یلدا برنامه ریختیم.
+
+Energy came from: the walk to the bakery, finishing a hard paragraph, not checking my phone before noon.</textarea>
+        <div class="wtool">
+          <button class="toolbtn"><svg class="i sm"><use href="#i-mic"/></svg>Voice</button>
+          <button class="toolbtn"><svg class="i sm"><use href="#i-image"/></svg>Image</button>
+          <button class="toolbtn"><svg class="i sm"><use href="#i-wave"/></svg>Audio</button>
+          <small style="margin-left:auto" class="num">74 words</small>
+          <span class="saved"><i></i>Saved</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HABITS -->
+  <section class="page" id="p-habits" data-page="habits">
+    <div class="pagehead rise"><div class="grow"><div class="eyebrow">Reflect</div><h1>Habits</h1><p>Week of Azar 21 to 27, 1405 · weeks start Saturday</p></div>
+      <div class="tabs" role="tablist" data-tabs><span class="hl"></span><button role="tab" aria-selected="true">This week</button><button role="tab" aria-selected="false">Two weeks</button><button role="tab" aria-selected="false">Month</button></div>
+      <button class="btn primary"><svg class="i sm"><use href="#i-plus"/></svg>New habit</button>
+    </div>
+    <div class="glass pad rise" style="--i:1;overflow-x:auto" data-hero="habits">
+      <table class="week" id="habitWeek"></table>
+    </div>
+  </section>
+
+  <!-- EXPENSES -->
+  <section class="page" id="p-expenses" data-page="expenses">
+    <div class="pagehead rise"><div class="grow"><div class="eyebrow">Money</div><h1>Expenses</h1></div>
+      <div class="money-tools">
+        <button class="btn ghost"><svg class="i sm"><use href="#i-cal"/></svg>Azar 1405<svg class="i sm"><use href="#i-chev"/></svg></button>
+        <label class="search"><svg class="i sm"><use href="#i-cmd"/></svg><input placeholder="Search all months" aria-label="Search expenses"></label>
+        <button class="btn ghost" id="xFilterBtn" aria-expanded="false" aria-controls="xFilter"><svg class="i sm"><use href="#i-filter"/></svg><span id="xFilterLbl">Filter</span></button>
+        <div class="popover" id="xFilter" role="dialog" aria-label="Filter categories" style="width:300px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h4 style="margin:0">Categories</h4><span><button class="textbtn" id="xAll">All</button><button class="textbtn" id="xClear">Clear</button></span></div>
+          <div id="xCats" style="display:flex;flex-direction:column;gap:2px;margin-top:8px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="glass pad rise" style="--i:1" data-hero="expenses">
+      <form class="addfield" id="xAdd">
+        <svg class="i" style="color:var(--muted)"><use href="#i-plus"/></svg>
+        <input placeholder="Add an expense, e.g. lunch 9.80" aria-label="Add an expense" autocomplete="off">
+        <span class="datechip"><svg class="i sm"><use href="#i-cal"/></svg>Today</span>
+      </form>
+      <div id="xDays"></div>
+    </div>
+  </section>
+
+  <!-- SPENDING -->
+  <section class="page" id="p-spending" data-page="spending">
+    <div class="pagehead rise"><div class="grow"><div class="eyebrow">Money</div><h1>Spending</h1><p>Expenses and Buying list together · Azar 1405 so far</p></div>
+      <div class="tabs" role="tablist" data-tabs><span class="hl"></span><button role="tab" aria-selected="true">Overview</button><button role="tab" aria-selected="false">By category</button><button role="tab" aria-selected="false">Trends</button><button role="tab" aria-selected="false">Weekly</button><button role="tab" aria-selected="false">By item</button></div>
+    </div>
+    <div class="tiles">
+      <div class="glass tile rise" style="--i:1"><small>This month</small><b>564.00</b><span class="pill teal">8% under Aban at this point</span></div>
+      <div class="glass tile rise" style="--i:2"><small>Buying list</small><b>76.00</b><span class="pill violet">4 purchases</span></div>
+      <div class="glass tile rise" style="--i:3"><small>Top category</small><b>🛒 182.40</b><span class="pill">Groceries · 32%</span></div>
+    </div>
+    <div class="chart-grid">
+      <div class="glass pad chart rise" style="--i:4">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px"><h3>Last 6 months</h3><div class="legend"><span><i style="background:var(--teal)"></i>Expenses</span><span><i style="background:var(--violet)"></i>Buying list</span><span><i style="background:none;border-top:2px dashed var(--amber);border-radius:0;height:0;width:14px;vertical-align:3px"></i>5-month average 780</span></div></div>
+        <svg id="spendChart" viewBox="0 0 560 260" role="img" aria-label="Spending per month, Tir to Azar 1405"></svg>
+      </div>
+      <div class="glass pad rise" style="--i:5">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h3>By category</h3><a class="openlink" href="#spending">Limits <svg class="i sm"><use href="#i-arrow"/></svg></a></div>
+        <div id="catList" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="page" id="p-settings" data-page="settings">
+    <div class="pagehead rise"><div class="grow"><div class="eyebrow">Settings</div><h1>Make it yours</h1></div><span class="saved"><i></i>Saved</span></div>
+    <div class="settings-layout">
+      <nav class="glass lists rise" style="--i:1" aria-label="Settings sections">
+        <a href="#settings"><span class="i"><svg class="i sm"><use href="#i-tasks"/></svg></span>Tasks</a>
+        <a href="#settings" class="on"><span class="i"><svg class="i sm"><use href="#i-cal"/></svg></span>Calendar &amp; dates</a>
+        <a href="#settings"><span class="i"><svg class="i sm"><use href="#i-focus"/></svg></span>Focus</a>
+        <a href="#settings"><span class="i"><svg class="i sm"><use href="#i-journal"/></svg></span>Journal</a>
+        <a href="#settings"><span class="i"><svg class="i sm"><use href="#i-wallet"/></svg></span>Money</a>
+        <a href="#settings"><span class="i"><svg class="i sm"><use href="#i-sun"/></svg></span>Appearance</a>
+        <a href="#settings"><span class="i"><svg class="i sm"><use href="#i-inbox"/></svg></span>Notifications &amp; Data</a>
+      </nav>
+      <div>
+        <div class="glass setsec rise" style="--i:2">
+          <h3>Calendar &amp; dates</h3>
+          <div class="setrow"><div><div>Calendar system</div><p>Shamsi shows every date and month in the Solar Hijri calendar.</p></div><div class="seg"><button aria-pressed="false">Gregorian</button><button aria-pressed="true">Shamsi</button></div></div>
+          <div class="setrow"><div><div>Week starts on</div><p>Follows Shamsi: Saturday.</p></div><span class="pill">Saturday</span></div>
+          <div class="setrow"><div><div>Today</div><p>How dates read across Tempo.</p></div><span class="pill teal num">Azar 27, 1405</span></div>
+        </div>
+        <div class="glass setsec rise" style="--i:3">
+          <h3>Appearance</h3>
+          <div class="setrow"><div><div>Aurora follows time of day</div><p>Morning amber, day teal, night violet.</p></div><button class="switch" role="switch" aria-checked="true" aria-label="Aurora follows time of day"></button></div>
+          <div class="setrow"><div><div>Brighten aurora during Focus</div><p>The light lifts while a session runs.</p></div><button class="switch" role="switch" aria-checked="true" aria-label="Brighten aurora during Focus"></button></div>
+          <div class="setrow"><div><div>Motion</div><p>Follows the system Reduce motion setting.</p></div><div class="seg"><button aria-pressed="true">System</button><button aria-pressed="false">Full</button><button aria-pressed="false">Reduced</button></div></div>
+        </div>
+        <div class="glass setsec rise" style="--i:4">
+          <h3>Focus</h3>
+          <div class="setrow"><div><div>Focus length</div><p>Shared with the Focus picker on this browser.</p></div><span class="pill num">25 min</span></div>
+          <div class="setrow"><div><div>Break length</div></div><span class="pill num">5 min</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="dock" aria-label="Journeys">
+  <a href="#today" data-nav="today" aria-label="Today"><svg class="i lg"><use href="#i-today"/></svg><span class="tip">Today</span></a>
+  <a href="#tasks" data-nav="tasks" aria-label="Tasks"><svg class="i lg"><use href="#i-tasks"/></svg><span class="tip">Tasks</span></a>
+  <a href="#focus" data-nav="focus" aria-label="Focus"><svg class="i lg"><use href="#i-focus"/></svg><span class="live"></span><span class="tip">Focus</span></a>
+  <a href="#journal" data-nav="journal" aria-label="Journal"><svg class="i lg"><use href="#i-journal"/></svg><span class="tip">Journal</span></a>
+  <a href="#habits" data-nav="habits" aria-label="Habits"><svg class="i lg"><use href="#i-habits"/></svg><span class="tip">Habits</span></a>
+  <a href="#expenses" data-nav="expenses" aria-label="Expenses"><svg class="i lg"><use href="#i-wallet"/></svg><span class="tip">Expenses</span></a>
+  <a href="#spending" data-nav="spending" aria-label="Spending"><svg class="i lg"><use href="#i-chart"/></svg><span class="tip">Spending</span></a>
+  <span class="sep"></span>
+  <button id="dockSearch" aria-label="Command palette"><svg class="i lg"><use href="#i-cmd"/></svg><span class="tip">Jump or act <span class="kbd">⌘K</span></span></button>
+  <a href="#settings" data-nav="settings" aria-label="Settings"><svg class="i lg"><use href="#i-gear"/></svg><span class="tip">Settings</span></a>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+  <div class="q"><svg class="i lg" style="color:var(--muted)"><use href="#i-cmd"/></svg><input id="pq" placeholder="Jump to a page, list or action…" aria-label="Command" autocomplete="off" role="combobox" aria-controls="plist" aria-expanded="true"><span class="kbd">esc</span></div>
+  <div class="plist" id="plist" role="listbox"></div>
+  <div class="pfoot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> move</span><span><span class="kbd">↵</span> go</span><span><span class="kbd">esc</span> close</span><span style="margin-left:auto">Try “add milk 3.20” or “tomorrow”</span></div>
+</div>
+
+<div class="toast" id="toast" role="status"><span id="toastMsg">Added</span><button id="toastUndo">Undo</button></div>
+
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const canVT = () => !!document.startViewTransition && !reduce.matches;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const isFa = s => /[؀-ۿ]/.test(s);
+const ico = (id, cls = 'i sm') => `<svg class="${cls}"><use href="#i-${id}"/></svg>`;
+
+const LISTS = [
+  {id:'inbox', name:'Inbox', emo:'📥'},
+  {id:'work', name:'Work', emo:'💼'},
+  {id:'personal', name:'Personal', emo:'🌿'},
+  {id:'home', name:'خانه', emo:'🏠'},
+  {id:'reading', name:'Reading', emo:'📚'}
+];
+const SMART = [{id:'tomorrow', name:'Tomorrow', emo:'🌅'}, {id:'next7', name:'Next 7 days', emo:'🗓️'}];
+
+let seq = 100;
+const tasks = [
+  {id:1, t:'Renew car insurance', list:'personal', due:'overdue', when:'Azar 25 · 2 days ago', p:1},
+  {id:2, t:'Review pull request #482', list:'work', due:'today', time:'09:30', p:2},
+  {id:3, t:'Dentist, Dr. Karimi', list:'personal', due:'today', time:'14:00', p:0},
+  {id:4, t:'تماس با مامان برای یلدا', list:'home', due:'today', p:1},
+  {id:5, t:'Pay internet bill', list:'home', due:'today', p:3},
+  {id:6, t:'Draft Q1 planning doc', list:'work', due:'tomorrow', when:'Sat, Azar 28', p:1},
+  {id:7, t:'خرید انار و هندوانه', list:'home', due:'tomorrow', when:'Sat, Azar 28', p:2},
+  {id:8, t:'Weekly review', list:'personal', due:'tomorrow', when:'Sat, Azar 28', p:0},
+  {id:9, t:'Book flights for Nowruz', list:'personal', due:'next7', when:'Mon, Azar 30', p:2},
+  {id:10, t:'1:1 with Sara', list:'work', due:'next7', when:'Dey 1 · 11:00', p:0},
+  {id:11, t:'Return library book', list:'reading', due:'next7', when:'Dey 3', p:3},
+  {id:12, t:'Try the new bakery on Vali-Asr', list:'inbox', due:'nodate', p:0},
+  {id:13, t:'Sort photos from Shiraz trip', list:'inbox', due:'nodate', p:0},
+  {id:20, t:'Morning stretch routine', list:'personal', due:'today', p:0, done:true, doneAt:'Azar 27 · 08:10'},
+  {id:21, t:'Reply to landlord', list:'home', due:'today', p:2, done:true, doneAt:'Azar 27 · 10:42'},
+  {id:22, t:'Order coffee beans', list:'inbox', due:'past', p:0, done:true, doneAt:'Azar 26'},
+  {id:23, t:'Finish chapter 4 of Atomic Habits', list:'reading', due:'past', p:0, done:true, doneAt:'Azar 24'}
+];
+const doneOrder = [21, 20, 22, 23];
+
+const habits = [
+  {id:'water', n:'Water', emo:'💧', goal:8, today:5, week:[8,8,6,8,8,7,5], days:[1,1,1,1,1,1,1], streak:12},
+  {id:'read', n:'Read 20 min', emo:'📖', week:[1,1,0,1,1,1,1], days:[1,1,1,1,1,1,1], streak:4},
+  {id:'stretch', n:'Stretch', emo:'🧘', week:[1,0,1,0,1,0,0], days:[1,0,1,0,1,0,1], streak:3},
+  {id:'med', n:'مدیتیشن', emo:'🌙', week:[1,1,1,0,1,1,0], days:[1,1,1,1,1,1,1], streak:0}
+];
+const WEEK = [['Sat',21],['Sun',22],['Mon',23],['Tue',24],['Wed',25],['Thu',26],['Fri',27]];
+
+const CATS = [
+  {id:'groceries', n:'Groceries', emo:'🛒', kw:['chips','milk','meat','chicken','fruit','tuna','beans','bread','نان','eggs']},
+  {id:'eating', n:'Eating out', emo:'🍽️', kw:['lunch','dinner','coffee','cafe','pizza','breakfast']},
+  {id:'bills', n:'Bills', emo:'🧾', kw:['rent','internet','phone','electric','gas','bill']},
+  {id:'transport', n:'Transport', emo:'🚌', kw:['metro','taxi','snapp','bus','fuel']},
+  {id:'home', n:'Home', emo:'🏠', kw:['kettle','soap','towel','lamp']},
+  {id:'health', n:'Health', emo:'💊', kw:['pharmacy','doctor','dentist','vitamin']},
+  {id:'fun', n:'Entertainment', emo:'🎬', kw:['cinema','movie','concert','game']},
+  {id:'big', n:'Big purchases', emo:'🛍️', kw:['power station','hard drive','laptop']},
+  {id:'other', n:'Other', emo:'📦', kw:[]}
+];
+const catOf = id => CATS.find(c => c.id === id);
+const expenses = [
+  {id:1, day:27, d:'Lunch with Ali', a:9.80, c:'eating'},
+  {id:2, day:27, d:'نان سنگک', a:2.40, c:'groceries'},
+  {id:3, day:27, d:'Metro card top-up', a:11.20, c:'transport'},
+  {id:4, day:26, d:'Milk, chicken, fruit', a:31.75, c:'groceries'},
+  {id:5, day:26, d:'Internet bill', a:24.00, c:'bills'},
+  {id:6, day:26, d:'Kettle descaler', a:6.90, c:'home', buy:true},
+  {id:7, day:25, d:'Cinema, Dune', a:12.00, c:'fun'},
+  {id:8, day:25, d:'Pharmacy', a:8.30, c:'health'},
+  {id:9, day:25, d:'Taxi home', a:7.50, c:'transport'},
+  {id:10, day:24, d:'Hard drive 4TB', a:64.00, c:'big', buy:true}
+];
+const xSel = new Set(CATS.map(c => c.id));
+
+const state = {page:null, sub:null, todayFilter:'any', running:false, remain:18*60+42, total:25*60, doneOpen:true, todayDoneOpen:false};
+
+/* Time of day */
+let todMode = 'auto';
+function applyTod() {
+  const h = new Date().getHours();
+  const auto = h >= 5 && h < 11 ? 'morning' : h >= 11 && h < 17 ? 'day' : 'night';
+  const tod = todMode === 'auto' ? auto : todMode;
+  document.body.dataset.tod = tod;
+  const g = {morning:['Morning','Good morning'], day:['Afternoon','Good afternoon'], night:['Evening','Good evening']}[tod];
+  $('#todLabel').textContent = g[0] + ' · aurora ' + tod;
+  $('#greet').textContent = g[1];
+}
+$$('.cbar .seg button').forEach(b => b.addEventListener('click', () => {
+  todMode = b.dataset.tod;
+  $$('.cbar .seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  applyTod();
+}));
+
+/* Rationale */
+$('#ratBtn').addEventListener('click', e => {
+  const open = $('#rationale').classList.toggle('open');
+  e.currentTarget.setAttribute('aria-expanded', open);
+});
+
+/* Task rows */
+function rowHTML(t, scope) {
+  const list = LISTS.find(l => l.id === t.list);
+  const pc = t.p ? 'p' + t.p : '';
+  const vt = `view-transition-name:${scope}-t${t.id};view-transition-class:row`;
+  const title = `<span class="title"${isFa(t.t) ? ' dir="auto" style="font-family:var(--fa)"' : ''}>${esc(t.t)}</span>`;
+  let right = '';
+  if (t.done) right = `<span class="when">${esc(t.doneAt)}</span>`;
+  else if (t.when) right = `<span class="when${t.due === 'overdue' ? ' over' : ''}">${esc(t.when)}</span>`;
+  const flag = t.p && !t.done ? `<svg class="flag" style="color:var(--pc)"><use href="#i-flag"/></svg>` : '';
+  return `<div class="row ${pc}${t.done ? ' done' : ''}" style="${vt}" data-id="${t.id}">
+    <button class="tick" role="checkbox" aria-checked="${!!t.done}" aria-label="Complete ${esc(t.t)}">${ico('check')}</button>
+    ${t.time && !t.done ? `<span class="time">${t.time}</span>` : ''}${title}${flag}
+    <span class="pill"><span class="listicon">${list.emo}</span><span${isFa(list.name) ? ' class="fa"' : ''}>${esc(list.name)}</span></span>${right}</div>`;
+}
+const group = (label, items, scope, opts = {}) => {
+  if (!items.length) return '';
+  const open = opts.open !== false;
+  return `<div class="group"><button class="grouphead${opts.over ? ' over' : ''}" aria-expanded="${open}" data-toggle="${opts.key || ''}">${ico('chev', 'i sm chev')}${label}<span class="count">${items.length}</span>${opts.extra || ''}</button>
+  ${open ? `<div class="rows">${items.map(t => rowHTML(t, scope)).join('')}</div>` : ''}</div>`;
+};
+const byTime = (a, b) => (a.time ? 0 : 1) - (b.time ? 0 : 1) || (a.time || '').localeCompare(b.time || '') || ((a.p || 9) - (b.p || 9));
+const doneList = filterFn => doneOrder.map(id => tasks.find(t => t.id === id)).filter(t => t && t.done && filterFn(t));
+
+function renderToday() {
+  const f = state.todayFilter;
+  const open = tasks.filter(t => !t.done);
+  const over = open.filter(t => t.due === 'overdue');
+  const today = open.filter(t => t.due === 'today').sort(byTime);
+  const doneToday = doneList(t => (t.doneAt || '').startsWith('Azar 27'));
+  let h = '';
+  if (f !== 'today') h += group('Overdue', over, 'td', {over:true});
+  if (f !== 'overdue') h += group('Today', today, 'td');
+  if (f === 'any') h += group('Done today', doneToday, 'td', {open:state.todayDoneOpen, key:'todayDone'});
+  $('#todayTasks').innerHTML = h || emptyHTML("Your day is clear", 'Add a task above or enjoy the space.');
+  $('#sumLeft').textContent = over.length + today.length;
+}
+
+function emptyHTML(title, line) {
+  return `<div class="empty"><svg viewBox="0 0 120 96" aria-hidden="true"><defs><radialGradient id="eg" cx="50%" cy="40%"><stop offset="0" stop-color="#2dd4bf" stop-opacity=".45"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient></defs><circle cx="60" cy="44" r="40" fill="url(#eg)"/><rect x="34" y="26" width="52" height="40" rx="12" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.18)"/><path d="M46 46l9 9 18-18" fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/><circle cx="96" cy="22" r="3" fill="#f5b44a" opacity=".7"/><circle cx="22" cy="70" r="2" fill="#8b5cf6" opacity=".8"/></svg><h3>${title}</h3><p>${line}</p></div>`;
+}
+
+function renderListNav() {
+  const cur = state.sub || 'all';
+  const cnt = id => tasks.filter(t => !t.done && t.list === id).length;
+  const sc = id => tasks.filter(t => !t.done && t.due === id).length;
+  let h = `<span class="eyebrow lbl">Tasks</span><a href="#tasks" class="${cur === 'all' || cur === 'filter' ? 'on' : ''}"><span class="i">${ico('tasks')}</span>All tasks<span class="c">${tasks.filter(t => !t.done).length}</span></a>`;
+  h += `<span class="eyebrow lbl">Lists</span>`;
+  LISTS.forEach(l => {
+    const on = cur === l.id || (cur === 'empty' && l.id === 'reading');
+    const n = cur === 'empty' && l.id === 'reading' ? 0 : cnt(l.id);
+    h += `<a href="#tasks/${l.id === 'reading' ? 'empty' : l.id}" class="${on ? 'on' : ''}"><span class="listicon">${l.emo}</span><span${isFa(l.name) ? ' class="fa" dir="auto"' : ''}>${esc(l.name)}</span><span class="c">${n || ''}</span></a>`;
+  });
+  h += `<a href="#tasks" class="newlist"><span class="i">${ico('plus')}</span>New list</a><span class="eyebrow lbl">Smart lists</span>`;
+  SMART.forEach(s => h += `<a href="#tasks/${s.id}" class="${cur === s.id ? 'on' : ''}"><span class="listicon">${s.emo}</span>${s.name}<span class="c">${s.id === 'tomorrow' ? sc('tomorrow') : tasks.filter(t => !t.done && ['today','tomorrow','next7'].includes(t.due)).length}</span></a>`);
+  $('#listNav').innerHTML = h;
+}
+
+function renderTasks() {
+  renderListNav();
+  const sub = state.sub;
+  const open = tasks.filter(t => !t.done);
+  let title = 'All tasks', icon = '<svg class="i"><use href="#i-tasks"/></svg>', h = '', items = open, doneF = () => true, chip = 'No date';
+  $('#activeFilters').hidden = sub !== 'filter';
+  if (sub === 'filter') {
+    items = open.filter(t => ['work','personal'].includes(t.list) && t.p === 1 && ['overdue','today','tomorrow','next7'].includes(t.due));
+    $('#filterLbl').textContent = 'Filter · 4';
+  } else $('#filterLbl').textContent = 'Filter';
+  if (sub === 'tomorrow') { title = 'Tomorrow'; icon = '<span class="listicon">🌅</span>'; items = open.filter(t => t.due === 'tomorrow'); doneF = () => false; chip = 'Tomorrow'; }
+  if (sub === 'next7') { title = 'Next 7 days'; icon = '<span class="listicon">🗓️</span>'; items = open.filter(t => ['overdue','today','tomorrow','next7'].includes(t.due)); doneF = () => false; chip = 'Today'; }
+  const L = LISTS.find(l => l.id === sub);
+  if (L) { title = L.name; icon = `<span class="listicon">${L.emo}</span>`; items = open.filter(t => t.list === sub); doneF = t => t.list === sub; }
+  if (sub === 'empty') { title = 'Reading'; icon = '<span class="listicon">📚</span>'; items = []; doneF = () => false; }
+  $('#listTitle').textContent = title;
+  $('#listTitle').className = isFa(title) ? 'fa' : '';
+  $('#listIcon').innerHTML = icon;
+  $('#tasksChip').innerHTML = ico('cal') + chip;
+  $('#tasksChip').className = 'datechip' + (chip === 'No date' ? ' none' : '');
+  $('#listSub').textContent = sub === 'empty' ? 'Empty list' : `${items.length} open`;
+  if (sub === 'empty') {
+    h = emptyHTML('No tasks in Reading', 'Add one above, or drag a task onto this list.');
+  } else if (sub === 'tomorrow') {
+    h = group('Saturday · Azar 28, 1405', items.sort(byTime), 'tk');
+  } else if (sub === 'next7') {
+    const by = d => items.filter(t => t.due === d);
+    h = group('Overdue', by('overdue'), 'tk', {over:true}) + group('Today · Azar 27', by('today').sort(byTime), 'tk') + group('Tomorrow · Azar 28', by('tomorrow'), 'tk') + group('Later this week · to Dey 3', by('next7'), 'tk');
+  } else {
+    const by = d => items.filter(t => t.due === d);
+    h = group('Overdue', by('overdue'), 'tk', {over:true}) + group('Today', by('today').sort(byTime), 'tk') + group('Upcoming', items.filter(t => ['tomorrow','next7'].includes(t.due)), 'tk') + group('No date', by('nodate'), 'tk');
+    if (!items.length) h = emptyHTML(L ? `No tasks in ${esc(L.name)}` : 'No tasks yet', 'Add one above.');
+  }
+  const done = doneList(doneF);
+  if (done.length) h += group('Completed', done, 'tk', {open:state.doneOpen, key:'completed'});
+  $('#taskBody').innerHTML = h;
+  const fo = sub === 'filter';
+  $('#taskFilter').classList.toggle('open', fo);
+  $('#filterBtn').setAttribute('aria-expanded', fo);
+}
+
+/* Tick burst + complete */
+function burst(row) {
+  if (reduce.matches) return;
+  const b = document.createElement('span');
+  b.className = 'burst';
+  const cols = ['#2dd4bf', '#8b5cf6', '#f5b44a', '#38bdf8', '#fb7185'];
+  let h = '<b></b>';
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2, r = 22 + Math.random() * 14;
+    h += `<i style="--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px;--c:${cols[i % 5]}"></i>`;
+  }
+  b.innerHTML = h;
+  row.appendChild(b);
+  setTimeout(() => b.remove(), 700);
+}
+function withVT(fn) { canVT() ? document.startViewTransition(fn) : fn(); }
+function rerender() { renderToday(); renderTasks(); }
+document.addEventListener('click', e => {
+  const tick = e.target.closest('.tick');
+  if (tick) {
+    const row = tick.closest('.row'), t = tasks.find(x => x.id === +row.dataset.id);
+    const now = !t.done;
+    tick.setAttribute('aria-checked', now);
+    if (now) burst(row);
+    setTimeout(() => {
+      withVT(() => {
+        t.done = now;
+        if (now) { t.doneAt = 'Azar 27 · ' + new Date().toTimeString().slice(0, 5); doneOrder.unshift(t.id); }
+        else { doneOrder.splice(doneOrder.indexOf(t.id), 1); }
+        rerender();
+      });
+      toast(now ? 'Task completed' : 'Moved back', () => withVT(() => { t.done = !now; if (now) doneOrder.splice(doneOrder.indexOf(t.id), 1); else doneOrder.unshift(t.id); rerender(); }));
+    }, now ? 380 : 0);
+    return;
+  }
+  const gh = e.target.closest('.grouphead[data-toggle]');
+  if (gh && gh.dataset.toggle) {
+    if (gh.dataset.toggle === 'todayDone') state.todayDoneOpen = !state.todayDoneOpen;
+    if (gh.dataset.toggle === 'completed') state.doneOpen = !state.doneOpen;
+    withVT(rerender);
+  }
+});
+
+$$('[data-tf]').forEach(b => b.addEventListener('click', () => {
+  state.todayFilter = b.dataset.tf;
+  $$('[data-tf]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  withVT(renderToday);
+}));
+
+/* Add task */
+$$('form[data-add]').forEach(f => f.addEventListener('submit', e => {
+  e.preventDefault();
+  const inp = $('input', f), v = inp.value.trim();
+  if (!v) return;
+  const onToday = f.dataset.add === 'today';
+  const sub = state.sub;
+  const t = {id:++seq, t:v, list:LISTS.some(l => l.id === sub) ? sub : 'inbox', due:onToday || sub === 'next7' ? 'today' : sub === 'tomorrow' ? 'tomorrow' : 'nodate', p:0};
+  if (t.due === 'tomorrow') t.when = 'Sat, Azar 28';
+  withVT(() => { tasks.push(t); rerender(); });
+  inp.value = '';
+  inp.focus();
+  toast('Task added', () => withVT(() => { tasks.splice(tasks.indexOf(t), 1); rerender(); }));
+}));
+
+/* Filter popovers */
+$('#filterBtn').addEventListener('click', () => { location.hash = state.sub === 'filter' ? '#tasks' : '#tasks/filter'; });
+$$('#taskFilter .chips').forEach(g => g.addEventListener('click', e => {
+  const b = e.target.closest('.fchip');
+  if (!b) return;
+  if (g.hasAttribute('data-single')) $$('.fchip', g).forEach(x => x.setAttribute('aria-pressed', x === b));
+  else b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+}));
+$('#clearFilter').addEventListener('click', () => $$('#taskFilter .fchip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === 'any')));
+
+/* Habits */
+function renderHabitChips() {
+  let done = 0;
+  $('#habitChips').innerHTML = habits.map(h => {
+    const v = h.week[6], ok = h.goal ? v >= h.goal : !!v;
+    if (ok) done++;
+    return `<button class="hchip" data-h="${h.id}" aria-pressed="${ok}"><span class="dot">${h.emo}</span><span${isFa(h.n) ? ' class="fa" dir="auto"' : ''}>${esc(h.n)}</span>${h.goal ? `<span class="n">${v}/${h.goal}</span>` : ''}</button>`;
+  }).join('');
+  $('#habitCount').textContent = `${done} of ${habits.length}`;
+}
+function renderHabitWeek() {
+  let h = `<thead><tr><th></th>${WEEK.map(([d, n]) => `<th class="${n === 27 ? 'today' : ''}">${d}<span class="num">${n}</span></th>`).join('')}<th>Streak</th></tr></thead><tbody>`;
+  habits.forEach(x => {
+    h += `<tr><td class="name"><span>${x.emo}</span><b${isFa(x.n) ? ' class="fa" dir="auto"' : ''} style="font-weight:500">${esc(x.n)}</b>${x.goal ? ` <small>· ${x.goal} a day</small>` : ''}</td>`;
+    x.week.forEach((v, i) => {
+      if (!x.days[i]) { h += `<td><span class="cell off"></span></td>`; return; }
+      const full = x.goal ? v >= x.goal : !!v;
+      const partial = x.goal && v > 0 && !full;
+      h += `<td><button class="cell${partial ? ' partial' : ''}" style="${partial ? `--p:${Math.round(v / x.goal * 100)}%` : ''}" aria-pressed="${full}" data-h="${x.id}" data-i="${i}" aria-label="${esc(x.n)} ${WEEK[i][0]}${x.goal ? ' ' + v + ' of ' + x.goal : ''}">${full ? ico('check') : partial ? `<small class="num" style="color:var(--text)">${v}</small>` : ''}</button></td>`;
+    });
+    h += `<td class="streak">${x.streak ? '🔥 ' + x.streak : '<small>start today</small>'}</td></tr>`;
+  });
+  $('#habitWeek').innerHTML = h + '</tbody>';
+}
+function stepHabit(id, i) {
+  const x = habits.find(h => h.id === id);
+  if (x.goal) x.week[i] = x.week[i] >= x.goal ? 0 : x.week[i] + 1;
+  else x.week[i] = x.week[i] ? 0 : 1;
+  renderHabitChips(); renderHabitWeek();
+}
+$('#habitChips').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (b) stepHabit(b.dataset.h, 6); });
+$('#habitWeek').addEventListener('click', e => { const b = e.target.closest('.cell[data-h]'); if (b) stepHabit(b.dataset.h, +b.dataset.i); });
+
+/* Expenses */
+const fmt = n => n.toFixed(2);
+function renderXCats() {
+  $('#xCats').innerHTML = CATS.map(c => {
+    const n = expenses.filter(x => x.c === c.id).length;
+    return `<label class="pitem" style="padding:7px 8px;cursor:pointer"><input type="checkbox" data-c="${c.id}" ${xSel.has(c.id) ? 'checked' : ''} style="accent-color:#2dd4bf"><span>${c.emo}</span>${c.n}<span class="hint num">${n}</span></label>`;
+  }).join('');
+  const all = xSel.size === CATS.length;
+  $('#xFilterLbl').textContent = all ? 'Filter' : `Filter · ${xSel.size}`;
+}
+function renderX(newId) {
+  const days = [27, 26, 25, 24];
+  const names = {27:'Today · Azar 27', 26:'Thursday · Azar 26', 25:'Wednesday · Azar 25', 24:'Tuesday · Azar 24'};
+  let h = '';
+  days.forEach(d => {
+    const list = expenses.filter(x => x.day === d && xSel.has(x.c)).sort((a, b) => b.id - a.id);
+    if (!list.length) return;
+    const tot = list.reduce((s, x) => s + x.a, 0);
+    h += `<div class="day"><div class="dayhead"><small>${names[d]}</small><b class="num">${fmt(tot)}</b></div>`;
+    list.forEach(x => {
+      const c = catOf(x.c);
+      h += `<div class="xrow${x.id === newId ? ' new' : ''}"><span class="emo">${c.emo}</span><div class="d"><div${isFa(x.d) ? ' class="fa" dir="auto"' : ''}>${esc(x.d)}</div><small>${c.n}</small></div>${x.buy ? `<span class="pill violet">${ico('bag')}Buying list</span>` : ''}<span class="amt">${fmt(x.a)}</span></div>`;
+    });
+    h += '</div>';
+  });
+  $('#xDays').innerHTML = h || emptyHTML('Nothing in these categories', 'Change the filter or add an expense above.');
+  const today = expenses.filter(x => x.day === 27);
+  $('#spendToday').textContent = fmt(today.reduce((s, x) => s + x.a, 0));
+  $('#spendCount').textContent = `${today.length} expenses · ${[...new Set(today.map(x => catOf(x.c).n))].join(', ')}`;
+  renderXCats();
+}
+function guess(text) {
+  const t = text.toLowerCase();
+  const c = CATS.find(c => c.kw.some(k => t.includes(k)));
+  return c ? c.id : 'other';
+}
+$('#xAdd').addEventListener('submit', e => {
+  e.preventDefault();
+  const inp = $('input', e.currentTarget), v = inp.value.trim();
+  const m = v.match(/(\d+(?:[.,]\d{1,2})?)/);
+  if (!m) { inp.placeholder = 'Add an amount, e.g. coffee 3.50'; return; }
+  const d = v.replace(m[0], '').replace(/\s+/g, ' ').trim() || 'Expense';
+  const x = {id:++seq, day:27, d:d.charAt(0).toUpperCase() + d.slice(1), a:parseFloat(m[1].replace(',', '.')), c:guess(d)};
+  expenses.push(x);
+  renderX(x.id);
+  inp.value = '';
+  toast(`Added to ${catOf(x.c).n} · ${fmt(x.a)}`, () => { expenses.splice(expenses.indexOf(x), 1); renderX(); });
+});
+$('#xFilterBtn').addEventListener('click', () => { location.hash = state.sub === 'filter' ? '#expenses' : '#expenses/filter'; });
+$('#xCats').addEventListener('change', e => { const c = e.target.dataset.c; e.target.checked ? xSel.add(c) : xSel.delete(c); renderX(); });
+$('#xAll').addEventListener('click', () => { CATS.forEach(c => xSel.add(c.id)); renderX(); });
+$('#xClear').addEventListener('click', () => { xSel.clear(); renderX(); });
+
+/* Spending chart */
+function renderSpending() {
+  const m = [['Tir', 612, 140], ['Mordad', 580, 96], ['Shahrivar', 655, 210], ['Mehr', 598, 120], ['Aban', 702, 188], ['Azar', 488, 76]];
+  const W = 560, H = 260, pl = 40, pb = 30, max = 1000, bw = 46, gap = (W - pl - 20 - bw * 6) / 5;
+  const y = v => H - pb - (v / max) * (H - pb - 14);
+  let s = '';
+  [0, 250, 500, 750, 1000].forEach(v => s += `<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.06)"/><text x="${pl - 8}" y="${y(v) + 4}" text-anchor="end" fill="#5a6072" font-size="11" font-family="Space Grotesk">${v}</text>`);
+  s += `<line x1="${pl}" x2="${W}" y1="${y(780)}" y2="${y(780)}" stroke="#f5b44a" stroke-dasharray="4 5" opacity=".6"/>`;
+  m.forEach(([n, e, b], i) => {
+    const x = pl + 12 + i * (bw + gap), last = i === 5;
+    s += `<g class="barx" style="--i:${i}"><rect x="${x}" y="${y(e)}" width="${bw}" height="${y(0) - y(e)}" rx="10" fill="url(#gT)" opacity="${last ? 1 : .78}"/><rect x="${x}" y="${y(e + b)}" width="${bw}" height="${y(0) - y(b) - 3}" rx="10" fill="url(#gV)" opacity="${last ? 1 : .78}"/></g>`;
+    s += `<text x="${x + bw / 2}" y="${y(e + b) - 8}" text-anchor="middle" fill="${last ? '#eef0f6' : '#8b91a3'}" font-size="11.5" font-family="Space Grotesk">${e + b}</text><text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" fill="${last ? '#2dd4bf' : '#8b91a3'}" font-size="12">${n}</text>`;
+  });
+  $('#spendChart').innerHTML = `<defs><linearGradient id="gT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#2dd4bf" stop-opacity=".35"/></linearGradient><linearGradient id="gV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#8b5cf6" stop-opacity=".6"/></linearGradient></defs>` + s;
+  const cats = [['🛒', 'Groceries', 182.40, 250], ['🍽️', 'Eating out', 92.60, 100], ['🧾', 'Bills', 154.00, 0], ['🚌', 'Transport', 46.30, 80], ['🛍️', 'Big purchases', 64.00, 0], ['🎬', 'Entertainment', 24.70, 60]];
+  $('#catList').innerHTML = cats.map(([e, n, v, l]) => {
+    const pct = l ? Math.min(100, v / l * 100) : 100, near = l && v / l >= .85;
+    return `<div class="catrow"><span>${e}</span><span>${n} ${near ? '<span class="pill amber" style="margin-left:6px">Near limit</span>' : ''}</span><span class="num">${fmt(v)}${l ? `<small> / ${l}</small>` : ''}</span><div class="meter"><i class="${near ? 'near' : ''}" style="width:${l ? pct : 40}%;${l ? '' : 'opacity:.4'}"></i></div></div>`;
+  }).join('');
+}
+
+/* Tabs highlight */
+function placeHL(tabs) {
+  const sel = $('[aria-selected=true]', tabs), hl = $('.hl', tabs);
+  if (!sel || !hl) return;
+  hl.style.left = sel.offsetLeft + 'px';
+  hl.style.width = sel.offsetWidth + 'px';
+}
+$$('[data-tabs]').forEach(t => t.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  $$('button', t).forEach(x => x.setAttribute('aria-selected', x === b));
+  placeHL(t);
+}));
+
+/* Focus */
+const C = 2 * Math.PI * 88;
+function paintFocus() {
+  const mm = String(Math.floor(state.remain / 60)).padStart(2, '0'), ss = String(state.remain % 60).padStart(2, '0');
+  $('#clock').textContent = `${mm}:${ss}`;
+  $('#ringProg').style.strokeDashoffset = (C * (1 - state.remain / state.total)).toFixed(1);
+  const done = 52 + Math.floor((state.total - state.remain) / 60) - 6;
+  $('#fToday').textContent = done + 'm';
+  $('#sumFocus').textContent = done + 'm';
+  if (state.running) {
+    $('#focusCardBig').textContent = `${mm}:${ss}`;
+    $('#focusCardSub').textContent = 'Running · Draft Q1 planning doc';
+    $('#focusCardBtn').innerHTML = ico('focus') + 'Open timer';
+  } else {
+    $('#focusCardBig').textContent = done + 'm';
+    $('#focusCardSub').textContent = 'focused today · 2 sessions';
+    $('#focusCardBtn').innerHTML = ico('play') + 'Start';
+  }
+  document.body.classList.toggle('focusing', state.running);
+  $('#focusStage').classList.toggle('paused', !state.running);
+  $('#pauseIco').innerHTML = `<use href="#i-${state.running ? 'pause' : 'play'}"/>`;
+  $('#pauseBtn').setAttribute('aria-label', state.running ? 'Pause' : 'Continue');
+  $('#focusState').textContent = state.running ? 'Focusing · round 3 of 4' : 'Paused';
+}
+setInterval(() => {
+  if (!state.running) return;
+  state.remain = state.remain > 0 ? state.remain - 1 : state.total;
+  paintFocus();
+}, 1000);
+$('#pauseBtn').addEventListener('click', () => { state.running = !state.running; paintFocus(); });
+$('#focusCardBtn').addEventListener('click', () => { state.running = true; paintFocus(); go('#focus', $('[data-card=focus]')); });
+
+/* Toast */
+let toastT, undoFn;
+function toast(msg, undo) {
+  $('#toastMsg').textContent = msg;
+  undoFn = undo;
+  $('#toast').classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => $('#toast').classList.remove('show'), 5000);
+}
+$('#toastUndo').addEventListener('click', () => { if (undoFn) undoFn(); undoFn = null; $('#toast').classList.remove('show'); });
+
+/* Palette */
+const PAGES = [
+  ['Today', '#today', 'today', 'Home'], ['Tasks', '#tasks', 'tasks', 'All lists'], ['Focus', '#focus', 'focus', 'Timer'],
+  ['Journal', '#journal', 'journal', 'Reflect'], ['Habits', '#habits', 'habits', 'Reflect'], ['Expenses', '#expenses', 'wallet', 'Money'],
+  ['Spending', '#spending', 'chart', 'Money'], ['Settings', '#settings', 'gear', '']
+];
+const ACTIONS = [
+  ['Add task', 'add-task', 'plus', 'Today'], ['Add expense', 'add-expense', 'wallet', 'dated today'], ['Start focus', 'start-focus', 'play', 'Pomo 25:00'],
+  ["Write today's entry", '#journal', 'journal', 'Journal'], ['Filter tasks', '#tasks/filter', 'filter', 'Tasks']
+];
+let pItems = [], pIdx = 0;
+function renderPalette() {
+  const q = $('#pq').value.trim().toLowerCase();
+  const m = s => !q || s.toLowerCase().includes(q);
+  const sections = [];
+  const pages = PAGES.filter(p => m(p[0])).map(p => ({label:p[0], go:p[1], ic:p[2], hint:p[3]}));
+  const lists = [...LISTS.map(l => ({label:l.name, go:'#tasks/' + (l.id === 'reading' ? 'empty' : l.id), emo:l.emo, hint:'List'})), ...SMART.map(s => ({label:s.name, go:'#tasks/' + s.id, emo:s.emo, hint:'Smart list'}))].filter(x => m(x.label));
+  const acts = ACTIONS.filter(a => m(a[0])).map(a => ({label:a[0], go:a[1], ic:a[2], hint:a[3]}));
+  if (q && /\d/.test(q)) acts.unshift({label:`Add expense “${$('#pq').value.trim()}”`, go:'quick-expense', ic:'wallet', hint:'Enter adds'});
+  else if (q && !pages.length && !lists.length && !acts.length) acts.push({label:`Add task “${$('#pq').value.trim()}”`, go:'quick-task', ic:'plus', hint:'Enter adds to Today'});
+  if (acts.length) sections.push(['Actions', acts]);
+  if (pages.length) sections.push(['Jump to', pages]);
+  if (lists.length) sections.push(['Lists', lists]);
+  pItems = sections.flatMap(s => s[1]);
+  pIdx = Math.min(pIdx, Math.max(0, pItems.length - 1));
+  let i = 0;
+  $('#plist').innerHTML = sections.map(([t, arr]) => `<div class="eyebrow pl">${t}</div>` + arr.map(x => {
+    const k = i++;
+    return `<button class="pitem" role="option" data-k="${k}" aria-selected="${k === pIdx}"><span class="pic">${x.emo ? `<span>${x.emo}</span>` : ico(x.ic)}</span><span${isFa(x.label) ? ' class="fa" dir="auto"' : ''}>${esc(x.label)}</span><span class="hint">${x.hint}</span></button>`;
+  }).join('')).join('');
+}
+function openPalette() {
+  $('#scrim').classList.add('open'); $('#palette').classList.add('open');
+  $('#pq').value = ''; pIdx = 0; renderPalette();
+  setTimeout(() => $('#pq').focus(), 30);
+}
+function closePalette() {
+  $('#scrim').classList.remove('open'); $('#palette').classList.remove('open');
+  if (location.hash === '#palette') history.replaceState(null, '', '#today');
+  markBar();
+}
+function runItem(x) {
+  const raw = $('#pq').value.trim();
+  closePalette();
+  if (!x) return;
+  if (x.go === 'start-focus') { state.running = true; paintFocus(); go('#focus'); return; }
+  if (x.go === 'add-task') { go('#today'); setTimeout(() => $('form[data-add=today] input').focus(), 450); return; }
+  if (x.go === 'add-expense') { go('#expenses'); setTimeout(() => $('#xAdd input').focus(), 450); return; }
+  if (x.go === 'quick-expense') { go('#expenses'); setTimeout(() => { $('#xAdd input').value = raw.replace(/^add\s+/i, ''); $('#xAdd').requestSubmit(); }, 450); return; }
+  if (x.go === 'quick-task') { go('#today'); setTimeout(() => { const f = $('form[data-add=today]'); $('input', f).value = raw; f.requestSubmit(); }, 450); return; }
+  go(x.go);
+}
+$('#pq').addEventListener('input', () => { pIdx = 0; renderPalette(); });
+$('#pq').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); pIdx = (pIdx + 1) % Math.max(1, pItems.length); renderPalette(); $('.pitem[aria-selected=true]')?.scrollIntoView({block:'nearest'}); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); pIdx = (pIdx - 1 + pItems.length) % Math.max(1, pItems.length); renderPalette(); $('.pitem[aria-selected=true]')?.scrollIntoView({block:'nearest'}); }
+  if (e.key === 'Enter') { e.preventDefault(); runItem(pItems[pIdx]); }
+});
+$('#plist').addEventListener('click', e => { const b = e.target.closest('.pitem'); if (b) runItem(pItems[+b.dataset.k]); });
+$('#plist').addEventListener('mousemove', e => { const b = e.target.closest('.pitem'); if (b && +b.dataset.k !== pIdx) { pIdx = +b.dataset.k; $$('.pitem').forEach(x => x.setAttribute('aria-selected', x === b)); } });
+$('#scrim').addEventListener('click', closePalette);
+$('#dockSearch').addEventListener('click', openPalette);
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#palette').classList.contains('open') ? closePalette() : openPalette(); }
+  if (e.key === 'Escape') {
+    if ($('#palette').classList.contains('open')) closePalette();
+    else if (state.sub === 'filter') go(state.page === 'tasks' ? '#tasks' : '#expenses');
+    else if ($('#rationale').classList.contains('open')) $('#ratBtn').click();
+  }
+});
+
+/* Routing with shared-element transitions */
+let heroFrom = null;
+function go(hash, fromEl) {
+  if (fromEl) heroFrom = fromEl;
+  if (location.hash === hash) route(); else location.hash = hash;
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-open]');
+  if (a) { const card = a.closest('[data-card]'); if (card) heroFrom = card; }
+});
+function parse() {
+  const h = (location.hash || '#today').slice(1);
+  if (h === 'palette') return {page:'today', sub:null, palette:true};
+  const [page, sub] = h.split('/');
+  const ok = ['today','tasks','focus','journal','habits','expenses','spending','settings'];
+  return {page:ok.includes(page) ? page : 'today', sub:sub || null};
+}
+function markBar() {
+  const h = location.hash || '#today';
+  $$('.cbar nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === h));
+  $$('.dock [data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === state.page));
+}
+function show(r) {
+  const prev = state.page;
+  state.page = r.page; state.sub = r.sub;
+  $$('.page').forEach(p => p.classList.toggle('on', p.dataset.page === r.page));
+  if (r.page === 'tasks') renderTasks();
+  if (r.page === 'expenses') {
+    const fo = r.sub === 'filter';
+    $('#xFilter').classList.toggle('open', fo);
+    $('#xFilterBtn').setAttribute('aria-expanded', fo);
+  }
+  if (r.page === 'focus' && prev !== 'focus' && !state.userPaused) { state.running = true; paintFocus(); }
+  if (prev !== r.page) {
+    const sec = $('#p-' + r.page);
+    $$('.rise', sec).forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
+    window.scrollTo(0, 0);
+    requestAnimationFrame(() => $$('[data-tabs]', sec).forEach(placeHL));
+  }
+  markBar();
+}
+function route() {
+  const r = parse();
+  if (!r.palette) { $('#scrim').classList.remove('open'); $('#palette').classList.remove('open'); }
+  const prev = state.page;
+  const samePage = prev === r.page;
+  let from = null, toSel = null;
+  if (!samePage && prev) {
+    if (prev === 'today' && heroFrom && heroFrom.dataset.card === r.page) { from = heroFrom; toSel = `#p-${r.page} [data-hero]`; }
+    else if (r.page === 'today' && $(`[data-card="${prev}"]`)) { from = $(`#p-${prev} [data-hero]`); toSel = `[data-card="${prev}"]`; }
+  }
+  heroFrom = null;
+  const after = () => { if (r.palette) openPalette(); };
+  if (!canVT() || samePage || !prev) { show(r); after(); return; }
+  if (from) from.style.viewTransitionName = 'hero';
+  let to = null;
+  const vt = document.startViewTransition(() => {
+    if (from) from.style.viewTransitionName = '';
+    show(r);
+    if (toSel) { to = $(toSel); if (to) to.style.viewTransitionName = 'hero'; }
+  });
+  vt.finished.finally(() => { if (to) to.style.viewTransitionName = ''; after(); });
+}
+$('#pauseBtn').addEventListener('click', () => { state.userPaused = !state.running; });
+addEventListener('hashchange', route);
+
+applyTod();
+renderToday();
+renderHabitChips();
+renderHabitWeek();
+renderX();
+renderSpending();
+paintFocus();
+route();
+addEventListener('resize', () => $$('.page.on [data-tabs]').forEach(placeHL));
+document.fonts && document.fonts.ready.then(() => $$('.page.on [data-tabs]').forEach(placeHL));
+})();
+</script>
+</body>
+</html>
