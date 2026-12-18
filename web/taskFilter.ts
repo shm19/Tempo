@@ -30,7 +30,11 @@ export const sortOptions = [
 ];
 const pick = (value: unknown, allowed: string[], fallback: string) =>
   typeof value === "string" && allowed.includes(value) ? value : fallback;
-export function cleanFilter(raw: unknown, lists: string[]): TaskFilter {
+export function cleanFilter(
+  raw: unknown,
+  lists: string[],
+  base: TaskFilter = blankFilter,
+): TaskFilter {
   const f = (raw && typeof raw === "object" ? raw : {}) as Record<
     string,
     unknown
@@ -47,19 +51,21 @@ export function cleanFilter(raw: unknown, lists: string[]): TaskFilter {
     ),
     sort: pick(
       f.sort,
-      sortOptions.map((o) => o.value),
-      "manual",
+      ["manual", ...sortOptions.map((o) => o.value)],
+      base.sort,
     ),
   };
 }
 export const filterKey = (page: string, list?: string, smart?: string) =>
   "tempo-task-filter:" +
   (smart ? "smart:" + smart : list ? "list:" + list : page);
-export function loadFilter(key: string, lists: string[]) {
+export const defaultFilter = (page: string): TaskFilter =>
+  page === "Today" ? { ...blankFilter, sort: "due" } : blankFilter;
+export function loadFilter(key: string, lists: string[], base = blankFilter) {
   try {
-    return cleanFilter(JSON.parse(stored.get(key) ?? "null"), lists);
+    return cleanFilter(JSON.parse(stored.get(key) ?? "null"), lists, base);
   } catch {
-    return blankFilter;
+    return base;
   }
 }
 export const saveFilter = (key: string, f: TaskFilter) =>

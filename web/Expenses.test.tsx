@@ -758,7 +758,7 @@ it("Add expense opens the pane dated today", async () => {
 
 it("shows one muted today line until today has spending, and No spend marks it with Undo", async () => {
   const { put } = setup([], undefined, true);
-  const line = screen.getByRole("status");
+  const line = screen.getByText("Nothing added for today").parentElement!;
   expect(line.textContent).toBe("Nothing added for today·No spend today");
   click("No spend today");
   await waitFor(() => expect(screen.queryByText(/Nothing added/)).toBeNull());
@@ -807,9 +807,7 @@ it("undoes a quick add with the latest saved version and no second deleted toast
 
 it("shows the today line under the Shamsi calendar", () => {
   setup([], undefined, false, false, "shamsi");
-  expect(screen.getByRole("status").textContent).toContain(
-    "Nothing added for today",
-  );
+  expect(screen.getByText("Nothing added for today")).toBeTruthy();
 });
 
 it("opens the requested expense in its pane and month", () => {

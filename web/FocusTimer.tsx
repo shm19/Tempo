@@ -132,6 +132,24 @@ function useTimer() {
     replaceFinished,
   };
 }
+const sessionOf = (
+  phase: Session["phase"],
+  duration: number,
+  task?: number,
+): Session => {
+  const now = Date.now();
+  return { phase, duration, remaining: duration, task, start: now, since: now };
+};
+export function startFocus() {
+  localStorage.setItem(
+    timerKey,
+    JSON.stringify({
+      session: sessionOf("focus", preferences().focus * minute),
+      other: readTimer().other,
+    }),
+  );
+  window.dispatchEvent(new Event("tempo-timer"));
+}
 export function useFocusClock() {
   const { session, left, other } = useTimer();
   return !session
@@ -322,16 +340,8 @@ export function FocusTimer({
     return "";
   }
   function start() {
-    const now = Date.now();
     fail("");
-    save({
-      phase: mode,
-      duration: total,
-      remaining: total,
-      task: task?.id,
-      start: now,
-      since: now,
-    });
+    save(sessionOf(mode, total, task?.id));
   }
   function toggle() {
     if (!session) return;

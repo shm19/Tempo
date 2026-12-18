@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
-import { Dot, Plus, Wallet } from "lucide-react";
+import { Plus, Wallet } from "lucide-react";
+import { NoSpendLine } from "./NoSpendLine";
 import { dayKey, type Draft, type Item } from "./model";
 import { preference } from "./Personal";
 import { useCalendar, useMonth } from "./CalendarContext";
@@ -252,12 +253,7 @@ export function Expenses({
           />
         </div>
         {!done && month === cal.monthKey(today) && !q && (
-          <p className="todayLine" role="status">
-            <Dot />
-            <span>Nothing added for today</span>
-            <span aria-hidden="true">·</span>
-            <button onClick={noSpend}>No spend today</button>
-          </p>
+          <NoSpendLine mark={noSpend} />
         )}
         <div className="listBar">
           <span className="expenseCount">

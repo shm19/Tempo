@@ -12,7 +12,6 @@ import {
   Clock3,
   Paperclip,
   SquarePen,
-  Target,
   Send,
   Terminal,
   CalendarDays,
@@ -22,7 +21,6 @@ import {
   byDate,
   getLists,
   taskDefaults,
-  habitDue,
   faces,
   moods,
   journalFor,
@@ -31,6 +29,7 @@ import {
   type Props,
 } from "./model";
 import { calendarOf } from "./calendar";
+import { TodayCards } from "./TodayCards";
 import { useCalendar } from "./CalendarContext";
 export type DailyProps = Props & {
   go: (x: string) => void;
@@ -45,22 +44,8 @@ export const preference = (items: Item[], today: string): Item | Draft =>
     date: today,
     data: { reminder: "22:00", breakMinutes: 90 },
   };
-export function Daily({ items, today, go }: DailyProps) {
-  const habits = items.filter((x) => x.kind === "habit" && habitDue(x, today));
-  return (
-    <div className="shortcuts">
-      <button onClick={() => go("Habits")}>
-        <Target />
-        {habits.length
-          ? habits.filter((h) => h.data.days?.includes(today)).length +
-            "/" +
-            habits.length +
-            " "
-          : ""}
-        Habits
-      </button>
-    </div>
-  );
+export function Daily(props: DailyProps) {
+  return <TodayCards {...props} />;
 }
 export { Habits } from "./Habits";
 export function Writing({

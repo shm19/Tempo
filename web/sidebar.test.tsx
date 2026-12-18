@@ -163,7 +163,11 @@ it("expands the section of the page being opened", async () => {
   fireEvent.click(nav.getByRole("button", { name: "Reflect" }));
   fireEvent.click(nav.getByRole("button", { name: "Lists" }));
   expect(nav.queryByLabelText("Habits")).toBeNull();
-  fireEvent.click(within(document.querySelector("main")!).getByText("Habits"));
+  fireEvent.click(
+    within(document.querySelector("main")!).getByRole("button", {
+      name: "Open Habits",
+    }),
+  );
   expect(
     nav.getByRole("button", { name: "Reflect" }).getAttribute("aria-expanded"),
   ).toBe("true");

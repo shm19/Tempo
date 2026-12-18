@@ -1,0 +1,203 @@
+.todayGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  gap: var(--space-24);
+  align-items: start;
+  margin-top: var(--space-16);
+  max-width: 1180px;
+}
+.todaySide {
+  display: grid;
+  gap: var(--space-16);
+}
+.todayCard {
+  background: var(--panel);
+  border-radius: 14px;
+  padding: var(--space-12) var(--space-16) var(--space-16);
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+.todayCard .cardHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-bottom: var(--space-4);
+}
+.todayCard .cardHead > svg {
+  color: var(--muted);
+  width: 16px;
+  height: 16px;
+}
+.todayCard .cardHead h2 {
+  font-size: 15px;
+  font-weight: 610;
+}
+.todayCard .cardLink {
+  color: var(--muted);
+  font-size: 12px;
+  padding: var(--space-4) var(--space-8);
+  gap: var(--space-4);
+}
+.todayCard .cardLink:hover:not(:disabled) {
+  color: var(--mint);
+}
+.todayCard .cardLink svg {
+  width: 13px;
+  height: 13px;
+}
+.tasksCard .taskRow {
+  padding-left: var(--space-4);
+}
+.tdHabit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-8) 0;
+}
+.tdName {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.tdHabit.ticked .tdName > span {
+  color: var(--muted);
+}
+.tdCount {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.tdCheck {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--overlay);
+  padding: var(--space-4);
+  flex: none;
+}
+.tdCheck svg {
+  width: 15px;
+  height: 15px;
+}
+.tdCheck[aria-pressed="true"] {
+  background: var(--mint);
+  color: var(--on-accent);
+}
+.todayCard .quiet {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+.focusRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.focusRow .big {
+  font-size: 24px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.focusLast {
+  display: block;
+  margin-top: var(--space-8);
+}
+.journalPrompt {
+  width: 100%;
+  justify-content: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  background: #ffffff08;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.journalDone {
+  display: grid;
+  gap: var(--space-4);
+  font-size: 13px;
+}
+.journalDone p {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.spendTotal {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+}
+.spendTotal b {
+  font-size: 20px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1100px) {
+  .todayGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .todaySide {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+}
+.tasksCard {
+  display: flex;
+  flex-direction: column;
+}
+.tasksCard .sectionTitle {
+  order: -2;
+  margin-top: 0;
+}
+.tasksCard .capture {
+  order: -1;
+}
+.tasksCard .cardLink {
+  color: var(--muted);
+  font-size: 12px;
+  padding: var(--space-4) var(--space-8);
+  gap: var(--space-4);
+}
+.tasksCard .cardLink svg {
+  width: 13px;
+  height: 13px;
+}
+.tasksCard .groupLabel.late {
+  color: var(--warning);
+}
+.spendRows {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+  font-size: 12px;
+  color: var(--muted);
+}
+.spendRows div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.spendRows b {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.allDone {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  padding: var(--space-16) var(--space-4) var(--space-12);
+}
+.allDone svg {
+  color: var(--mint);
+  width: 22px;
+  height: 22px;
+}
+.allDone b {
+  font-size: 16px;
+  font-weight: 600;
+}
+.allDone button {
+  color: var(--mint);
+  font-size: 13px;
+  padding: var(--space-4) 0;
+}

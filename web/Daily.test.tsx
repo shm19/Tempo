@@ -59,7 +59,7 @@ it("keeps Today shortcuts without a journal prompt or mood buttons", () => {
   render(<Daily {...base} />);
   expect(screen.queryByText("How are you feeling?")).toBeNull();
   expect(screen.queryByLabelText("Great")).toBeNull();
-  expect(screen.getByText("Habits")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Habits" })).toBeTruthy();
   expect(screen.queryByText("Activity")).toBeNull();
 });
 it("opens the existing journal and edits the selected day instead of inserting a duplicate", () => {

@@ -67,7 +67,7 @@ export function stats(
     eligible: eligible.length,
   };
 }
-function Badge({ habit: h }: { habit: Item }) {
+export function Badge({ habit: h }: { habit: Item }) {
   const icon = /read|study|trad/i.test(h.title)
     ? BookOpen
     : /walk|run/i.test(h.title)

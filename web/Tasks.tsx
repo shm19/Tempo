@@ -10,7 +10,14 @@ import { TaskActions, type Target, type Controls } from "./TaskActions";
 
 import { Dropdown } from "./Dropdown";
 import { Priority, PriorityFlag } from "./Priority";
-import { useMemo, useRef, useEffect, useState, type Ref } from "react";
+import {
+  useMemo,
+  useRef,
+  useEffect,
+  useState,
+  type ReactNode,
+  type Ref,
+} from "react";
 import {
   Plus,
   X,
@@ -26,6 +33,9 @@ import {
   WandSparkles,
   Check,
   ListTodo,
+  AlertCircle,
+  ArrowRight,
+  CalendarDays,
   ListFilter,
   ListFilterPlus,
 } from "lucide-react";
@@ -50,6 +60,7 @@ import { addDateFor, describeFilter } from "./smartLists";
 import {
   blankFilter,
   cleanFilter,
+  defaultFilter,
   dueOptions,
   filterKey,
   loadFilter,
@@ -66,6 +77,8 @@ type TaskProps = Props &
     quickInput?: Ref<HTMLInputElement>;
     announce?: (item: Item, detail?: string) => void;
     page: string;
+    go?: (target: string) => void;
+    openTomorrow?: () => void;
     list?: string;
     query?: string;
     filter?: TaskFilter;
@@ -370,7 +383,13 @@ function TaskGroup({
   expandDone,
   manual,
   openActions,
+  icon,
+  tone,
+  startClosed,
 }: {
+  icon?: ReactNode;
+  tone?: string;
+  startClosed?: boolean;
   openActions: (target: Target) => void;
   title: string;
   rows: Item[];
@@ -394,8 +413,11 @@ function TaskGroup({
   useEffect(() => cancelPress, []);
   const memory =
     "tempo.completed." + options.page + "." + (options.list ?? "all");
+  const remembered = stored.get(memory);
   const [closed, collapse] = useState(
-    idx === -2 && !expandDone && stored.get(memory) === "closed",
+    idx === -2 &&
+      !expandDone &&
+      (remembered === "closed" || (remembered === null && !!startClosed)),
   );
   const rows =
     idx === -2
@@ -413,14 +435,16 @@ function TaskGroup({
     <SortedGroup sequence={rows.map((t) => t.id).join(",")}>
       <Disclosure
         {...(idx >= 0 ? options.taskDrag?.listTarget(title) : {})}
-        className="groupLabel"
+        className={"groupLabel" + (tone ? " " + tone : "")}
         open={!closed}
         onClick={() => {
           if (idx === -2) stored.set(memory, closed ? "open" : "closed");
           collapse(!closed);
         }}
       >
-        {idx === -1 ? (
+        {icon ? (
+          icon
+        ) : idx === -1 ? (
           <Pin />
         ) : idx === -2 ? (
           <Check />
@@ -617,9 +641,10 @@ function TasksView(props: TaskProps) {
   const [draftFilter, setDraftFilter] = useState<TaskFilter>(
     props.smart?.filter ?? blankFilter,
   );
-  const [saved, setSaved] = useState(() => loadFilter(key, lists));
+  const base = defaultFilter(page ?? "");
+  const [saved, setSaved] = useState(() => loadFilter(key, lists, base));
   const dueChoices = page === "Today" ? dueOptions.slice(0, 2) : dueOptions;
-  const cleaned = cleanFilter(saved, lists);
+  const cleaned = cleanFilter(saved, lists, base);
   const filters = dueChoices.some((o) => o.value === cleaned.due)
     ? cleaned
     : { ...cleaned, due: "" };
@@ -657,7 +682,7 @@ function TasksView(props: TaskProps) {
           },
         ]
       : []),
-    ...(filters.sort !== "manual"
+    ...(filters.sort !== base.sort
       ? [
           {
             key: "sort",
@@ -676,7 +701,9 @@ function TasksView(props: TaskProps) {
     (list
       ? x.data.list === list
       : page === "Today"
-        ? onToday(x, today)
+        ? x.data.done
+          ? (x.data.completedOn || x.date) === today
+          : onToday(x, today)
         : true) &&
     matchesFilter(x, list ? { ...filters, lists: [] } : filters, today) &&
     (!props.filter || matchesFilter(x, props.filter, today));
@@ -699,6 +726,46 @@ function TasksView(props: TaskProps) {
       ),
     );
   const done = tasks.filter((x) => x.data.done);
+  const overdue = (x: Item) =>
+    (!!x.date && x.date < today) || (!!x.data.due && x.data.due < today);
+  const byTime = (a: Item, b: Item) =>
+    (a.data.time || "99").localeCompare(b.data.time || "99") ||
+    (b.data.priority ?? 0) - (a.data.priority ?? 0);
+  const tomorrowCount = items.filter(
+    (x) =>
+      x.kind === "task" &&
+      !x.data.done &&
+      matchesFilter(x, { ...blankFilter, due: "tomorrow" }, today),
+  ).length;
+  const todayGroups =
+    page === "Today" && !list
+      ? [
+          {
+            title: "Overdue",
+            idx: -3,
+            icon: <AlertCircle />,
+            tone: "late",
+            rows: tasks.filter((x) => !x.data.done && overdue(x)),
+          },
+          {
+            title: "Today",
+            idx: -3,
+            icon: <CalendarDays />,
+            rows: tasks
+              .filter((x) => !x.data.done && !overdue(x))
+              .sort((a, b) =>
+                filters.sort === "due" && !props.filter ? byTime(a, b) : 0,
+              ),
+          },
+          {
+            title: "Done today",
+            idx: -2,
+            icon: <Check />,
+            startClosed: true,
+            rows: done,
+          },
+        ]
+      : undefined;
   return (
     <>
       <Capture {...props} inline visible={visible} />
@@ -758,19 +825,23 @@ function TasksView(props: TaskProps) {
         />
       )}
       <div className="flex sectionTitle">
-        <h2>
+        <h2 id={page === "Today" ? "today-tasks-title" : undefined}>
           {smart
             ? smart.name
-            : list
+            : list || page === "Today"
               ? "Tasks"
-              : page === "Today"
-                ? "Today’s tasks"
-                : "All tasks"}
+              : "All tasks"}
         </h2>
         <small>
           <Counter value={tasks.length - done.length} /> open
         </small>
         <span className="grow" />
+        {page === "Today" && (
+          <button className="cardLink" onClick={() => props.go?.("Tasks")}>
+            Open Tasks
+            <ArrowRight />
+          </button>
+        )}
         <FilterMenu
           label="Filter and sort tasks"
           summary={active ? String(active) : ""}
@@ -822,7 +893,7 @@ function TasksView(props: TaskProps) {
                     ...(c.key === "lists"
                       ? { lists: [] }
                       : c.key === "sort"
-                        ? { sort: "manual" }
+                        ? { sort: base.sort }
                         : { [c.key]: "" }),
                   })
                 }
@@ -831,7 +902,7 @@ function TasksView(props: TaskProps) {
               </button>
             </span>
           ))}
-          <button className="clearBtn" onClick={() => setFilters(blankFilter)}>
+          <button className="clearBtn" onClick={() => setFilters(base)}>
             Clear
           </button>
         </div>
@@ -852,10 +923,7 @@ function TasksView(props: TaskProps) {
               : "Add a task above or schedule a block of time."}
           </p>
           {active > 0 && (
-            <button
-              className="secondary"
-              onClick={() => setFilters(blankFilter)}
-            >
+            <button className="secondary" onClick={() => setFilters(base)}>
               Clear filter
             </button>
           )}
@@ -870,31 +938,65 @@ function TasksView(props: TaskProps) {
           )}
         </div>
       )}
-      {["Pinned", ...lists, "Completed"].map((l, j) => {
-        const idx = j === 0 ? -1 : j === lists.length + 1 ? -2 : j - 1;
-        return (
-          <TaskGroup
-            key={idx === -2 ? "completed" + Boolean(query) : idx}
-            title={l}
-            idx={idx}
-            options={props}
-            manual={() => setFilters({ ...filters, sort: "manual" })}
-            openActions={openActions}
-            expandDone={!!query}
-            rows={
-              idx === -2
-                ? done
-                : tasks.filter(
-                    (t) =>
-                      !t.data.done &&
-                      (idx === -1
-                        ? t.data.pinned
-                        : !t.data.pinned && t.data.list === l),
-                  )
-            }
-          />
-        );
-      })}
+      {todayGroups &&
+        !todayGroups[0].rows.length &&
+        !todayGroups[1].rows.length &&
+        done.length > 0 && (
+          <div className="allDone">
+            <Check />
+            <b>All done for today</b>
+            <span className="quiet">
+              {done.length} {done.length === 1 ? "task" : "tasks"} finished.
+            </span>
+            {tomorrowCount > 0 && (
+              <button onClick={props.openTomorrow}>
+                Tomorrow has {tomorrowCount}{" "}
+                {tomorrowCount === 1 ? "task" : "tasks"}
+              </button>
+            )}
+          </div>
+        )}
+      {todayGroups?.map((g) => (
+        <TaskGroup
+          key={g.title}
+          title={g.title}
+          idx={g.idx}
+          icon={g.icon}
+          tone={g.tone}
+          startClosed={g.startClosed}
+          options={props}
+          manual={() => setFilters({ ...filters, sort: "manual" })}
+          openActions={openActions}
+          expandDone={!!query}
+          rows={g.rows}
+        />
+      ))}
+      {!todayGroups &&
+        ["Pinned", ...lists, "Completed"].map((l, j) => {
+          const idx = j === 0 ? -1 : j === lists.length + 1 ? -2 : j - 1;
+          return (
+            <TaskGroup
+              key={idx === -2 ? "completed" + Boolean(query) : idx}
+              title={l}
+              idx={idx}
+              options={props}
+              manual={() => setFilters({ ...filters, sort: "manual" })}
+              openActions={openActions}
+              expandDone={!!query}
+              rows={
+                idx === -2
+                  ? done
+                  : tasks.filter(
+                      (t) =>
+                        !t.data.done &&
+                        (idx === -1
+                          ? t.data.pinned
+                          : !t.data.pinned && t.data.list === l),
+                    )
+              }
+            />
+          );
+        })}
     </>
   );
 }

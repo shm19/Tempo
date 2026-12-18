@@ -13,7 +13,7 @@ See BACKLOG.md for features under development.
 - Parsed schedule · Open the preview to edit the time fields or type a literal title with the wand disabled.
 
 ## Personal workspace
-- Today · Open a list, pin, complete tasks and add checklist items.
+- Today · The home page. Tasks card is the main column: Overdue (red), Today (timed tasks first by time, then priority) and a collapsed Done today, with inline Add task dated today, tick in place, Filter (Any, Overdue, Today) and Open Tasks. Side cards, each with an Open link to its full page: Habits (habits due today, one tick or one step per tap for counted habits with n/goal), Focus (minutes focused today; Start opens Focus with a Pomodoro already running; while a session runs the card shows the live clock and Open timer), Journal (Write today's entry, or Written with mood, word count and the first lines) and Spending today (today's total and count, or the quiet "Nothing added for today · No spend today" line with Undo). Cards stack under the tasks below 1100px. Open a list, pin, complete tasks and add checklist items on Tasks.
 - Tasks · Filter all tasks by list, set a date and store notes and media.
 - Journal · Select a day, rate it and write one entry with optional attachments.
 - Journal → Earlier notes · Access existing standalone notes and their media.
@@ -127,7 +127,7 @@ See BACKLOG.md for features under development.
 
 - Workspace · Refresh beside the sidebar status. Use ⌘/Ctrl + Shift + Enter for quick capture.
 
-- Today · Habits shortcut remains above quick capture. Choose a mood in Journal.
+- Today · Choose a mood in Journal.
 
 - Search · Use the touchscreen search icon or ⌘F or Ctrl+F. Search titles across tasks, lists, habits, Journal and earlier notes. Use the arrows, Enter or Escape.
 

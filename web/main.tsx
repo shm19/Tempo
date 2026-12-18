@@ -59,7 +59,12 @@ import {
 import { SmartListNav } from "./SmartListNav";
 import { SmartIcon } from "./SmartIcon";
 import { getSmartLists, uniqueName } from "./smartLists";
-import type { TaskFilter } from "./taskFilter";
+import {
+  blankFilter,
+  filterKey,
+  saveFilter,
+  type TaskFilter,
+} from "./taskFilter";
 import { Daily, Writing, Habits, Settings, preference } from "./Personal";
 import { EmojiPicker, ListIcon, ListEmojis } from "./EmojiPicker";
 import { Tasks, QuickDialog } from "./Tasks";
@@ -976,37 +981,61 @@ function Workspace() {
                 menuButton={menuButton}
               />
             )}
-            {page === "Today" && <Daily {...props} />}
             {taskPage && (
-              <Tasks
-                key={(smartId ?? selected) || page}
-                {...props}
-                smart={smart}
-                filter={smart?.filter}
-                editingSmart={editSmart}
-                setEditingSmart={setEditSmart}
-                changeSmart={(id, filter) =>
-                  void changeSmartLists(
-                    smartLists.map((l) => (l.id === id ? { ...l, filter } : l)),
-                    "Saved filter",
-                  )
-                }
-                saveSmart={saveSmart}
-                smartNameOk={(name) => uniqueName(name, smartLists)}
-                put={(x) => put(x, !("id" in x))}
-                announce={announce}
-                page={page}
-                taskDrag={taskDrag}
-                quickInput={quickInput}
-                list={selected}
-                activeId={activeId}
-                remove={remove}
-                start={(id) => {
-                  go("Focus");
-                  choose(id);
-                }}
-                leave={leave}
-              />
+              <div className={page === "Today" ? "todayGrid" : undefined}>
+                <section
+                  className={
+                    page === "Today" ? "todayCard tasksCard" : undefined
+                  }
+                  aria-labelledby={
+                    page === "Today" ? "today-tasks-title" : undefined
+                  }
+                >
+                  <Tasks
+                    key={(smartId ?? selected) || page}
+                    {...props}
+                    openTomorrow={() => {
+                      if (smartLists.some((l) => l.id === "tomorrow"))
+                        openSmart("tomorrow");
+                      else {
+                        saveFilter(filterKey("Tasks"), {
+                          ...blankFilter,
+                          due: "tomorrow",
+                        });
+                        go("Tasks");
+                      }
+                    }}
+                    smart={smart}
+                    filter={smart?.filter}
+                    editingSmart={editSmart}
+                    setEditingSmart={setEditSmart}
+                    changeSmart={(id, filter) =>
+                      void changeSmartLists(
+                        smartLists.map((l) =>
+                          l.id === id ? { ...l, filter } : l,
+                        ),
+                        "Saved filter",
+                      )
+                    }
+                    saveSmart={saveSmart}
+                    smartNameOk={(name) => uniqueName(name, smartLists)}
+                    put={(x) => put(x, !("id" in x))}
+                    announce={announce}
+                    page={page}
+                    taskDrag={taskDrag}
+                    quickInput={quickInput}
+                    list={selected}
+                    activeId={activeId}
+                    remove={remove}
+                    start={(id) => {
+                      go("Focus");
+                      choose(id);
+                    }}
+                    leave={leave}
+                  />
+                </section>
+                {page === "Today" && <Daily {...props} />}
+              </div>
             )}
             {page === "Calendar" && (
               <Calendar {...props} menuButton={menuButton} />
