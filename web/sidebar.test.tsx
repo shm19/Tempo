@@ -102,6 +102,8 @@ it("orders the nav with lists under Tasks, then Reflect and Money, then Settings
   );
   toggles.forEach((t) => expect(t.getAttribute("aria-expanded")).toBe("true"));
 });
+const shut = (nav: ReturnType<typeof within>, name: string) =>
+  !!nav.getByLabelText(name).closest("[inert]");
 const openNav = async () =>
   within(await screen.findByRole("navigation", { name: "Workspace" }));
 it("collapses Lists, Reflect and Money, keeps Tasks and remembers it after reload", async () => {
@@ -110,11 +112,11 @@ it("collapses Lists, Reflect and Money, keeps Tasks and remembers it after reloa
   fireEvent.click(nav.getByRole("button", { name: "Lists" }));
   fireEvent.click(nav.getByRole("button", { name: "Reflect" }));
   fireEvent.click(nav.getByRole("button", { name: "Money" }));
-  expect(nav.queryByLabelText("Career")).toBeNull();
-  expect(nav.queryByLabelText("Create a list")).toBeNull();
+  expect(shut(nav, "Career")).toBe(true);
+  expect(shut(nav, "Create a list")).toBe(true);
   expect(nav.getByLabelText("Tasks")).toBeTruthy();
-  expect(nav.queryByLabelText("Journal")).toBeNull();
-  expect(nav.queryByLabelText("Spending")).toBeNull();
+  expect(shut(nav, "Journal")).toBe(true);
+  expect(shut(nav, "Spending")).toBe(true);
   first.unmount();
   render(<App />);
   nav = await openNav();
@@ -122,7 +124,7 @@ it("collapses Lists, Reflect and Money, keeps Tasks and remembers it after reloa
     expect(
       nav.getByRole("button", { name: n }).getAttribute("aria-expanded"),
     ).toBe("false");
-  expect(nav.queryByLabelText("Career")).toBeNull();
+  expect(shut(nav, "Career")).toBe(true);
   fireEvent.click(nav.getByRole("button", { name: "Lists" }));
   fireEvent.click(nav.getByLabelText("Career"));
   expect(nav.getByLabelText("Career").getAttribute("aria-current")).toBe(
@@ -162,7 +164,7 @@ it("expands the section of the page being opened", async () => {
   const nav = await openNav();
   fireEvent.click(nav.getByRole("button", { name: "Reflect" }));
   fireEvent.click(nav.getByRole("button", { name: "Lists" }));
-  expect(nav.queryByLabelText("Habits")).toBeNull();
+  expect(shut(nav, "Habits")).toBe(true);
   fireEvent.click(
     within(document.querySelector("main")!).getByRole("button", {
       name: "Open Habits",
@@ -217,15 +219,21 @@ it("keeps the rail toggles and expands Lists while a task is dragged", async () 
   for (const n of ["Lists", "Reflect", "Money"])
     expect(nav.getByRole("button", { name: n })).toBeTruthy();
   fireEvent.click(nav.getByRole("button", { name: "Lists" }));
-  expect(nav.queryByLabelText("Career")).toBeNull();
+  expect(shut(nav, "Career")).toBe(true);
   fireEvent.click(nav.getByLabelText("Tasks"));
   const row = (await screen.findByText("Practice scales")).closest(
     "[draggable]",
   )!;
   fireEvent.dragStart(row, { dataTransfer: { setData: vi.fn() } });
-  expect(nav.getByLabelText("Career")).toBeTruthy();
+  expect(shut(nav, "Career")).toBe(false);
+  fireEvent.dragOver(nav.getByLabelText("Career"), {
+    dataTransfer: { dropEffect: "" },
+  });
+  expect(nav.getByLabelText("Career").getAttribute("data-destination")).toBe(
+    "true",
+  );
   fireEvent.dragEnd(row);
-  expect(nav.queryByLabelText("Career")).toBeNull();
+  expect(shut(nav, "Career")).toBe(true);
 });
 
 it("shows no Add today badge on Expenses", async () => {
@@ -233,4 +241,63 @@ it("shows no Add today badge on Expenses", async () => {
   const nav = within(await screen.findByRole("navigation"));
   const button = await nav.findByTitle("Expenses");
   expect(button.textContent).toBe("Expenses");
+});
+
+it("turns the page on navigation but not on first load, backwards when going up the index", async () => {
+  render(<App />);
+  const nav = await openNav();
+  const main = document.querySelector("main")!;
+  expect(main.getAttribute("data-turn")).toBeNull();
+  fireEvent.click(nav.getByLabelText("Calendar"));
+  expect(main.getAttribute("data-turn")).toBe("a");
+  expect(main.getAttribute("data-dir")).toBe("forward");
+  fireEvent.click(nav.getByLabelText("Today"));
+  expect(main.getAttribute("data-turn")).toBe("b");
+  expect(main.getAttribute("data-dir")).toBe("back");
+  fireEvent.click(nav.getByLabelText("Career"));
+  expect(main.getAttribute("data-dir")).toBe("forward");
+  fireEvent.click(nav.getByLabelText("Tasks"));
+  expect(main.getAttribute("data-dir")).toBe("back");
+  const flip = main.getAttribute("data-turn");
+  fireEvent.click(nav.getByLabelText("Tasks"));
+  expect(main.getAttribute("data-turn")).toBe(flip);
+});
+
+it("shows the open task count on Tasks and the sync time in the status line", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(
+      async (path: string) =>
+        new Response(
+          JSON.stringify(
+            path.endsWith("items")
+              ? [
+                  { id: 1, kind: "task", title: "A", data: {} },
+                  { id: 2, kind: "task", title: "B", data: { done: true } },
+                ]
+              : { telegram: false },
+          ),
+        ),
+    ),
+  );
+  render(<App />);
+  const nav = await openNav();
+  expect(document.getElementById("nav-Tasks")?.textContent).toBe("1");
+  expect(nav.getByLabelText("Tasks").getAttribute("aria-describedby")).toBe(
+    "nav-Tasks",
+  );
+  expect(nav.getByText("Synced · just now")).toBeTruthy();
+});
+
+it("shows the Tempo wordmark and the date folio line on Today only", async () => {
+  render(<App />);
+  const nav = await openNav();
+  expect(document.querySelector(".wordmark")?.textContent).toBe("Tempo");
+  const folio = document.querySelector("main .folio");
+  expect(folio?.textContent).toMatch(/\d/);
+  expect(folio?.nextElementSibling?.querySelector("h1")?.textContent).toBe(
+    "Today",
+  );
+  fireEvent.click(nav.getByLabelText("Focus"));
+  expect(document.querySelector("main .folio")).toBeNull();
 });

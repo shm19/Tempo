@@ -49,9 +49,8 @@ it("opens the full dialog from Today and leaves editor shortcuts alone", () => {
 it("keeps refresh with workspace status and clears the task header", async () => {
   expect(screen.queryByText("Schedule")).toBeNull();
   const refresh = screen.getByLabelText("Refresh workspace");
-  expect(refresh.closest("nav")?.textContent).toMatch(
-    /Local workspace|Self-hosted/,
-  );
+  expect(refresh.closest("nav")?.textContent).toMatch(/Synced · just now/);
+  expect(refresh.parentElement?.title).toMatch(/Local workspace|Self-hosted/);
   expect(screen.queryByText("Day overview")).toBeNull();
   expect(screen.queryByLabelText("Quick capture")).toBeNull();
   expect(screen.queryByRole("searchbox")).toBeNull();

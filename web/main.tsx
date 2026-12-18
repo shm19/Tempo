@@ -8,6 +8,7 @@ import { isOrder, remaining } from "./purchases";
 import { deletionMotion, restoreItem } from "./deletion";
 import { usePointer } from "./pointer";
 import { Counter } from "./Counter";
+import { usePageTurn } from "./pageTurn";
 import { WorkspaceSearch } from "./WorkspaceSearch";
 import type { Proceed, SaveGuard } from "./Autosave";
 import { useTaskDrag } from "./taskDrag";
@@ -86,6 +87,16 @@ const reflectViews = [
   ["Habits", Target],
 ] as const;
 const sidebarKey = "tempo.sidebar.compact";
+const fold = (open: boolean) => "fold" + (open ? "" : " shut");
+function ago(time: number) {
+  const minutes = Math.floor((Date.now() - time) / 60000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return minutes + " min ago";
+  return new Date(time).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
 export function App() {
   return (
     <Confirmations>
@@ -138,7 +149,13 @@ function Workspace() {
     [listEmoji, chooseEmoji] = useState(""),
     [savingIcon, setSavingIcon] = useState(false),
     [listName, rename] = useState(""),
-    [creating, create] = useState(false);
+    [creating, create] = useState(false),
+    [syncedAt, setSyncedAt] = useState(Date.now()),
+    [, tick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => tick((n) => n + 1), 30000);
+    return () => clearInterval(id);
+  }, []);
   const calendar = calendarOf(items);
   const cal = useMemo(() => makeCalendar(calendar), [calendar]);
   const collapsed = compact && !creating;
@@ -228,6 +245,7 @@ function Workspace() {
       setCalendarId(status.calendar || "");
       lock(false);
       loaded(true);
+      setSyncedAt(Date.now());
       fail("");
     } catch (e) {
       if (id === version.current) fail(String(e));
@@ -549,6 +567,20 @@ function Workspace() {
   const [reflectOpen, setReflectOpen] = useRemembered("tempo.nav.reflect");
   const [moneyOpen, setMoneyOpen] = useRemembered("tempo.nav.money");
   const listsShown = listsOpen || taskDrag.dragging;
+  const turn = usePageTurn(
+    smartId ? "smart:" + smartId : selected ? "list:" + selected : page,
+    [
+      "Today",
+      "Tasks",
+      ...lists.map((l) => "list:" + l),
+      ...smartLists.map((l) => "smart:" + l.id),
+      ...[...restViews, ...reflectViews].map(([v]) => v),
+      "Expenses",
+      "Buying list",
+      "Spending",
+      "Settings",
+    ],
+  );
   const viewButton = ([v, Icon]: (
     typeof views | typeof reflectViews
   )[number]) => (
@@ -557,7 +589,9 @@ function Workspace() {
       title={v}
       aria-label={v}
       aria-current={!selected && !smartId && page === v ? "page" : undefined}
-      aria-describedby={v === "Today" || v === "Focus" ? "nav-" + v : undefined}
+      aria-describedby={
+        v === "Today" || v === "Focus" || v === "Tasks" ? "nav-" + v : undefined
+      }
       className={
         (!selected && !smartId && page === v) ||
         (v === "Tasks" && page === "Tasks" && !listsShown)
@@ -693,8 +727,10 @@ function Workspace() {
           )}
           <nav aria-label="Workspace" id="workspaceNav">
             <div className="brand">
-              <AudioLines />
-              <span>Tempo</span>
+              <span className="wordmark">
+                Tempo
+                <i />
+              </span>
               <span className="grow" />
               <button
                 className="toggleSidebar"
@@ -728,111 +764,121 @@ function Workspace() {
                 title="Lists"
                 onClick={() => setListsOpen(!listsOpen)}
               />
+              <small id="nav-Tasks">
+                <Counter
+                  value={
+                    items.filter((x) => x.kind === "task" && !x.data.done)
+                      .length
+                  }
+                />
+              </small>
             </div>
-            <div className="navBlock navNested" id="nav-lists">
-              {listsShown && (
-                <>
-                  {lists.map((l, i) => (
-                    <button
-                      key={l}
-                      {...taskDrag.listTarget(l)}
-                      title={l}
-                      aria-label={l}
-                      aria-current={selected === l ? "page" : undefined}
-                      aria-describedby={"nav-list-" + i}
-                      className={selected === l ? "current" : ""}
-                      onClick={() => go("Tasks", l)}
-                    >
-                      <ListIcon index={i} />
-                      <span className="grow ellipsis">{l}</span>
-                      <small id={"nav-list-" + i}>
-                        <Counter
-                          value={
-                            items.filter(
-                              (x) =>
-                                x.kind === "task" &&
-                                !x.data.done &&
-                                x.data.list === l,
-                            ).length
-                          }
-                        />
-                      </small>
-                    </button>
-                  ))}
-                  <SmartListNav
-                    items={items}
-                    lists={smartLists}
-                    today={today}
-                    selected={smartId}
-                    open={(id) => openSmart(id)}
-                    edit={(id) => openSmart(id, true)}
-                    change={(next, text, undo) =>
-                      void changeSmartLists(next, text, undo)
-                    }
-                  />
-                  {creating && (
-                    <form
-                      className="flex"
-                      onSubmit={async (e) => {
-                        e.preventDefault();
-                        const l = listName.trim();
-                        if (!l) return;
-                        if (lists.includes(l))
-                          return help(
-                            "A list with this name already exists.",
-                            true,
-                          );
-                        const s = preference(items, today);
-                        try {
-                          await put({
-                            ...s,
-                            data: {
-                              ...s.data,
-                              ...(listEmoji
-                                ? { listIcons: { ...icons, [l]: listEmoji } }
-                                : {}),
-                              lists: [...new Set([...(s.data.lists || []), l])],
-                            },
-                          });
-                          help("List created");
-                          chooseEmoji("");
-                          rename("");
-                          create(false);
-                          go("Tasks", l);
-                        } catch (e) {
-                          help(String(e), true);
-                        }
-                      }}
-                    >
-                      <EmojiPicker
-                        label="New list icon"
-                        value={listEmoji}
-                        onChange={chooseEmoji}
-                      />
-                      <input
-                        className="grow"
-                        autoFocus
-                        placeholder="List name"
-                        aria-label="List name"
-                        maxLength={60}
-                        value={listName}
-                        onChange={(e) => rename(e.target.value)}
-                      />
-                      <button aria-label="Save list">
-                        <Check />
-                      </button>
-                    </form>
-                  )}
+            <div
+              id="nav-lists"
+              className={fold(listsShown)}
+              inert={!listsShown}
+            >
+              <div className="navBlock navNested">
+                {lists.map((l, i) => (
                   <button
-                    aria-label="Create a list"
-                    title="Create a list"
-                    onClick={() => create(!creating)}
+                    key={l}
+                    {...taskDrag.listTarget(l)}
+                    title={l}
+                    aria-label={l}
+                    aria-current={selected === l ? "page" : undefined}
+                    aria-describedby={"nav-list-" + i}
+                    className={selected === l ? "current" : ""}
+                    onClick={() => go("Tasks", l)}
                   >
-                    <Plus />
-                    <span>New list</span>
+                    <ListIcon index={i} />
+                    <span className="grow ellipsis">{l}</span>
+                    <small id={"nav-list-" + i}>
+                      <Counter
+                        value={
+                          items.filter(
+                            (x) =>
+                              x.kind === "task" &&
+                              !x.data.done &&
+                              x.data.list === l,
+                          ).length
+                        }
+                      />
+                    </small>
                   </button>
-                </>
-              )}
+                ))}
+                <SmartListNav
+                  items={items}
+                  lists={smartLists}
+                  today={today}
+                  selected={smartId}
+                  open={(id) => openSmart(id)}
+                  edit={(id) => openSmart(id, true)}
+                  change={(next, text, undo) =>
+                    void changeSmartLists(next, text, undo)
+                  }
+                />
+                {creating && (
+                  <form
+                    className="flex"
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const l = listName.trim();
+                      if (!l) return;
+                      if (lists.includes(l))
+                        return help(
+                          "A list with this name already exists.",
+                          true,
+                        );
+                      const s = preference(items, today);
+                      try {
+                        await put({
+                          ...s,
+                          data: {
+                            ...s.data,
+                            ...(listEmoji
+                              ? { listIcons: { ...icons, [l]: listEmoji } }
+                              : {}),
+                            lists: [...new Set([...(s.data.lists || []), l])],
+                          },
+                        });
+                        help("List created");
+                        chooseEmoji("");
+                        rename("");
+                        create(false);
+                        go("Tasks", l);
+                      } catch (e) {
+                        help(String(e), true);
+                      }
+                    }}
+                  >
+                    <EmojiPicker
+                      label="New list icon"
+                      value={listEmoji}
+                      onChange={chooseEmoji}
+                    />
+                    <input
+                      className="grow"
+                      autoFocus
+                      placeholder="List name"
+                      aria-label="List name"
+                      maxLength={60}
+                      value={listName}
+                      onChange={(e) => rename(e.target.value)}
+                    />
+                    <button aria-label="Save list">
+                      <Check />
+                    </button>
+                  </form>
+                )}
+                <button
+                  aria-label="Create a list"
+                  title="Create a list"
+                  onClick={() => create(!creating)}
+                >
+                  <Plus />
+                  <span>New list</span>
+                </button>
+              </div>
             </div>
             {restViews.map(viewButton)}
             <div className="navLabel flex">
@@ -845,8 +891,12 @@ function Workspace() {
                 <span>Reflect</span>
               </Disclosure>
             </div>
-            <div className="navBlock" id="nav-reflect">
-              {reflectOpen && reflectViews.map(viewButton)}
+            <div
+              id="nav-reflect"
+              className={fold(reflectOpen)}
+              inert={!reflectOpen}
+            >
+              <div className="navBlock">{reflectViews.map(viewButton)}</div>
             </div>
             <div className="navLabel flex">
               <Disclosure
@@ -858,45 +908,43 @@ function Workspace() {
                 <span>Money</span>
               </Disclosure>
             </div>
-            <div className="navBlock" id="nav-money">
-              {moneyOpen && (
-                <>
-                  <button
-                    title="Expenses"
-                    aria-current={page === "Expenses" ? "page" : undefined}
-                    className={page === "Expenses" ? "current" : ""}
-                    onClick={() => go("Expenses")}
-                  >
-                    <Wallet />
-                    <span className="grow ellipsis">Expenses</span>
-                  </button>
-                  <button
-                    title="Buying list"
-                    aria-label="Buying list"
-                    aria-current={page === "Buying list" ? "page" : undefined}
-                    className={page === "Buying list" ? "current" : ""}
-                    onClick={() => go("Buying list")}
-                  >
-                    <ShoppingBag />
-                    <span className="grow ellipsis">Buying list</span>
-                    <small>
-                      <Counter
-                        value={items.filter(isOrder).filter(remaining).length}
-                      />
-                    </small>
-                  </button>
-                  <button
-                    title="Spending"
-                    aria-label="Spending"
-                    aria-current={page === "Spending" ? "page" : undefined}
-                    className={page === "Spending" ? "current" : ""}
-                    onClick={() => go("Spending")}
-                  >
-                    <ChartColumn />
-                    <span className="grow ellipsis">Spending</span>
-                  </button>
-                </>
-              )}
+            <div id="nav-money" className={fold(moneyOpen)} inert={!moneyOpen}>
+              <div className="navBlock">
+                <button
+                  title="Expenses"
+                  aria-current={page === "Expenses" ? "page" : undefined}
+                  className={page === "Expenses" ? "current" : ""}
+                  onClick={() => go("Expenses")}
+                >
+                  <Wallet />
+                  <span className="grow ellipsis">Expenses</span>
+                </button>
+                <button
+                  title="Buying list"
+                  aria-label="Buying list"
+                  aria-current={page === "Buying list" ? "page" : undefined}
+                  className={page === "Buying list" ? "current" : ""}
+                  onClick={() => go("Buying list")}
+                >
+                  <ShoppingBag />
+                  <span className="grow ellipsis">Buying list</span>
+                  <small>
+                    <Counter
+                      value={items.filter(isOrder).filter(remaining).length}
+                    />
+                  </small>
+                </button>
+                <button
+                  title="Spending"
+                  aria-label="Spending"
+                  aria-current={page === "Spending" ? "page" : undefined}
+                  className={page === "Spending" ? "current" : ""}
+                  onClick={() => go("Spending")}
+                >
+                  <ChartColumn />
+                  <span className="grow ellipsis">Spending</span>
+                </button>
+              </div>
             </div>
             <div className="grow" />
             <button
@@ -913,7 +961,7 @@ function Workspace() {
             </button>
             <div className="connection" title={connection}>
               <span className={error ? "offline" : ""} />
-              <div>{connection}</div>
+              <div>{error ? "Disconnected" : "Synced · " + ago(syncedAt)}</div>
               <button
                 onClick={() => refresh()}
                 aria-label="Refresh workspace"
@@ -934,7 +982,13 @@ function Workspace() {
               )}
             </div>
           </nav>
-          <main>
+          <main data-turn={turn.flip} data-dir={turn.dir}>
+            {page === "Today" && (
+              <div className="folio">
+                <span>{cal.displayDate(today)}</span>
+                <span className="rule" />
+              </div>
+            )}
             {page !== "Calendar" &&
               page !== "Buying list" &&
               page !== "Expenses" &&
@@ -953,7 +1007,6 @@ function Workspace() {
                     />
                   )}{" "}
                   <h1>{smart?.name ?? (selected || page)}</h1>
-                  {page === "Today" && <small>{cal.displayDate(today)}</small>}
                 </div>
               )}
             {error && <Alert error>{error}</Alert>}

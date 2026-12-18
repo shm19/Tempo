@@ -323,15 +323,82 @@ nav {
   position: sticky;
   top: 0;
   height: 100dvh;
-  overflow: auto;
-  background: var(--panel);
+  overflow-y: auto;
+  overflow-x: clip;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+nav:hover,
+nav:focus-within {
+  scrollbar-color: var(--rule) transparent;
 }
 nav {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-24) var(--space-12) var(--space-16);
-  border-right: 1px solid var(--line);
+  gap: 0;
+  padding: var(--space-24) 0 var(--space-12) var(--space-24);
+  border-right: 1px solid var(--margin-line);
+}
+:is(#workspaceNav, #workspaceNav :is(.navBlock, .navRow, .smartRow))
+  > button:not(.navChevron, .smartMenuButton) {
+  position: relative;
+  gap: var(--space-8);
+  padding: var(--space-4) var(--space-12) var(--space-4) var(--space-8);
+  min-height: 32px;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+  border-radius: var(--r-sm) 0 0 var(--r-sm);
+  transition:
+    color var(--t2) var(--ease-paper),
+    background-color var(--t2) var(--ease-paper),
+    translate var(--t3) var(--ease-paper),
+    box-shadow var(--t2) var(--ease-paper),
+    scale var(--t1) var(--ease-paper);
+}
+:is(#workspaceNav, #workspaceNav :is(.navBlock, .navRow, .smartRow))
+  > button:not(.navChevron, .smartMenuButton):hover,
+#workspaceNav .navRow:hover {
+  color: var(--text);
+  background: transparent;
+  translate: 3px 0;
+}
+:is(#workspaceNav, #workspaceNav :is(.navBlock, .navRow, .smartRow))
+  > button:not(.navChevron, .smartMenuButton).current,
+#workspaceNav .navRow:has(> button.current) {
+  color: var(--text);
+  font-weight: 400;
+  background: var(--panel);
+  translate: 1px 0;
+  box-shadow:
+    -1px 1px 0 var(--rule),
+    0 1px 0 var(--rule);
+}
+:is(#workspaceNav, #workspaceNav :is(.navBlock, .navRow, .smartRow))
+  > button:not(.navChevron, .smartMenuButton)
+  svg {
+  width: 16px;
+  height: 16px;
+}
+#workspaceNav :is(.navBlock, .navRow, .smartRow) > button small,
+#workspaceNav > button small,
+#workspaceNav .navRow > small {
+  font-size: 11.5px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+#workspaceNav .navNested button:not(.smartMenuButton) {
+  font-size: 13px;
+}
+#workspaceNav
+  :is(.navBlock, .navRow, .smartRow)
+  > button[data-destination="true"]:not(.navChevron, .smartMenuButton):is(
+    .current,
+    :hover,
+    *
+  ) {
+  color: var(--mint);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
 }
 :is(nav, .navBlock, .navRow, .smartRow) > button {
   color: var(--muted);
@@ -352,25 +419,27 @@ nav {
   display: flex;
   align-items: center;
   gap: var(--space-8);
-  font: italic 400 26px / 1 var(--serif);
-  letter-spacing: -0.01em;
-  margin: 0 var(--space-12) var(--space-24);
+  margin: 0 var(--space-8) var(--space-24) 0;
 }
-.brand > svg {
-  color: var(--on-accent);
-  background: var(--mint);
-  padding: var(--space-4);
-  width: 30px;
-  height: 30px;
-  stroke-width: 2.5;
-  border-radius: 9px;
+.wordmark {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  font: italic 400 28px / 1 var(--serif);
+  letter-spacing: -0.01em;
+}
+.wordmark i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--terra);
 }
 .navLabel {
   font: 500 var(--fs-label) / 1.4 var(--sans);
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--ink-3);
-  margin: var(--space-16) var(--space-4) var(--space-4) var(--space-12);
+  margin: var(--space-16) 0 var(--space-4);
 }
 .settingsLink {
   margin-top: var(--space-24);
@@ -380,10 +449,9 @@ nav {
   align-items: center;
   gap: var(--space-8);
   font-size: 12px;
-  color: var(--muted);
-  margin: var(--space-8) var(--space-8) 0;
-  border-top: 1px solid var(--line);
-  padding: var(--space-16) var(--space-4) 0;
+  color: var(--ink-3);
+  margin: 0 var(--space-12) 0 0;
+  padding: var(--space-20) 0 0 var(--space-4);
 }
 .connection > div {
   flex: 1;
@@ -763,16 +831,23 @@ main {
     --sidebar-width: 64px;
   }
   .compactNav nav {
-    padding-inline: var(--space-8);
+    padding-inline: var(--space-8) 0;
     scrollbar-width: thin;
   }
   .compactNav .brand > :not(.toggleSidebar),
-  .compactNav :is(nav, .navBlock, .navRow) > button > :not(svg, .listEmoji),
+  .compactNav
+    :is(nav, .navBlock, .navRow, .smartRow)
+    > button
+    > :not(svg, .listEmoji),
+  .compactNav #workspaceNav .navRow > small,
   .compactNav .navLabel span,
   .compactNav .connection div {
     display: none;
   }
-  .compactNav :is(nav, .navBlock, .navRow) > button {
+  .compactNav :is(nav, .navBlock, .navRow) > button,
+  .compactNav
+    :is(#workspaceNav, #workspaceNav :is(.navBlock, .navRow, .smartRow))
+    > button:not(.navChevron, .smartMenuButton) {
     padding: var(--space-12) 0;
     justify-content: center;
   }
@@ -813,6 +888,7 @@ main {
     display: inline-flex;
   }
   .menuOpen nav {
+    background: var(--bg);
     box-shadow: var(--shadow-modal);
     display: flex;
     position: fixed;
@@ -1058,9 +1134,22 @@ nav form input.grow {
     height: 44px;
   }
 }
-.navBlock,
-.navNested {
-  display: contents;
+.navBlock {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: clip;
+}
+.fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--t2) var(--ease-paper);
+}
+.fold:not(.shut) > .navBlock {
+  overflow-clip-margin: var(--space-4);
+}
+.fold.shut {
+  grid-template-rows: 0fr;
 }
 .navRow {
   display: flex;
@@ -1071,8 +1160,73 @@ nav form input.grow {
   flex: 1;
   min-width: 0;
 }
-.navNested > :is(button, form) {
+.navNested > form {
   margin-left: var(--space-16);
+}
+#workspaceNav .navNested > button,
+#workspaceNav .navNested > .smartRow > button:first-child {
+  padding-left: var(--space-12);
+}
+#workspaceNav .navNested > button[aria-label="Create a list"] {
+  color: var(--ink-3);
+  font-size: var(--fs-meta);
+}
+.navRow {
+  position: relative;
+}
+#workspaceNav .navRow {
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-12) var(--space-4) var(--space-8);
+  min-height: 32px;
+  color: var(--ink-2);
+  border-radius: var(--r-sm) 0 0 var(--r-sm);
+  transition:
+    color var(--t2) var(--ease-paper),
+    background-color var(--t2) var(--ease-paper),
+    translate var(--t3) var(--ease-paper),
+    box-shadow var(--t2) var(--ease-paper);
+}
+#workspaceNav
+  .navRow
+  > button:first-child:not(.navChevron, .smartMenuButton):is(
+    :hover,
+    .current,
+    *
+  ) {
+  flex: none;
+  position: static;
+  padding: 0;
+  min-height: 0;
+  color: inherit;
+  background: transparent;
+  box-shadow: none;
+  translate: none;
+}
+#workspaceNav .navRow > button:first-child::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+#workspaceNav .navRow > small {
+  margin-left: auto;
+  pointer-events: none;
+}
+#workspaceNav .navRow > .navChevron {
+  position: relative;
+  z-index: 1;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  color: var(--ink-3);
+}
+.shell:not(.compactNav) #workspaceNav .disclosure svg:first-child {
+  width: 11px;
+  height: 11px;
+}
+.navLabel .disclosure:focus-visible,
+#workspaceNav .navRow > .navChevron:focus-visible {
+  outline: 2px solid var(--terra);
+  outline-offset: 2px;
 }
 .navLabel .disclosure {
   display: inline-flex;
@@ -1107,6 +1261,23 @@ nav form input.grow {
   }
   .compactNav .navNested > :is(button, form) {
     margin-left: 0;
+  }
+  .compactNav #workspaceNav .navRow > .navChevron {
+    width: auto;
+    height: auto;
+  }
+  .compactNav #workspaceNav .navRow {
+    padding: 0;
+  }
+  .compactNav
+    #workspaceNav
+    .navRow
+    > button:first-child:not(.navChevron, .smartMenuButton):is(
+      :hover,
+      .current,
+      *
+    ) {
+    padding: var(--space-12) 0;
   }
   .compactNav :is(.navLabel .disclosure, .navChevron) {
     min-width: 44px;
@@ -1208,4 +1379,58 @@ nav form input.grow {
 }
 ::-webkit-scrollbar-track {
   background: transparent;
+}
+.folio {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  color: var(--ink-3);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.02em;
+  margin-bottom: var(--space-12);
+}
+.folio .rule {
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+main {
+  --turn-from: 28px;
+}
+main[data-dir="back"] {
+  --turn-from: -28px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  main[data-turn="a"] {
+    animation: pageFadeA var(--t3) var(--ease-paper) backwards;
+  }
+  main[data-turn="b"] {
+    animation: pageFadeB var(--t3) var(--ease-paper) backwards;
+  }
+  main[data-turn="a"] > :is(.folio, .top) {
+    animation: pageSlideA var(--t3) var(--ease-paper) backwards;
+  }
+  main[data-turn="b"] > :is(.folio, .top) {
+    animation: pageSlideB var(--t3) var(--ease-paper) backwards;
+  }
+}
+@keyframes pageFadeA {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pageFadeB {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pageSlideA {
+  from {
+    translate: var(--turn-from) 0;
+  }
+}
+@keyframes pageSlideB {
+  from {
+    translate: var(--turn-from) 0;
+  }
 }
