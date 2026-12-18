@@ -16,6 +16,7 @@ import {
 } from "./model";
 import { useCalendar } from "./CalendarContext";
 import { summarize } from "./insightData";
+import { niceScale } from "./SpendingParts";
 import type { DayFormat } from "./calendar";
 import "./Insights.css";
 const mins = (n: number) => minutes(n).trim();
@@ -35,17 +36,17 @@ export function Insights({ items, today }: Props) {
     1,
     ...byList.flatMap((row) => [row.planned, row.actual]),
   );
-  const max = Math.max(1, ...days.map((d) => d.focus));
+  const { top, ticks } = niceScale(Math.max(...days.map((d) => d.focus)));
   const [selected, select] = useState(6);
   const current = days[selected];
   return (
-    <div className="pl insights">
-      <div className="pl-tools">
+    <div className="insights">
+      <div className="insHead">
         <h2>
           {pretty(days[0].date)} –{" "}
           {pretty(end, { month: "short", day: "numeric", year: "numeric" })}
         </h2>
-        <div className="pl-line">
+        <div className="insNav">
           <button
             className="secondary"
             aria-label="Earlier week"
@@ -101,11 +102,24 @@ export function Insights({ items, today }: Props) {
             "Only records linked to a task with this priority are included."}
         </small>
       </div>
-      <div className="pl-card">
-        <div className="pl-tools">
+      <div className="insCard">
+        <div className="insHead">
           <h3>Focus time per day</h3>
         </div>
-        <div className="pl-bars">
+        <div className="insBars" role="group" aria-label="Focus time per day">
+          {ticks.map((t) => (
+            <u
+              key={t}
+              aria-hidden="true"
+              className="insTick"
+              style={{
+                bottom:
+                  "calc(var(--insLabel) + var(--insBar) * " + t / top + ")",
+              }}
+            >
+              <span>{mins(t)}</span>
+            </u>
+          ))}
           {days.map((d, j) => {
             const label = pretty(d.date) + " · " + mins(d.focus) + " focus";
             return (
@@ -119,9 +133,13 @@ export function Insights({ items, today }: Props) {
                 <strong className="focusAmount">
                   <Counter value={d.focus} format={mins} />
                 </strong>
-                <span>
-                  <i style={{ height: (d.focus / max) * 100 + "%" }} />
-                </span>
+                <i
+                  style={{
+                    height: d.focus
+                      ? "max(4px, calc(var(--insBar) * " + d.focus / top + "))"
+                      : 0,
+                  }}
+                />
                 <small>{pretty(d.date, { weekday: "short" })}</small>
               </button>
             );
@@ -129,7 +147,7 @@ export function Insights({ items, today }: Props) {
         </div>
 
         <section className="insDay" aria-live="polite">
-          <div className="pl-tools">
+          <div className="insHead">
             <h3>{displayDate(current.date)}</h3>
             <small>
               <Counter value={current.focus} format={mins} /> focus ·{" "}
@@ -180,10 +198,10 @@ export function Insights({ items, today }: Props) {
           )}
         </section>
       </div>
-      <div className="pl-card">
-        <div className="pl-tools">
+      <div className="insCard">
+        <div className="insHead">
           <h3>Time by list</h3>
-          <div className="pl-key">
+          <div className="insKey">
             <span>Planned</span>
             <span>Recorded</span>
           </div>
@@ -193,8 +211,8 @@ export function Insights({ items, today }: Props) {
         )}
         {byList.map((row) => (
           <div className="insList" key={row.name}>
-            <div className="pl-tools">
-              <span className="pl-line">
+            <div className="insHead">
+              <span className="insNav">
                 <ListIcon index={lists.indexOf(row.name)} />
                 {row.name || "No list"}
               </span>
@@ -210,12 +228,12 @@ export function Insights({ items, today }: Props) {
           </div>
         ))}
       </div>
-      <div className="pl-card">
-        <div className="pl-tools">
+      <div className="insCard">
+        <div className="insHead">
           <h3>Mood and habits</h3>
           <small>All lists and priorities</small>
         </div>
-        <div className="pl-mood">
+        <div className="insMood">
           {days.map((d) => (
             <div key={d.date}>
               <small>{pretty(d.date, { weekday: "short" })}</small>
@@ -241,7 +259,7 @@ export function Insights({ items, today }: Props) {
             {habits.map(
               ({ item, checks, total, missed, pending, goal, previous }) => (
                 <section key={item.id} className="insHabit">
-                  <div className="pl-tools">
+                  <div className="insHead">
                     <h3>
                       {item.data.icon} {item.title}
                     </h3>

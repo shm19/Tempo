@@ -1,0 +1,165 @@
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { Habits, schedule } from "./Habits";
+import { changeDay, type Draft, type Item } from "./model";
+
+const today = "2026-12-14";
+const put = vi.fn(async (x: Item | Draft) => ({ id: 1, ...x }) as Item);
+const guitar: Item = {
+  id: 20,
+  version: 1,
+  kind: "habit",
+  title: "Play guitar",
+  date: "2026-12-01",
+  data: { days: ["2026-12-13"] },
+};
+const water: Item = {
+  id: 21,
+  version: 1,
+  kind: "habit",
+  title: "Drink water",
+  date: "2026-12-01",
+  data: {
+    days: ["2026-12-12"],
+    goal: 8,
+    progress: { [today]: 3 },
+  },
+};
+const walk: Item = {
+  id: 22,
+  version: 1,
+  kind: "habit",
+  title: "Take a walk",
+  date: "2026-12-01",
+  data: { days: [], frequency: "weekly", weekdays: [1] },
+};
+const view = (items: Item[] = [guitar, water, walk]) =>
+  render(
+    <Habits
+      items={items}
+      today={today}
+      put={put}
+      edit={vi.fn()}
+      help={vi.fn()}
+    />,
+  );
+beforeEach(() => {
+  vi.stubGlobal("matchMedia", () => ({
+    matches: true,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+});
+
+it("puts every habit on one grid row with a cell per day and a streak", () => {
+  const v = view();
+  const rows = v.container.querySelectorAll(".hbTable > .hbRow");
+  expect(rows).toHaveLength(3);
+  expect(rows[0].querySelectorAll(".hbCheck")).toHaveLength(14);
+  expect(rows[0].lastElementChild?.textContent).toBe("1 day");
+  expect(screen.getByText("Daily · 8 a day")).toBeTruthy();
+  expect(
+    screen.getByLabelText("Play guitar, Sun, Dec 13, checked in").className,
+  ).toContain("on");
+  expect(
+    screen.getByLabelText("Play guitar, Sat, Dec 12, missed").className,
+  ).toContain("miss");
+  expect(
+    screen.getByLabelText("Drink water, Mon, Dec 14, 3 of 8").textContent,
+  ).toBe("3");
+});
+
+it("marks weekly off days as disabled dashed cells and due days as open", () => {
+  view();
+  const off = screen.getByLabelText<HTMLButtonElement>(
+    "Take a walk, Sun, Dec 13, off day",
+  );
+  expect(off.disabled).toBe(true);
+  expect(off.className).toContain("off");
+  const due = screen.getByLabelText<HTMLButtonElement>(
+    "Take a walk, Mon, Dec 14, not checked in",
+  );
+  expect(due.disabled).toBe(false);
+  fireEvent.click(off);
+  expect(put).not.toHaveBeenCalled();
+});
+
+it("drops the weekday list from weekly habits that have none", () => {
+  expect(schedule({ ...walk, data: { frequency: "weekly" } })).toBe("Weekly");
+  expect(schedule(walk)).toBe("Weekly · Mon");
+});
+
+it("checks in from any day cell", () => {
+  view();
+  fireEvent.click(screen.getByLabelText("Play guitar, Thu, Dec 10, missed"));
+  expect(put).toHaveBeenCalledWith(changeDay(guitar, "2026-12-10"));
+});
+
+it("adds one per tap to a counted habit and never resets a full day", () => {
+  view();
+  fireEvent.click(screen.getByLabelText("Drink water, Mon, Dec 14, 3 of 8"));
+  expect(put).toHaveBeenLastCalledWith(changeDay(water, today));
+  put.mockClear();
+  fireEvent.click(screen.getByLabelText("Drink water, Sat, Dec 12, 8 of 8"));
+  expect(put).not.toHaveBeenCalled();
+});
+
+it("removes one check-in of a counted day with the minus control or a right-click", () => {
+  view();
+  fireEvent.click(
+    screen.getByLabelText("Remove one check-in, Drink water, Sat, Dec 12"),
+  );
+  expect(put).toHaveBeenLastCalledWith(changeDay(water, "2026-12-12", -1));
+  fireEvent.contextMenu(
+    screen.getByLabelText("Drink water, Mon, Dec 14, 3 of 8"),
+  );
+  expect(put).toHaveBeenLastCalledWith(changeDay(water, today, -1));
+  expect(
+    screen.queryByLabelText("Remove one check-in, Drink water, Sun, Dec 13"),
+  ).toBeNull();
+});
+
+it("opens a habit's history beside a narrower grid and closes it with Close or Escape", () => {
+  const v = view();
+  const name = screen.getByText("Play guitar").closest("button")!;
+  fireEvent.click(name);
+  expect(
+    screen.getByRole("complementary", { name: "Habit details" }),
+  ).toBeTruthy();
+  expect(v.container.querySelector(".hbRow.hbActive")?.textContent).toContain(
+    "Play guitar",
+  );
+  expect(v.container.querySelectorAll(".hbWeek button")).toHaveLength(7);
+  fireEvent.click(screen.getByLabelText("Close habit"));
+  expect(screen.queryByLabelText("Habit details")).toBeNull();
+  expect(document.activeElement).toBe(name);
+  expect(v.container.querySelectorAll(".hbWeek button")).toHaveLength(14);
+  fireEvent.click(name);
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(screen.queryByLabelText("Habit details")).toBeNull();
+  expect(document.activeElement).toBe(name);
+});
+
+it("leaves the history open when Escape belongs to an open dialog", () => {
+  view();
+  fireEvent.click(screen.getByText("Play guitar"));
+  const dialog = document.body.appendChild(document.createElement("dialog"));
+  dialog.setAttribute("open", "");
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(screen.getByLabelText("Habit details")).toBeTruthy();
+  dialog.remove();
+});
+
+it("picks the day from inside the history for counted check-ins", () => {
+  view();
+  fireEvent.click(screen.getByText("Drink water"));
+  const days = screen.getByRole("group", { name: "Pick a day" });
+  fireEvent.click(days.querySelector('[aria-label^="Sat, Dec 12"]')!);
+  fireEvent.click(screen.getByLabelText("Remove one check-in for Drink water"));
+  expect(put).toHaveBeenLastCalledWith(changeDay(water, "2026-12-12", -1));
+});

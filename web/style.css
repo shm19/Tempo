@@ -28,6 +28,8 @@
   --control-hover: #ece4d4;
   --rule: #d9cebb;
   --rule-soft: #e7dfcf;
+  --ring-open: #8a8275;
+  --ring-missed: #b4532f;
   --margin-line: #d9a08a;
   --line: var(--rule);
   --text: #1f1d1a;

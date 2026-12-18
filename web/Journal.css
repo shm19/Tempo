@@ -1,0 +1,215 @@
+.workspaceSplit.library.library {
+  grid-template-columns: minmax(0, 1fr) clamp(260px, 24%, 320px);
+}
+.library.library > .writingDetail {
+  order: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--space-32) var(--space-8) 0;
+  border-left: 0;
+}
+.library.library > .libraryList {
+  order: 2;
+  padding: 0 0 0 var(--space-24);
+  border-left: 1px solid var(--rule);
+}
+.library.library .writingDetail > :last-child {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+.journalDays {
+  display: flex;
+  gap: var(--space-8);
+  margin-bottom: var(--space-16);
+}
+.journalDays button {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  padding: var(--space-8) 0 var(--space-8);
+  border-radius: var(--r-md);
+  border: 1px solid transparent;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.journalDays button b {
+  font: 400 20px / 1.2 var(--serif);
+  color: var(--ink-2);
+}
+.journalDays button.written b::after {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 4px;
+  margin: var(--space-4) auto 0;
+  border-radius: 50%;
+  background: var(--olive);
+}
+.journalDays button[aria-pressed="true"] {
+  background: var(--panel);
+  border-color: var(--rule);
+  color: var(--text);
+}
+.journalDays button[aria-pressed="true"] b {
+  color: var(--text);
+}
+.library .libraryList h2 {
+  font: 400 var(--fs-h2) / 1.25 var(--serif);
+}
+.library .libraryList h2 small {
+  font: 400 var(--fs-meta) var(--sans);
+  color: var(--ink-3);
+}
+.library .libraryRows {
+  gap: 0;
+}
+.library .libraryRow {
+  gap: var(--space-4);
+  padding: var(--space-12) var(--space-8);
+  border-radius: 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.library .libraryRow:hover:not(:disabled) {
+  background: #efe7d666;
+}
+.library .libraryRow[aria-current="true"] {
+  background: linear-gradient(90deg, #e9dfca, transparent);
+  box-shadow: none;
+}
+.library .libraryRow h3 {
+  order: -1;
+  font: 400 15px / 1.35 var(--serif);
+}
+.library .libraryRow small {
+  color: var(--ink-3);
+}
+.library .libraryRow p {
+  font: italic 14px / 1.5 var(--serif);
+  color: var(--ink-2);
+}
+.library .earlierNotes summary {
+  color: var(--ink-2);
+}
+.library .libraryEmpty {
+  min-height: 60dvh;
+  border: 1px dashed var(--rule);
+  border-radius: var(--r-xs);
+  color: var(--ink-3);
+}
+.library .libraryEmpty h2 {
+  font: italic 300 26px / 1.3 var(--serif);
+  color: var(--ink-2);
+}
+.library .editor.writingPane form {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-xs);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-20) var(--space-28) var(--space-12);
+}
+.library .writingPane.editor :is(header, footer) {
+  background: none;
+}
+.library .writingPane header .titleInput {
+  font: 400 30px / 1.2 var(--serif);
+  padding: 0;
+  background: none;
+}
+.library .writingPane header .titleInput::placeholder {
+  color: var(--ink-3);
+  font-style: italic;
+  font-weight: 300;
+}
+.library .writingPane .formGrid {
+  border-bottom: 0;
+  padding-bottom: var(--space-4);
+}
+.library .writingPane .formGrid :is(.dtTrigger, .pickerTrigger) {
+  padding: var(--space-4) var(--space-8) var(--space-4) 0;
+  color: var(--ink-3);
+  font-size: var(--fs-meta);
+}
+.library .writingPane textarea {
+  padding: 0;
+  font: 400 17px / 32px var(--serif);
+  color: var(--text);
+  background: repeating-linear-gradient(
+    transparent 0 31px,
+    var(--rule-soft) 31px 32px
+  );
+  background-attachment: local;
+}
+.library .writingPane textarea::placeholder {
+  font-style: italic;
+  color: var(--ink-3);
+}
+.library .writingPane.editor footer {
+  border-top: 1px solid var(--rule-soft);
+  margin-top: var(--space-12);
+  padding-top: var(--space-12);
+  font-size: var(--fs-meta);
+  color: var(--ink-3);
+}
+.library .writingMedia .media {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+.library .writingMedia .mediaTools {
+  flex-basis: 100%;
+  background: var(--panel);
+}
+.library .writingMedia .attachment {
+  margin: 0;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+.library .writingMedia .attachment img {
+  max-height: 110px;
+  border: 4px solid var(--elevated);
+  border-radius: var(--r-xs);
+  box-shadow: var(--shadow-card);
+}
+@media (max-width: 980px) {
+  .workspaceSplit.library.library {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .library.library > .writingDetail,
+  .library.library > .libraryList {
+    padding: 0;
+    border: 0;
+  }
+  .library .editor.writingPane form {
+    padding: var(--space-16);
+  }
+}
+.moodPick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+.moodPick button {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  width: 60px;
+  padding: var(--space-4) 0;
+  border-radius: var(--r-md);
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+.moodPick button span {
+  font-size: 20px;
+  line-height: 1.3;
+  filter: grayscale(0.6);
+}
+.moodPick button[aria-checked="true"] {
+  background: var(--olive-soft);
+  color: var(--olive);
+}
+.moodPick button[aria-checked="true"] span {
+  filter: none;
+}

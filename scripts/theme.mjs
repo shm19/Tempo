@@ -64,6 +64,12 @@ for (const [foreground, background] of [
     );
 }
 
+for (const ring of ["ring-open", "ring-missed"]) {
+  const pair = [luminance(ring), luminance("bg")];
+  if ((Math.max(...pair) + 0.05) / (Math.min(...pair) + 0.05) < 3)
+    throw Error("Habit ring --" + ring + " needs 3:1 contrast on --bg");
+}
+
 for (let i = 0; i < 9; i++) {
   const pair = [luminance("cat" + i), luminance("bg")];
   if ((Math.max(...pair) + 0.05) / (Math.min(...pair) + 0.05) < 3)

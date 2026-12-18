@@ -1,6 +1,67 @@
-.insights .pl-card {
+.insights {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-28);
+  container-type: inline-size;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.insights h2,
+.insights h3 {
+  margin: 0;
+}
+.insights > .insHead h2 {
+  font: italic 400 22px / 1.3 var(--serif);
+}
+.insights h3 {
+  font: 400 var(--fs-h3) / 1.3 var(--serif);
+}
+.insights small {
+  font-size: var(--fs-meta);
+  color: var(--ink-3);
+}
+.insHead,
+.insNav,
+.insKey {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.insHead {
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.insNav {
+  gap: var(--space-4);
+}
+.insKey {
   gap: var(--space-16);
-  border-radius: 16px;
+  font-size: var(--fs-meta);
+  color: var(--ink-3);
+}
+.insKey span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.insKey span:before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid var(--ink-3);
+}
+.insKey span:nth-child(2):before {
+  border-color: var(--terra);
+  background: var(--terra);
+}
+.insCard {
+  display: grid;
+  gap: var(--space-16);
+  min-width: 0;
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--text);
 }
 .insFilters,
 .insEntry {
@@ -16,6 +77,86 @@
   flex: 1;
   min-width: min(220px, 100%);
 }
+.insBars {
+  --insBar: clamp(240px, calc(52vh - 44px), 460px);
+  --insLabel: 24px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-8);
+  padding-left: var(--space-56);
+}
+u.insTick {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--rule-soft);
+  text-decoration: none;
+  pointer-events: none;
+}
+u.insTick:first-child {
+  border-top: 1px solid var(--rule);
+}
+u.insTick span {
+  position: absolute;
+  left: 0;
+  width: 48px;
+  text-align: right;
+  white-space: nowrap;
+  translate: 0 -50%;
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+.insBars button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0;
+  height: calc(var(--insBar) + var(--insLabel) + 20px);
+  padding: 0;
+  border-radius: 0;
+  color: var(--ink-3);
+  min-width: 0;
+}
+.insBars button:hover:not(:disabled) {
+  background: #efe7d666;
+}
+.insBars button[aria-pressed="true"] {
+  background: transparent;
+  color: var(--text);
+}
+.insBars .focusAmount {
+  height: 20px;
+  line-height: 20px;
+  font-size: clamp(11px, 2.4cqw, 12.5px);
+  font-weight: 400;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.insBars button[aria-pressed="true"] .focusAmount {
+  color: var(--terra);
+  font-weight: 500;
+}
+.insBars i {
+  display: block;
+  width: 50%;
+  max-width: 46px;
+  border-radius: 2px 2px 0 0;
+  background: var(--ink-2);
+  transition: height var(--t3) var(--ease-paper);
+}
+.insBars button[aria-pressed="true"] i {
+  background: var(--terra);
+}
+.insBars button small {
+  height: var(--insLabel);
+  line-height: var(--insLabel);
+  font-size: 11.5px;
+  color: inherit;
+  white-space: nowrap;
+}
 .insDay,
 .insHabit,
 .insList {
@@ -26,36 +167,46 @@
 }
 .insDay,
 .insHabit {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule);
   padding-top: var(--space-16);
 }
 .insEntry {
-  font-size: 13px;
-  padding: var(--space-4) 0;
+  font-size: var(--fs-small);
+  padding: var(--space-8) 0;
+  border-bottom: 1px solid var(--rule-soft);
 }
 .insEntry span {
   flex: 1;
   min-width: 80px;
 }
 .insEntry svg {
-  color: var(--mint);
+  color: var(--olive);
 }
-.insEntry small {
-  font-variant-numeric: tabular-nums;
+.insList {
+  padding: var(--space-8) 0;
+  border-bottom: 1px solid var(--rule-soft);
 }
 .insList i {
   display: block;
   height: 6px;
-  border-radius: 4px;
-  background: var(--mint);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--ink-3);
 }
 .insList i + i {
   margin-top: var(--space-4);
-  background: var(--comparison);
+  border-color: var(--terra);
+  background: var(--terra);
 }
-.insList > div:last-child {
-  background: #1f1d1a05;
-  border-radius: 4px;
+.insMood {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+.insMood > div {
+  display: grid;
+  text-align: center;
+  gap: var(--space-8);
+  font-size: 24px;
 }
 .insTrack {
   display: grid;
@@ -63,32 +214,53 @@
   gap: var(--space-8);
 }
 .insTrack span {
-  border-radius: 8px;
-  background: #1f1d1a06;
-  color: var(--muted);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--rule-soft);
+  color: var(--ink-3);
   font-size: 12px;
   padding: var(--space-8) var(--space-4);
   text-align: center;
 }
 .insTrack [data-state="Met"] {
-  background: var(--accent-soft);
-  color: var(--mint);
+  background: var(--olive-soft);
+  border-color: var(--olive);
+  color: var(--olive);
 }
 .insTrack [data-state="Missed"] {
-  background: var(--terra-soft);
-  color: var(--warning);
+  border-color: #b4532f66;
+  color: var(--danger);
 }
 .insTrack [data-state="Open"] {
-  box-shadow: inset 0 0 0 1px var(--mint);
-  color: var(--mint);
+  border-color: var(--text);
+  color: var(--text);
+}
+.insTrack [data-state="Off"] {
+  border-style: dashed;
+}
+.insSchedule summary {
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+  cursor: pointer;
+  padding-block: var(--space-8);
 }
 @container (max-width:575px) {
+  .insBars,
+  .insMood,
   .insTrack {
     gap: var(--space-4);
+  }
+  .insBars {
+    padding-left: var(--space-52);
+  }
+  u.insTick span {
+    width: 44px;
   }
   .insTrack span {
     font-size: 11px;
     padding: var(--space-8) 0;
+  }
+  .insMood > div {
+    font-size: 20px;
   }
   .insFilters .picker {
     flex: 1;
@@ -97,23 +269,4 @@
   .insFilters small {
     min-width: 100%;
   }
-}
-.insSchedule summary {
-  font-size: 13px;
-  color: var(--mint);
-  cursor: pointer;
-  padding-block: var(--space-8);
-}
-.insights .pl-bars .focusAmount {
-  font-size: clamp(11px, 2.6cqw, 14px);
-  font-weight: 550;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-  align-self: end;
-}
-.insights .pl-bars [aria-pressed="true"] .focusAmount {
-  color: var(--mint);
-}
-.insights .pl-bars button {
-  grid-template-columns: minmax(0, 1fr);
 }
