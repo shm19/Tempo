@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
-import { ChevronLeft, Plus, Tag, Trash2, X } from "lucide-react";
+import { ChevronLeft, Plus, Trash2, X } from "lucide-react";
 import type { ExpenseCategory, Item } from "./model";
 import { useCalendar } from "./CalendarContext";
 import { EmojiPicker } from "./EmojiPicker";
@@ -94,9 +94,9 @@ export function Limits({
       <section className="buyMain">
         <div className="buyHeader">
           {menuButton}
-          <Tag />
           <h1>Limits</h1>
-          <button onClick={back}>
+          <span className="grow" />
+          <button className="secondary" onClick={back}>
             <ChevronLeft />
             <span>{backLabel}</span>
           </button>

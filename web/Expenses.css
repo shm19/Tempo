@@ -1,21 +1,21 @@
-.buyCards em {
-  display: block;
-  margin-top: var(--space-4);
-  font-style: normal;
-  font-size: 12px;
-  color: var(--muted);
-}
-.buyCards progress {
-  display: block;
-  width: 100%;
-  height: 6px;
-  margin-top: var(--space-8);
-  accent-color: var(--mint);
-}
 .expenseMonth {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-8);
+  font: italic 400 18px var(--serif);
+}
+.expenseMonth > button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--ink-2);
+}
+.expenseMonth .pickerTrigger {
+  font: italic 400 18px var(--serif);
+  background: transparent;
+  border-color: transparent;
+  padding: 0 var(--space-4);
 }
 .expenseChips {
   display: flex;
@@ -26,54 +26,64 @@
 .expenseChips button {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-12);
+  gap: var(--space-8);
+  height: 26px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--rule);
   border-radius: var(--r-pill);
-  font-size: 13px;
+  background: var(--panel);
+  color: var(--ink-2);
+  font-size: var(--fs-meta);
 }
 .expenseChips button[aria-pressed="true"] {
-  background: var(--selected);
-  color: var(--mint);
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--panel);
 }
 .expenseChips small,
-.expenseCount,
-.expenseDay small {
-  color: var(--muted);
+.expenseCount {
+  color: var(--ink-3);
+  font-size: var(--fs-meta);
+}
+.expenseCount b {
+  font-weight: 500;
+  color: var(--text);
 }
 .expenseDay {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: baseline;
   gap: var(--space-8);
-  font-size: 13px;
+  margin: var(--space-24) 0 0;
+  padding-bottom: var(--space-8);
+  border-bottom: 1px solid var(--text);
+  font: 400 18px var(--serif);
 }
-.expenseDay {
-  margin: var(--space-16) 0 var(--space-4);
-  font-weight: 600;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: var(--space-4);
+.expenseDay small {
+  font: 400 16px var(--serif);
+  color: var(--text);
 }
 .expenseRow {
   display: grid;
-  grid-template-columns: 56px 36px minmax(0, 1fr) minmax(96px, 24%) 88px;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-12);
   width: 100%;
-  padding: var(--space-8);
+  padding: var(--space-12) var(--space-8) var(--space-12) 0;
   text-align: left;
-  border-radius: var(--r-sm);
+  border-radius: 0;
+  border-bottom: 1px solid var(--rule-soft);
 }
-.expenseRow:hover,
 .expenseRow[aria-pressed="true"] {
-  background: var(--selected);
+  color: inherit;
 }
-.expenseDate,
-.expenseCategory {
-  color: var(--ink-2);
-  font-size: 13px;
+.expenseRow .buyArt {
+  justify-self: center;
 }
 .expenseRow b {
   text-align: right;
+  font-weight: 400;
+  font-size: 15px;
 }
 .expenseWhat {
   min-width: 0;
@@ -81,25 +91,32 @@
 .expenseWhat small {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-8);
-  margin-top: var(--space-4);
+  gap: 0 var(--space-8);
+  font-size: 12px;
+  color: var(--ink-3);
 }
-.expenseWhat small span {
+.expenseWhat small > span {
   display: inline-flex;
   align-items: center;
   gap: var(--space-4);
 }
+.expenseWhat small > span + span::before {
+  content: "·";
+  margin-right: 0;
+}
 .expenseWhat svg {
   width: 12px;
+  height: 12px;
 }
 .expenseTag {
-  color: var(--mint);
+  color: var(--ink-2);
 }
-.expenseAmount input {
+.expenseAmount input:not([type="checkbox"]) {
   width: 100%;
-  font-size: 36px;
-  font-weight: 700;
-  border-color: transparent;
+  font: 300 34px / 1.2 var(--serif);
+  font-variation-settings: "opsz" 144;
+  border-bottom-color: transparent;
+  padding: 0;
 }
 .expenseNote {
   display: flex;
@@ -109,21 +126,20 @@
 .expenseNote textarea {
   resize: vertical;
 }
+.expenseNote b,
+.orderPane fieldset > div > b {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
 @container (max-width: 520px) {
-  .expenseRow {
-    grid-template-columns: 36px minmax(0, 1fr) 80px;
-  }
-  .expenseDate,
-  .expenseCategory {
-    display: none;
-  }
   .buyHeader {
     flex-wrap: wrap;
   }
 }
 .limitsLead {
-  color: var(--muted);
-  margin: var(--space-8) 0 var(--space-16);
+  color: var(--ink-2);
+  margin: calc(-1 * var(--space-12)) 0 var(--space-24);
 }
 .limitsNew {
   display: flex;
@@ -133,8 +149,12 @@
 .limitsRow {
   display: grid;
   gap: var(--space-8);
-  padding: var(--space-12) var(--space-8);
-  border-bottom: 1px solid var(--line);
+  padding: var(--space-12) 0;
+  border-bottom: 1px solid var(--rule-soft);
+  font-size: 14px;
+}
+.limitsRow:first-of-type {
+  border-top: 1px solid var(--text);
 }
 .limitsMain {
   display: flex;
@@ -145,40 +165,67 @@
 .limitsMain > b {
   flex: 1;
   min-width: 120px;
+  font-weight: 400;
 }
 .limitsMain > small {
-  color: var(--muted);
+  color: var(--ink-3);
+}
+.limitsMain .picker .pickerTrigger {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper-deep);
+  font-size: 15px;
+}
+.limitsName {
+  flex: 1;
+  min-width: 120px;
 }
 .limitsMain label {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
-  color: var(--muted);
+  gap: var(--space-8);
+  color: var(--ink-3);
   font-size: 12px;
 }
-.limitsMain label input {
+.limitsMain label input:not([type="checkbox"]),
+.limitsMain label input[type="number"] {
   width: 96px;
+  height: 32px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-sm);
+  background: var(--panel);
+  text-align: right;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+.limitsMain label input[type="number"] {
+  width: 64px;
 }
 .limitsSpent {
   display: grid;
   gap: var(--space-4);
   font-size: 13px;
-  color: var(--muted);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
 }
 .limitsSpent progress {
   width: 100%;
-  height: 6px;
-  accent-color: var(--mint);
+  height: 4px;
+  accent-color: var(--ink-2);
 }
 .limitsSpent.near,
 .limitsSpent.near progress {
-  color: var(--priority-medium);
-  accent-color: var(--priority-medium);
+  color: var(--warn);
+  accent-color: var(--warn);
 }
 .limitsSpent.over,
 .limitsSpent.over progress {
-  color: var(--warning);
-  accent-color: var(--warning);
+  color: var(--danger);
+  accent-color: var(--danger);
 }
 .limitsWords {
   display: flex;
@@ -190,16 +237,36 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-4);
+  height: 22px;
   padding: 0 var(--space-4) 0 var(--space-8);
   border-radius: var(--r-pill);
-  background: var(--selected);
+  background: var(--paper-deep);
+  color: var(--ink-2);
   font-size: 12px;
 }
 .limitsWords > span svg {
   width: 12px;
+  height: 12px;
+}
+.limitsWords > span button {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--ink-3);
+}
+.limitsWords input:not([type="checkbox"]) {
+  width: 140px;
+  height: 22px;
+  padding: 0 var(--space-8);
+  border: 1px dashed var(--rule);
+  border-radius: var(--r-pill);
+  font-size: 12px;
 }
 .limitsSub {
   margin-top: var(--space-32);
+  padding-bottom: var(--space-8);
+  border-bottom: 1px solid var(--text);
 }
 .limitsGroup {
   display: flex;
@@ -207,27 +274,34 @@
   justify-content: space-between;
   gap: var(--space-12);
   max-width: 520px;
-  padding: var(--space-8);
-  border-bottom: 1px solid var(--line);
+  padding: var(--space-12) 0;
+  border-bottom: 1px solid var(--rule-soft);
 }
-.limitsFields,
-.limitsName {
+.limitsGroup button {
+  border: 1px solid var(--rule);
+  border-radius: var(--r-pill);
+  min-height: 26px;
+  padding: 0 var(--space-12);
+  font-size: 12.5px;
+}
+.limitsFields {
   display: flex;
   align-items: center;
   gap: var(--space-12);
-}
-.limitsWords > span button {
-  min-width: 32px;
-  min-height: 32px;
 }
 .addLine {
   display: flex;
   align-items: center;
-  gap: var(--space-12);
+  gap: var(--space-16);
 }
 .addLine .capture {
   flex: 1;
   min-width: 0;
+  margin: 0;
+  padding: var(--space-8) 0;
+}
+.addLine .capture input:not([type="checkbox"]) {
+  font: italic 400 18px / 1.3 var(--serif);
 }
 .addLine .capture .secondary {
   white-space: nowrap;
@@ -236,24 +310,34 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-4);
-  margin: 0;
-  font-size: 12px;
-  color: var(--muted);
+  gap: var(--space-8);
+  margin: var(--space-12) 0;
+  font-size: 13px;
+  color: var(--ink-3);
 }
 .todayLine svg {
-  width: 13px;
-  height: 13px;
-  color: var(--priority-medium);
+  width: 14px;
+  height: 14px;
+  color: var(--ink-3);
+}
+.todayLine.ok svg {
+  color: var(--success);
 }
 .todayLine button {
   padding: 0;
-  font-size: 12px;
-  color: var(--mint);
+  font-size: 13px;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 3px;
+}
+.todayLine button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--text);
 }
 .listBar {
   display: flex;
   align-items: center;
   gap: var(--space-12);
-  margin: var(--space-16) 0 var(--space-4);
+  margin: var(--space-12) 0 var(--space-8);
 }

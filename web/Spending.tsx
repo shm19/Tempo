@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { ChartColumn, Settings2 } from "lucide-react";
+import { Gauge } from "lucide-react";
 import { type Draft, type ExpenseCategory, type Item } from "./model";
 import { preference } from "./Personal";
 import { SegmentedControl } from "./SegmentedControl";
@@ -148,23 +148,21 @@ export function Spending({
       <section className="buyMain">
         <div className="buyHeader">
           {menuButton}
-          <ChartColumn />
           <h1>Spending</h1>
-          <span className="grow" />
           <MonthPicker months={months} month={month} pick={setMonth} />
-          <button onClick={() => showLimits(true)}>
-            <Settings2 />
+          <span className="grow" />
+          <button className="secondary" onClick={() => showLimits(true)}>
+            <Gauge />
             <span>Limits</span>
           </button>
         </div>
-        <div className="buyTools">
-          <SegmentedControl
-            label="Spending views"
-            options={tabs}
-            value={tab}
-            onChange={setTab}
-          />
-        </div>
+        <SegmentedControl
+          className="spTabs"
+          label="Spending views"
+          options={tabs}
+          value={tab}
+          onChange={setTab}
+        />
         {tab === "Overview" && (
           <>
             <SpendingTiles rows={rows} month={month} today={today} />

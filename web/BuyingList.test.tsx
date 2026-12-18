@@ -324,8 +324,34 @@ it("opens the requested order, including a purchased one, when the page is enter
   setup([soap, zinc], zinc.id);
   expect(screen.getByLabelText("Item name")).toHaveProperty("value", "Zinc");
   expect(
-    screen.getByText(/^Purchased/, { selector: "[aria-pressed=true]" }),
+    screen.getByRole("button", { name: /^Purchased/, expanded: true }),
   ).toBeTruthy();
+});
+
+it("keeps To buy in view and the Purchased search while the section folds", () => {
+  setup([order("Soap"), done("Zinc", today), done("Old", "2026-03-05")]);
+  const purchased = screen.getByRole("button", { name: "Purchased · 2" });
+  const archive = () =>
+    screen.getByText("Zinc").closest("[hidden]") as HTMLElement | null;
+  expect(purchased.getAttribute("aria-expanded")).toBe("false");
+  expect(archive()).not.toBeNull();
+  fireEvent.click(purchased);
+  expect(purchased.getAttribute("aria-expanded")).toBe("true");
+  expect(archive()).toBeNull();
+  expect(screen.getByText("Soap")).toBeTruthy();
+  fireEvent.change(
+    screen.getByRole("searchbox", { name: "Search all months" }),
+    {
+      target: { value: "Old" },
+    },
+  );
+  expect(screen.getByText("Old")).toBeTruthy();
+  fireEvent.click(purchased);
+  fireEvent.click(purchased);
+  expect(
+    screen.getByRole("searchbox", { name: "Search all months" }),
+  ).toHaveProperty("value", "Old");
+  expect(screen.getByText("Old")).toBeTruthy();
 });
 
 it("counts due today as This week, not Overdue, and styles it", () => {
@@ -364,7 +390,8 @@ it("shows the Purchased count and Reset filter on an empty filtered list", () =>
   fireEvent.click(filterButton());
   fireEvent.click(radio("Low"));
   expect(names()).toEqual([]);
-  expect(screen.getByText("Purchased · 1")).toBeTruthy();
+  expect(screen.getByText("Purchased · 0")).toBeTruthy();
+  expect(screen.getByText("0 completed")).toBeTruthy();
   click("Reset filter");
   expect(names()).toHaveLength(4);
   expect(screen.queryByRole("button", { name: "Reset filter" })).toBeNull();

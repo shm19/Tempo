@@ -24,6 +24,38 @@ import { money } from "./purchases";
 export const count = (n: number, word: string) =>
   n + " " + word + (n === 1 ? "" : "s");
 
+export function niceScale(peak: number, most = 5) {
+  if (!(peak > 0)) return { top: 1, ticks: [0] };
+  const raw = Math.max(peak, most) / most;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = (mag < 10 ? [1, 2, 5, 10] : [1, 2, 2.5, 5, 10])
+    .map((m) => m * mag)
+    .find((x) => x >= raw)!;
+  const steps = Math.max(2, Math.ceil(peak / step));
+  return {
+    top: steps * step,
+    ticks: Array.from({ length: steps + 1 }, (_, i) => i * step),
+  };
+}
+
+export function GridLines({ ticks, top }: { ticks: number[]; top: number }) {
+  return ticks.map((t) => (
+    <u
+      key={t}
+      aria-hidden="true"
+      className="tick"
+      style={{
+        bottom: "calc(var(--spLabel) + var(--spBar) * " + t / top + ")",
+      }}
+    >
+      <span>{money(t)}</span>
+    </u>
+  ));
+}
+
+export const barHeight = (value: number, top: number) =>
+  "max(4px, calc(var(--spBar) * " + value / top + "))";
+
 export function MonthPicker({
   months,
   month,
@@ -167,11 +199,12 @@ export function MonthBars({
 }) {
   const cal = useCalendar();
   const now = cal.monthKey(today);
-  const peak = Math.max(
-    1,
-    ...series.map((s) => s.total),
-    ...lines.map((l) => l.value),
-    projected ?? 0,
+  const { top: peak, ticks } = niceScale(
+    Math.max(
+      ...series.map((s) => s.total),
+      ...lines.map((l) => l.value),
+      projected ?? 0,
+    ),
   );
   const status = (n: number): LimitState => stateFor(n, category);
   return (
@@ -195,6 +228,7 @@ export function MonthBars({
         )}
       </div>
       <div className="spBars" role="group" aria-label={label}>
+        <GridLines ticks={ticks} top={peak} />
         {lines.map((l) => (
           <u
             key={l.kind}
@@ -230,13 +264,15 @@ export function MonthBars({
               {ghost > 0 && (
                 <em
                   aria-hidden="true"
-                  style={{ height: (ghost * 140) / peak }}
+                  style={{
+                    height: "calc(var(--spBar) * " + ghost / peak + ")",
+                  }}
                 />
               )}
               <b
                 className={status(s.total)}
                 style={{
-                  height: s.total ? Math.max(4, (s.total * 140) / peak) : 2,
+                  height: s.total ? barHeight(s.total, peak) : 2,
                 }}
               />
               <small>

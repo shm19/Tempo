@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight, ShoppingBag } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { shift, type Draft, type Item } from "./model";
 import { preference } from "./Personal";
 import { Dropdown } from "./Dropdown";
@@ -14,11 +14,11 @@ import {
   pickSummary,
   useStoredList,
 } from "./FilterMenu";
-import { SegmentedControl } from "./SegmentedControl";
 import type { Proceed, SaveGuard } from "./Autosave";
 import { SearchBox } from "./SearchBox";
 import { categoriesOf, categoryIcon, productKey } from "./expenseData";
 import { OrderPane } from "./OrderPane";
+import { clearPaneGhosts, closePane } from "./paneClose";
 import {
   catalog,
   isOrder,
@@ -220,6 +220,7 @@ export function BuyingList({
   const field = useRef<HTMLInputElement>(null),
     buying = useRef(new Set<number>());
   const [locked, setLocked] = useState<number[]>([]);
+  const paneRef = useRef<HTMLElement>(null);
   const orders = useMemo(() => items.filter(isOrder), [items]);
   const prefs = preference(items, today);
   const categories = categoriesOf(prefs.data.expenseCategories);
@@ -246,8 +247,7 @@ export function BuyingList({
   const priority = priorityPick[0] ?? "",
     due = duePick[0] ?? "";
   const weekEnd = shift(today, 6 - weekOffset(today));
-  const pass = (o: Order) =>
-    picked.includes(o.data.category) &&
+  const kept = (o: Order) =>
     (!priority || String(o.data.priority) === priority) &&
     (!due ||
       (due === "overdue"
@@ -255,6 +255,7 @@ export function BuyingList({
         : due === "week"
           ? !!o.data.due && o.data.due >= today && o.data.due <= weekEnd
           : !o.data.due));
+  const pass = (o: Order) => picked.includes(o.data.category) && kept(o);
   const open_ = orders.filter(remaining);
   const pending = open_.filter(pass);
   const complete = orders.filter((o) => !remaining(o) && pass(o));
@@ -274,9 +275,11 @@ export function BuyingList({
   }
   function open(order: Order, paymentIndex?: number) {
     leave(() => {
+      clearPaneGhosts();
       select({ order, paymentIndex });
-      setHistory(!remaining(order));
-      if (!remaining(order)) setMonth(monthKey(lastDay(order)));
+      if (remaining(order)) return;
+      setHistory(true);
+      setMonth(monthKey(lastDay(order)));
     });
   }
   function announce(text: string, undo: () => void) {
@@ -377,8 +380,10 @@ export function BuyingList({
       select({ order: result });
     }
     const done = !remaining(result);
-    if (done) setMonth(monthKey(lastDay(result)));
-    setHistory(done);
+    if (done) {
+      setMonth(monthKey(lastDay(result)));
+      setHistory(true);
+    }
     return result;
   }
   function row(o: Order) {
@@ -433,41 +438,7 @@ export function BuyingList({
       <section className="buyMain">
         <div className="buyHeader">
           {menuButton}
-          <ShoppingBag />
           <h1 className="grow">Buying list</h1>
-        </div>
-        <div className="addLine">
-          <CaptureField
-            value={title}
-            set={setTitle}
-            submit={addItem}
-            label="Add an item"
-            placeholder="Add an item"
-            buttonLabel="Add item"
-            disabled={adding}
-            inputRef={field}
-          />
-        </div>
-        <div className="listBar">
-          <SegmentedControl
-            label="Buying list status"
-            value={history ? "past" : "next"}
-            options={[
-              { value: "next", label: "To buy · " + open_.length },
-              {
-                value: "past",
-                label:
-                  "Purchased · " + orders.filter((o) => !remaining(o)).length,
-              },
-            ]}
-            onChange={(v) =>
-              leave(() => {
-                close();
-                setHistory(v === "past");
-                setMonth(monthKey(today));
-              })
-            }
-          />
           <FilterMenu label="Filter buying list" summary={summary}>
             <FilterSection
               title="Categories"
@@ -475,10 +446,8 @@ export function BuyingList({
                 value: name,
                 label: name,
                 icon: categoryIcon(categories, name),
-                count: (history
-                  ? orders.filter((o) => !remaining(o))
-                  : open_
-                ).filter((o) => o.data.category === name).length,
+                count: orders.filter((o) => kept(o) && o.data.category === name)
+                  .length,
               }))}
               picked={picked}
               change={(next) => hide(names.filter((n) => !next.includes(n)))}
@@ -497,7 +466,48 @@ export function BuyingList({
             />
           </FilterMenu>
         </div>
-        {history ? (
+        <div className="addLine">
+          <CaptureField
+            value={title}
+            set={setTitle}
+            submit={addItem}
+            label="Add an item"
+            placeholder="Add an item"
+            buttonLabel="Add item"
+            disabled={adding}
+            inputRef={field}
+          />
+        </div>
+        <h2 className="buyGroup">
+          <span>To buy · {open_.length}</span>
+          {sorted.length > 1 && <small>due date, then priority</small>}
+        </h2>
+        {sorted.map(row)}
+        {!sorted.length && (
+          <p className="buyEmpty">
+            {open_.length
+              ? "No items match this filter."
+              : "Nothing left to buy."}{" "}
+            {summary && (
+              <button
+                onClick={() => {
+                  hide([]);
+                  pickPriority([]);
+                  pickDue([]);
+                }}
+              >
+                Reset filter
+              </button>
+            )}
+          </p>
+        )}
+        <h2 className="buyGroup">
+          <button aria-expanded={history} onClick={() => setHistory(!history)}>
+            <ChevronDown />
+            Purchased · {complete.length}
+          </button>
+        </h2>
+        <div hidden={!history}>
           <Archive
             orders={complete}
             month={month}
@@ -506,29 +516,7 @@ export function BuyingList({
             active={current?.id}
             today={today}
           />
-        ) : (
-          <>
-            {sorted.map(row)}
-            {!sorted.length && (
-              <p className="buyEmpty">
-                {open_.length
-                  ? "No items match this filter."
-                  : "Nothing left to buy."}{" "}
-                {summary && (
-                  <button
-                    onClick={() => {
-                      hide([]);
-                      pickPriority([]);
-                      pickDue([]);
-                    }}
-                  >
-                    Reset filter
-                  </button>
-                )}
-              </p>
-            )}
-          </>
-        )}
+        </div>
       </section>
       {notice && (
         <Alert dismiss={() => setNotice(undefined)}>
@@ -546,7 +534,11 @@ export function BuyingList({
         </Alert>
       )}
       {selection && current && (
-        <section className="buyPane" aria-label="Buying list inspector">
+        <section
+          className="buyPane"
+          aria-label="Buying list inspector"
+          ref={paneRef}
+        >
           <OrderPane
             key={
               current.id +
@@ -563,7 +555,16 @@ export function BuyingList({
               await remove(o);
               close();
             }}
-            close={close}
+            close={() => {
+              const row = document.querySelector<HTMLElement>(
+                '[data-record="' + current.id + '"]',
+              );
+              closePane(
+                paneRef.current,
+                close,
+                row?.querySelector<HTMLElement>(".taskName") ?? row,
+              );
+            }}
             paymentIndex={selection.paymentIndex}
             seeSpending={
               openSpending &&

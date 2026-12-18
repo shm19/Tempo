@@ -7,6 +7,7 @@ import {
   within,
 } from "@testing-library/react";
 import { Spending } from "./Spending";
+import { niceScale } from "./SpendingParts";
 import { CalendarProvider } from "./CalendarContext";
 import { shamsiCalendar } from "./calendar";
 import { Confirmations } from "./Feedback";
@@ -458,5 +459,28 @@ it("shows at most four unit-price labels and the year only when it changes", () 
       .filter(Boolean)
       .at(-1);
     expect(!!y).toBe(!!y && y !== before);
+  });
+});
+
+it("fits the chart scale above the largest value with a few round gridlines", () => {
+  for (const peak of [1, 99, 4460, 18000, 82250, 123456]) {
+    const { top, ticks } = niceScale(peak);
+    expect(top).toBeGreaterThanOrEqual(peak);
+    expect(ticks[0]).toBe(0);
+    expect(ticks[ticks.length - 1]).toBe(top);
+    expect(ticks.length).toBeGreaterThanOrEqual(3);
+    expect(ticks.length).toBeLessThanOrEqual(7);
+    expect(new Set(ticks).size).toBe(ticks.length);
+  }
+  for (const peak of [1000, 1100, 1250]) {
+    const { top, ticks } = niceScale(peak);
+    ticks.forEach((t, i) => expect(t).toBe((top * i) / (ticks.length - 1)));
+    expect(Number.isInteger(ticks[1])).toBe(true);
+  }
+  expect(niceScale(0)).toEqual({ top: 1, ticks: [0] });
+  expect(niceScale(-500)).toEqual({ top: 1, ticks: [0] });
+  expect(niceScale(82250)).toEqual({
+    top: 100000,
+    ticks: [0, 20000, 40000, 60000, 80000, 100000],
   });
 });

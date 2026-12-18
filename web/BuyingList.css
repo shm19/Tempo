@@ -1,11 +1,20 @@
 .buyPage {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-24);
+  gap: 0;
   font-variant-numeric: tabular-nums;
 }
-.buyPage.hasOrder {
-  grid-template-columns: minmax(0, 1fr) clamp(356px, 30vw, 480px);
+@media (min-width: 1131px) {
+  main:has(> .buyPage.hasOrder) {
+    max-width: none;
+    padding-right: 0;
+  }
+  .buyPage.hasOrder {
+    grid-template-columns: minmax(0, 1fr) minmax(420px, 45%);
+  }
+  .buyPage.hasOrder > .buyMain {
+    padding-right: var(--space-32);
+  }
 }
 .buyMain {
   min-width: 0;
@@ -15,69 +24,91 @@
   position: sticky;
   top: 0;
   align-self: start;
-  overflow: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   height: 100dvh;
   background: var(--panel);
-  border-left: 1px solid var(--line);
+  border-left: 1px solid var(--rule);
+  box-shadow: -18px 0 36px -34px #3b2f1f55;
   margin-top: calc(-1 * var(--space-28));
   margin-bottom: calc(-1 * var(--space-60));
+  animation: paneIn var(--t3) var(--ease-paper) both;
 }
-.buyHeader,
+@keyframes paneIn {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+}
+.buyHeader {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-16) var(--space-24);
+  margin: var(--space-12) 0 var(--space-24);
+}
+.buyHeader > .expenseMonth {
+  margin-bottom: var(--space-8);
+}
+.buyHeader > :is(button, .searchBox, .secondary) {
+  margin-bottom: var(--space-4);
+}
 .buyTools,
 .buyCards small {
   display: flex;
   align-items: center;
   gap: var(--space-8);
 }
-.buyHeader > svg {
-  color: var(--mint);
-  background: var(--selected);
-  border-radius: 10px;
-  padding: var(--space-8);
-  width: 36px;
-  height: 36px;
-}
-.buyHeader .primary {
-  padding-inline: var(--space-16);
-}
 .buyCards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-12);
-  margin: var(--space-24) 0;
+  border-top: 1px solid var(--text);
+  border-bottom: 1px solid var(--rule);
+  margin: 0 0 var(--space-32);
 }
 .buyCards div {
-  background: var(--panel);
-  border-radius: 12px;
-  padding: var(--space-16);
-  box-shadow: var(--shadow-card);
+  padding: var(--space-16) var(--space-16) var(--space-16) 0;
+  min-width: 0;
+}
+.buyCards div + div {
+  padding-left: var(--space-16);
+  border-left: 1px solid var(--rule);
+}
+.buyCards small {
+  font: 500 var(--fs-label) / 1.4 var(--sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
 }
 .buyCards strong {
   display: block;
-  margin-top: var(--space-8);
-  font-size: clamp(17px, 2.6cqw, 24px);
+  margin: var(--space-8) 0 var(--space-4);
+  font: 300 clamp(24px, 4cqw, 34px) / 1 var(--serif);
+  font-variation-settings: "opsz" 144;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
-.buyCards div:first-child strong {
-  color: var(--mint);
-}
 .buyCards svg {
-  width: 16px;
+  width: 14px;
+  height: 14px;
+}
+.buyCards progress {
+  display: block;
+  width: 100%;
+  height: 2px;
+  margin-top: var(--space-8);
+  accent-color: var(--terra);
+}
+.buyCards em {
+  display: block;
+  font-style: normal;
+  font-size: var(--fs-meta);
+  color: var(--ink-2);
 }
 .buyTools {
   justify-content: space-between;
   flex-wrap: wrap;
-  margin-bottom: var(--space-16);
-}
-.buyTools .pl-tabs {
-  display: flex;
-  background: var(--panel);
-  padding: var(--space-4);
-  border-radius: 12px;
-}
-.buyTools .pl-tabs button {
-  padding: var(--space-4) var(--space-12);
-  font-size: 13px;
+  margin: var(--space-12) 0 var(--space-8);
 }
 .buyTools .pickerTrigger {
   background: transparent;
@@ -88,32 +119,77 @@
 }
 .buySaved {
   display: flex;
+  align-items: center;
   justify-content: flex-start;
   text-align: left;
   gap: var(--space-12);
   width: 100%;
-  padding: var(--space-8) 0;
+  padding: var(--space-12) var(--space-8) var(--space-12) 0;
+  border-bottom: 1px solid var(--rule-soft);
+  border-radius: 0;
+  color: var(--ink-3);
 }
 .buySaved small {
   display: block;
   font-size: 12px;
-  margin-top: var(--space-4);
 }
-.buySaved {
-  padding: var(--space-12) var(--space-8);
+.buySaved b {
+  font-weight: 400;
 }
 .buySaved > svg {
   width: 16px;
-  color: var(--muted);
+  color: var(--ink-3);
 }
-.buySaved[aria-pressed="true"],
+:is(.buySaved, .expenseRow, .itemRow):hover:not(:disabled),
+.buyMain .taskRow:hover {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #efe7d699 20%,
+    #efe7d699 80%,
+    transparent
+  );
+}
+:is(.buySaved, .expenseRow, .itemRow)[aria-pressed="true"],
 .taskRow.buySelected {
-  background: var(--selected);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #e9dfca 14%,
+    #e9dfca 86%,
+    transparent
+  );
+}
+.buyMain .taskRow {
+  position: relative;
+  padding-left: 0;
+}
+.taskRow.buySelected::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--terra);
+}
+.buyMain .taskRow[data-level="3"] input[type="checkbox"] {
+  border-color: var(--priority-high);
+}
+.buyMain .taskRow[data-level="2"] input[type="checkbox"] {
+  border-color: var(--ochre);
+}
+.buyMain .taskRow[data-level="1"] input[type="checkbox"] {
+  border-color: var(--slate);
 }
 .buyMain .taskName {
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-4);
+  gap: 0;
+}
+.buyMain .taskName > span:first-child {
+  font-size: var(--fs-body);
 }
 .buyEnd {
   display: flex;
@@ -121,7 +197,7 @@
   gap: var(--space-8);
   padding-right: var(--space-8);
   font-size: 12px;
-  color: var(--muted);
+  color: var(--ink-3);
   white-space: nowrap;
 }
 .buySaved > span:nth-child(3) {
@@ -130,21 +206,64 @@
 .buyArt {
   display: grid;
   place-items: center;
-  border-radius: 10px;
-  background: #1f1d1a0a;
-  width: 36px;
-  height: 36px;
+  border-radius: 50%;
+  background: var(--paper-deep);
+  color: var(--ink-2);
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
-  font-size: 21px;
+  font-size: 15px;
+  line-height: 1;
 }
-.buyEmpty,
-.buyDay {
-  color: var(--muted);
+.buyEmpty {
+  color: var(--ink-3);
   padding: var(--space-24) 0;
   font-size: 13px;
 }
 .buyDay {
-  padding-bottom: var(--space-4);
+  display: flex;
+  align-items: baseline;
+  margin: var(--space-16) 0 0;
+  padding-bottom: var(--space-8);
+  border-bottom: 1px solid var(--text);
+  font: 400 15px var(--serif);
+  color: var(--text);
+}
+.buyGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: var(--space-24) 0 var(--space-4);
+  font: 500 var(--fs-label) / 1 var(--sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.buyGroup button {
+  padding: var(--space-4) 0;
+  gap: var(--space-8);
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+.buyGroup button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--text);
+}
+.buyGroup button svg {
+  width: 15px;
+  height: 15px;
+  transition: transform var(--t2) var(--ease-paper);
+}
+.buyGroup button[aria-expanded="false"] svg {
+  transform: rotate(-90deg);
+}
+.buyGroup > small {
+  margin-left: auto;
+  letter-spacing: 0;
+  text-transform: none;
+  font: 400 var(--fs-meta) var(--sans);
 }
 .buyChooser {
   padding: var(--space-20);
@@ -160,9 +279,6 @@
   margin-bottom: var(--space-12);
 }
 @media (max-width: 1130px) {
-  .buyPage.hasOrder {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .buyPane {
     position: fixed;
     inset: 0 0 0 auto;
@@ -173,37 +289,33 @@
   }
 }
 @container (max-width:520px) {
-  .buyHeader > svg,
   .buyHeader button span,
   .buyCards svg {
     display: none;
   }
   .buyHeader h1 {
-    font-size: 20px;
+    font-size: 34px;
   }
   .buyHeader,
   .buyCards {
-    gap: var(--space-4);
+    gap: var(--space-8);
   }
-  .buyCards div {
+  .buyCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .buyCards div,
+  .buyCards div + div {
     padding: var(--space-12) var(--space-8);
-  }
-  .buyCards small {
-    font-size: 11px;
-    min-height: 32px;
-  }
-  .buyTools .pl-tabs button,
-  .buyHeader .primary {
-    padding-inline: var(--space-8);
   }
   .buyTools .searchBox {
     max-width: 48%;
   }
 }
 .buyEnd .dueToday {
-  color: var(--mint);
+  color: var(--terra);
 }
 .buyEmpty button {
-  color: var(--mint);
+  color: var(--text);
+  text-decoration: underline;
   padding: 0 var(--space-4);
 }

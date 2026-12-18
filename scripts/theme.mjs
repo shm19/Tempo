@@ -64,6 +64,12 @@ for (const [foreground, background] of [
     );
 }
 
+for (let i = 0; i < 9; i++) {
+  const pair = [luminance("cat" + i), luminance("bg")];
+  if ((Math.max(...pair) + 0.05) / (Math.min(...pair) + 0.05) < 3)
+    throw Error("Chart fill --cat" + i + " needs 3:1 contrast on --bg");
+}
+
 for (const file of readdirSync("web").filter((f) => f.endsWith(".css"))) {
   const css = readFileSync("web/" + file, "utf8");
   if (/(?:^|[;{\s])color:\s*var\(--activity\)/.test(css))

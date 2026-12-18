@@ -6,7 +6,13 @@ import { useCalendar } from "./CalendarContext";
 import { SearchBox } from "./SearchBox";
 import { SegmentedControl } from "./SegmentedControl";
 import { UnitPrice } from "./UnitPrice";
-import { MonthBars, count } from "./SpendingParts";
+import {
+  GridLines,
+  MonthBars,
+  barHeight,
+  count,
+  niceScale,
+} from "./SpendingParts";
 import {
   categoryIcon,
   itemGroups,
@@ -62,7 +68,9 @@ export function Weekly({
     rows.filter((r) => weekDays(shift(days[0], -1), cal).includes(r.date)),
   );
   const sum = total(week);
-  const peak = Math.max(1, ...split.map((d) => d.total));
+  const { top: peak, ticks } = niceScale(
+    Math.max(...split.map((d) => d.total)),
+  );
   const used = names
     .map((name) => ({
       name,
@@ -73,7 +81,7 @@ export function Weekly({
   const label = (d: string) =>
     cal.displayDate(d, { month: "short", day: "numeric" });
   return (
-    <>
+    <div className="spGrid">
       <section className="spCard">
         <div className="spHead">
           <div className="weekNav">
@@ -111,6 +119,7 @@ export function Weekly({
           ))}
         </div>
         <div className="wkBars" role="group" aria-label="Spending by day">
+          <GridLines ticks={ticks} top={peak} />
           {split.map((d) => (
             <div
               key={d.date}
@@ -132,7 +141,7 @@ export function Weekly({
               <span>
                 {d.total ? money(d.total) : d.date > today ? "" : "0"}
               </span>
-              <b style={{ height: (d.total * 160) / peak }}>
+              <b style={{ height: d.total ? barHeight(d.total, peak) : 0 }}>
                 {d.categories.map((c) => (
                   <i
                     key={c.name}
@@ -173,7 +182,7 @@ export function Weekly({
           </div>
         ))}
       </section>
-    </>
+    </div>
   );
 }
 
@@ -329,7 +338,6 @@ export function ByItem({
                     day: "numeric",
                     year: "numeric",
                   })}
-                  
                 </span>
                 <span>
                   {r.order && r.qty ? r.qty + " × " + money(r.unit ?? 0) : ""}

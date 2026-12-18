@@ -834,3 +834,13 @@ it("opens the requested expense in its pane and month", () => {
   );
   expect(rows()).toEqual(["Old tea"]);
 });
+
+it("returns focus to the expense row when its pane closes", () => {
+  const shop = expense("Shop", "2026-12-12", 4460);
+  setup([shop]);
+  const line = document.querySelector<HTMLElement>(".expenseRow")!;
+  fireEvent.click(line);
+  click("Close details");
+  expect(screen.queryByLabelText("Note")).toBeNull();
+  expect(document.activeElement).toBe(line);
+});

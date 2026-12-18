@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
-import { Plus, Wallet } from "lucide-react";
+import { Plus } from "lucide-react";
 import { NoSpendLine } from "./NoSpendLine";
 import { dayKey, type Draft, type Item } from "./model";
 import { preference } from "./Personal";
@@ -36,6 +36,7 @@ import {
 import { useSettingsWrite } from "./useSettingsWrite";
 import { MonthPicker, count } from "./SpendingParts";
 import { money } from "./purchases";
+import { clearPaneGhosts, closePane } from "./paneClose";
 import "./BuyingList.css";
 import "./Expenses.css";
 
@@ -78,6 +79,7 @@ export function Expenses({
     [notice, setNotice] = useState<{ text: string; undo?: () => void }>();
   const adding = useRef(false),
     quickInput = useRef<HTMLInputElement>(null);
+  const paneRef = useRef<HTMLElement>(null);
   const prefs = preference(items, today);
   const categories = categoriesOf(prefs.data.expenseCategories);
   const rows = useMemo(
@@ -108,6 +110,7 @@ export function Expenses({
   }
   function draft(title: string, categoryName: string) {
     leave(() => {
+      clearPaneGhosts();
       setFresh((n) => n + 1);
       setPane({
         kind: "expense",
@@ -171,6 +174,7 @@ export function Expenses({
   }
   function open(row: Row) {
     leave(() => {
+      clearPaneGhosts();
       if (row.order) openOrder(row.order.id);
       else if (row.expense) setPane(row.expense);
     });
@@ -214,15 +218,14 @@ export function Expenses({
       <section className="buyMain">
         <div className="buyHeader">
           {menuButton}
-          <Wallet />
           <h1>Expenses</h1>
-          <span className="grow" />
           <MonthPicker
             months={months}
             month={month}
             pick={pick}
             all={q !== ""}
           />
+          <span className="grow" />
           <SearchBox
             label="Search all months"
             placeholder="Search all months"
@@ -305,7 +308,6 @@ export function Expenses({
               <ExpenseRow
                 key={r.key}
                 row={r}
-                categories={categories}
                 pressed={r.expense?.id === current?.id}
                 open={open}
               />
@@ -335,7 +337,11 @@ export function Expenses({
         </Alert>
       )}
       {current && (
-        <section className="buyPane" aria-label="Expense inspector">
+        <section
+          className="buyPane"
+          aria-label="Expense inspector"
+          ref={paneRef}
+        >
           <ExpensePane
             key={current.id ?? "new" + fresh}
             expense={current}
@@ -346,7 +352,15 @@ export function Expenses({
               await remove(x);
               setPane(undefined);
             }}
-            close={() => setPane(undefined)}
+            close={() =>
+              closePane(
+                paneRef.current,
+                () => setPane(undefined),
+                document.querySelector<HTMLElement>(
+                  '[data-record="' + current.id + '"]',
+                ),
+              )
+            }
             guard={guard}
           />
         </section>
