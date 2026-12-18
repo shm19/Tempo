@@ -1117,7 +1117,7 @@ function Workspace() {
             {page === "Calendar" && (
               <Calendar {...props} menuButton={menuButton} />
             )}
-            {page === "Focus" && <Focus {...props} />}
+            {page === "Focus" && <Focus {...props} remove={remove} />}
             {page === "Insights" && <Insights {...props} />}
             {page === "Habits" && (
               <Habits

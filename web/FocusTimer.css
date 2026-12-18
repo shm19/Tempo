@@ -261,6 +261,30 @@
   text-transform: uppercase;
   color: var(--ink-3);
 }
+.focusRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.focusRow .focusRecord {
+  flex: 1;
+  min-width: 0;
+}
+.focusDelete {
+  flex: none;
+  padding: var(--space-4);
+  border: 1px solid var(--field-line);
+  color: var(--ink-soft);
+}
+.focusDelete svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+.focusDelete:hover:not(:disabled) {
+  background: var(--danger-soft);
+  color: var(--warning);
+}
 .focusHistory .focusRecord {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
