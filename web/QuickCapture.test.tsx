@@ -41,6 +41,7 @@ it("opens the full dialog from Today and leaves editor shortcuts alone", () => {
     screen.getByRole("dialog"),
     new Event("cancel", { cancelable: true }),
   );
+  fireEvent.click(screen.getByTitle("Calendar"));
   fireEvent.click(screen.getByRole("button", { name: "New task" }));
   expect(shortcut()).toBe(true);
   expect(screen.queryByRole("dialog")).toBeNull();
@@ -128,6 +129,7 @@ it("does not let a delayed save dismiss a new draft or open a duplicate editor",
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 it("flushes an open pane's unsaved edit when the dialog opens a draft", async () => {
+  fireEvent.click(screen.getByTitle("Calendar"));
   shortcut();
   fireEvent.change(screen.getByLabelText("Quick task"), {
     target: { value: "Interview tomorrow at 9am" },

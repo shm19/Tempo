@@ -1,0 +1,55 @@
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-44) var(--space-16) var(--space-52);
+  text-align: center;
+  animation: emptyStateIn 320ms var(--tempo-ease, ease-out) both;
+}
+.emptyState svg {
+  width: 120px;
+  height: 100px;
+  margin-bottom: var(--space-8);
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.emptyState h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.emptyState p {
+  max-width: 300px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.emptyState button {
+  margin-top: var(--space-8);
+}
+.esHalo {
+  fill: var(--panel);
+}
+.esSheet {
+  fill: var(--elevated);
+  stroke: var(--line);
+}
+.esLine {
+  stroke: var(--overlay);
+}
+.esDot {
+  fill: var(--overlay);
+}
+.esAccent {
+  stroke: var(--mint);
+}
+.esAccentFill {
+  fill: var(--accent-soft);
+  stroke: var(--accent-line);
+}
+@keyframes emptyStateIn {
+  from {
+    opacity: 0;
+  }
+}

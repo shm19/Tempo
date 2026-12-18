@@ -19,7 +19,6 @@ import {
   type Ref,
 } from "react";
 import {
-  Plus,
   X,
   Repeat,
   CornerDownLeft,
@@ -32,7 +31,6 @@ import {
   Clock3,
   WandSparkles,
   Check,
-  ListTodo,
   AlertCircle,
   ArrowRight,
   CalendarDays,
@@ -56,6 +54,7 @@ import { CaptureField, composing } from "./CaptureField";
 import { FilterMenu } from "./FilterMenu";
 import { TaskFilterControls, priorityChoices } from "./TaskFilterControls";
 import { SaveSmartForm } from "./SaveSmartForm";
+import { EmptyState } from "./EmptyState";
 import { addDateFor, describeFilter } from "./smartLists";
 import {
   blankFilter,
@@ -631,10 +630,17 @@ export function Tasks(props: TaskProps) {
     />
   );
 }
+const smartEmptyTitle: Record<string, string> = {
+  overdue: "Nothing overdue",
+  today: "Nothing due today",
+  tomorrow: "Nothing due tomorrow",
+  week: "Nothing due in the next 7 days",
+  none: "No undated tasks",
+};
 function TasksView(props: TaskProps) {
   const [target, openActions] = useState<Target>();
 
-  const { items, today, page, list, query = "", edit, smart } = props,
+  const { items, today, page, list, query = "", smart } = props,
     lists = getLists(items);
   const key = filterKey(page ?? "", list, smart?.id);
   const [savingSmart, setSavingSmart] = useState(false);
@@ -908,35 +914,53 @@ function TasksView(props: TaskProps) {
         </div>
       )}
       {!tasks.length && (
-        <div className="empty">
-          <ListTodo />
-          <h3>
-            {query || active
-              ? "No matching tasks"
-              : page === "Today"
-                ? "Your day is open"
-                : "No tasks yet"}
-          </h3>
-          <p>
-            {query || active
-              ? "Try another search or reset filters."
-              : "Add a task above or schedule a block of time."}
-          </p>
-          {active > 0 && (
-            <button className="secondary" onClick={() => setFilters(base)}>
-              Clear filter
-            </button>
-          )}
-          {!query && !active && (
-            <button
-              className="secondary"
-              onClick={() => edit(newTask(items, today, list))}
-            >
-              <Plus />
-              New task
-            </button>
-          )}
-        </div>
+        <EmptyState
+          {...(query || active
+            ? {
+                art: "search" as const,
+                title: "No matching tasks",
+                line: active
+                  ? "Try another search or clear the filter."
+                  : "Try another search.",
+                action: active
+                  ? { label: "Clear filter", run: () => setFilters(base) }
+                  : undefined,
+              }
+            : smart
+              ? {
+                  art: "calendar" as const,
+                  title:
+                    smartEmptyTitle[smart.filter.due] ??
+                    "Nothing in " + smart.name,
+                  line: "Tasks that match this smart list will show up here.",
+                }
+              : list === "Inbox"
+                ? {
+                    art: "inbox" as const,
+                    title: "Inbox is empty",
+                    line: "Jot anything down above and sort it into lists later.",
+                  }
+                : list
+                  ? {
+                      art: "list" as const,
+                      title: "No tasks in " + list,
+                      line:
+                        "Add one above, or drag a task onto " +
+                        list +
+                        " in the sidebar.",
+                    }
+                  : page === "Today"
+                    ? {
+                        art: "sun" as const,
+                        title: "Your day is clear",
+                        line: "Nothing planned yet. Add a task above, or enjoy the space.",
+                      }
+                    : {
+                        art: "list" as const,
+                        title: "No tasks yet",
+                        line: "Add your first task above.",
+                      })}
+        />
       )}
       {todayGroups &&
         !todayGroups[0].rows.length &&
