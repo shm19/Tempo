@@ -129,9 +129,11 @@ it("navigates month boundaries without skipping a short month", () => {
   render(<Calendar {...props()} today="2028-01-31" />);
   click("Month");
   click("Next period");
-  expect(screen.getByText("February 2028")).toBeTruthy();
+  const title = () => document.querySelector(".calHeading");
+  expect(title()?.textContent).toBe("February 2028");
+  expect(title()?.querySelector("em")?.textContent).toBe("2028");
   click("Open " + longDate("2028-02-29"));
-  expect(screen.getByText("Tuesday, Feb 29, 2028")).toBeTruthy();
+  expect(title()?.textContent).toBe("Tuesday, Feb 29, 2028");
 });
 it("resumes from storage, excludes pauses and saves actual whole minutes once", async () => {
   vi.useFakeTimers();
@@ -638,4 +640,85 @@ it("reserves space for dates, cell padding and gaps before adding a month row", 
   expect(monthRowCapacity(28 + 6 * 57)).toBe(1);
   expect(monthRowCapacity(28 + 6 * 80)).toBe(1);
   expect(monthRowCapacity(28 + 6 * 81)).toBe(2);
+});
+it("lists every unscheduled task in the side tray, not in Month", () => {
+  render(
+    <Calendar
+      {...props()}
+      items={[task, { ...task, id: 12, title: "Stretch" }]}
+    />,
+  );
+  const tray = screen.getByRole("complementary", { name: "Unscheduled" });
+  expect(within(tray).getByText("Rehearse")).toBeTruthy();
+  expect(within(tray).getByText("Stretch")).toBeTruthy();
+  click("Month");
+  expect(
+    screen.queryByRole("complementary", { name: "Unscheduled" }),
+  ).toBeNull();
+});
+it("suggests a break in a card when rest is ready", () => {
+  const now = Date.now();
+  localStorage.setItem(
+    "tempo.timer.v1",
+    JSON.stringify({
+      session: {
+        phase: "rest",
+        ready: true,
+        start: now,
+        duration: 300000,
+        remaining: 300000,
+        since: null,
+      },
+      other: null,
+    }),
+  );
+  render(<Focus {...props()} />);
+  expect(screen.getByRole("status").textContent).toContain("Time for a break.");
+});
+it("shows the break card once focus passes the break setting", () => {
+  const now = Date.now();
+  localStorage.setItem(
+    "tempo.timer.v1",
+    JSON.stringify({
+      session: {
+        phase: "focus",
+        start: now - 120000,
+        duration: 1500000,
+        remaining: 1380000,
+        since: null,
+      },
+      other: null,
+    }),
+  );
+  render(
+    <Focus
+      {...props()}
+      items={[
+        ...example,
+        {
+          date: today,
+          id: 30,
+          kind: "settings",
+          title: "",
+          data: { breakMinutes: 1 },
+        },
+      ]}
+    />,
+  );
+  expect(screen.getByRole("status").textContent).toContain("Time for a break.");
+  expect(
+    screen
+      .getByRole("progressbar", { name: "Timer progress" })
+      .getAttribute("aria-valuenow"),
+  ).toBe("8");
+});
+it("keeps unscheduled tasks out of the time grid and labels focus blocks", () => {
+  const { container } = render(<Calendar {...props()} />);
+  const tray = screen.getByRole("complementary", { name: "Unscheduled" });
+  expect(within(tray).getByText("Rehearse")).toBeTruthy();
+  for (const slot of container.querySelectorAll(".pl-slot"))
+    expect(slot.textContent).not.toContain("Rehearse");
+  expect(
+    screen.getByRole("button", { name: /^Focus · .*Practice$/ }),
+  ).toBeTruthy();
 });

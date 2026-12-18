@@ -86,8 +86,8 @@ Use shared components throughout. Check keyboard and touch access, reduced motio
 - T141 BUILT · Paper navigation: margin notebook-tab index replaces the sidebar; page-turn transitions; reduced motion respected. Tier M · After T140.
 - T142 BUILT · Paper pages: Today and Tasks (lists, smart lists, filter, Completed, empty states) and the task detail as a full-height right column (owner 2026-12-18), matching the approved mockup. Tier M · After T141.
 - T144 BUILT · Paper pages: Money (Expenses, Buying list, Spending with taller charts scaled to their max, Limits) with expense and order panes as full-height right columns. Tier M · After T141.
-- T145 QUEUED · Paper pages: Calendar and Focus. Tier M.
-- T146 QUEUED · Paper pages: Journal, Habits (aligned rows, history column on name click) and Insights. Tier M.
+- T145 BUILT · Paper pages: Calendar and Focus. Tier M.
+- T146 IN PROGRESS (branch paper-reflect) · Paper pages: Journal, Habits (aligned rows, history column on name click) and Insights. Tier M.
 - T147 QUEUED · Paper pages: Settings and the shared kit leftovers (dialogs, pickers, search). Tier M.
 
 ## Mac app (decision 21)

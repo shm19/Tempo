@@ -284,6 +284,7 @@ export function FocusTimer({
   const trigger = useRef<HTMLButtonElement>(null);
   const [choice, choose] = useState(session?.task ?? focusId);
   const [busy, setBusy] = useState(false);
+  const shown = useRef(0);
   const [error, fail] = useState("");
   const selected = session ? session.task : choice;
   const task = items.find((x) => x.kind === "task" && x.id === selected);
@@ -413,6 +414,11 @@ export function FocusTimer({
       },
     });
   }
+  const progress = watch ? (elapsed % minute) / minute : elapsed / total;
+  const rewind = progress < shown.current;
+  useEffect(() => {
+    shown.current = progress;
+  });
   const clock = <span role="timer">{time}</span>;
   return (
     <div className="pl-card pl-focus-box" data-phase={phase}>
@@ -463,15 +469,35 @@ export function FocusTimer({
               })),
           ]}
         />
-        <div
-          className="pl-ring"
-          style={{
-            background:
-              "conic-gradient(var(--timerColor) " +
-              (watch ? (elapsed % minute) / minute : elapsed / total) * 100 +
-              "%, var(--line) 0)",
-          }}
-        >
+        <div className="pl-ring">
+          <svg
+            viewBox="0 0 340 340"
+            role="progressbar"
+            aria-label="Timer progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(progress * 100)}
+          >
+            <circle
+              className="ticks"
+              cx="170"
+              cy="170"
+              r="160"
+              pathLength={60}
+              strokeDasharray="0.06 0.94"
+            />
+            <circle className="track" cx="170" cy="170" r="150" />
+            <circle
+              className="progress"
+              cx="170"
+              cy="170"
+              r="150"
+              pathLength={100}
+              strokeDasharray="100"
+              strokeDashoffset={100 - progress * 100}
+              style={rewind ? { transition: "none" } : undefined}
+            />
+          </svg>
           <div>
             {watch || complete ? (
               clock
@@ -543,18 +569,28 @@ export function FocusTimer({
             </>
           )}
         </div>
+        {(session?.ready ||
+          (session &&
+            !rest &&
+            threshold > 0 &&
+            elapsed >= threshold * minute)) && (
+          <div className="breakCard" role="status">
+            <h3>Time for a break.</h3>
+            <p>Rest is excluded from focus time.</p>
+          </div>
+        )}
         <small>
           {!session && !watch
             ? lengths.focus + " min focus · " + lengths.rest + " min rest"
             : rest
-              ? "Rest is excluded from focus time."
-              : session && threshold > 0 && elapsed >= threshold * minute
-                ? "Time for a break."
-                : session && elapsed < minute
-                  ? "History starts at one full minute."
-                  : session
-                    ? "Only whole minutes are saved."
-                    : ""}
+              ? session?.ready
+                ? ""
+                : "Rest is excluded from focus time."
+              : session && elapsed < minute
+                ? "History starts at one full minute."
+                : session
+                  ? "Only whole minutes are saved."
+                  : ""}
         </small>
         {error && <Alert error>{error}</Alert>}
       </div>

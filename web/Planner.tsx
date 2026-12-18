@@ -71,13 +71,16 @@ export function Calendar({
   const [error, setError] = useState("");
   const grid = useRef<HTMLDivElement>(null);
   useDirection(cursor, grid);
-  const [height, measure] = useState(960);
+  const [{ height, width }, measure] = useState({ height: 960, width: 1000 });
   const [more, expand] = useState<Item[]>([]);
   const listNames = getLists(items);
   useEffect(() => {
     if (!grid.current || !window.ResizeObserver) return;
     const observer = new ResizeObserver((entries) =>
-      measure(entries[0].contentRect.height),
+      measure({
+        height: entries[0].contentRect.height,
+        width: entries[0].contentRect.width,
+      }),
     );
     observer.observe(grid.current);
     return () => observer.disconnect();
@@ -252,15 +255,19 @@ export function Calendar({
         "max(18px, calc(" +
         (Math.min(spanOf(item), last * 60 - start) / 60) * 100 +
         "% - 2px))",
-      left: "calc(" + (100 * lane) / columns + "% + 2px)",
-      width: "calc(" + 100 / columns + "% - 4px)",
+      left: "calc(" + (100 * lane) / (columns + 1) + "% + 2px)",
+      width: "calc(" + 200 / (columns + 1) + "% - 4px)",
     };
   }
   function block(t: Item, slot?: { hour: number }) {
     const {
       data: { time, done, minutes, list },
     } = t;
+    const { columns } = positions.get(t.id) ?? { columns: 1 };
+    const chipWidth = ((width - 52) / dates.length) * (2 / (columns + 1)) - 4;
+    const chipHeight = (Math.min(spanOf(t), 24 * 60) / 60) * hourHeight;
     const label = [
+      t.kind === "focus" ? "Focus" : "",
       day ? "" : pretty(t.date),
       time,
       minutes ? mins(minutes) : "",
@@ -275,6 +282,8 @@ export function Calendar({
         key={t.id}
         style={slot ? rect(t, slot.hour) : undefined}
         data-moving={preview?.id === t.id}
+        data-narrow={slot ? chipWidth < 96 : undefined}
+        data-short={slot ? chipHeight < 36 : undefined}
         data-record={t.id}
         className={
           "calEntry " +
@@ -338,18 +347,29 @@ export function Calendar({
       </div>
     );
   }
-  const heading = day
-    ? pretty(cursor, {
-        weekday: "long",
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      })
+  const [lead, accent, sub] = day
+    ? [
+        pretty(cursor, { weekday: "long" }) + ", ",
+        pretty(cursor, { month: "short", day: "numeric", year: "numeric" }),
+        "",
+      ]
     : week
-      ? pretty(start) +
-        " – " +
-        pretty(dates[6], { month: "short", day: "numeric", year: "numeric" })
-      : pretty(cursor, { month: "long", year: "numeric" });
+      ? [
+          "Week of ",
+          pretty(start),
+          pretty(start) +
+            " – " +
+            pretty(dates[6], {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            }),
+        ]
+      : [
+          pretty(cursor, { month: "long" }) + " ",
+          pretty(cursor, { year: "numeric" }),
+          "",
+        ];
   return (
     <div className="pl calendarGrid">
       <h1 className="calTitle">Calendar</h1>
@@ -364,7 +384,11 @@ export function Calendar({
       )}
       <div className="pl-tools calTools">
         {menuButton}
-        <h2>{heading}</h2>
+        <h2 className="calHeading">
+          {lead}
+          <em>{accent}</em>
+          {sub && <small>{sub}</small>}
+        </h2>
         <div className="pl-line">
           <button
             className="secondary"
@@ -408,129 +432,122 @@ export function Calendar({
         </button>
       </div>
       {error && <Alert error>{error}</Alert>}
-      {(day || week) && (
-        <div className="pl-shelf">
-          <strong>Unscheduled · {anytime.length}</strong>
-          {anytime.length ? (
-            <>
-              {anytime.slice(0, 1).map((t) => block(t))}
-              {anytime.length > 1 && (
-                <button onClick={() => expand(anytime)}>
-                  +{anytime.length - 1} more
+      <div className="calBody">
+        <div ref={grid} className="pl-scroll">
+          {day || week ? (
+            <div
+              style={{
+                gridTemplateRows:
+                  "28px repeat(" + hours.length + ",minmax(0,1fr))",
+              }}
+              className={"pl-schedule " + (day ? "pl-day" : "")}
+            >
+              <div className="pl-line">
+                <Clock3 size={14} />
+              </div>
+              {dates.map((d) => (
+                <button
+                  key={d}
+                  className={"pl-date " + (today === d ? "is-today" : "")}
+                  onClick={() => goDay(d)}
+                >
+                  {pretty(d, { weekday: "short" })} {dayOfMonth(d)}
                 </button>
-              )}
-            </>
+              ))}
+              {hours.map((h) => (
+                <div key={h} className="pl-hour">
+                  <small>{pad(h)}:00</small>
+                  {dates.map((d) => {
+                    const time = pad(h) + ":00";
+                    return (
+                      <div className="pl-slot" key={d} {...dropZone(d, time)}>
+                        <button
+                          aria-label={"New task " + d + " " + time}
+                          onClick={() => add(d, time)}
+                        >
+                          <Plus size={14} />
+                        </button>
+                        {scheduled
+                          .filter(
+                            (t) =>
+                              t.date === d && Math.floor(startOf(t) / 60) === h,
+                          )
+                          .map((t) => block(t, { hour: h }))}
+                        {preview?.date === d &&
+                          Math.floor(startOf(preview) / 60) === h && (
+                            <div
+                              className="calPreview"
+                              style={rect(preview, h, true)}
+                            >
+                              {preview.data.time}
+                              {preview.data.minutes
+                                ? "–" +
+                                  clockAt(startOf(preview) + spanOf(preview)) +
+                                  " · " +
+                                  mins(spanOf(preview))
+                                : ""}{" "}
+                              · {preview.title}
+                            </div>
+                          )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
           ) : (
-            <small>Tasks without a start time appear here.</small>
+            <div className="pl-month" data-compact={monthRows === 0}>
+              {dates.slice(0, 7).map((d) => (
+                <small key={d}>{pretty(d, { weekday: "short" })}</small>
+              ))}
+              {dates.map((d) => {
+                const entries = visible.filter((t) => t.date === d);
+                const limit =
+                  entries.length > monthRows
+                    ? Math.max(0, monthRows - 1)
+                    : monthRows;
+                return (
+                  <div
+                    key={d}
+                    className={monthKey(d) === month ? "" : "pl-outer"}
+                    {...dropZone(d)}
+                  >
+                    <button
+                      className={"pl-date " + (today === d ? "is-today" : "")}
+                      aria-label={"Open " + longDate(d)}
+                      onClick={() => goDay(d)}
+                    >
+                      {dayOfMonth(d)}
+                    </button>
+                    {entries.slice(0, limit).map((t) => block(t))}
+                    {entries.length > limit && (
+                      <button
+                        className="calMore"
+                        aria-label={
+                          "Show " + (entries.length - limit) + " more on " + d
+                        }
+                        onClick={() => expand(entries)}
+                      >
+                        +{entries.length - limit} <span>more</span>
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           )}
         </div>
-      )}
-      <div className="pl-key">
-        <span>Tasks by list</span>
-        <span>Focus</span>
-      </div>
-      <div ref={grid} className="pl-scroll">
-        {day || week ? (
-          <div
-            style={{
-              gridTemplateRows:
-                "28px repeat(" + hours.length + ",minmax(0,1fr))",
-            }}
-            className={"pl-schedule " + (day ? "pl-day" : "")}
-          >
-            <div className="pl-line">
-              <Clock3 size={14} />
-            </div>
-            {dates.map((d) => (
-              <button
-                key={d}
-                className={"pl-date " + (today === d ? "is-today" : "")}
-                onClick={() => goDay(d)}
-              >
-                {pretty(d, { weekday: "short" })} {dayOfMonth(d)}
-              </button>
-            ))}
-            {hours.map((h) => (
-              <div key={h} className="pl-hour">
-                <small>{pad(h)}:00</small>
-                {dates.map((d) => {
-                  const time = pad(h) + ":00";
-                  return (
-                    <div className="pl-slot" key={d} {...dropZone(d, time)}>
-                      <button
-                        aria-label={"New task " + d + " " + time}
-                        onClick={() => add(d, time)}
-                      >
-                        <Plus size={14} />
-                      </button>
-                      {scheduled
-                        .filter(
-                          (t) =>
-                            t.date === d && Math.floor(startOf(t) / 60) === h,
-                        )
-                        .map((t) => block(t, { hour: h }))}
-                      {preview?.date === d &&
-                        Math.floor(startOf(preview) / 60) === h && (
-                          <div
-                            className="calPreview"
-                            style={rect(preview, h, true)}
-                          >
-                            {preview.data.time}
-                            {preview.data.minutes
-                              ? "–" +
-                                clockAt(startOf(preview) + spanOf(preview)) +
-                                " · " +
-                                mins(spanOf(preview))
-                              : ""}{" "}
-                            · {preview.title}
-                          </div>
-                        )}
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="pl-month" data-compact={monthRows === 0}>
-            {dates.slice(0, 7).map((d) => (
-              <small key={d}>{pretty(d, { weekday: "short" })}</small>
-            ))}
-            {dates.map((d) => {
-              const entries = visible.filter((t) => t.date === d);
-              const limit =
-                entries.length > monthRows
-                  ? Math.max(0, monthRows - 1)
-                  : monthRows;
-              return (
-                <div
-                  key={d}
-                  className={monthKey(d) === month ? "" : "pl-outer"}
-                  {...dropZone(d)}
-                >
-                  <button
-                    className={"pl-date " + (today === d ? "is-today" : "")}
-                    aria-label={"Open " + longDate(d)}
-                    onClick={() => goDay(d)}
-                  >
-                    {dayOfMonth(d)}
-                  </button>
-                  {entries.slice(0, limit).map((t) => block(t))}
-                  {entries.length > limit && (
-                    <button
-                      className="calMore"
-                      aria-label={
-                        "Show " + (entries.length - limit) + " more on " + d
-                      }
-                      onClick={() => expand(entries)}
-                    >
-                      +{entries.length - limit} <span>more</span>
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+        {(day || week) && (
+          <aside className="pl-shelf" aria-label="Unscheduled">
+            <h3>
+              Unscheduled <small>{anytime.length}</small>
+            </h3>
+            {anytime.length ? (
+              anytime.map((t) => block(t))
+            ) : (
+              <small>Tasks without a start time appear here.</small>
+            )}
+          </aside>
         )}
       </div>
     </div>

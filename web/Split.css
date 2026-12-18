@@ -23,53 +23,6 @@
   padding-left: 0;
   box-shadow: none;
 }
-.focusTotals {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-12);
-  margin: var(--space-16) 0 var(--space-32);
-}
-.focusTotals > div {
-  box-shadow: var(--shadow-card);
-  background: var(--panel);
-  border-radius: var(--r-md);
-  padding: var(--space-16);
-  display: grid;
-  gap: var(--space-8);
-}
-.focusTotals strong {
-  font-size: 24px;
-  letter-spacing: -0.6px;
-}
-.focusHistory section h3 {
-  margin: var(--space-20) 0 var(--space-8);
-  color: var(--muted);
-  font-size: 13px;
-}
-.focusHistory .focusRecord {
-  display: grid;
-  grid-template-columns: 20px 1fr auto;
-  gap: var(--space-8) var(--space-12);
-  text-align: left;
-  width: 100%;
-  padding: var(--space-12) var(--space-8);
-  position: relative;
-}
-.focusRecord svg {
-  color: var(--mint);
-}
-.focusRecord strong {
-  grid-column: 2/-1;
-  overflow-wrap: anywhere;
-}
-.focusRecord:not(:last-child):after {
-  content: "";
-  position: absolute;
-  left: 16px;
-  top: 36px;
-  bottom: -4px;
-  border-left: 1px solid var(--line);
-}
 @media (max-width: 980px) {
   .workspaceSplit {
     grid-template-columns: minmax(0, 1fr);
