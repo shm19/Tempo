@@ -381,7 +381,6 @@ export function trend(
     return {
       month: m,
       total: total(monthly),
-      buying: total(monthly.filter((r) => r.order)),
     };
   });
   const complete = series.filter(
@@ -470,7 +469,6 @@ type ItemGroup = {
   icon: string;
   rows: Row[];
   total: number;
-  buying: boolean;
 };
 export function itemGroups(rows: Row[]) {
   const sorted = [...rows].sort(
@@ -486,7 +484,6 @@ export function itemGroups(rows: Row[]) {
       icon: row.icon,
       rows: [],
       total: 0,
-      buying: false,
     };
     group.rows.push(row);
     group.total += row.amount;
@@ -498,8 +495,7 @@ export function itemGroups(rows: Row[]) {
   for (const row of sorted) {
     if (!row.order) continue;
     const key = productKey(row.order.data.productId);
-    const group = add(key, row);
-    group.buying = true;
+    add(key, row);
     if (!titles.has(key)) titles.set(key, new Set());
     titles.get(key)!.add(itemKey(row.description));
   }

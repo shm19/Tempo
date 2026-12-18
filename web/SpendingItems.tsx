@@ -263,10 +263,7 @@ export function ByItem({
             <span className="buyArt">{item.icon}</span>
             <span className="grow">
               <h2 dir="auto">{item.title}</h2>
-              <small>
-                {item.category}
-                {item.buying && " · On the Buying list"}
-              </small>
+              <small>{item.category}</small>
             </span>
           </div>
           <div className="buyCards">
@@ -307,8 +304,8 @@ export function ByItem({
           ) : (
             !!buys.length && (
               <p className="itemNote">
-                The unit-price line appears from the sixth Buying list purchase
-                ({buys.length} so far).
+                The unit-price line appears from the sixth purchase with a unit
+                price ({buys.length} so far).
               </p>
             )
           )}
@@ -332,7 +329,7 @@ export function ByItem({
                     day: "numeric",
                     year: "numeric",
                   })}
-                  <small>{r.order ? "Buying list" : "Expense"}</small>
+                  
                 </span>
                 <span>
                   {r.order && r.qty ? r.qty + " × " + money(r.unit ?? 0) : ""}

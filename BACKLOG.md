@@ -77,6 +77,14 @@ Use shared components throughout. Check keyboard and touch access, reduced motio
 - T136 BUILT · Build the approved Settings design (T135); saved settings keep their values (rule 11). Tier M · After T135. Done: tests, browser check against the mockup on the owner's data copy.
 - T137 BUILT · Empty list states (owner 2026-12-18: "the empty layout for when a task list is empty is ugly … more beautiful like tick tick"): a calm centred illustration (simple inline SVG in Tempo colours), a short title and one line of help per context (empty list, empty smart list, empty Today, nothing matches a filter, empty Inbox), with the Add task field staying the main action. Tier S (UI look, Opus builder). Done: component tests, browser check, owner sees it.
 - T138 BUILT · Habits: remove the custom interval option; a habit repeats Daily or Weekly only (owner 2026-12-18: "daily and weekly is good enough for now"). His data was wiped, so no saved habit uses an interval; the server may keep reading old values. Tier S · Done: tests, browser check.
+- T143 BUILT · Spending without the Buying list split (decision 23; owner 2026-12-18: "items we bought from buying list are mostly planned things, nothing more"): drop the Buying list bar segment, legend swatch and counts on Overview, the source tags and "On the Buying list" note in By item, and Buying list wording in hints; totals unchanged. Tier S · Done: tests, browser check.
+
+## Paper redesign (decision 22)
+
+- T139 IN PROGRESS · Complete the Paper concept into a comprehensive mockup of every page (owner 2026-12-18: "add other pages to the paper and make it comprehensive so I can add or make small changes"): docs/design/concepts/a-paper.html grows to cover every feature in docs/feature-map.md, including the placeholder pages (Calendar, Insights, Buying list) and panes, editors, popovers, Settings sections and empty states. Tier M · Done: owner approves, with his small changes.
+- T140 QUEUED · Paper foundation: design tokens (colours, type scale, spacing, radii, shadows, motion), fonts bundled locally, shared components restyled (buttons, inputs, Dropdown, chips, cards, panes, toasts). Tier L · After T139. Done: tests, browser check against the mockup on the owner's data copy.
+- T141 QUEUED · Paper navigation: margin notebook-tab index replaces the sidebar; page-turn transitions; reduced motion respected. Tier M · After T140.
+- T142 QUEUED · Paper pages, one row per area as the build splits (Today, Tasks and lists, Calendar, Focus, Journal, Habits, Insights, Money, Settings), each matching the approved mockup. Tier M each · After T141.
 
 ## Mac app (decision 21)
 

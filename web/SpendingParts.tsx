@@ -179,11 +179,7 @@ export function MonthBars({
       <div className="spLegend">
         <span>
           <i />
-          Expenses
-        </span>
-        <span>
-          <i className="buying" />
-          Buying list
+          Spending
         </span>
         {lines.map((l) => (
           <span key={l.kind} className={l.kind}>
@@ -226,9 +222,6 @@ export function MonthBars({
                 (s.month === now ? " so far" : "") +
                 ", spent " +
                 money(s.total) +
-                ", " +
-                money(s.buying) +
-                " from the Buying list" +
                 (ghost > 0 ? ", on pace for " + money(projected ?? 0) : "")
               }
               onClick={() => pick(s.month)}
@@ -245,11 +238,7 @@ export function MonthBars({
                 style={{
                   height: s.total ? Math.max(4, (s.total * 140) / peak) : 2,
                 }}
-              >
-                <i
-                  style={{ height: (100 * s.buying) / (s.total || 1) + "%" }}
-                />
-              </b>
+              />
               <small>
                 {cal.displayDate(cal.monthStart(s.month), { month: "short" })}
                 {s.month === now ? " so far" : ""}

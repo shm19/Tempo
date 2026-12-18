@@ -180,15 +180,9 @@ it("labels bars and charts for assistive tech", () => {
   expect(text()).toContain("On pace 54.71");
 });
 
-it("gives the Buying list legend swatch its own colour", () => {
-  setup();
-  expect(document.querySelector(".spLegend i.buying")).not.toBeNull();
-  expect(document.querySelector(".spLegend .buying i")).toBeNull();
-});
-
 it("matches the mockup extras on each tab", () => {
   setup();
-  expect(text()).toContain("Expenses and Buying list purchases together");
+  expect(text()).not.toContain("Buying list purchases");
   expect(
     screen.getByRole("heading", { name: "Top descriptions" }),
   ).toBeTruthy();
@@ -289,25 +283,25 @@ it("merges an item across expenses and the Buying list with six monthly bars", (
   expect(row.textContent).toContain("3×");
   fireEvent.click(row);
   expect(screen.getByRole("heading", { name: "Milk" })).toBeTruthy();
-  expect(screen.getByText("On the Buying list", { exact: false })).toBeTruthy();
+  expect(text()).not.toContain("On the Buying list");
   const bars = screen.getAllByRole("button", {
     name: /Milk spending|, spent /,
   });
   const labels = bars.map((b) => b.getAttribute("aria-label"));
-  expect(labels.some((l) => /^November 2026, spent 2,/.test(l ?? ""))).toBe(
+  expect(labels.some((l) => /^November 2026, spent 2$/.test(l ?? ""))).toBe(
     true,
   );
   expect(
-    labels.some((l) => /^December 2026 so far, spent 4,/.test(l ?? "")),
+    labels.some((l) => /^December 2026 so far, spent 4$/.test(l ?? "")),
   ).toBe(true);
 });
 
-it("shows the unit-price chart from the sixth Buying list purchase and a hint before", () => {
+it("shows the unit-price chart from the sixth purchase with a unit price and a hint before", () => {
   setup([milk(5)]);
   click("By item");
   expect(
     screen.getByText(
-      /appears from the sixth Buying list purchase \(5 so far\)/,
+      /appears from the sixth purchase with a unit price \(5 so far\)/,
     ),
   ).toBeTruthy();
   expect(screen.queryByText("Unit price over time")).toBeNull();
@@ -433,9 +427,9 @@ it("lists an item's purchases and opens the order or expense", () => {
   const list = within(
     screen.getByRole("heading", { name: "Purchases" }).closest("section")!,
   );
-  fireEvent.click(list.getByText("Buying list").closest("button")!);
+  fireEvent.click(list.getAllByRole("button")[0]!);
   expect(openOrder).toHaveBeenCalledWith(bought.id);
-  fireEvent.click(list.getByText("Expense").closest("button")!);
+  fireEvent.click(list.getAllByRole("button")[1]!);
   expect(openExpense).toHaveBeenCalledWith(tea.id);
 });
 

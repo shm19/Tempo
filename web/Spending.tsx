@@ -157,9 +157,6 @@ export function Spending({
             <span>Limits</span>
           </button>
         </div>
-        <p className="limitsLead">
-          Expenses and Buying list purchases together, each counted once.
-        </p>
         <div className="buyTools">
           <SegmentedControl
             label="Spending views"

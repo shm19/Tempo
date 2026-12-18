@@ -301,13 +301,13 @@ it("builds monthly totals, an average and an on-pace projection per category", (
     order("Eating out", [{ date: "2026-12-10", qty: 1, unit: 500 }]),
   );
   const now = trend(rows, "2026-12", today, "Eating out");
-  expect(now.series.map((s) => [s.month, s.total, s.buying])).toEqual([
-    ["2026-07", 0, 0],
-    ["2026-08", 2000, 0],
-    ["2026-09", 0, 0],
-    ["2026-10", 4000, 0],
-    ["2026-11", 6000, 0],
-    ["2026-12", 3500, 500],
+  expect(now.series.map((s) => [s.month, s.total])).toEqual([
+    ["2026-07", 0],
+    ["2026-08", 2000],
+    ["2026-09", 0],
+    ["2026-10", 4000],
+    ["2026-11", 6000],
+    ["2026-12", 3500],
   ]);
   expect(now.average).toBe(3000);
   expect(now.projected).toBe(6382);
@@ -475,11 +475,9 @@ it("merges expenses and Buying list purchases of the same name into one item", (
   expect(groups.map((g) => g.title)).toEqual(["Milk", "Milkshake"]);
   expect(groups[0]).toMatchObject({
     total: 1000,
-    buying: true,
     category: "Groceries",
   });
   expect(groups[0].rows).toHaveLength(3);
-  expect(groups[1].buying).toBe(false);
 });
 
 it("sums an item by Gregorian and Shamsi months", () => {

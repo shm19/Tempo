@@ -39,10 +39,6 @@
   border-radius: 3px;
   background: var(--mint);
 }
-.spLegend i.buying,
-.spBars b i {
-  background: var(--comparison);
-}
 .spLegend .average i,
 .spLegend .limit i,
 .spLegend .pace i {
