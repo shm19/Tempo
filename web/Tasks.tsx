@@ -206,7 +206,6 @@ export function Capture({
       submit={submit}
       label={inline ? "Add task" : "Quick task"}
       placeholder={inline ? "Add task" : smart ? "Add a task…" : "Add a task"}
-      hint={inline ? "Shift+Enter add description" : undefined}
       disabled={saving}
       inputRef={(node) => {
         field.current = node;

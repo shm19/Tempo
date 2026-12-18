@@ -31,13 +31,11 @@ it("adds to Inbox with today's date on Today, keeps focus and opens no pane", as
   show("Today");
   field().focus();
   type("Stretch");
-  expect(screen.getByText("Shift+Enter add description")).toBeTruthy();
+  expect(screen.queryByText("Shift+Enter add description")).toBeNull();
   expect(
     screen.getByRole("button", { name: "Date: Today" }).textContent,
   ).toContain("Today");
-  expect(field().getAttribute("aria-describedby")).toBe(
-    screen.getByText("Shift+Enter add description").id,
-  );
+  expect(field().getAttribute("aria-describedby")).toBeNull();
   enter();
   await waitFor(() =>
     expect(put).toHaveBeenCalledWith(
