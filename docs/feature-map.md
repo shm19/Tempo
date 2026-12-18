@@ -15,6 +15,7 @@ See BACKLOG.md for features under development.
 ## Personal workspace
 - Today · The home page. Tasks card is the main column: Overdue (red), Today (timed tasks first by time, then priority) and a collapsed Done today, with inline Add task dated today, tick in place, Filter (Any, Overdue, Today) and Open Tasks. Side cards, each with an Open link to its full page: Habits (habits due today, one tick or one step per tap for counted habits with n/goal), Focus (minutes focused today; Start opens Focus with a Pomodoro already running; while a session runs the card shows the live clock and Open timer), Journal (Write today's entry, or Written with mood, word count and the first lines) and Spending today (today's total and count, or the quiet "Nothing added for today · No spend today" line with Undo). Cards stack under the tasks below 1100px. Open a list, pin, complete tasks and add checklist items on Tasks.
 - Tasks · Filter all tasks by list, set a date and store notes and media.
+- Empty task lists · A calm centred state with a small muted illustration, a title and one help line; the Add task field above stays the way to add. Today: "Your day is clear". Tasks: "No tasks yet". Inbox: "Inbox is empty". A list: "No tasks in <list>" (drag a task onto it in the sidebar). A smart list: "Nothing due tomorrow" / "Nothing due in the next 7 days" (by its due filter, else "Nothing in <name>"). Nothing matches a search or filter: "No matching tasks", with Clear filter when a filter is on. Fades in, still under reduced motion.
 - Journal · Select a day, rate it and write one entry with optional attachments.
 - Journal → Earlier notes · Access existing standalone notes and their media.
 - Habits · Create a routine and review one or two weeks of eligible dates.
@@ -93,7 +94,7 @@ See BACKLOG.md for features under development.
 
 - Calendar · One toolbar, lighter grid, two simultaneous entries side by side, larger groups expand.
 
-- Habits · Choose an icon, daily or weekly schedule or custom interval, check-ins per scheduled day and optional in-app reminder. Partial progress persists.
+- Habits · Choose an icon, daily or weekly schedule (old custom-interval habits count as daily), check-ins per scheduled day and optional in-app reminder. Partial progress persists.
 
 - Date and time · Shared calendar, keyboard arrows, hour and minute menus, quarter-hour shortcuts and clearing for optional fields.
 

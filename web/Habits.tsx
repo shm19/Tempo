@@ -284,9 +284,7 @@ export function Habits({
                     (i) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][i],
                   )
                   .join(", ")
-              : selected.data.frequency === "interval"
-                ? "Every " + selected.data.interval + " days"
-                : "Daily"}{" "}
+              : "Daily"}{" "}
             · {selected.data.goal || 1}×
             {selected.data.habitReminder
               ? " · " + selected.data.habitReminder

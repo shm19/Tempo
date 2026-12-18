@@ -52,9 +52,8 @@ export type Data = {
   mood?: number;
   days?: string[];
   icon?: string;
-  frequency?: "daily" | "weekly" | "interval";
+  frequency?: "daily" | "weekly";
   goal?: number;
-  interval?: number;
   habitReminder?: string;
   progress?: Record<string, number>;
   taskId?: number;
@@ -104,12 +103,6 @@ export function habitDue(h: Item, date: string) {
   if (date < h.date) return false;
   if (h.data.frequency === "weekly")
     return !!h.data.weekdays?.includes(new Date(date + "T12:00").getDay());
-  if (h.data.frequency === "interval")
-    return (
-      ((Date.parse(date) - Date.parse(h.date)) / 86400000) %
-        (h.data.interval || 1) ===
-      0
-    );
   return true;
 }
 export function habitCount(h: Item, d: string) {
