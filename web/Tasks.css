@@ -145,9 +145,11 @@
   color: var(--terra);
   background: var(--terra-soft);
 }
-.taskSheet .inlineAdd .dateChip button {
+.taskSheet .inlineAdd .dateChip .dtTrigger {
   color: inherit;
   background: none;
+  border: 0;
+  min-height: 0;
   padding: 0;
   font-size: var(--fs-meta);
 }
@@ -291,4 +293,31 @@
 .taskRow[data-selected="true"] .meta,
 .taskRow[data-selected="true"] .taskName > span.completed:first-child {
   color: var(--ink-2);
+}
+.quickDialog:not(.workspaceSearch) {
+  width: min(620px, 94vw);
+}
+.quickDialog:not(.workspaceSearch) > .flex {
+  padding: var(--space-12) var(--space-24) 0;
+}
+.quickDialog:not(.workspaceSearch) > .flex h2 {
+  font: 500 var(--fs-label) / 1 var(--sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.quickDialog:not(.workspaceSearch) .capture {
+  margin: 0;
+  padding: var(--space-8) var(--space-24) var(--space-16);
+  border-bottom: 1px solid var(--rule);
+}
+.quickDialog:not(.workspaceSearch) .capture:focus-within {
+  border-bottom-color: var(--ink-2);
+}
+.quickFoot {
+  display: flex;
+  gap: var(--space-16);
+  padding: var(--space-8) var(--space-24);
+  font-size: 11.5px;
+  color: var(--ink-3);
 }

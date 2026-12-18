@@ -10,6 +10,7 @@ import {
 import { Check, ChevronDown } from "lucide-react";
 import "./Dropdown.css";
 
+export const gridColumns = 6;
 type Option = { value: string; label: string; icon?: ReactNode };
 type Props = {
   label: string;
@@ -19,6 +20,7 @@ type Props = {
   disabled?: boolean;
   compact?: boolean;
   iconOnly?: boolean;
+  grid?: boolean;
 };
 
 export function Dropdown({
@@ -29,6 +31,7 @@ export function Dropdown({
   disabled,
   compact,
   iconOnly,
+  grid,
 }: Props) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -49,6 +52,7 @@ export function Dropdown({
     onChange(option.value);
   }
   usePicker(open, trigger, popup, close, "listbox");
+  const columns = grid ? gridColumns : 1;
   useLayoutEffect(() => {
     if (open)
       popup.current?.children[active]?.scrollIntoView?.({ block: "nearest" });
@@ -61,9 +65,16 @@ export function Dropdown({
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "Escape" && !open) return;
     if (
-      !["ArrowUp", "ArrowDown", "Home", "End", "Enter", " ", "Escape"].includes(
-        e.key,
-      ) &&
+      ![
+        "ArrowUp",
+        "ArrowDown",
+        "Home",
+        "End",
+        "Enter",
+        " ",
+        "Escape",
+        ...(grid ? ["ArrowLeft", "ArrowRight"] : []),
+      ].includes(e.key) &&
       e.key.length !== 1
     )
       return;
@@ -78,11 +89,17 @@ export function Dropdown({
         if (open) select(options[active]);
         else move(active);
         break;
-      case "ArrowUp":
+      case "ArrowLeft":
         move(Math.max(0, active - 1));
         break;
-      case "ArrowDown":
+      case "ArrowRight":
         move(Math.min(options.length - 1, active + 1));
+        break;
+      case "ArrowUp":
+        move(Math.max(0, active - columns));
+        break;
+      case "ArrowDown":
+        move(Math.min(options.length - 1, active + columns));
         break;
       case "Home":
         move(0);
@@ -144,7 +161,12 @@ export function Dropdown({
           role="listbox"
           aria-label={label}
           popover="manual"
-          className="pickerMenu"
+          className={"pickerMenu" + (grid ? " pickerGrid" : "")}
+          style={
+            grid
+              ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }
+              : undefined
+          }
         >
           {options.map((o, i) => (
             <span

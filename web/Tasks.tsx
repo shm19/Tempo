@@ -129,8 +129,19 @@ export function QuickDialog({
           })
         }
       />
-      <small>
-        {pending ? "Saving task…" : "Enter to save · Esc to cancel"}
+      <small className="quickFoot">
+        {pending ? (
+          "Saving task…"
+        ) : (
+          <>
+            <span>
+              <kbd>Enter</kbd> save
+            </span>
+            <span>
+              <kbd>Esc</kbd> cancel
+            </span>
+          </>
+        )}
       </small>
     </dialog>
   );

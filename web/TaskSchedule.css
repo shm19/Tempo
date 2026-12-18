@@ -25,7 +25,7 @@
   inset: auto;
   margin: 0;
   border: 1px solid var(--line);
-  width: min(300px, calc(100vw - 16px));
+  width: min(304px, calc(100vw - 16px));
   max-height: calc(100dvh - 16px);
   z-index: 30;
   color: var(--text);
@@ -74,6 +74,8 @@
 .tsQuick {
   color: var(--muted);
   margin: var(--space-4) 0;
+  padding-bottom: var(--space-8);
+  border-bottom: 1px solid var(--rule-soft);
 }
 .tsQuick button {
   min-height: 36px;
@@ -89,7 +91,7 @@
   margin: var(--space-4) 0;
 }
 .tsMonth b {
-  font-weight: 550;
+  font: italic 400 17px var(--serif);
   flex: 1;
   padding-left: var(--space-8);
 }
@@ -107,33 +109,37 @@
 .tsGrid {
   padding-bottom: var(--space-8);
   margin-bottom: var(--space-4);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--rule-soft);
 }
 .tsGrid > span {
-  font-size: 11px;
-  color: var(--muted);
-  padding: var(--space-4);
+  font-size: 10.5px;
+  color: var(--ink-3);
+  padding: var(--space-4) 0;
 }
 .tsGrid button {
-  height: 28px;
-  width: 28px;
+  height: 34px;
+  width: 34px;
   border-radius: 50%;
   padding: 0;
-  font-size: 12px;
+  font-size: 13px;
+  color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
+.tsGrid button:nth-of-type(7n) {
+  color: var(--ink-3);
+}
 .tsGrid button.tsMuted {
-  color: var(--muted);
+  color: var(--ink-3);
 }
 .tsGrid button[aria-current="date"] {
-  color: var(--mint);
-  box-shadow: inset 0 0 0 1px var(--accent-line);
+  color: var(--terra);
+  font-weight: 600;
 }
 .tsGrid button[aria-pressed="true"],
 .tsGrid button[aria-pressed="true"]:hover {
-  background: var(--mint);
-  color: var(--on-accent);
-  font-weight: 650;
+  background: var(--text);
+  color: var(--panel);
+  font-weight: 500;
 }
 .tsLine {
   width: 100%;

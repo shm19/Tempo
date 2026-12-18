@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { Dropdown } from "./Dropdown";
+import { Dropdown, gridColumns } from "./Dropdown";
 
 const options = ["Inbox", "Work", "Walk"].map((label) => ({
   value: label.toLowerCase(),
@@ -143,4 +143,88 @@ it("keeps focus on the trigger during internal scroll and closes on page scroll"
   expect(document.activeElement).toBe(trigger);
   fireEvent.scroll(document);
   expect(trigger.getAttribute("aria-expanded")).toBe("false");
+});
+it("lays an icon picker out as a grid only when asked", () => {
+  const { rerender } = render(
+    <Dropdown
+      label="Task list"
+      value="inbox"
+      options={options}
+      onChange={vi.fn()}
+    />,
+  );
+  fireEvent.click(picker());
+  expect(screen.getByRole("listbox").classList.contains("pickerGrid")).toBe(
+    false,
+  );
+  fireEvent.click(picker());
+  rerender(
+    <Dropdown
+      grid
+      iconOnly
+      label="Task list"
+      value="inbox"
+      options={options}
+      onChange={vi.fn()}
+    />,
+  );
+  fireEvent.click(picker());
+  expect(screen.getByRole("listbox").classList.contains("pickerGrid")).toBe(
+    true,
+  );
+});
+it("moves through an icon grid by row and column and picks with Enter", () => {
+  const onChange = vi.fn();
+  const icons = Array.from({ length: 14 }, (_, i) => ({
+    value: "i" + i,
+    label: "Icon " + i,
+  }));
+  render(
+    <Dropdown
+      grid
+      iconOnly
+      label="Task list"
+      value="i0"
+      options={icons}
+      onChange={onChange}
+    />,
+  );
+  const trigger = picker();
+  fireEvent.keyDown(trigger, { key: "Enter" });
+  expect(screen.getByRole("listbox").style.gridTemplateColumns).toBe(
+    `repeat(${gridColumns}, minmax(0, 1fr))`,
+  );
+  const active = () => trigger.getAttribute("aria-activedescendant");
+  const at = (i: number) => screen.getAllByRole("option")[i].id;
+  fireEvent.keyDown(trigger, { key: "ArrowRight" });
+  expect(active()).toBe(at(1));
+  fireEvent.keyDown(trigger, { key: "ArrowDown" });
+  expect(active()).toBe(at(1 + gridColumns));
+  fireEvent.keyDown(trigger, { key: "ArrowLeft" });
+  expect(active()).toBe(at(gridColumns));
+  fireEvent.keyDown(trigger, { key: "ArrowUp" });
+  expect(active()).toBe(at(0));
+  fireEvent.keyDown(trigger, { key: "End" });
+  expect(active()).toBe(at(13));
+  fireEvent.keyDown(trigger, { key: "ArrowDown" });
+  expect(active()).toBe(at(13));
+  fireEvent.keyDown(trigger, { key: "Home" });
+  fireEvent.keyDown(trigger, { key: "ArrowDown" });
+  fireEvent.keyDown(trigger, { key: "Enter" });
+  expect(onChange).toHaveBeenCalledWith("i" + gridColumns);
+});
+it("ignores left and right arrows in a plain list", () => {
+  render(
+    <Dropdown
+      label="Task list"
+      value="inbox"
+      options={options}
+      onChange={vi.fn()}
+    />,
+  );
+  const trigger = picker();
+  fireEvent.keyDown(trigger, { key: "Enter" });
+  const before = trigger.getAttribute("aria-activedescendant");
+  fireEvent.keyDown(trigger, { key: "ArrowRight" });
+  expect(trigger.getAttribute("aria-activedescendant")).toBe(before);
 });

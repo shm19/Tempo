@@ -229,6 +229,18 @@ export function WorkspaceSearch({
           </p>
         </div>
       )}
+      <div className="searchFoot" aria-hidden="true">
+        <span>
+          <kbd>↑</kbd>
+          <kbd>↓</kbd> move
+        </span>
+        <span>
+          <kbd>Enter</kbd> open
+        </span>
+        <span>
+          <kbd>Esc</kbd> close
+        </span>
+      </div>
     </dialog>
   );
 }

@@ -92,6 +92,27 @@ it("shows the seven sections with a list that follows the scroll", () => {
   ).toBeNull();
 });
 
+it("titles each section with a plain serif heading and a text-only index", () => {
+  view();
+  const nav = screen.getByRole("group", { name: "Settings sections" });
+  expect(nav.querySelector("svg")).toBeNull();
+  expect(
+    screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent),
+  ).toEqual([
+    "Tasks",
+    "Calendar & dates",
+    "Focus",
+    "Reflect",
+    "Money",
+    "Notifications",
+    "Data",
+  ]);
+  expect(
+    screen.getByRole("button", { name: "Copy ./bin/tempo list task" })
+      .textContent,
+  ).toBe("Copy");
+});
+
 it("uses Tempo's own dropdowns, never a native select", () => {
   const { container } = view();
   expect(container.querySelector("select")).toBeNull();

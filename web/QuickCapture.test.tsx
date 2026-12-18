@@ -211,9 +211,11 @@ it("sets and clears list icons by keyboard without renaming the list", async () 
   fireEvent.click(nav());
   const picker = () => screen.getByRole("combobox", { name: "List icon" });
   fireEvent.keyDown(picker(), { key: "ArrowDown" });
+  fireEvent.keyDown(picker(), { key: "Home" });
   fireEvent.keyDown(picker(), { key: "Enter" });
   await waitFor(() => expect(nav().textContent).toContain("🎧Work"));
-  fireEvent.keyDown(picker(), { key: "Home" });
+  fireEvent.keyDown(picker(), { key: "ArrowDown" });
+  fireEvent.keyDown(picker(), { key: "End" });
   fireEvent.keyDown(picker(), { key: "Enter" });
   await waitFor(() => expect(nav().textContent).not.toContain("🎧"));
   expect(nav().textContent).toContain("Work");
@@ -301,9 +303,19 @@ it("searches saved titles across categories without exposing body matches or act
   const input = screen.getByLabelText("Search titles");
   fireEvent.change(input, { target: { value: "hidden words" } });
   expect(screen.getByText("No matching titles")).toBeTruthy();
+  expect(document.querySelector(".searchFoot")?.textContent).toBe(
+    "↑↓ moveEnter openEsc close",
+  );
   fireEvent.change(input, { target: { value: "work" } });
   await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(5));
   expect(screen.queryByText("Work activity")).toBeNull();
+  const selected = () =>
+    screen.getAllByRole("option").findIndex((o) => o.ariaSelected === "true");
+  expect(selected()).toBe(0);
+  fireEvent.keyDown(input, { key: "ArrowDown" });
+  expect(selected()).toBe(1);
+  fireEvent.keyDown(input, { key: "ArrowUp" });
+  expect(selected()).toBe(0);
   fireEvent.keyDown(input, { key: "ArrowUp" });
   expect(screen.getByRole("option", { selected: true }).textContent).toContain(
     "Work note",

@@ -28,6 +28,7 @@
   --control-hover: #ece4d4;
   --rule: #d9cebb;
   --rule-soft: #e7dfcf;
+  --field-line: #8e877b;
   --margin-line: #d9a08a;
   --line: var(--rule);
   --text: #1f1d1a;
@@ -148,6 +149,15 @@ h2 {
 h3 {
   font-size: var(--fs-h3);
 }
+kbd {
+  font: 500 11px var(--sans);
+  border: 1px solid var(--rule);
+  border-bottom-width: 2px;
+  border-radius: var(--r-xs);
+  padding: 0 var(--space-4);
+  background: var(--panel);
+  color: var(--ink-2);
+}
 small,
 .caption {
   font-size: var(--fs-meta);
@@ -244,7 +254,7 @@ button:is(.danger, .red):hover:not(:disabled) {
 input[type="number"],
 select {
   background: var(--panel);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--field-line);
   border-radius: var(--r-sm);
   padding: var(--space-8) var(--space-12);
 }
@@ -256,7 +266,7 @@ input:not([type="checkbox"], [type="number"], [type="file"]),
 textarea {
   background: transparent;
   border: 0;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--field-line);
   border-radius: 0;
   padding: var(--space-8) var(--space-4);
 }

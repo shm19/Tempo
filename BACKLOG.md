@@ -88,7 +88,7 @@ Use shared components throughout. Check keyboard and touch access, reduced motio
 - T144 BUILT · Paper pages: Money (Expenses, Buying list, Spending with taller charts scaled to their max, Limits) with expense and order panes as full-height right columns. Tier M · After T141.
 - T145 BUILT · Paper pages: Calendar and Focus. Tier M.
 - T146 IN PROGRESS (branch paper-reflect) · Paper pages: Journal, Habits (aligned rows, history column on name click) and Insights. Tier M.
-- T147 QUEUED · Paper pages: Settings and the shared kit leftovers (dialogs, pickers, search). Tier M.
+- T147 BUILT · Paper pages: Settings and the shared kit leftovers (dialogs, pickers, search). Tier M.
 
 ## Mac app (decision 21)
 

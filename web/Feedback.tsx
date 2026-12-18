@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { CircleAlert, CircleCheck, Trash2, Undo2, X } from "lucide-react";
+import { CircleAlert, CircleCheck, Trash2, X } from "lucide-react";
 import "./Feedback.css";
 
 type Decision = {
@@ -52,9 +52,6 @@ function Confirmation({
         close();
       }}
     >
-      <div className="decisionIcon">
-        {decision.action === "Delete" ? <Trash2 /> : <Undo2 />}
-      </div>
       <h2 id="decisionTitle">{decision.title}</h2>
       <p id="decisionBody">{decision.description}</p>
       <div className="decisionActions">
@@ -68,12 +65,15 @@ function Confirmation({
         </button>
         <button
           type="button"
-          className="destructive"
+          className={
+            decision.action === "Delete" ? "destructive" : "secondary danger"
+          }
           onClick={() => {
             close();
             decision.accept();
           }}
         >
+          {decision.action === "Delete" && <Trash2 />}
           {decision.action}
         </button>
       </div>

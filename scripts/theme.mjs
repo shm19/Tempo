@@ -64,6 +64,24 @@ for (const [foreground, background] of [
     );
 }
 
+for (const [foreground, background] of [
+  ["field-line", "bg"],
+  ["field-line", "panel"],
+  ["ink-3", "bg"],
+  ["ink-3", "panel"],
+  ["panel", "field-line"],
+]) {
+  const pair = [luminance(foreground), luminance(background)];
+  if ((Math.max(...pair) + 0.05) / (Math.min(...pair) + 0.05) < 3)
+    throw Error(
+      "Control boundary --" +
+        foreground +
+        " needs 3:1 contrast on --" +
+        background +
+        ". --rule stays decorative; use --field-line for control edges.",
+    );
+}
+
 for (let i = 0; i < 9; i++) {
   const pair = [luminance("cat" + i), luminance("bg")];
   if ((Math.max(...pair) + 0.05) / (Math.min(...pair) + 0.05) < 3)
@@ -72,6 +90,29 @@ for (let i = 0; i < 9; i++) {
 
 for (const file of readdirSync("web").filter((f) => f.endsWith(".css"))) {
   const css = readFileSync("web/" + file, "utf8");
+  if (/(?:^|[;{\s])color:\s*var\(--(?:rule|rule-soft|line)\)/.test(css))
+    throw Error(
+      "web/" +
+        file +
+        " --rule is too faint for text; use --ink-3 for quiet text.",
+    );
+  for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const control = /\b(?:input|textarea|select)\b|Trigger\b|\.switch\b/;
+    if (!control.test(selector)) continue;
+    const faint = /var\(--(?:rule|rule-soft|line)\)/;
+    const edge = body.match(/(?:^|[;{\s])border(?:-[\w-]+)?:[^;]*/g) ?? [];
+    const track = /\.switch\b/.test(selector)
+      ? (body.match(/(?:^|[;{\s])background:[^;]*/g) ?? [])
+      : [];
+    if ([...edge, ...track].some((d) => faint.test(d)))
+      throw Error(
+        "web/" +
+          file +
+          " " +
+          selector.trim().replace(/\s+/g, " ") +
+          " uses --rule as a control boundary; use --field-line (3:1) instead.",
+      );
+  }
   if (/(?:^|[;{\s])color:\s*var\(--activity\)/.test(css))
     throw Error(
       "web/" + file + " Use --warn for text; --activity is for fills only.",

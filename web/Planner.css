@@ -58,7 +58,7 @@
   padding: var(--space-8) var(--space-8);
   border-radius: 8px;
   background: var(--panel);
-  border: 1px solid var(--line);
+  border: 1px solid var(--field-line);
   color: var(--text);
   font: inherit;
   width: auto;

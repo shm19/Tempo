@@ -1,19 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import {
-  ArrowRight,
-  Bell,
-  CalendarDays,
-  Check,
-  Copy,
-  Database,
-  Download,
-  ListChecks,
-  Plus,
-  Timer,
-  BookHeart,
-  Volume2,
-  Wallet,
-} from "lucide-react";
+import { ArrowRight, Check, Copy, Download, Plus, Volume2 } from "lucide-react";
 import { SegmentedControl } from "./SegmentedControl";
 import { EmojiPicker, ListIcon, listOptions } from "./EmojiPicker";
 import { useAutosave, type SaveGuard } from "./Autosave";
@@ -32,13 +18,13 @@ import { preference, type DailyProps } from "./Personal";
 import "./Settings.css";
 
 const sections = [
-  ["tasks", "Tasks", ListChecks],
-  ["dates", "Calendar & dates", CalendarDays],
-  ["focus", "Focus", Timer],
-  ["reflect", "Reflect", BookHeart],
-  ["money", "Money", Wallet],
-  ["notify", "Notifications", Bell],
-  ["data", "Data", Database],
+  ["tasks", "Tasks"],
+  ["dates", "Calendar & dates"],
+  ["focus", "Focus"],
+  ["reflect", "Reflect"],
+  ["money", "Money"],
+  ["notify", "Notifications"],
+  ["data", "Data"],
 ] as const;
 
 const Row = ({
@@ -103,6 +89,7 @@ function Command({
         onClick={() => void copy(text)}
       >
         <Copy />
+        Copy
       </button>
     </code>
   );
@@ -237,7 +224,7 @@ export function Settings({
       </div>
       <div className="setGrid">
         <div className="secNav" role="group" aria-label="Settings sections">
-          {sections.map(([id, label, Icon]) => (
+          {sections.map(([id, label]) => (
             <button
               key={id}
               aria-current={current === id ? "true" : undefined}
@@ -249,7 +236,6 @@ export function Settings({
                   ?.scrollIntoView?.({ behavior: "smooth" });
               }}
             >
-              <Icon />
               {label}
             </button>
           ))}
@@ -260,10 +246,7 @@ export function Settings({
             id="settings-tasks"
             aria-label="Tasks"
           >
-            <h3>
-              <ListChecks />
-              Tasks
-            </h3>
+            <h2>Tasks</h2>
             <div className="setCard">
               <Row
                 title="Default list"
@@ -379,9 +362,6 @@ export function Settings({
               </div>
               {lists.map((name, i) => (
                 <div className="setItem" key={name}>
-                  <ListIcon index={i} />
-                  <span className="grow">{name}</span>
-                  <small>{openCount(name)} open</small>
                   {
                     <EmojiPicker
                       label={"Change " + name + " icon"}
@@ -401,6 +381,10 @@ export function Settings({
                       }}
                     />
                   }
+                  <span className="setText">
+                    <span>{name}</span>
+                    <small>{openCount(name)} open</small>
+                  </span>
                 </div>
               ))}
             </div>
@@ -410,10 +394,7 @@ export function Settings({
             id="settings-dates"
             aria-label="Calendar and dates"
           >
-            <h3>
-              <CalendarDays />
-              Calendar &amp; dates
-            </h3>
+            <h2>Calendar &amp; dates</h2>
             <div className="setCard">
               <Row
                 title="Calendar system"
@@ -447,10 +428,7 @@ export function Settings({
             id="settings-focus"
             aria-label="Focus"
           >
-            <h3>
-              <Timer />
-              Focus
-            </h3>
+            <h2>Focus</h2>
             <div className="setCard">
               <Row
                 title="Focus length"
@@ -510,10 +488,7 @@ export function Settings({
             id="settings-reflect"
             aria-label="Reflect"
           >
-            <h3>
-              <BookHeart />
-              Reflect
-            </h3>
+            <h2>Reflect</h2>
             <div className="setCard">
               <Row
                 title="Journal reminder"
@@ -574,10 +549,7 @@ export function Settings({
             id="settings-money"
             aria-label="Money"
           >
-            <h3>
-              <Wallet />
-              Money
-            </h3>
+            <h2>Money</h2>
             <div className="setCard">
               <Row
                 title="Categories and limits"
@@ -613,10 +585,7 @@ export function Settings({
             id="settings-notify"
             aria-label="Notifications"
           >
-            <h3>
-              <Bell />
-              Notifications
-            </h3>
+            <h2>Notifications</h2>
             <div className="setCard">
               <Row
                 title="Reminder sound"
@@ -680,10 +649,7 @@ export function Settings({
             </div>
           </section>
           <section className="setSection" id="settings-data" aria-label="Data">
-            <h3>
-              <Database />
-              Data
-            </h3>
+            <h2>Data</h2>
             <div className="setCard">
               <Row
                 title="Calendar file"

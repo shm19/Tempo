@@ -64,16 +64,20 @@ export function EmojiPicker({
   fallback?: ReactNode;
   disabled?: boolean;
 }) {
-  const options = [{ value: "", label: "Automatic", icon: fallback }, ...icons];
+  const options: { value: string; label: string; icon: ReactNode }[] = [
+    ...icons,
+  ];
   if (value && !icons.some((o) => o.value === value))
     options.push({
       value,
       label: "Current icon",
       icon: <span aria-hidden="true">{value}</span>,
     });
+  options.push({ value: "", label: "Automatic", icon: fallback });
   return (
     <Dropdown
       iconOnly
+      grid
       label={label}
       value={value}
       onChange={onChange}
