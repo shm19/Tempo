@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tempo · Settings (T135)</title>
+<style>
+:root{--shadow-card:0 8px 20px -12px #0006,0 2px 4px #0002,inset 0 1px 0 #ffffff08;--shadow-floating:0 24px 48px -12px #0009,0 2px 4px #0004,inset 0 1px 0 #ffffff0a;color-scheme:dark;--bg:#090909;--panel:#181818;--elevated:#27272a;--overlay:#3f3f46;--control:var(--elevated);--control-hover:#343437;--line:#ffffff17;--text:#f4f4f5;--muted:#bcbcc5;--mint:#87e2c0;--selected:#233c35;--accent-soft:#87e2c01c;--accent-line:#87e2c070;--on-accent:#102c23;--accent-hover:#a1eed5;--priority-high:#ff807b;--priority-medium:#f7b954;--priority-low:#84aaff;--warning:#ff9d95;font:14px/1.5 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI",sans-serif;color:var(--text);font-synthesis:none;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg)}
+h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.3;font-weight:610}
+h1{font-size:27px;letter-spacing:-.9px}
+h3{font-size:15px}
+small{font-size:12px;color:var(--muted);font-weight:400}
+svg{flex:none;width:17px;height:17px;stroke-width:1.75}
+button,input,select{color:inherit;font:inherit;border:0;min-width:0}
+button{cursor:pointer;background:transparent;border-radius:8px;padding:8px;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+button:hover:not(:disabled){background:#ffffff0c}
+button:disabled{opacity:.48;cursor:default}
+button.primary{background:var(--mint);color:var(--on-accent);padding:8px 16px;font-weight:600;font-size:13px}
+button.primary:hover:not(:disabled){background:var(--accent-hover)}
+.secondary{background:var(--control);padding:8px 12px;font-size:13px;font-weight:500}
+.secondary:hover:not(:disabled){background:var(--control-hover)}
+.mint{color:var(--mint)}
+.red{color:var(--warning)}
+input:not([type=checkbox]){width:100%;background:transparent;border:0;border-bottom:1px solid #ffffff26;border-radius:0;padding:8px 4px}
+input::placeholder{color:var(--muted)}
+input:not([type=checkbox]):focus{outline:none;border-bottom-color:var(--mint)}
+select{background:var(--control);border:1px solid #ffffff12;border-radius:8px;padding:8px 12px;width:100%}
+input[type=checkbox]{appearance:none;cursor:pointer;display:grid;place-items:center;border:1.5px solid #737a87;border-radius:5px;width:16px;height:16px;flex:none;margin:0}
+input[type=checkbox]:checked{background:var(--mint);border-color:transparent}
+input[type=checkbox]:checked:after{content:"";width:7px;height:4px;border-left:2px solid var(--on-accent);border-bottom:2px solid var(--on-accent);transform:translateY(-1px) rotate(-45deg)}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.flex{display:flex;gap:8px;align-items:center}
+.grow{flex:1;min-width:0}
+
+.preview{display:flex;align-items:center;gap:12px;padding:10px 24px;border-bottom:1px solid var(--line);background:#121214;flex-wrap:wrap}
+.preview strong{font-size:12px;color:var(--muted);font-weight:500}
+.preview .tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:#232326;flex-wrap:wrap}
+.preview .tabs button{font-size:13px;padding:6px 14px;color:#b9b9bf;border-radius:8px}
+.preview .tabs button[aria-pressed=true]{background:#3a3a3e;color:#fff;box-shadow:0 2px 4px #0002,inset 0 1px #ffffff10}
+
+.shell{display:grid;--sidebar-width:clamp(204px,17vw,255px);grid-template-columns:var(--sidebar-width) minmax(0,1fr);min-height:calc(100dvh - 53px)}
+nav{position:sticky;top:0;height:100dvh;overflow:auto;background:var(--panel);display:flex;flex-direction:column;gap:4px;padding:24px 12px 16px;border-right:1px solid var(--line)}
+.navItem{color:var(--muted);justify-content:flex-start;text-align:left;gap:12px;padding:8px 12px;width:100%}
+.navItem.current{color:var(--mint);background:var(--selected);font-weight:550}
+.navItem.current small{color:var(--mint)}
+.navItem small{font-variant-numeric:tabular-nums}
+.navItem span.label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.navRow{display:flex;align-items:center;gap:4px}
+.navRow>.navItem{flex:1;min-width:0}
+.navChevron{flex:none;padding:8px;color:var(--muted)}
+.navChevron svg,.disclosure svg{width:14px;height:14px;transition:rotate .15s}
+[aria-expanded=true]>svg.chev{rotate:90deg}
+.navNested{display:flex;flex-direction:column;gap:2px;margin-left:16px}
+.navNested[hidden]{display:none}
+.subLabel{font-size:10.5px;text-transform:uppercase;letter-spacing:1.4px;color:#8a8a93;margin:8px 0 2px 12px}
+.smartRow{position:relative;display:flex;align-items:center}
+.smartRow .navItem{padding-right:36px}
+.smartRow .more{position:absolute;right:4px;padding:4px;color:var(--muted);opacity:0}
+.smartRow:hover .more,.smartRow .more[aria-expanded=true],.smartRow .more:focus-visible{opacity:1}
+.smartRow:hover .navItem small,.smartRow.menuOpen .navItem small{visibility:hidden}
+.smartIcon{display:inline-grid;place-items:center;width:20px;height:20px;margin:-2px -2px;border-radius:6px;background:#b2adff1f;color:#c9c5ff;flex:none}
+.smartIcon svg{width:13px;height:13px}
+.smartIcon.emo{font-size:12px;line-height:1}
+.navItem.current .smartIcon{background:#87e2c02a;color:var(--mint)}
+.renameRow{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 12px}
+.renameRow input{font-size:14px;padding:4px 2px!important}
+.rowMenu{position:absolute;right:4px;top:calc(100% + 2px);z-index:25;min-width:176px;background:var(--overlay);border:1px solid #3b4049;border-radius:10px;padding:4px;box-shadow:var(--shadow-floating);font-size:13px}
+.rowMenu button{width:100%;justify-content:flex-start;padding:7px 8px;gap:10px}
+.rowMenu button:hover:not(:disabled){background:#4a4a51}
+.rowMenu svg{width:15px;height:15px}
+.rowMenu .danger{color:var(--warning)}
+.rowMenu hr{border:0;height:1px;background:#ffffff14;margin:4px 6px}
+.listColor{width:17px;height:17px}
+.c0{color:#b4bfcd}.c1{color:#c7a7ff}.c2{color:var(--mint)}.c3{color:#88b0ff}.c4{color:#f2be80}
+.navLabel{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin:16px 4px 4px 12px}
+.disclosure{padding:0;gap:4px;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit}
+.disclosure:hover:not(:disabled){background:none;color:var(--text)}
+.todayBadge{font-size:9.5px;font-weight:550;white-space:nowrap;padding:0 4px;border-radius:6px;color:var(--priority-medium);background:color-mix(in srgb,var(--priority-medium) 14%,transparent)}
+.brand{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:680;letter-spacing:-.8px;margin:0 12px 24px}
+.brand>svg{color:var(--on-accent);background:var(--mint);padding:4px;width:30px;height:30px;stroke-width:2.5;border-radius:9px}
+.brand button{color:var(--muted);margin-right:-8px}
+.settingsLink{margin-top:24px}
+.connection{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:8px 8px 0;border-top:1px solid var(--line);padding:16px 4px 0}
+.connection>div{flex:1}
+.connection>span{width:7px;height:7px;border-radius:50%;background:var(--mint)}
+.connection button{padding:4px}
+.mobile,.scrim{display:none}
+
+main{padding:28px clamp(24px,3vw,52px) 120px;margin:0 auto;width:100%;max-width:1320px;min-width:0}
+.pageHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;row-gap:8px}
+.pageHead>.headIcon{color:var(--mint);background:var(--selected);border-radius:10px;padding:8px;width:36px;height:36px}
+.pageHead>.headIcon.smart{color:#c9c5ff;background:#b2adff1f}
+.pageHead .sub{color:var(--muted);font-size:13px}
+
+.capture{border-bottom:1px solid #ffffff26;padding:4px 0;margin:16px 0 0}
+.capture:focus-within{border-bottom-color:var(--mint)}
+.capture form{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.capture input:not([type=checkbox]){background:none;border:0;padding:6px 0;color:var(--text);font-size:14px}
+.capture input:focus{outline:none}
+.dateChip{display:inline-flex;align-items:center;gap:4px;flex:none;padding:4px 8px;border-radius:999px;background:var(--control);color:var(--mint);font-size:12px}
+.dateChip:hover:not(:disabled){background:var(--control-hover)}
+.dateChip svg{width:13px;height:13px}
+.dateChip.none{color:var(--muted)}
+.addHint{display:block;text-align:right;color:var(--muted);font-size:11px;margin-top:2px}
+
+.groupLabel{font-weight:600;padding:4px;margin-top:16px;gap:8px;justify-content:flex-start;font-size:14px}
+.groupLabel:hover:not(:disabled){background:none}
+.groupLabel svg{width:15px;height:15px}
+.groupLabel svg.chev{color:var(--muted)}
+.groupLabel small{font-variant-numeric:tabular-nums}
+.taskRow{display:flex;align-items:center;gap:12px;padding-left:24px;padding-right:4px;border-bottom:1px solid #282b31}
+.taskRow:hover{background:#ffffff06}
+.check{width:20px;height:20px;padding:0;border-radius:50%;border:1.5px solid #737a87;color:transparent;flex:none}
+.check svg{width:12px;height:12px;stroke-width:3}
+.check:hover:not(:disabled){background:var(--accent-soft);color:var(--mint);border-color:var(--mint)}
+.taskRow[data-level="3"] .check{border-color:var(--priority-high)}
+.taskRow[data-level="2"] .check{border-color:var(--priority-medium)}
+.taskRow[data-level="1"] .check{border-color:var(--priority-low)}
+.taskRow.done .check{background:var(--mint);border-color:transparent;color:var(--on-accent)}
+.taskName{flex:1;min-width:0;padding:11px 8px 11px 0;text-align:left;justify-content:flex-start;flex-direction:column;align-items:flex-start;gap:2px;border-radius:0}
+.taskName:hover:not(:disabled){background:none}
+.taskRow.done .taskName>span:first-child{color:var(--muted);text-decoration:line-through}
+.meta{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;flex-wrap:wrap}
+.taskRow.done .meta{color:#8a8a93}
+.meta i{font-style:normal;display:inline-flex;align-items:center;gap:4px}
+.meta svg{width:12px;height:12px}
+.rowEnd{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);white-space:nowrap}
+.rowEnd .today{color:var(--mint)}
+.flag{width:15px;height:15px}
+.flag.level3{color:var(--priority-high)}.flag.level2{color:var(--priority-medium)}.flag.level1{color:var(--priority-low)}
+.flagSlot{width:15px;display:inline-flex}
+.fresh{animation:fresh 1.6s ease-out}
+@keyframes fresh{from{background:var(--selected)}to{background:transparent}}
+.empty{color:var(--muted);padding:24px 8px;font-size:13px}
+.empty button{color:var(--mint);font-size:13px;padding:0 4px}
+
+#toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:40;background:#2d2d30;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow-floating);font-size:13px;max-width:92vw}
+#toast[hidden]{display:none}
+#toast button{color:var(--mint);font-size:13px;padding:4px 8px}
+
+.notes{margin-top:56px;max-width:900px;background:#161618;border:1px solid #ffffff1c;border-radius:14px;font-size:13px}
+.notes header{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.notes header b{flex:1;font-weight:600}
+.notes header button{padding:4px 8px;color:var(--muted);font-size:12px}
+.notes .body{padding:12px 16px 16px;display:grid;gap:12px}
+.notes ol{margin:0;padding-left:18px;display:grid;gap:8px;color:#d6d6dc}
+.notes li b{color:var(--text);font-weight:600}
+.notes li em{font-style:normal;color:var(--mint)}
+.notes .stateSwitch{display:flex;gap:4px;padding:4px;border-radius:10px;background:#2a2a2e}
+.notes .stateSwitch button{flex:1;font-size:12px;padding:6px 8px;color:#b9b9bf}
+.notes .stateSwitch button[aria-pressed=true]{background:#3a3a3e;color:#fff}
+.notes p{color:var(--muted)}
+
+@media(max-width:780px){
+.shell{display:block}
+.shell nav{display:none}
+.mobile{display:inline-flex}
+.menuOpen nav{display:flex;position:fixed;inset:0 auto 0 0;z-index:15;width:260px;box-shadow:var(--shadow-floating)}
+.menuOpen .scrim{display:block;position:fixed;inset:0;background:#08090bc9;z-index:14;border-radius:0}
+main{padding:20px 16px 140px}
+.preview{padding:8px 12px}
+.preview strong{display:none}
+.taskRow{padding-left:4px}
+.smartRow .more{opacity:1}
+.smartRow .navItem small{visibility:hidden}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.settingsMain{max-width:1080px}
+.pageHead .saved{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.pageHead .saved svg{width:14px;height:14px;color:var(--mint)}
+.setGrid{display:grid;grid-template-columns:176px minmax(0,1fr);gap:32px;margin-top:24px;align-items:start}
+.secNav{position:sticky;top:24px;display:flex;flex-direction:column;gap:2px}
+.secNav a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:13px}
+.secNav a svg{width:15px;height:15px}
+.secNav a:hover{background:#ffffff0c;color:var(--text)}
+.secNav a.on{color:var(--mint);background:var(--selected)}
+.sections{display:grid;gap:32px;max-width:760px;min-width:0}
+.sec{scroll-margin-top:24px}
+.sec>h2{display:flex;align-items:center;gap:8px;font-size:15px;margin:0 0 8px 4px}
+.sec>h2 svg{color:var(--mint);width:16px;height:16px}
+.sec>h2 small{margin-left:4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-card)}
+.row{display:flex;align-items:center;gap:16px;padding:12px 16px;border-top:1px solid var(--line);min-height:56px}
+.row:first-child{border-top:0}
+.row .txt{flex:1;min-width:0}
+.row .txt b{display:block;font-weight:550;font-size:14px}
+.row .txt small{display:block;line-height:1.4;margin-top:1px}
+.row .ctl{flex:none;display:flex;align-items:center;gap:8px}
+.row.stack{flex-direction:column;align-items:stretch;gap:10px}
+.row.stack .ctl{flex:auto}
+.ctl select{width:168px;padding:6px 10px;font-size:13px}
+.device{display:inline-block;font-size:10.5px;color:#c6c6cd;background:#ffffff0f;border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:1px;font-weight:500}
+.switch{width:38px;height:22px;padding:0;border-radius:999px;background:#3f3f46;position:relative;justify-content:flex-start}
+.switch:hover:not(:disabled){background:#4a4a51}
+.switch:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#d4d4d8;transition:left .15s}
+.switch[aria-checked=true]{background:var(--mint)}
+.switch[aria-checked=true]:hover:not(:disabled){background:var(--accent-hover)}
+.switch[aria-checked=true]:after{left:19px;background:var(--on-accent)}
+.segc{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:#232326}
+.segc button{font-size:13px;padding:5px 12px;color:#b9b9bf;border-radius:7px}
+.segc button[aria-pressed=true]{background:#3a3a3e;color:#fff;box-shadow:0 2px 4px #0002,inset 0 1px #ffffff10}
+.num{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.num input{width:56px!important;text-align:right;font-variant-numeric:tabular-nums;padding:4px 2px!important;color:var(--text)}
+.timeIn{width:120px!important;padding:4px 2px!important;font-variant-numeric:tabular-nums}
+.ghost{font-size:13px;color:var(--muted);padding:6px 10px}
+textarea{width:100%;background:#121214;border:1px solid #ffffff14;border-radius:10px;color:var(--text);font:inherit;font-size:13px;padding:10px 12px;resize:vertical;min-height:96px}
+textarea:focus{outline:none;border-color:var(--accent-line)}
+.preview2{font-size:12px;color:var(--muted)}
+.preview2 b{color:var(--mint);font-weight:550}
+.readonly{font-size:13px;color:var(--text);background:#ffffff0a;border-radius:8px;padding:5px 10px}
+.subhead{display:flex;align-items:center;gap:8px;padding:12px 16px 4px;font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:#8a8a93;border-top:1px solid var(--line)}
+.subhead:first-child{border-top:0}
+.subhead span{flex:1}
+.subhead button{text-transform:none;letter-spacing:0;font-size:12px;color:var(--mint);padding:2px 6px}
+.item{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 16px;position:relative}
+.item:hover{background:#ffffff05}
+.item .n{flex:1;min-width:0;font-size:14px}
+.item small{font-variant-numeric:tabular-nums}
+.item .act{padding:4px;color:var(--muted);opacity:.0}
+.item:hover .act,.item .act[aria-expanded=true],.item .act:focus-visible{opacity:1}
+.item .rowMenu{top:calc(100% - 4px);right:12px}
+.item .filterText{font-size:12px;color:var(--muted)}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cats span{font-size:12px;background:#ffffff0c;border-radius:999px;padding:1px 9px;color:#d6d6dc}
+.badgeOff{font-size:11px;font-weight:550;border-radius:6px;padding:1px 7px;background:#ffffff12;color:var(--muted)}
+.badgeOn{font-size:11px;font-weight:550;border-radius:6px;padding:1px 7px;background:var(--selected);color:var(--mint)}
+code.cmd{display:flex;align-items:center;gap:8px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:#121214;border:1px solid #ffffff10;border-radius:8px;padding:6px 6px 6px 12px;color:#d6d6dc}
+code.cmd span{flex:1;min-width:0;overflow-wrap:anywhere}
+code.cmd button{padding:4px;color:var(--muted)}
+code.cmd button svg{width:14px;height:14px}
+.cmds{display:grid;gap:6px}
+.notes{max-width:none}
+.notes .drop{color:var(--muted)}
+.notes .drop b{color:#d6d6dc}
+@media(max-width:980px){.setGrid{grid-template-columns:1fr}.secNav{position:static;flex-direction:row;flex-wrap:wrap}}
+@media(max-width:560px){.row{flex-wrap:wrap}.row .ctl{width:100%;justify-content:flex-end}}
+</style>
+</head>
+<body>
+<div class="preview">
+  <strong>T135 · Settings</strong>
+  <div class="tabs" role="group" aria-label="Mockup states">
+    <button data-state="default" aria-pressed="true">Defaults</button>
+    <button data-state="shamsi" aria-pressed="false">Shamsi on</button>
+    <button data-state="telegram" aria-pressed="false">Telegram connected</button>
+  </div>
+</div>
+<div class="shell" id="shell">
+  <button class="scrim" aria-label="Close menu" data-mobile="close"></button>
+  <nav aria-label="Workspace" id="nav"></nav>
+  <main id="main" class="settingsMain"></main>
+</div>
+<div id="toast" role="status" hidden><span id="toastText"></span><button id="toastUndo">Undo</button><button aria-label="Dismiss" id="toastClose"></button></div>
+<script>
+const I={
+audio:'<path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>',
+today:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>',
+tasks:'<path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/>',
+calendarRange:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M3 10h18"/><path d="M8 2v4"/><path d="M17 14h-6"/><path d="M13 18H7"/><path d="M7 14h.01"/><path d="M17 18h.01"/>',
+calendarClock:'<path d="M16 14v2.2l1.6 1"/><path d="M16 2v4"/><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M3 10h5"/><path d="M8 2v4"/><circle cx="16" cy="16" r="6"/>',
+calendar:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+timer:'<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',
+insights:'<path d="M12 16v5"/><path d="M16 14v7"/><path d="M20 10v11"/><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"/><path d="M4 18v3"/><path d="M8 14v7"/>',
+journal:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="M8.62 9.8A2.25 2.25 0 1 1 12 6.836a2.25 2.25 0 1 1 3.38 2.966l-2.626 2.856a.998.998 0 0 1-1.507 0z"/>',
+target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+bag:'<path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/>',
+column:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+settings:'<path d="M14 17H5"/><path d="M19 7h-9"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>',
+refresh:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+panel:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/>',
+menu:'<path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/>',
+inbox:'<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+guitar:'<path d="m11.9 12.1 4.514-4.514"/><path d="M20.1 2.3a1 1 0 0 0-1.4 0l-1.114 1.114A2 2 0 0 0 17 4.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 17.828 7h1.344a2 2 0 0 0 1.414-.586L21.7 5.3a1 1 0 0 0 0-1.4z"/><path d="m6 16 2 2"/><path d="M8.23 9.85A3 3 0 0 1 11 8a5 5 0 0 1 5 5 3 3 0 0 1-1.85 2.77l-.92.38A2 2 0 0 0 12 18a4 4 0 0 1-4 4 6 6 0 0 1-6-6 4 4 0 0 1 4-4 2 2 0 0 0 1.85-1.23z"/>',
+heart:'<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>',
+laptop:'<path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"/><path d="M20.054 15.987H3.946"/>',
+briefcase:'<path d="M12 12h.01"/><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M22 13a18.15 18.15 0 0 1-20 0"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
+listFilter:'<path d="M2 5h20"/><path d="M6 12h12"/><path d="M9 19h6"/>',
+listFilterPlus:'<path d="M12 5H2"/><path d="M6 12h12"/><path d="M9 19h6"/><path d="M16 5h6"/><path d="M19 8V2"/>',
+flame:'<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+pin:'<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
+pencil:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+penLine:'<path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+trash:'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+up:'<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+down:'<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+more:'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+play:'<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
+chev:'<path d="m9 18 6-6-6-6"/>',
+plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+minus:'<path d="M5 12h14"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',
+x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+flag:'<path d="M4 15s1-1 4-1 3 2 6 2 4-1 4-1V3s-1 1-4 1-3-2-6-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+dot:'<circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'
+,
+send:'<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+terminal:'<path d="M12 19h8"/><path d="m4 17 6-6-6-6"/>',
+download:'<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
+bell:'<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+wand:'<path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/>',
+volume:'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 18.297z"/><path d="M16 9a5 5 0 0 1 0 6"/>',
+copy:'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>'
+};
+const svg=(n,c="")=>`<svg ${c?`class="${c}" `:""}viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const LISTS=[["Inbox","inbox",3],["Hobbies","guitar",4],["Soul","heart",6],["Career","laptop",3],["Work","briefcase",7]];
+const listIcon=i=>svg(LISTS[i][1],"listColor c"+i);
+let SMART=[{id:"tomorrow",name:"Tomorrow",icon:"calendarClock",n:3,desc:"Due tomorrow"},{id:"week",name:"Next 7 days",icon:"calendarRange",n:9,desc:"Due today to 24 Dec"}];
+const NAV={tasks:true,reflect:true,money:true};
+const S={calendar:"gregorian",telegram:false,sound:false,parse:true,menu:null,renaming:null,
+defList:"Inbox",defDate:"today",defPrio:"0",focus:25,rest:5,breaks:90,reminder:"22:00",
+template:""};
+function sidebar(){
+const item=(label,ic,extra="",on=false,attr="")=>`<button class="navItem ${on?"current":""}" ${on?'aria-current="page"':""} title="${label}" ${attr}>${svg(ic)}<span class="label">${label}</span>${extra}</button>`;
+const lists=LISTS.map(([l,,n],i)=>`<button class="navItem" title="${l}">${listIcon(i)}<span class="label">${l}</span><small>${n}</small></button>`).join("");
+const smart=SMART.map(s=>`<div class="smartRow"><button class="navItem" title="${esc(s.name)} · smart list"><span class="smartIcon">${svg(s.icon)}</span><span class="label">${esc(s.name)}</span><small>${s.n}</small></button></div>`).join("");
+const sec=(k,label)=>`<div class="navLabel"><button class="disclosure" aria-expanded="${NAV[k]}" data-sec="${k}">${svg("chev","chev")}<span>${label}</span></button></div>`;
+return `<div class="brand">${svg("audio")}<span>Tempo</span><span class="grow"></span><button aria-label="Collapse sidebar" title="Collapse sidebar">${svg("panel")}</button><button class="mobile" aria-label="Close menu" data-mobile="close">${svg("x")}</button></div>
+${item("Today","today","<small>5</small>")}
+<div class="navRow">${item("Tasks","tasks")}<button class="navChevron" aria-label="Lists" title="Lists" aria-expanded="${NAV.tasks}" data-sec="tasks">${svg("chev","chev")}</button></div>
+<div class="navNested" ${NAV.tasks?"":"hidden"}>${lists}<div class="subLabel">Smart lists</div>${smart}<button class="navItem">${svg("plus")}<span class="label">New list</span></button></div>
+${item("Calendar","calendarRange")}${item("Focus","timer")}${item("Insights","insights")}
+${sec("reflect","Reflect")}${NAV.reflect?item("Journal","journal")+item("Habits","target"):""}
+${sec("money","Money")}${NAV.money?item("Expenses","wallet")+item("Buying list","bag","<small>6</small>")+item("Spending","column"):""}
+<div class="grow"></div>
+<button class="navItem settingsLink current" aria-current="page" title="Settings">${svg("settings")}<span class="label">Settings</span></button>
+<div class="connection"><span></span><div>Synced · just now</div><button aria-label="Refresh workspace">${svg("refresh")}</button></div>`}
+
+const SECS=[["tasks","Tasks","tasks"],["dates","Calendar & dates","calendar"],["focus","Focus","timer"],["reflect","Reflect","journal"],["money","Money","wallet"],["notify","Notifications","bell"],["data","Data","database"]];
+const sel=(id,label,val,opts)=>`<select id="${id}" aria-label="${label}">${opts.map(([v,t])=>`<option value="${v}" ${v===val?"selected":""}>${t}</option>`).join("")}</select>`;
+const sw=(id,label,on)=>`<button class="switch" role="switch" id="${id}" aria-label="${label}" aria-checked="${on}"></button>`;
+const row=(title,help,ctl,extra="")=>`<div class="row ${extra}"><div class="txt"><b>${title}</b>${help?`<small>${help}</small>`:""}</div>${ctl?`<div class="ctl">${ctl}</div>`:""}</div>`;
+const dev='<span class="device">This browser</span>';
+const cmd=t=>`<code class="cmd"><span>${esc(t)}</span><button aria-label="Copy command" title="Copy" data-copy="${esc(t)}">${svg("copy")}</button></code>`;
+const todayText=()=>S.calendar==="shamsi"?"Fri, Azar 27, 1405":"Fri, 18 Dec 2026";
+
+function tasksSec(){
+const smart=SMART.map((s,i)=>S.renaming===s.id?`<form class="item" data-rename="${s.id}"><span class="smartIcon">${svg(s.icon)}</span><input id="renameInput" value="${esc(s.name)}" aria-label="Smart list name" maxlength="60" style="flex:1"><button aria-label="Save name">${svg("check")}</button></form>`:
+`<div class="item"><span class="smartIcon">${svg(s.icon)}</span><span class="n">${esc(s.name)} <span class="filterText">· ${s.desc}</span></span><small>${s.n} open</small><button class="act" aria-label="${esc(s.name)} options" aria-haspopup="menu" aria-expanded="${S.menu===s.id}" data-smartmenu="${s.id}">${svg("more")}</button>
+${S.menu===s.id?`<div class="rowMenu" role="menu"><button role="menuitem" data-sm="rename" data-id="${s.id}">${svg("pencil")}Rename</button><button role="menuitem" data-sm="edit" data-id="${s.id}">${svg("listFilter")}Edit filter</button><button role="menuitem" data-sm="up" data-id="${s.id}" ${i===0?"disabled":""}>${svg("up")}Move up</button><button role="menuitem" data-sm="down" data-id="${s.id}" ${i===SMART.length-1?"disabled":""}>${svg("down")}Move down</button><hr><button role="menuitem" class="danger" data-sm="delete" data-id="${s.id}">${svg("trash")}Delete smart list</button></div>`:""}</div>`).join("")||`<div class="item"><small>No smart lists. Use Filter → Save as smart list on Tasks.</small></div>`;
+const lists=LISTS.map(([l,,n],i)=>`<div class="item">${listIcon(i)}<span class="n">${l}</span><small>${n} open</small><button class="act" aria-label="Change ${l} icon" title="Change icon" data-icon="${l}">${svg("smile")}</button></div>`).join("");
+return `<section class="sec" id="tasks"><h2>${svg("tasks")}Tasks</h2>
+<div class="card">
+${row("Default list","Where new tasks go when you add them outside a list.",sel("defList","Default list",S.defList,LISTS.map(([l])=>[l,l])))}
+${row("Default date","Typed dates and the date chip still win.",sel("defDate","Default date",S.defDate,[["none","No date"],["today","Today"],["tomorrow","Tomorrow"],["nextWeek","In 7 days"]]))}
+${row("Default priority","Also used by the CLI and Telegram /add.",sel("defPrio","Default priority",S.defPrio,[["0","No priority"],["3","High"],["2","Medium"],["1","Low"]]))}
+${row("Recognize dates and times"+dev,"Reads “call Maman tomorrow 19:00” as a date and time. Same as the wand next to Add task.",sw("parse","Recognize dates and times",S.parse))}
+</div>
+<div class="card" style="margin-top:12px">
+<div class="subhead"><span>Smart lists</span><button data-act="howsmart">How to add one</button></div>${smart}
+<div class="subhead"><span>Lists</span><button data-act="newlist">${svg("plus")} New list</button></div>${lists}
+</div></section>`}
+
+function datesSec(){
+const sh=S.calendar==="shamsi";
+return `<section class="sec" id="dates"><h2>${svg("calendar")}Calendar &amp; dates</h2><div class="card">
+${row("Calendar system",`Changes how dates and months show everywhere. Saved dates never change. <span class="preview2">Today reads <b>${todayText()}</b></span>`,`<div class="segc" role="group" aria-label="Calendar system"><button data-cal="gregorian" aria-pressed="${!sh}">Gregorian</button><button data-cal="shamsi" aria-pressed="${sh}">Shamsi</button></div>`)}
+${row("Week starts on","Follows the calendar system.",`<span class="readonly">${sh?"Saturday":"Monday"}</span>`)}
+</div></section>`}
+
+function focusSec(){
+return `<section class="sec" id="focus"><h2>${svg("timer")}Focus</h2><div class="card">
+${row("Focus length"+dev,"One Pomodoro. Same value as the picker on Focus.",`<label class="num"><input type="number" min="1" max="240" value="${S.focus}" aria-label="Focus length in minutes" data-k="focus">min</label>`)}
+${row("Break length"+dev,"The short break after each Pomodoro.",`<label class="num"><input type="number" min="1" max="240" value="${S.rest}" aria-label="Break length in minutes" data-k="rest">min</label>`)}
+${row("Suggest a break after","Focus nudges you to rest after this much focus in a row.",`<label class="num"><input type="number" min="1" max="1440" value="${S.breaks}" aria-label="Suggest a break after minutes" data-k="breaks">min</label>`)}
+</div></section>`}
+
+function reflectSec(){
+return `<section class="sec" id="reflect"><h2>${svg("journal")}Reflect</h2><div class="card">
+${row("Journal reminder",S.reminder?`Tempo reminds you at ${S.reminder}${S.telegram?", in the app and on Telegram":" while it is open"}.`:"Off. No journal reminder.",`<input class="timeIn" type="time" value="${S.reminder}" aria-label="Journal reminder time" id="reminder">${S.reminder?`<button class="ghost" data-act="remoff">Turn off</button>`:`<button class="ghost" data-act="remon">Use 22:00</button>`}`)}
+<div class="row stack"><div class="txt"><b>Journal template</b><small>New entries start with this text. Leave it blank for an empty page.</small></div><div class="ctl"><textarea id="template" rows="4" aria-label="Journal template" placeholder="What went well today?&#10;&#10;What would I change tomorrow?">${esc(S.template)}</textarea></div></div>
+</div></section>`}
+
+function moneySec(){
+const cats=["🛒 Groceries","🍽️ Eating out","🧾 Bills","🚌 Transport","🏠 Home","💊 Health","🎬 Entertainment","🛍️ Big purchases","📦 Other"];
+return `<section class="sec" id="money"><h2>${svg("wallet")}Money</h2><div class="card">
+<div class="row"><div class="txt"><b>Categories and limits</b><small>One category list for Expenses and the Buying list. Add, rename and set monthly limits on Limits.</small><div class="cats">${cats.map(c=>`<span>${c}</span>`).join("")}</div></div><div class="ctl"><button class="secondary" data-act="limits">Open Limits ${svg("arrow")}</button></div></div>
+</div></section>`}
+
+function notifySec(){
+const t=S.telegram;
+return `<section class="sec" id="notify"><h2>${svg("bell")}Notifications</h2><div class="card">
+${row("Reminder sound"+dev,"A chime for task reminders while Tempo is open.",`${S.sound?`<button class="ghost" data-act="chime">${svg("volume")}Play</button>`:""}${sw("sound","Reminder sound",S.sound)}`)}
+<div class="row stack"><div class="txt"><b>Telegram <span class="${t?"badgeOn":"badgeOff"}">${t?"Connected":"Not connected"}</span></b><small>${t?"Task and journal reminders also arrive in your private chat. Reminders use this Mac's time zone.":"Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID where Tempo starts, then restart Tempo. Reminders use this Mac's time zone."}</small></div>
+${t?`<div class="ctl cmds">${cmd("/add Buy coffee")}${cmd("/list Work")}${cmd("/done 12")}</div>`:""}</div>
+</div></section>`}
+
+function dataSec(){
+return `<section class="sec" id="data"><h2>${svg("database")}Data</h2><div class="card">
+${row("Calendar file","Open scheduled tasks as an .ics file for another calendar. Notes and attachments stay in Tempo.",`<button class="secondary" data-act="ics">${svg("download")}Download .ics</button>`)}
+<div class="row stack"><div class="txt"><b>Backups</b><small>Everything lives in data/tempo.sqlite3 on this Mac, unencrypted. Take a snapshot with the CLI and keep it on another disk.</small></div><div class="ctl cmds">${cmd("tempo backup data/snapshot-01.sqlite3")}</div></div>
+<div class="row stack"><div class="txt"><b>Agent access</b><small>The CLI reads the same database. The summary leaves out journal text and task names.</small></div><div class="ctl cmds">${cmd("tempo summary 2026-12-18")}${cmd("tempo list task")}</div></div>
+</div></section>`}
+
+function notesPanel(){return `<aside class="notes" aria-label="Design notes"><header><b>Open questions · recommended default in mint</b></header><div class="body">
+<p>Values shown are Tempo's built-in defaults (Inbox, Today, no priority, 22:00, 90 min, 25/5), because the mockup does not read your data. Saved settings keep their values (rule 11 for T136). Changes save automatically, as today.</p>
+<p class="drop"><b>Removed or moved.</b> Nothing tied to Activity, the hourly check-in, Buying list groups or old Money reminders is left on the current page, so nothing of that kind needed dropping. Gone: the “Daily rhythm” heading (its parts moved to Focus, Reflect and Notifications), the “Set 22:00” button and the “on your server” Telegram text (decision 21). Calendar export moves into Data.</p>
+<ol>
+<li><b>This-browser settings.</b> Reminder sound, Recognize dates and focus lengths are stored in the browser, not the database. <em>Keep them per browser and mark them “This browser”; the Mac app is one window, so they behave as synced there.</em></li>
+<li><b>Focus lengths in two places.</b> They are set today only from the picker on Focus. <em>Show them here too, same storage, so both stay in step.</em></li>
+<li><b>Smart lists here.</b> <em>Same row menu as the sidebar (Rename, Edit filter, Move up/down, Delete with Undo). Creating stays “Save as smart list” from a filter (decision 15).</em></li>
+<li><b>Lists.</b> Tempo can add a list and change its icon, but not rename or delete one. <em>Show only those two actions; rename and delete would be new work, only if you want them.</em></li>
+<li><b>Money.</b> <em>Entry point only. Categories and limits stay on Limits (decision 19); no second editor here.</em></li>
+<li><b>Telegram under the Mac app.</b> The token is a secret and must not go into the database. <em>Status and instructions only, no token fields. Where the Mac app (T133) reads the two variables is decided in T133.</em></li>
+<li><b>Backup button.</b> There is no in-app backup yet; the Mac app takes one before opening data. <em>Show the CLI command now; add “Back up now” with T133 if you want it.</em></li>
+<li><b>Week start.</b> <em>No separate setting: Monday for Gregorian, Saturday for Shamsi (decision 11).</em></li>
+<li><b>Theme.</b> <em>Dark only, so no theme option.</em></li>
+<li><b>Journal reminder off.</b> <em>Clearing the time turns it off; “Use 22:00” appears only when it is off.</em></li>
+</ol></div></aside>`}
+
+function render(){
+document.getElementById("nav").innerHTML=sidebar();
+const y=scrollY;
+document.getElementById("main").innerHTML=`<div class="pageHead">${svg("settings","headIcon")}<h1>Settings</h1><span class="saved">${svg("check")}Saved</span></div>
+<div class="setGrid"><div class="secNav" aria-label="Settings sections">${SECS.map(([id,l,ic])=>`<a href="#${id}" data-sec-link="${id}">${svg(ic)}${l}</a>`).join("")}</div>
+<div class="sections">${tasksSec()}${datesSec()}${focusSec()}${reflectSec()}${moneySec()}${notifySec()}${dataSec()}${notesPanel()}</div></div>`;
+scrollTo(0,y);spy();
+}
+function spy(){const links=[...document.querySelectorAll("[data-sec-link]")];let cur=SECS[0][0];for(const [id] of SECS){const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<140)cur=id}links.forEach(a=>a.classList.toggle("on",a.dataset.secLink===cur))}
+addEventListener("scroll",spy,{passive:true});
+let toastTimer,toastUndo;
+function toast(text,undo){const t=document.getElementById("toast");document.getElementById("toastText").textContent=text;document.getElementById("toastUndo").hidden=!undo;toastUndo=undo;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,8000)}
+function saved(){const s=document.querySelector(".saved");if(s){s.lastChild.textContent="Saving…";setTimeout(()=>{const q=document.querySelector(".saved");if(q)q.lastChild.textContent="Saved"},500)}}
+document.addEventListener("click",e=>{
+const t=e.target.closest("button,a");if(!t)return;
+if(t.dataset.secLink){e.preventDefault();document.getElementById(t.dataset.secLink).scrollIntoView({behavior:"smooth"});return}
+if(t.dataset.state){document.querySelectorAll("[data-state]").forEach(b=>b.setAttribute("aria-pressed",b===t));S.calendar=t.dataset.state==="shamsi"?"shamsi":"gregorian";S.telegram=t.dataset.state==="telegram";S.menu=null;render();return}
+if(t.dataset.sec){NAV[t.dataset.sec]=!NAV[t.dataset.sec];render();return}
+if(t.dataset.mobile){document.getElementById("shell").classList.toggle("menuOpen",t.dataset.mobile==="open");return}
+if(t.dataset.cal){S.calendar=t.dataset.cal;render();saved();return}
+if(t.classList.contains("switch")){S[t.id]=t.getAttribute("aria-checked")!=="true";render();if(t.id==="sound"&&S.sound)toast("Playing a preview chime.");return}
+if(t.dataset.smartmenu){S.menu=S.menu===t.dataset.smartmenu?null:t.dataset.smartmenu;render();return}
+if(t.dataset.sm){const id=t.dataset.id,i=SMART.findIndex(s=>s.id===id),s=SMART[i];S.menu=null;
+if(t.dataset.sm==="rename"){S.renaming=id;render();const r=document.getElementById("renameInput");r.focus();r.select()}
+else if(t.dataset.sm==="up"||t.dataset.sm==="down"){const j=i+(t.dataset.sm==="up"?-1:1);[SMART[i],SMART[j]]=[SMART[j],SMART[i]];render();saved()}
+else if(t.dataset.sm==="delete"){SMART.splice(i,1);render();toast("Deleted smart list “"+s.name+"”. Its tasks are untouched.",()=>{SMART.splice(i,0,s);render()})}
+else if(t.dataset.sm==="edit"){render();toast("Opens “"+s.name+"” with its filter open, as from the sidebar.")}
+return}
+if(t.dataset.icon){toast("Opens the emoji picker for "+t.dataset.icon+", as in the sidebar.");return}
+if(t.dataset.copy){navigator.clipboard?.writeText(t.dataset.copy).catch(()=>{});toast("Copied “"+t.dataset.copy+"”.");return}
+const a=t.dataset.act;
+if(a==="remoff"){S.reminder="";render();saved();return}
+if(a==="remon"){S.reminder="22:00";render();saved();return}
+if(a==="limits"){toast("Opens Spending → Limits.");return}
+if(a==="ics"){toast("Calendar download started");return}
+if(a==="chime"){toast("Playing a preview chime.");return}
+if(a==="newlist"){toast("Opens the New list field in the sidebar (name and icon).");return}
+if(a==="howsmart"){toast("On Tasks or a list, open Filter, pick a filter, then Save as smart list.");return}
+});
+document.addEventListener("change",e=>{const t=e.target;
+if(t.id==="defList"||t.id==="defDate"||t.id==="defPrio"){S[t.id]=t.value;saved()}
+else if(t.id==="reminder"){S.reminder=t.value;render();saved()}
+else if(t.dataset.k){S[t.dataset.k]=+t.value;saved()}
+else if(t.id==="template"){S.template=t.value;saved()}});
+document.addEventListener("submit",e=>{const f=e.target.closest("[data-rename]");if(!f)return;e.preventDefault();const s=SMART.find(x=>x.id===f.dataset.rename);const v=document.getElementById("renameInput").value.trim();if(v)s.name=v;S.renaming=null;render();saved()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(S.menu||S.renaming)){S.menu=null;S.renaming=null;render()}});
+document.getElementById("toastUndo").onclick=()=>{document.getElementById("toast").hidden=true;toastUndo&&toastUndo()};
+document.getElementById("toastClose").innerHTML=svg("x");
+document.getElementById("toastClose").onclick=()=>document.getElementById("toast").hidden=true;
+render();
+</script>
+</body>
+</html>

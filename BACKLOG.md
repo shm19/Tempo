@@ -71,6 +71,12 @@ Use shared components throughout. Check keyboard and touch access, reduced motio
 - T75 BLOCKED · Local simulation passed for capture, listing, completion and a single timed reminder. Live server reported Telegram unconfigured on 2026-12-16. No messages sent. Telegram commands and reminders have automated coverage. With a configured private bot and permission to send, verify capture, list, completion and one timed reminder end to end. Record the result without chat IDs or tokens.
 - T76 BUILT · Structured CLI summaries are available. Document and test a weekly review with an external scheduler and agent using summaries only. Check that the report compares days and suggests one change. Scheduling and delivery remain opt-in.
 
+## Settings redesign
+
+- T135 BUILT · Approved by the owner 2026-12-18 (settings.html) with one change: every select uses Tempo's own dropdown, not the browser's. Designer's open-question defaults kept. Settings mockup (owner 2026-12-18: "update the setting … options and design"): audit every current option, drop what no longer applies (Activity is gone, Money moved), add what is missing (calendar system, smart lists, Money categories and limits entry point), group them into clear sections, and redesign the page in Tempo's calm style. HTML mockup in docs/design/mockups/settings.html for owner approval. Tier M · Done: owner approves.
+- T136 QUEUED · Build the approved Settings design (T135); saved settings keep their values (rule 11). Tier M · After T135. Done: tests, browser check against the mockup on the owner's data copy.
+- T137 QUEUED · Empty list states (owner 2026-12-18: "the empty layout for when a task list is empty is ugly … more beautiful like tick tick"): a calm centred illustration (simple inline SVG in Tempo colours), a short title and one line of help per context (empty list, empty smart list, empty Today, nothing matches a filter, empty Inbox), with the Add task field staying the main action. Tier S (UI look, Opus builder). Done: component tests, browser check, owner sees it.
+
 ## Mac app (decision 21)
 
 - T133 QUEUED · Mac app (Tauri v2): one window with Tempo's own sidebar, Dock icon, starts the bundled Tempo server against ~/…/Tempo/data/tempo.sqlite3 on a free localhost port and stops it on quit; one instance only (a second launch focuses the window); menu bar item with Quick capture (⌘⇧Enter) as a global shortcut. Unsigned build for the owner's own use. Tier L · Done: builds an .app, opens on the owner's data with a backup taken first, quit leaves no server running, README section.
