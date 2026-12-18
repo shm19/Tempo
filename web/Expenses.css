@@ -28,7 +28,7 @@
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-4) var(--space-12);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   font-size: 13px;
 }
 .expenseChips button[aria-pressed="true"] {
@@ -61,7 +61,7 @@
   width: 100%;
   padding: var(--space-8);
   text-align: left;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
 }
 .expenseRow:hover,
 .expenseRow[aria-pressed="true"] {
@@ -69,7 +69,7 @@
 }
 .expenseDate,
 .expenseCategory {
-  color: var(--muted);
+  color: var(--ink-2);
   font-size: 13px;
 }
 .expenseRow b {
@@ -191,7 +191,7 @@
   align-items: center;
   gap: var(--space-4);
   padding: 0 var(--space-4) 0 var(--space-8);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--selected);
   font-size: 12px;
 }

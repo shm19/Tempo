@@ -63,7 +63,7 @@
 }
 .taskActionMenu hr {
   border: none;
-  border-top: 1px solid #3a3e46;
+  border-top: 1px solid var(--line);
   margin: var(--space-4);
 }
 .taskActionMenu form input {
@@ -88,7 +88,7 @@
   touch-action: pan-y;
 }
 .taskActionMenu .moveTask[aria-expanded="true"] {
-  background: #ffffff0c;
+  background: #1f1d1a0c;
 }
 .moveTask svg:last-child {
   margin-left: auto;
@@ -101,7 +101,7 @@
   z-index: 2;
   display: flex;
   flex-direction: column;
-  border: 1px solid #ffffff12;
+  border: 1px solid #1f1d1a12;
   background: var(--overlay);
   box-shadow: var(--shadow-floating);
 }
@@ -111,7 +111,7 @@
   gap: var(--space-8);
   padding: var(--space-4) var(--space-8) var(--space-8);
   color: var(--muted);
-  border-bottom: 1px solid #ffffff12;
+  border-bottom: 1px solid #1f1d1a12;
   margin-bottom: var(--space-4);
 }
 .moveFlyout input[type="search"] {
@@ -165,7 +165,7 @@
     :hover,
     :focus-within
   ) {
-  background: #ffffff0b;
+  background: #1f1d1a0b;
 }
 .taskRow[data-dragging="true"] {
   opacity: 0.36;

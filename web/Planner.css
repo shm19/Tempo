@@ -156,7 +156,7 @@
   min-height: 100px;
 }
 .pl .pl-outer {
-  background: #ffffff07;
+  background: #1f1d1a07;
 }
 .pl .pl-slot {
   position: relative;
@@ -173,7 +173,7 @@
   cursor: pointer;
 }
 .pl .pl-slot > button:first-child:is(:hover, :focus-visible) {
-  background: #83e2c40d;
+  background: var(--terra-soft);
   color: var(--mint);
 }
 .pl .pl-event {
@@ -199,15 +199,15 @@
   cursor: grab;
 }
 .pl .pl-event:hover {
-  filter: brightness(1.22);
+  filter: brightness(0.96);
 }
 .pl .pl-slot .pl-event + .pl-event,
 .pl .pl-month .pl-event {
   margin-top: var(--space-4);
 }
 .pl .pl-focus {
-  background: #342f54;
-  color: #c9c3ff;
+  background: #eee2ea;
+  color: #6e4a78;
 }
 .pl .pl-done span {
   text-decoration: line-through;
@@ -249,7 +249,7 @@
 }
 .pl .pl-bars button:hover,
 .pl .pl-bars button[aria-pressed="true"] {
-  background: #ffffff0b;
+  background: #1f1d1a0b;
 }
 .pl .pl-bars button[aria-pressed="true"] small {
   color: var(--mint);
@@ -264,7 +264,7 @@
   background: repeating-linear-gradient(
     to top,
     transparent 0 44px,
-    #ffffff0a 44px 45px
+    #1f1d1a0a 44px 45px
   );
 }
 .pl .pl-bars i {
@@ -385,24 +385,24 @@ main:has(.calendarGrid) .top {
   color: var(--ink, inherit);
 }
 .calEntry.tint0 {
-  --tint: #333941;
-  --ink: #d6dae3;
+  --tint: #e6e7e4;
+  --ink: #3f4c59;
 }
 .calEntry.tint1 {
-  --tint: #42354a;
-  --ink: #eac4f8;
+  --tint: #eee2ea;
+  --ink: #6e4a78;
 }
 .calEntry.tint2 {
-  --tint: #204039;
-  --ink: #a4ebcc;
+  --tint: #e3e6d3;
+  --ink: #4c5730;
 }
 .calEntry.tint4 {
-  --tint: #463824;
-  --ink: #fad695;
+  --tint: #f1e4c9;
+  --ink: #6f4e17;
 }
 .calEntry.tint3 {
-  --tint: #273b58;
-  --ink: #bad7ff;
+  --tint: #dfe5ec;
+  --ink: #3e5a78;
 }
 .calEntry.calFinished {
   opacity: 0.52;
@@ -509,7 +509,7 @@ main:has(.calendarGrid) .top {
   max-height: 74dvh;
 }
 .calOverflow::backdrop {
-  background: #0008;
+  background: #2a22181f;
 }
 .calOverflow .calEntry {
   margin-top: var(--space-8);
@@ -600,7 +600,7 @@ main:has(.calendarGrid) .top {
   }
 }
 .calendarGrid .pl-key span:first-child:before {
-  background: linear-gradient(90deg, #a4ebcc 33%, #bad7ff 33% 66%, #fad695 66%);
+  background: linear-gradient(90deg, #4c5730 33%, #3e5a78 33% 66%, #6f4e17 66%);
 }
 .calendarGrid .calTools {
   justify-content: flex-end;
@@ -624,8 +624,8 @@ main:has(.calendarGrid) .top {
   max-height: 100%;
 }
 .calendarGrid :is(.pl-month > div, .pl-slot, .pl-hour > small) {
-  border-top-color: #ffffff0c;
-  border-right-color: #ffffff13;
+  border-top-color: #1f1d1a0c;
+  border-right-color: #1f1d1a13;
 }
 @container (max-width:1150px) {
   .calendarGrid .calTools .primary span,
@@ -708,8 +708,8 @@ main:has(.calendarGrid) .top {
   padding: 0;
   border: 0;
   box-shadow:
-    inset 0 1px #ffffff0c,
-    inset -1px 0 #ffffff13;
+    inset 0 1px #1f1d1a0c,
+    inset -1px 0 #1f1d1a13;
 }
 .pl-schedule .pl-slot .calEntry,
 .calPreview {
@@ -717,7 +717,7 @@ main:has(.calendarGrid) .top {
   z-index: 1;
   max-height: none;
   border-radius: 5px;
-  box-shadow: inset 0 1px #ffffff0c;
+  box-shadow: inset 0 1px #1f1d1a0c;
 }
 .calendarGrid .pl-slot .calEntry .pl-event {
   height: 100%;
@@ -740,8 +740,8 @@ main:has(.calendarGrid) .top {
   font-weight: 600;
   padding: 0 var(--space-8);
   line-height: 16px;
-  color: #cbffed;
-  background: #245546e6;
+  color: var(--panel);
+  background: #1f1d1ae6;
   border: 1px solid var(--mint);
   z-index: 5;
 }

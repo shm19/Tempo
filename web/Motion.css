@@ -1,6 +1,6 @@
 :root {
-  --tempo-speed: 220ms;
-  --tempo-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --tempo-speed: var(--t2);
+  --tempo-ease: var(--ease-paper);
 }
 button,
 .file {
@@ -22,11 +22,11 @@ button:not(:disabled) {
   transition:
     background-color var(--tempo-speed) var(--tempo-ease),
     color var(--tempo-speed) var(--tempo-ease),
-    scale 280ms cubic-bezier(0.2, 1.6, 0.38, 1);
+    scale var(--t1) var(--ease-paper);
 }
 button:not(:disabled):active {
   scale: 0.96;
-  transition: scale 80ms ease-out;
+  transition: scale var(--t1) var(--ease-paper);
 }
 :is(.pl-tabs, .tsTabs) {
   position: relative;
@@ -99,7 +99,7 @@ button:not(:disabled):active {
   )[style*="--spot"] {
     background-image: radial-gradient(
       140px circle at var(--spot),
-      rgba(255, 255, 255, 0.07),
+      #e9dfca99,
       transparent
     ) !important;
   }

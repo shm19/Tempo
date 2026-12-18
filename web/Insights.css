@@ -54,7 +54,7 @@
   background: var(--comparison);
 }
 .insList > div:last-child {
-  background: #ffffff05;
+  background: #1f1d1a05;
   border-radius: 4px;
 }
 .insTrack {
@@ -64,7 +64,7 @@
 }
 .insTrack span {
   border-radius: 8px;
-  background: #ffffff06;
+  background: #1f1d1a06;
   color: var(--muted);
   font-size: 12px;
   padding: var(--space-8) var(--space-4);
@@ -75,7 +75,7 @@
   color: var(--mint);
 }
 .insTrack [data-state="Missed"] {
-  background: #ffa89a12;
+  background: var(--terra-soft);
   color: var(--warning);
 }
 .insTrack [data-state="Open"] {

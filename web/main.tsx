@@ -46,6 +46,7 @@ import {
   LockKeyhole,
   Check,
 } from "lucide-react";
+import "./Fonts.css";
 import "./style.css";
 import { Calendar, Focus, Insights, useFocusClock } from "./Planner";
 import {

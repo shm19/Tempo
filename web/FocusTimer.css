@@ -12,7 +12,7 @@
   --timerColor: var(--comparison);
 }
 .pl .pl-focus-box .pl-tabs {
-  background: #ffffff08;
+  background: #1f1d1a08;
 }
 .pl .pl-focus-box .pl-tabs button {
   padding: var(--space-8) var(--space-16);
@@ -105,7 +105,7 @@
   z-index: 4;
   width: min(232px, 94cqw);
   background: var(--elevated);
-  border: 1px solid #ffffff12;
+  border: 1px solid #1f1d1a12;
   box-shadow: var(--shadow-floating);
   display: grid;
   gap: var(--space-8);

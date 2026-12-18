@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
 const theme = readFileSync("web/style.css", "utf8");
 
@@ -24,7 +24,8 @@ for (const surface of ["bg", "panel", "elevated", "overlay"]) {
       "Increase luminance for --" + surface + " to preserve surface elevation.",
     );
   for (const foreground of ["text", "muted", "mint"]) {
-    if ((luminance(foreground) + 0.05) / (background + 0.05) < 4.5)
+    const pair = [luminance(foreground), background];
+    if ((Math.max(...pair) + 0.05) / (Math.min(...pair) + 0.05) < 4.5)
       throw Error(
         "Increase contrast between --" +
           foreground +
@@ -43,8 +44,41 @@ for (const [foreground, background] of [
   ["priority-high", "panel"],
   ["priority-medium", "panel"],
   ["priority-low", "panel"],
+  ["ink-2", "bg"],
+  ["ink-3", "bg"],
+  ["danger", "bg"],
+  ["warn", "bg"],
+  ["slate", "bg"],
+  ["focus", "bg"],
+  ["toast-text", "toast"],
+  ["toast-action", "toast"],
+  ["toast-alert-ink", "toast-alert-bg"],
+  ["ink-2", "selected"],
+  ["ink-2", "paper-deep"],
+  ["warn", "panel"],
 ]) {
   const pair = [luminance(foreground), luminance(background)];
   if ((Math.max(...pair) + 0.05) / (Math.min(...pair) + 0.05) < 4.5)
-    throw Error("Insufficient contrast for " + foreground + " on " + background);
+    throw Error(
+      "Insufficient contrast for " + foreground + " on " + background,
+    );
+}
+
+for (const file of readdirSync("web").filter((f) => f.endsWith(".css"))) {
+  const css = readFileSync("web/" + file, "utf8");
+  if (/(?:^|[;{\s])color:\s*var\(--activity\)/.test(css))
+    throw Error(
+      "web/" + file + " Use --warn for text; --activity is for fills only.",
+    );
+  for (const [block] of css.matchAll(/\{[^{}]*\}/g)) {
+    if (
+      /background:\s*var\(--(?:selected|paper-deep)\)/.test(block) &&
+      /(?:^|[;{\s])color:\s*var\(--(?:muted|ink-3)\)/.test(block)
+    )
+      throw Error(
+        "web/" +
+          file +
+          " Use --ink-2 for text on --selected or --paper-deep backgrounds.",
+      );
+  }
 }

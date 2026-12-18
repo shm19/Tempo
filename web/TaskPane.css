@@ -70,10 +70,11 @@
   padding: var(--space-4) 0;
 }
 .taskPane textarea.taskTitle {
-  font-size: 20px;
-  line-height: 1.35;
-  font-weight: 640;
-  letter-spacing: -0.4px;
+  font-family: var(--serif);
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 400;
+  letter-spacing: -0.01em;
   field-sizing: content;
   max-height: 32dvh;
 }
@@ -106,10 +107,10 @@
   right: 0;
   bottom: 0;
   height: 1px;
-  background: #ffffff0d;
+  background: #1f1d1a0d;
 }
 .stepRow:focus-within:after {
-  background: #ffffff1a;
+  background: #1f1d1a1a;
 }
 .taskPane .stepRow .stepText {
   outline: none;
@@ -149,8 +150,8 @@
 }
 .taskMorePanel,
 .taskActionMenu {
-  background: var(--elevated);
-  border: 1px solid #393c43;
+  background: var(--panel);
+  border: 1px solid var(--line);
   box-shadow: var(--shadow-floating);
   color: var(--text);
 }
@@ -166,9 +167,9 @@
   justify-content: start;
 }
 .taskRow[data-selected="true"] {
-  background: var(--accent-soft);
-  box-shadow: inset 2px 0 var(--mint);
-  border-radius: 6px;
+  background: var(--selected);
+  box-shadow: inset 2px 0 var(--terra);
+  border-radius: 0;
 }
 @media (max-width: 1020px) {
   .shell.withTask {

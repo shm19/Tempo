@@ -107,7 +107,7 @@
   justify-content: flex-start;
   gap: var(--space-8);
   padding: var(--space-12);
-  background: #ffffff08;
+  background: #1f1d1a08;
   border-radius: 10px;
   font-size: 13px;
 }

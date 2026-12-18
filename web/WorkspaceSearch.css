@@ -44,7 +44,7 @@
   cursor: pointer;
 }
 .workspaceSearch [role="option"]:hover {
-  background: #ffffff0a;
+  background: #1f1d1a0a;
 }
 .workspaceSearch [role="option"][aria-selected="true"] {
   background: var(--selected);
@@ -72,6 +72,7 @@
 }
 .workspaceSearch .searchEmpty svg {
   width: 160px;
+  color: var(--ink-3);
   height: min(132px, 30dvh);
   flex-shrink: 1;
   min-height: 0;

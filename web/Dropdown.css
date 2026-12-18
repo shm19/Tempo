@@ -6,19 +6,20 @@
 }
 .picker .pickerTrigger {
   width: 100%;
-  background: var(--control);
-  border: 1px solid #ffffff12;
-  border-radius: 8px;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-sm);
   padding: var(--space-8) var(--space-12);
   justify-content: flex-start;
   font-weight: 400;
   text-align: left;
 }
 .picker .pickerTrigger:hover:not(:disabled) {
-  background: var(--control-hover);
+  background: var(--panel);
+  border-color: var(--ink-3);
 }
 .picker .pickerTrigger[aria-expanded="true"] {
-  border-color: var(--accent-line);
+  border-color: var(--ink-2);
 }
 .pickerValue {
   white-space: nowrap;
@@ -29,7 +30,7 @@
 .pickerArrow {
   width: 15px;
   height: 15px;
-  color: var(--muted);
+  color: var(--ink-3);
 }
 .pickerTrigger[aria-expanded="true"] .pickerArrow {
   transform: rotate(180deg);
@@ -63,11 +64,12 @@
   overflow: auto;
   overscroll-behavior: contain;
   z-index: 20;
-  background: var(--overlay);
-  color: var(--text);
-  border: 1px solid #3b4049;
+  background: var(--panel);
+  color: var(--ink-2);
+  border: 1px solid var(--rule);
   box-shadow: var(--shadow-floating);
-  font-size: 13px;
+  font-size: var(--fs-small);
+  animation: menuIn var(--t2) var(--ease-paper) both;
   line-height: 1.4;
   text-align: left;
 }
@@ -84,13 +86,21 @@
   flex: 1;
 }
 .pickerMenu .pickerActive {
-  background: var(--control-hover);
+  background: var(--paper-deep);
+  color: var(--text);
 }
 .pickerMenu [aria-selected="true"] {
-  color: var(--mint);
+  color: var(--text);
+  font-weight: 500;
 }
 .pickerMenu .pickerActive[aria-selected="true"] {
   background: var(--selected);
+}
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
 }
 .pickerCheck {
   width: 15px;

@@ -93,7 +93,7 @@
 }
 .hbName small svg + svg {
   margin-left: var(--space-8);
-  color: var(--activity);
+  color: var(--warn);
 }
 .hbIcon {
   display: grid;
@@ -102,20 +102,20 @@
   height: 36px;
   flex: none;
   border-radius: 50%;
-  color: var(--on-accent);
-  background: #96e5bd;
+  color: var(--text);
+  background: #9baa6b;
 }
 .hbIcon.hb1 {
-  background: #f2c080;
+  background: #d9b26b;
 }
 .hbIcon.hb2 {
-  background: #a8c8ff;
+  background: #9fb2c4;
 }
 .hbIcon.hb3 {
-  background: #d3b7ff;
+  background: #b89cb8;
 }
 .hbIcon.hb4 {
-  background: #fcacc0;
+  background: #d7a08a;
 }
 .hb .hbCheck {
   width: 28px;
@@ -179,8 +179,8 @@
   width: 14px;
   height: 14px;
   padding: 0;
-  background: #225a49;
-  color: white;
+  background: var(--olive);
+  color: var(--panel);
   border-radius: 50%;
 }
 .hbGrid button[aria-current="date"] {

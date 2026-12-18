@@ -1,6 +1,6 @@
 .pi-card {
   background: var(--panel);
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   box-shadow: var(--shadow-card);
   padding: var(--space-20);
   min-width: 0;
@@ -9,10 +9,10 @@
   background: var(--elevated);
   font-size: 12px;
   padding: var(--space-4) var(--space-8);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
 }
 .pi-up {
-  color: var(--activity);
+  color: var(--warn);
 }
 .pi-chart {
   container-type: inline-size;
@@ -88,7 +88,7 @@
   text-align: left;
   background: var(--elevated);
   color: var(--text);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   box-shadow: var(--shadow-floating);
   font-size: 12px;
   pointer-events: none;

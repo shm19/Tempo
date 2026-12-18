@@ -18,13 +18,13 @@
   height: 15px;
 }
 .tsTrigger[aria-expanded="true"] {
-  background: #ffffff0d;
+  background: #1f1d1a0d;
 }
 .tsPopup {
   position: fixed;
   inset: auto;
   margin: 0;
-  border: 1px solid #3b3e45;
+  border: 1px solid var(--line);
   width: min(300px, calc(100vw - 16px));
   max-height: calc(100dvh - 16px);
   z-index: 30;

@@ -190,15 +190,15 @@
   color: var(--muted);
 }
 .spCard {
-  --cat0: #87e2c0;
-  --cat1: #f7b954;
-  --cat2: #84aaff;
-  --cat3: #b2adff;
-  --cat4: #f5ba89;
-  --cat5: #ff807b;
-  --cat6: #e7a6f0;
-  --cat7: #6fc7e8;
-  --cat8: #9a9aa3;
+  --cat0: #5f6b3a;
+  --cat1: #a8792a;
+  --cat2: #56687a;
+  --cat3: #7e5a7e;
+  --cat4: #c9b18c;
+  --cat5: #b4532f;
+  --cat6: #9baa6b;
+  --cat7: #7e8f99;
+  --cat8: #b9af9e;
 }
 .weekNav {
   display: flex;

@@ -2,14 +2,14 @@
   --surface-radius: 24px;
 }
 :is(.lengthPicker, .tsPopup) {
-  --surface-radius: 20px;
+  --surface-radius: var(--r-md);
   --surface-padding: var(--space-12);
 }
 .tsPopup:has(> .tsTabs) {
-  --surface-radius: 24px;
+  --surface-radius: var(--r-md);
 }
 :is(.confirmation, .calOverflow, .quickDialog:not(.workspaceSearch)) {
-  --surface-radius: 24px;
+  --surface-radius: var(--r-md);
   --surface-padding: var(--space-16);
 }
 :is(
@@ -20,7 +20,7 @@
   .taskActionMenu,
   .moveFlyout
 ) {
-  --surface-radius: 12px;
+  --surface-radius: var(--r-md);
   --surface-padding: var(--space-4);
 }
 :is(
@@ -49,7 +49,6 @@
     .taskMorePanel,
     .taskActionMenu,
     .tsActions,
-    .decisionActions,
     .lengthPicker > div,
     .quickDialog:not(.workspaceSearch) > .flex,
     .calOverflow > .pl-tools

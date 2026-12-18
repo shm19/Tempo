@@ -1,21 +1,21 @@
 .confirmation {
   width: min(384px, calc(100vw - 32px));
   color: var(--text);
-  background: var(--elevated);
-  border: 1px solid #ffffff14;
-  box-shadow: var(--shadow-floating);
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-modal);
 }
 .confirmation::backdrop {
-  background: #0506099c;
-  backdrop-filter: blur(4px);
+  background: #2a22181f;
+  backdrop-filter: blur(1.5px);
 }
 .decisionIcon {
   display: grid;
   place-items: center;
   width: 40px;
   height: 40px;
-  background: color-mix(in srgb, var(--warning) 9%, transparent);
-  color: #ffa39a;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 .decisionIcon svg {
   width: 20px;
@@ -23,12 +23,12 @@
 }
 .confirmation h2 {
   margin: var(--space-16) 0 var(--space-8);
-  font-size: 19px;
+  font-size: var(--fs-h2);
 }
 .confirmation p {
   font-size: 14px;
   line-height: 1.55;
-  color: var(--muted);
+  color: var(--ink-2);
   overflow-wrap: anywhere;
   margin: 0;
   max-height: 30vh;
@@ -41,32 +41,36 @@
   margin-top: var(--space-24);
 }
 .decisionActions button {
-  padding: var(--space-8) var(--space-20);
-  font-weight: 600;
+  padding: var(--space-4) var(--space-16);
+  min-height: 32px;
+  border-radius: var(--r-pill);
+  font-weight: 500;
 }
 .decisionActions .destructive {
-  background: var(--warning);
-  color: #411919;
+  background: var(--danger);
+  border: 1px solid var(--danger);
+  color: var(--panel);
 }
-.decisionActions .destructive:hover {
-  background: #ffb0aa;
+.decisionActions .destructive:hover:not(:disabled) {
+  background: #8e3f22;
 }
 .feedback {
   display: flex;
   align-items: center;
   gap: var(--space-12);
-  font-size: 14px;
   line-height: 1.4;
   padding: var(--space-12) var(--space-16);
-  border-radius: 12px;
-  border: 1px solid #87e2c02b;
-  background: var(--selected);
-  color: #dcfff3;
+  border-radius: var(--r-pill);
+  border: 0;
+  background: var(--toast);
+  color: var(--toast-text);
+  font-size: var(--fs-small);
+  animation: toastIn var(--t2) var(--ease-paper) both;
   text-align: left;
   overflow-wrap: anywhere;
 }
 .feedback svg {
-  color: var(--mint);
+  color: var(--toast-action);
   flex: none;
 }
 .feedback span {
@@ -74,14 +78,23 @@
 }
 .feedback button {
   padding: var(--space-4);
+  color: var(--toast-action);
+  font-weight: 500;
+}
+.feedback button:hover:not(:disabled) {
+  background: #efe8da1a;
 }
 .feedback[role="alert"] {
-  background: #40292c;
-  border-color: #ff9d9533;
-  color: #ffd7d3;
+  background: var(--toast-alert-bg);
 }
-.feedback[role="alert"] svg {
-  color: var(--warning);
+.feedback[role="alert"] :is(svg, button) {
+  color: var(--toast-alert-ink);
+}
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
 }
 .alerts:not(:empty) {
   display: grid;
@@ -95,5 +108,7 @@
   transform: translateX(-50%);
   max-width: min(440px, calc(100vw - 32px));
   width: max-content;
+}
+.alerts:not(:empty) > * {
   box-shadow: var(--shadow-floating);
 }
