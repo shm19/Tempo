@@ -3,7 +3,7 @@ import { SortedGroup } from "./SortedGroup";
 import { Counter } from "./Counter";
 import { useQuickDialog } from "./useQuickDialog";
 import { ListIcon, listOptions, TaskTitle } from "./EmojiPicker";
-import { manualOrder, type useTaskDrag } from "./taskDrag";
+import { type useTaskDrag } from "./taskDrag";
 
 import { Alert } from "./Feedback";
 import { TaskActions, type Target, type Controls } from "./TaskActions";
@@ -40,6 +40,19 @@ import { useCalendar } from "./CalendarContext";
 import { recognize } from "./parse";
 import { DateTimePicker } from "./DateTimePicker";
 import { CaptureField, composing } from "./CaptureField";
+import { FilterChoice, FilterMenu, FilterSection } from "./FilterMenu";
+import {
+  blankFilter,
+  cleanFilter,
+  dueOptions,
+  filterKey,
+  loadFilter,
+  matchesFilter,
+  saveFilter,
+  sortOptions,
+  sortTasks,
+  type TaskFilter,
+} from "./taskFilter";
 type TaskProps = Props &
   Controls & {
     draftCache?: Map<string, { title: string; priority: number; list: string }>;
@@ -558,32 +571,72 @@ function TaskGroup({
     </SortedGroup>
   );
 }
-const initialFilters = {
-  group: "",
-  priority: "",
-  status: "",
-  when: "",
-  order: "Manual",
-  reverse: false,
-};
-const choices = (names: string[]) =>
-  names.map((label) => ({ label, value: label }));
-export function Tasks(props: TaskProps) {
+export function Tasks(props: TaskProps & { filter?: TaskFilter }) {
+  return <TasksView key={filterKey(props.page ?? "", props.list)} {...props} />;
+}
+const priorityChoices = priorityOptions.map((o) =>
+  o.value === "0" ? { ...o, label: "No priority" } : o,
+);
+function TasksView(props: TaskProps & { filter?: TaskFilter }) {
   const [target, openActions] = useState<Target>();
 
   const { items, today, page, list, query = "", edit } = props,
     lists = getLists(items);
-  const [filters, setFilters] = useState(initialFilters);
-  const [shown, show] = useState(false);
-  const { group, priority, status, when, order, reverse } = filters;
-  const active = [
-    group,
-    priority,
-    status,
-    when,
-    order !== "Manual",
-    reverse,
-  ].filter(Boolean).length;
+  const key = filterKey(page ?? "", list);
+  const [saved, setSaved] = useState(() => loadFilter(key, lists));
+  const dueChoices = page === "Today" ? dueOptions.slice(0, 2) : dueOptions;
+  const cleaned = cleanFilter(saved, lists);
+  const filters = dueChoices.some((o) => o.value === cleaned.due)
+    ? cleaned
+    : { ...cleaned, due: "" };
+  const setFilters = (next: TaskFilter) => {
+    setSaved(next);
+    saveFilter(key, next);
+  };
+  const chips = [
+    ...(!list && filters.lists.length
+      ? [
+          {
+            key: "lists",
+            label:
+              filters.lists.length > 2
+                ? filters.lists.length + " lists"
+                : filters.lists.join(", "),
+          },
+        ]
+      : []),
+    ...(filters.prio
+      ? [
+          {
+            key: "prio",
+            label:
+              priorityChoices.find((o) => o.value === filters.prio)?.label +
+              (filters.prio === "0" ? "" : " priority"),
+          },
+        ]
+      : []),
+    ...(filters.due
+      ? [
+          {
+            key: "due",
+            label: dueOptions.find((o) => o.value === filters.due)?.chip,
+          },
+        ]
+      : []),
+    ...(filters.sort !== "manual"
+      ? [
+          {
+            key: "sort",
+            label:
+              "Sorted by " +
+              sortOptions
+                .find((o) => o.value === filters.sort)
+                ?.label.toLowerCase(),
+          },
+        ]
+      : []),
+  ];
+  const active = chips.length;
   const tasks = items
     .filter(
       (x) =>
@@ -593,46 +646,22 @@ export function Tasks(props: TaskProps) {
           : page === "Today"
             ? onToday(x, today)
             : true) &&
-        (!group || x.data.list === group) &&
-        (!priority || String(x.data.priority ?? 0) === priority) &&
-        (!status || !!x.data.done === (status === "Done")) &&
-        (!when ||
-          (when === "No date"
-            ? !x.date
-            : when === "Overdue"
-              ? !x.data.done &&
-                ((!!x.date && x.date < today) ||
-                  (!!x.data.due && x.data.due < today))
-              : when === "Today"
-                ? x.date === today
-                : when === "Upcoming"
-                  ? x.date > today
-                  : when === "Has reminder"
-                    ? !!x.data.reminder
-                    : !!x.data.due)) &&
+        matchesFilter(x, list ? { ...filters, lists: [] } : filters, today) &&
+        (!props.filter || matchesFilter(x, props.filter, today)) &&
         [x.title, x.data.body, x.data.list]
           .join(" ")
           .toLowerCase()
           .includes(query.trim().toLowerCase()),
     )
-    .sort((a, b) => {
-      const sign = reverse ? -1 : 1;
-      if (order === "Manual") return sign * manualOrder(a, b);
-      const byDate =
-        (a.date || "z").localeCompare(b.date || "z") ||
-        (a.data.time || "z").localeCompare(b.data.time || "z");
-      const cmp =
-        order === "Priority"
-          ? (b.data.priority ?? 0) - (a.data.priority ?? 0)
-          : order === "Title"
-            ? a.title.localeCompare(b.title)
-            : order === "Estimate"
-              ? (a.data.minutes ?? 0) - (b.data.minutes ?? 0)
-              : order === "Deadline"
-                ? (a.data.due || "z").localeCompare(b.data.due || "z")
-                : byDate;
-      return sign * (cmp || byDate || a.id - b.id);
-    });
+    .sort((a, b) =>
+      sortTasks(
+        a,
+        b,
+        filters.sort === "manual"
+          ? (props.filter?.sort ?? "manual")
+          : filters.sort,
+      ),
+    );
   const done = tasks.filter((x) => x.data.done);
   return (
     <>
@@ -654,80 +683,71 @@ export function Tasks(props: TaskProps) {
           <Counter value={tasks.length - done.length} /> open
         </small>
         <span className="grow" />
-        <button
-          aria-expanded={shown}
-          aria-label="Filter and sort"
-          onClick={() => show(!shown)}
+        <FilterMenu
+          label="Filter and sort tasks"
+          summary={active ? String(active) : ""}
         >
-          Filter{active ? " · " + active : ""}
-        </button>
-      </div>
-      {shown && (
-        <div className="taskFilters">
           {!list && (
-            <Dropdown
-              label="Filter list"
-              value={group}
-              onChange={(group) => setFilters({ ...filters, group })}
-              options={[
-                { label: "All lists", value: "" },
-                ...listOptions(lists),
-              ]}
+            <FilterSection
+              title="Lists"
+              options={lists.map((l) => ({ value: l, label: l }))}
+              picked={filters.lists}
+              change={(next) =>
+                setFilters({
+                  ...filters,
+                  lists: next.length === lists.length ? [] : next,
+                })
+              }
             />
           )}
-          <Dropdown
-            label="Filter priority"
-            value={priority}
-            onChange={(priority) => setFilters({ ...filters, priority })}
-            options={[
-              { label: "All priorities", value: "" },
-              ...priorityOptions,
-            ]}
+          <FilterChoice
+            title="Priority"
+            options={priorityChoices}
+            value={filters.prio}
+            change={(prio) => setFilters({ ...filters, prio })}
           />
-          <Dropdown
-            label="Filter status"
-            value={status}
-            onChange={(status) => setFilters({ ...filters, status })}
-            options={[
-              { label: "Any status", value: "" },
-              ...choices(["Open", "Done"]),
-            ]}
+          <FilterChoice
+            title="Due"
+            options={dueChoices}
+            value={filters.due}
+            change={(due) => setFilters({ ...filters, due })}
           />
-          <Dropdown
-            label="Filter date"
-            value={when}
-            onChange={(when) => setFilters({ ...filters, when })}
-            options={[
-              { label: "Any date", value: "" },
-              ...choices([
-                "Overdue",
-                "Today",
-                ...(page === "Today" ? [] : ["Upcoming", "No date"]),
-                "Has deadline",
-                "Has reminder",
-              ]),
-            ]}
+          <FilterChoice
+            title="Sort"
+            options={sortOptions}
+            value={filters.sort === "manual" ? "" : filters.sort}
+            any="Manual"
+            change={(sort) =>
+              setFilters({ ...filters, sort: sort || "manual" })
+            }
           />
-          <Dropdown
-            label="Sort by"
-            value={order}
-            onChange={(order) => setFilters({ ...filters, order })}
-            options={choices([
-              "Manual",
-              "Priority",
-              "Scheduled",
-              "Deadline",
-              "Estimate",
-              "Title",
-            ]).map((o) => ({ ...o, label: "Sort · " + o.label }))}
-          />
-          <button
-            aria-pressed={reverse}
-            onClick={() => setFilters({ ...filters, reverse: !reverse })}
-          >
-            Reverse
+        </FilterMenu>
+      </div>
+      {active > 0 && (
+        <div className="chips" aria-label="Active filters">
+          {chips.map((c) => (
+            <span className="chip" key={c.key}>
+              {c.label}
+              <button
+                aria-label={"Remove " + c.label}
+                onClick={() =>
+                  setFilters({
+                    ...filters,
+                    ...(c.key === "lists"
+                      ? { lists: [] }
+                      : c.key === "sort"
+                        ? { sort: "manual" }
+                        : { [c.key]: "" }),
+                  })
+                }
+              >
+                <X />
+              </button>
+            </span>
+          ))}
+          <button className="clearBtn" onClick={() => setFilters(blankFilter)}>
+            Clear
           </button>
-          <button onClick={() => setFilters(initialFilters)}>Reset</button>
         </div>
       )}
       {!tasks.length && (
@@ -745,6 +765,14 @@ export function Tasks(props: TaskProps) {
               ? "Try another search or reset filters."
               : "Add a task above or schedule a block of time."}
           </p>
+          {active > 0 && (
+            <button
+              className="secondary"
+              onClick={() => setFilters(blankFilter)}
+            >
+              Clear filter
+            </button>
+          )}
           {!query && !active && (
             <button
               className="secondary"
@@ -760,15 +788,13 @@ export function Tasks(props: TaskProps) {
         const idx = j === 0 ? -1 : j === lists.length + 1 ? -2 : j - 1;
         return (
           <TaskGroup
-            key={idx === -2 ? "completed" + status + Boolean(query) : idx}
+            key={idx === -2 ? "completed" + Boolean(query) : idx}
             title={l}
             idx={idx}
             options={props}
-            manual={() =>
-              setFilters((f) => ({ ...f, order: "Manual", reverse: false }))
-            }
+            manual={() => setFilters({ ...filters, sort: "manual" })}
             openActions={openActions}
-            expandDone={status === "Done" || !!query}
+            expandDone={!!query}
             rows={
               idx === -2
                 ? done

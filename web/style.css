@@ -828,17 +828,37 @@ fieldset.fields {
   margin-right: var(--space-4);
 }
 
-.taskFilters {
+.chips {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: var(--space-8);
-  padding: var(--space-12) 0;
+  padding: var(--space-8) 0;
 }
-.taskFilters .picker {
-  width: auto;
-  max-width: 100%;
+.chip {
+  display: inline-flex;
+  align-items: center;
+  background: var(--selected);
+  color: var(--mint);
+  border-radius: 999px;
+  padding: 0 var(--space-4) 0 var(--space-12);
+  font-size: 12px;
+  line-height: 24px;
 }
-.taskFilters button[aria-pressed="true"],
+.chip button {
+  padding: var(--space-4);
+  border-radius: 999px;
+  color: var(--mint);
+}
+.chip svg {
+  width: 12px;
+  height: 12px;
+}
+.clearBtn {
+  color: var(--muted);
+  font-size: 12px;
+  padding: var(--space-4) var(--space-8);
+}
 .sectionTitle button[aria-expanded="true"] {
   color: var(--mint);
 }

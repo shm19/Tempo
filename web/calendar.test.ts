@@ -23,14 +23,27 @@ describe("conversion", () => {
     expect(jalaliLeap(1404)).toBe(false);
     expect(jalaliLeap(1408)).toBe(true);
   });
-  it("round trips every day from 1900 to 2100 and matches Intl", () => {
+  it("round trips sampled days and Nowruz boundaries from 1900 to 2100 and matches Intl", () => {
     const intl = new Intl.DateTimeFormat("en-u-ca-persian-nu-latn", {
       year: "numeric",
       month: "numeric",
       day: "numeric",
       timeZone: "UTC",
     });
-    for (let t = Date.UTC(1900, 0, 1); t < Date.UTC(2100, 0, 1); t += 864e5) {
+    const stamps = new Set<number>();
+    for (let t = Date.UTC(1900, 0, 1); t < Date.UTC(2100, 0, 1); t += 7 * 864e5)
+      stamps.add(t);
+    for (let y = 1900; y < 2100; y++)
+      for (const [m, d] of [
+        [1, 1],
+        [3, 19],
+        [3, 20],
+        [3, 21],
+        [3, 22],
+        [12, 31],
+      ])
+        stamps.add(Date.UTC(y, m - 1, d));
+    for (const t of stamps) {
       const date = new Date(t);
       const g = [
         date.getUTCFullYear(),

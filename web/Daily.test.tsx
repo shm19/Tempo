@@ -302,21 +302,21 @@ it("sorts high first and persists priority from quick capture", async () => {
   );
 });
 
-it("combines list and date filters and moves the matching item", () => {
+it("combines list and due filters and moves the matching item", () => {
   const items = ["Work", "Career", "Work"].map((list, id) => ({
     ...taskDraft("Choice " + id, shift(today, id - 2), list),
     id,
   }));
   render(<Tasks {...base} page="Tasks" items={items} />);
-  fireEvent.click(screen.getByLabelText("Filter and sort"));
-  const pick = (name: string, value: string) => {
-    fireEvent.click(screen.getByRole("combobox", { name }));
-    fireEvent.click(screen.getByRole("option", { name: value }));
-  };
-  pick("Filter list", "Work");
-  pick("Filter date", "Overdue");
+  fireEvent.click(screen.getByRole("button", { name: /^Filter/ }));
+  fireEvent.click(screen.getByRole("radio", { name: "Overdue" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: /^Work/ }));
   expect(screen.getAllByText(/^Choice /)).toHaveLength(1);
-  pick("Move Choice 0 to list", "Career");
+  fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+  fireEvent.click(
+    screen.getByRole("combobox", { name: "Move Choice 0 to list" }),
+  );
+  fireEvent.click(screen.getByRole("option", { name: "Career" }));
   expect(put).toHaveBeenCalledWith(
     expect.objectContaining({
       id: 0,
@@ -324,11 +324,12 @@ it("combines list and date filters and moves the matching item", () => {
     }),
   );
 });
-it("keeps upcoming filters on the full tasks page", () => {
+
+it("keeps upcoming filters off the Today page", () => {
   render(<Tasks {...base} page="Today" />);
-  fireEvent.click(screen.getByLabelText("Filter and sort"));
-  fireEvent.click(screen.getByRole("combobox", { name: "Filter date" }));
-  expect(screen.queryByRole("option", { name: "Upcoming" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /^Filter/ }));
+  expect(screen.queryByRole("radio", { name: "Next 7 days" })).toBeNull();
+  expect(screen.getByRole("radio", { name: "Overdue" })).toBeTruthy();
 });
 
 it("lets this browser opt in and out of task reminder sound", () => {

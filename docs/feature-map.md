@@ -64,7 +64,7 @@ See BACKLOG.md for features under development.
 
 - Task priority · Set a flag during capture or editing. Lists put higher priority first within groups and Calendar shows the flag.
 
-- Task filters · Combine list, date, priority and status. Sort within groups and use the list icon to move a task.
+- Task filters · One Filter button on Tasks, Today and each list opens a popover with Lists (tick several; hidden inside a list), Priority, Due (Any, Overdue, Today, Tomorrow, Next 7 days = today to today+6, No date; a task counts by its date, else its deadline; Today offers only Any, Overdue, Today) as compact pills, and Sort (Manual, Due date, Priority, Title, Estimate, Deadline). Tasks show all open tasks by default; active filters appear as removable chips (Overdue, Due today, Due tomorrow, Due next 7 days, No date) with Clear and a Clear filter button when nothing matches, and the choice is remembered per page and per list in this browser (lists that no longer exist are dropped). Use the list icon to move a task.
 
 - Reminder sound · Opt in under Settings for a chime while Tempo is open. Telegram delivery still uses the configured bot.
 
@@ -178,7 +178,7 @@ See BACKLOG.md for features under development.
 
 - Settings · Download open scheduled tasks as a private .ics snapshot. Local times, durations and all-day dates are preserved. No personal logs or attachments are exported.
 
-- Today and Tasks · Filter remains in the list header. Use the quick-add date preview or open a task to edit its schedule.
+- Today and Tasks · The Filter button stays in the list header. Use the quick-add date preview or open a task to edit its schedule.
 
 - Release · Run ./bin/tempo --version to check the binary. See CHANGELOG.md for release notes, verification, upgrade and rollback.
 - Calendar system · Settings → Calendar system: Gregorian or Shamsi. Shamsi shows every date, picker, Calendar view, Insights period and Money month in the Solar Hijri calendar with English letters (e.g. Azar 26, 1405) and Saturday-first weeks; stored dates stay Gregorian. Under Shamsi, Monthly task repeats keep the Shamsi day of month (day 31 clamps to the month's last day and returns after short months, Esfand follows leap years, the anchor is stored with its calendar and recomputed if the setting changes; the picker reads "Monthly on day 26", and the server reads the calendar setting), and quick capture and inline add read Shamsi month names with a day and optional year, e.g. "pay rent 1 Dey" or "Azar 30 1405" (only 13xx/14xx years; a month name followed by am, pm, a colon or h is left as text).

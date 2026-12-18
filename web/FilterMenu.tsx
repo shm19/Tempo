@@ -169,22 +169,24 @@ export function FilterChoice({
       <div className="fhead">
         <span>{title}</span>
       </div>
-      {[{ value: "", label: any } as FilterOption, ...options].map((o) => (
-        <label className="fopt" key={o.value}>
-          <input
-            type="radio"
-            name={name}
-            checked={value === o.value}
-            onChange={() => change(o.value)}
-          />
-          {o.icon !== undefined && (
-            <span className="emo" aria-hidden="true">
-              {o.icon}
-            </span>
-          )}
-          <span className="n">{o.label}</span>
-        </label>
-      ))}
+      <div className="fseg">
+        {[{ value: "", label: any } as FilterOption, ...options].map((o) => (
+          <label className="fpill" key={o.value}>
+            <input
+              type="radio"
+              name={name}
+              checked={value === o.value}
+              onChange={() => change(o.value)}
+            />
+            {o.icon !== undefined && (
+              <span className="emo" aria-hidden="true">
+                {o.icon}
+              </span>
+            )}
+            <span>{o.label}</span>
+          </label>
+        ))}
+      </div>
     </div>
   );
 }

@@ -94,3 +94,38 @@
   line-height: 20px;
   white-space: nowrap;
 }
+.fseg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-8) var(--space-8);
+}
+.fpill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: 12px;
+  padding: var(--space-4) var(--space-12);
+  border-radius: 999px;
+  background: #ffffff0d;
+  color: #d6d6dc;
+  cursor: pointer;
+}
+.fpill:hover {
+  background: var(--control-hover);
+}
+.fpill:has(input:checked) {
+  background: var(--selected);
+  color: var(--mint);
+}
+.fpill:has(input:focus-visible) {
+  outline: 2px solid var(--mint);
+}
+.fpill input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
