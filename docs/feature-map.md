@@ -41,7 +41,7 @@ See BACKLOG.md for features under development.
 - Purchased · Completed orders grouped by day within a month, 20 per page. Search covers all months.
 
 ## Settings
-- Settings · Change break thresholds and journal prompts, check Telegram configuration and CLI commands.
+- Settings · One page with a left section list that follows scrolling and an autosave Saved indicator. Sections: Tasks (defaults, recognize dates and times, smart lists with the sidebar row menu, lists with icon change and New list), Calendar & dates, Focus, Reflect, Money (link to Limits), Notifications, Data. Every choice uses the shared Dropdown. Settings kept only in this browser carry a "This browser" tag.
 - Reminders · Open tasks or journal from the in-app banner, or dismiss for the session.
 
 ## Conflicts
@@ -67,7 +67,7 @@ See BACKLOG.md for features under development.
 - Task filters · One Filter button on Tasks, Today and each list opens a popover with Lists (tick several; hidden inside a list), Priority, Due (Any, Overdue, Today, Tomorrow, Next 7 days = today to today+6, No date; a task counts by its date, else its deadline; Today offers only Any, Overdue, Today) as compact pills, and Sort (Manual, Due date, Priority, Title, Estimate, Deadline). Tasks show all open tasks by default; active filters appear as removable chips (Overdue, Due today, Due tomorrow, Due next 7 days, No date) with Clear and a Clear filter button when nothing matches, and the choice is remembered per page and per list in this browser (lists that no longer exist are dropped). Use the list icon to move a task.
 - Smart lists · Sidebar, Tasks → under the normal lists. A smart list is a saved filter (name, icon, lists, priority, due, sort) with a live open-task count; it holds no tasks. Tomorrow and Next 7 days appear until the owner changes the list (stored in settings as smartLists; the server checks names 1-60 characters and unique, ids unique and the filter shape). Open one for its tasks, a line with its filter and Edit filter, and the normal Filter on top. Filter popover → Save as smart list (name and icon) appears when a filter is active. Row menu: Rename, Edit filter, Move up, Move down, Delete (with Undo). A list name in a saved filter that is not in the lists settings is allowed and simply matches nothing; Save as smart list is offered on Tasks and on normal lists, not on Today. Inline Add task inside a smart list also takes the filter's priority, and shows the "Scheduled for…/Added to… without a date" notice when the new task falls outside the view. Inline Add task inside a smart list uses its date (Tomorrow adds for tomorrow, No date adds undated, other date filters add for today) and the first list of its filter.
 
-- Reminder sound · Opt in under Settings for a chime while Tempo is open. Telegram delivery still uses the configured bot.
+- Reminder sound · Opt in under Settings → Notifications for a chime while Tempo is open. Telegram delivery still uses the configured bot.
 
 - Task editor · Repeat daily, monthly or on selected weekdays. The next occurrence inherits the checklist, deadline and reminder offsets.
 
@@ -105,7 +105,7 @@ See BACKLOG.md for features under development.
 
 - Autosave · valid editor changes and settings save after a short pause and flush on navigation. Failed edits stay available for retry. Quick Capture keeps unsent text in the current session until submitted.
 
-- Settings → Task defaults · Choose priority, schedule (No date, Today, Tomorrow or In 7 days) and list. Explicit choices and parsed dates win. Missing lists fall back to Inbox.
+- Settings → Tasks · Choose priority, schedule (No date, Today, Tomorrow or In 7 days) and list. Explicit choices and parsed dates win. Missing lists fall back to Inbox.
 
 - Lists · Choose an emoji beside the name when creating or viewing a list. Automatic restores the original icon. List selectors and collapsed navigation use the same icon.
 
@@ -177,9 +177,11 @@ See BACKLOG.md for features under development.
 
 - Open editors · Pending edits and attachments stay in memory until reconnect. Conflict copies preserve both versions in Tasks or Journal → Earlier notes.
 
-- Settings · Download open scheduled tasks as a private .ics snapshot. Local times, durations and all-day dates are preserved. No personal logs or attachments are exported.
+- Settings → Data · Download open scheduled tasks as a private .ics snapshot. Local times, durations and all-day dates are preserved. No personal logs or attachments are exported.
 
 - Today and Tasks · The Filter button stays in the list header. Use the quick-add date preview or open a task to edit its schedule.
 
 - Release · Run ./bin/tempo --version to check the binary. See CHANGELOG.md for release notes, verification, upgrade and rollback.
-- Calendar system · Settings → Calendar system: Gregorian or Shamsi. Shamsi shows every date, picker, Calendar view, Insights period and Money month in the Solar Hijri calendar with English letters (e.g. Azar 26, 1405) and Saturday-first weeks; stored dates stay Gregorian. Under Shamsi, Monthly task repeats keep the Shamsi day of month (day 31 clamps to the month's last day and returns after short months, Esfand follows leap years, the anchor is stored with its calendar and recomputed if the setting changes; the picker reads "Monthly on day 26", and the server reads the calendar setting), and quick capture and inline add read Shamsi month names with a day and optional year, e.g. "pay rent 1 Dey" or "Azar 30 1405" (only 13xx/14xx years; a month name followed by am, pm, a colon or h is left as text).
+- Calendar system · Settings → Calendar & dates: Gregorian or Shamsi. Shamsi shows every date, picker, Calendar view, Insights period and Money month in the Solar Hijri calendar with English letters (e.g. Azar 26, 1405) and Saturday-first weeks; stored dates stay Gregorian. Under Shamsi, Monthly task repeats keep the Shamsi day of month (day 31 clamps to the month's last day and returns after short months, Esfand follows leap years, the anchor is stored with its calendar and recomputed if the setting changes; the picker reads "Monthly on day 26", and the server reads the calendar setting), and quick capture and inline add read Shamsi month names with a day and optional year, e.g. "pay rent 1 Dey" or "Azar 30 1405" (only 13xx/14xx years; a month name followed by am, pm, a colon or h is left as text).
+- Settings → Focus · Focus and break length (this browser, same storage as the Focus picker) and the break suggestion threshold.
+- Settings → Notifications and Data · Telegram status and commands for this Mac (no token fields), backup and CLI agent commands with copy buttons.

@@ -176,6 +176,10 @@ function preferences(): Lengths {
   } catch {}
   return { focus: 25, rest: 5 };
 }
+export const readLengths = preferences;
+export const saveLengths = (next: Lengths) =>
+  localStorage.setItem(preferenceKey, JSON.stringify(next));
+export const lengthOk = valid;
 function clockValue(session: Session, left: number) {
   if (session.phase !== "stopwatch") return fmtClock(left);
   const seconds = Math.floor((session.duration - left) / 1000);

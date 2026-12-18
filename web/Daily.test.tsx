@@ -160,6 +160,7 @@ it("keeps list names when turning off reminders", async () => {
         id: 9,
         data: expect.objectContaining({ reminder: "", lists: ["Music"] }),
       }),
+      true,
     ),
   );
 });
@@ -334,7 +335,7 @@ it("keeps upcoming filters off the Today page", () => {
 
 it("lets this browser opt in and out of task reminder sound", () => {
   render(<Settings {...base} />);
-  const box = screen.getByRole("checkbox", { name: /Task reminder sound/ });
+  const box = screen.getByRole("switch", { name: "Reminder sound" });
   fireEvent.click(box);
   expect(localStorage.getItem("tempo-chime")).toBe("on");
   fireEvent.click(box);

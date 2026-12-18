@@ -42,6 +42,7 @@ type Props = {
   help: (text: string, error?: boolean) => void;
   menuButton: ReactNode;
   initialItem?: string;
+  startAtLimits?: boolean;
   openOrder?: (id: number) => void;
   openExpense?: (id: number) => void;
 };
@@ -63,6 +64,7 @@ export function Spending({
   help,
   menuButton,
   initialItem,
+  startAtLimits,
   openOrder,
   openExpense,
 }: Props) {
@@ -71,7 +73,7 @@ export function Spending({
   const [month, setMonth] = useMonth(() => now);
   const [tab, setTab] = useState<Tab>(initialItem ? "By item" : "Overview"),
     [chosen, choose] = useState("Eating out"),
-    [limits, showLimits] = useState(false);
+    [limits, showLimits] = useState(!!startAtLimits);
   const prefs = preference(items, today);
   const settings = useSettingsWrite(prefs, put, help);
   const categories = categoriesOf(prefs.data.expenseCategories);

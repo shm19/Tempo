@@ -290,8 +290,3 @@ main:has(.library) {
   font-size: 13px;
   padding: var(--space-8);
 }
-.settings textarea[aria-label="Journal template"] {
-  resize: vertical;
-  min-height: 112px;
-  line-height: 1.6;
-}

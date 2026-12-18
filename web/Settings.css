@@ -1,0 +1,248 @@
+.settingsPage {
+  max-width: 1040px;
+}
+.settingsHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  margin-bottom: var(--space-16);
+}
+.setGrid {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: var(--space-24);
+  align-items: start;
+}
+.secNav {
+  position: sticky;
+  top: var(--space-24);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.secNav button {
+  justify-content: flex-start;
+  color: var(--muted);
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-12);
+}
+.secNav button[aria-current="true"] {
+  color: var(--mint);
+  background: var(--selected);
+}
+.secNav svg {
+  width: 16px;
+  height: 16px;
+}
+.sections {
+  display: grid;
+  gap: var(--space-24);
+  min-width: 0;
+}
+.setSection {
+  display: grid;
+  gap: var(--space-12);
+  scroll-margin-top: var(--space-24);
+}
+.setSection h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: 16px;
+}
+.setSection h3 svg {
+  width: 17px;
+  height: 17px;
+  color: var(--mint);
+}
+.setCard {
+  background: var(--panel);
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+  padding: var(--space-4) var(--space-16);
+}
+.setCard + .setCard {
+  margin-top: 0;
+}
+.setRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-12) 0;
+  border-bottom: 1px solid var(--line);
+}
+.setRow:last-child {
+  border-bottom: 0;
+}
+.setRow.stack {
+  flex-direction: column;
+  align-items: stretch;
+}
+.setText {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+.setText small {
+  line-height: 1.5;
+}
+.setCtl {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex: none;
+}
+.setRow.stack .setCtl {
+  flex: 1;
+}
+.setRow.stack .setCtl textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 112px;
+  line-height: 1.6;
+}
+.device {
+  margin-left: var(--space-8);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--muted);
+  background: #ffffff10;
+  border-radius: 999px;
+  padding: 0 var(--space-8);
+}
+.num {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--muted);
+}
+.num input {
+  width: 80px;
+}
+.readonly {
+  color: var(--muted);
+}
+.ghost {
+  color: var(--muted);
+  font-size: 13px;
+}
+.switch {
+  width: 40px;
+  height: 22px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--overlay);
+  position: relative;
+  flex: none;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text);
+  transition: left 0.15s;
+}
+.switch[aria-checked="true"] {
+  background: var(--mint);
+}
+.switch[aria-checked="true"]::after {
+  left: 21px;
+  background: var(--on-accent);
+}
+.subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-12) 0 var(--space-4);
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.subhead button {
+  color: var(--mint);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: var(--space-4) var(--space-8);
+}
+.subhead svg {
+  width: 13px;
+  height: 13px;
+}
+.setItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-4) 0;
+}
+.smartSettings .smartRow {
+  max-width: 100%;
+}
+.cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding: var(--space-4) 0 0;
+}
+.cats span {
+  background: #ffffff0d;
+  border-radius: 999px;
+  padding: var(--space-4) var(--space-12);
+  font-size: 12px;
+}
+.cmds {
+  display: grid;
+  gap: var(--space-8);
+}
+.cmd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  color: var(--mint);
+  background: var(--bg);
+  padding: var(--space-8) var(--space-12);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.cmd button {
+  padding: var(--space-4);
+  color: var(--muted);
+}
+.cmd svg {
+  width: 14px;
+  height: 14px;
+}
+@media (max-width: 860px) {
+  .setGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .secNav {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .setRow:not(.stack) {
+    flex-wrap: wrap;
+  }
+}
+.badgeOn,
+.badgeOff {
+  margin-left: var(--space-8);
+  font-size: 11px;
+  font-weight: 550;
+  border-radius: 6px;
+  padding: 0 var(--space-8);
+  background: #ffffff12;
+  color: var(--muted);
+}
+.badgeOn {
+  background: var(--selected);
+  color: var(--mint);
+}

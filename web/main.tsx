@@ -108,6 +108,7 @@ function Workspace() {
     [selected, select] = useState<string>(),
     [smartId, setSmartId] = useState<string>(),
     [editSmart, setEditSmart] = useState(false),
+    [limitsFirst, setLimitsFirst] = useState(false),
     [smartUndo, setSmartUndo] = useState<{
       text: string;
       row: SmartList;
@@ -339,6 +340,7 @@ function Workspace() {
     select(filter);
     setSmartId(undefined);
     setEditSmart(false);
+    setLimitsFirst(false);
     setOrderId(undefined);
     setExpenseId(undefined);
     setSpendingItem(undefined);
@@ -362,10 +364,13 @@ function Workspace() {
     next: SmartList[],
     message: string,
     undo = false,
+    via?: (next: SmartList[]) => Promise<boolean>,
   ) {
     const previous = getSmartLists(items);
     try {
-      await writeSmart(next);
+      if (via) {
+        if (!(await via(next))) return;
+      } else await writeSmart(next);
       if (smartId && !next.some((l) => l.id === smartId)) navigate("Tasks");
       const index = previous.findIndex((l) => !next.some((n) => n.id === l.id));
       if (undo && index >= 0)
@@ -967,6 +972,7 @@ function Workspace() {
                 {...props}
                 menuButton={menuButton}
                 initialItem={spendingItem}
+                startAtLimits={limitsFirst}
                 openOrder={openOrder}
                 openExpense={openExpense}
               />
@@ -1055,6 +1061,22 @@ function Workspace() {
                 {...props}
                 guard={guard}
                 put={(x) => put(x, true)}
+                smartLists={smartLists}
+                changeSmart={(next, text, undo, via) =>
+                  void changeSmartLists(next, text, undo, via)
+                }
+                openSmart={(id, editing) => openSmart(id, editing)}
+                newList={() => {
+                  setListsOpen(true);
+                  create(true);
+                  go("Tasks");
+                }}
+                openLimits={() => {
+                  leave(() => {
+                    navigate("Spending");
+                    setLimitsFirst(true);
+                  });
+                }}
               />
             )}
             {page === "Journal" && (

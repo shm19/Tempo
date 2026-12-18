@@ -4,6 +4,7 @@ import type { Data, Draft, Item } from "./model";
 export type SettingsWrite = {
   write: (build: (data: Data) => Partial<Data>) => Promise<boolean>;
   busy: boolean;
+  current: () => Item | Draft;
 };
 const versionOf = (x: Item | Draft) => ("version" in x ? (x.version ?? 0) : 0);
 
@@ -34,5 +35,5 @@ export function useSettingsWrite(
     void run.then(() => setPending((n) => n - 1));
     return run;
   }
-  return { write, busy: pending > 0 };
+  return { write, busy: pending > 0, current: () => latest.current };
 }

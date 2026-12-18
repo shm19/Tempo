@@ -198,5 +198,6 @@ export function useAutosave(snapshot: Snapshot) {
     flush,
     indicator,
     saved: saved.current,
+    quiet: !error && !dirty && status === "idle",
   };
 }

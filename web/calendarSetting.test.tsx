@@ -80,13 +80,17 @@ it("switching to Shamsi changes visible dates and the Expenses month", async () 
   await waitFor(() =>
     expect(screen.getAllByText(/Thu, Azar 26/).length).toBeGreaterThan(0),
   );
-  expect(screen.getAllByText(/Azar 1405/).length).toBeGreaterThan(0);
+  await waitFor(() =>
+    expect(screen.getAllByText(/Azar 1405/).length).toBeGreaterThan(0),
+  );
   expect(screen.queryByText(/December 2026/)).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Gregorian" }));
   await waitFor(() =>
     expect(screen.getAllByText(/Thu, Dec 17/).length).toBeGreaterThan(0),
   );
-  expect(screen.getAllByText(/December 2026/).length).toBeGreaterThan(0);
+  await waitFor(() =>
+    expect(screen.getAllByText(/December 2026/).length).toBeGreaterThan(0),
+  );
 });
 it("keeps unsaved edits and the same fields when the calendar switches", async () => {
   render(<Host />);

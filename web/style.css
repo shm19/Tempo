@@ -490,13 +490,11 @@ main {
   text-decoration: line-through;
 }
 .writing,
-.settings,
 .gate form {
   display: grid;
   gap: var(--space-16);
 }
-.writing,
-.settings {
+.writing {
   max-width: 780px;
 }
 .writing {
@@ -544,9 +542,6 @@ main {
   gap: var(--space-8);
   color: var(--muted);
   font-size: 13px;
-}
-.settings input[type="number"] {
-  width: 140px;
 }
 .gate {
   display: grid;
@@ -898,15 +893,6 @@ button[role="combobox"]:focus-visible {
   outline: none;
   box-shadow: 0 1px var(--accent-line);
 }
-.taskDefaults {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
-  gap: var(--space-12);
-}
-.taskDefaults .dtField {
-  min-width: 0;
-}
-
 .listEmoji {
   display: inline-grid;
   place-items: center;
