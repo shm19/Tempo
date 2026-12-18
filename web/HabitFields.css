@@ -16,7 +16,6 @@
   gap: var(--space-16);
 }
 .habitSetup .tsWeekdays,
-.habitInterval,
 .weeklyPlan {
   grid-column: 1 / -1;
 }

@@ -9,7 +9,6 @@ import "./HabitFields.css";
 const frequencies = [
   { value: "daily", label: "Daily" },
   { value: "weekly", label: "Weekly" },
-  { value: "interval", label: "Custom interval" },
 ];
 
 export function HabitFields({
@@ -20,7 +19,7 @@ export function HabitFields({
   onChange: (x: Draft) => void;
 }) {
   const { data } = value;
-  const frequency = data.frequency ?? "daily";
+  const frequency = data.frequency === "weekly" ? "weekly" : "daily";
   const today = dayKey(new Date());
   const latestStart = [
     today,
@@ -38,7 +37,6 @@ export function HabitFields({
         next === "weekly"
           ? [new Date((value.date || today) + "T12:00").getDay()]
           : undefined,
-      interval: next === "interval" ? 2 : undefined,
     });
   }
   return (
@@ -84,21 +82,6 @@ export function HabitFields({
             value={data.weekdays ?? []}
             onChange={(weekdays) => update({ weekdays })}
           />
-        )}
-        {frequency === "interval" && (
-          <label className="habitInterval">
-            Repeat every (days)
-            <input
-              type="number"
-              required
-              min={1}
-              max={365}
-              defaultValue={data.interval ?? 2}
-              onChange={(e) =>
-                update({ interval: e.target.valueAsNumber || undefined })
-              }
-            />
-          </label>
         )}
         <label>
           Check-ins per day

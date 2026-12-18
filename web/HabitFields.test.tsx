@@ -90,13 +90,8 @@ it("starts weekly on the start weekday and keeps at least one day selected", () 
   expect(screen.getByText(/4 per week/)).toBeTruthy();
   fireEvent.click(mon);
   expect(current().data.weekdays).toEqual([0]);
-  pick("Frequency", "Custom interval");
-  expect(current().data.weekdays).toBeUndefined();
-  expect(fill("Repeat every (days)", "366")).toBe(false);
-  expect(fill("Repeat every (days)", "3")).toBe(true);
-  expect(current().data).toMatchObject({ frequency: "interval", interval: 3 });
   pick("Frequency", "Daily");
-  expect(current().data.interval).toBeUndefined();
+  expect(current().data.weekdays).toBeUndefined();
   expect(current().data.frequency).toBe("daily");
 });
 
@@ -126,7 +121,15 @@ it("counts only complete days and skips rest days in streaks", () => {
     total: 2,
   });
 });
-it("reminds on interval days until the goal is met", () => {
+it("offers Daily and Weekly only", () => {
+  setup();
+  fireEvent.click(screen.getByRole("combobox", { name: "Frequency" }));
+  expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
+    "Daily",
+    "Weekly",
+  ]);
+});
+it("treats an old interval habit as daily and reminds until the goal is met", () => {
   const h: Item = {
     id: 1,
     kind: "habit",
@@ -135,13 +138,12 @@ it("reminds on interval days until the goal is met", () => {
     data: {
       goal: 2,
       days: [],
-      frequency: "interval",
-      interval: 3,
       habitReminder: "00:00",
+      ...({ frequency: "interval", interval: 3 } as object),
     },
   };
   const today = "2026-12-10";
-  expect(habitDue(h, "2026-12-09")).toBe(false);
+  expect(habitDue(h, "2026-12-09")).toBe(true);
   const props = { put: vi.fn(), edit: vi.fn(), today };
   const partial = changeDay(h, today);
   const v = render(<Reminder {...props} items={[partial]} />);
