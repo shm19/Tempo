@@ -1434,3 +1434,6 @@ main[data-dir="back"] {
     translate: var(--turn-from) 0;
   }
 }
+.itemRow[aria-pressed="true"] small {
+  color: var(--ink-2);
+}

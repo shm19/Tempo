@@ -1,9 +1,7 @@
 .shell.withTask {
-  grid-template-columns: var(--sidebar-width) minmax(0, 1fr) clamp(
-      380px,
-      36vw,
-      680px
-    );
+  grid-template-columns:
+    var(--sidebar-width) minmax(0, 1fr)
+    minmax(420px, calc((100% - var(--sidebar-width)) * 0.45));
 }
 .withTask main {
   padding-inline: clamp(
@@ -21,13 +19,25 @@
   max-height: none;
   min-width: 0;
   border: 0;
-  border-left: 1px solid var(--line);
+  border-left: 1px solid var(--rule);
   border-radius: 0;
-  box-shadow: none;
+  box-shadow: -18px 0 36px -34px #3b2f1f55;
   background: var(--panel);
   overflow: auto;
   overscroll-behavior: contain;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .taskPane.editor {
+    animation: taskPaneIn var(--t3) var(--ease-paper) both;
+  }
+}
+@keyframes taskPaneIn {
+  from {
+    opacity: 0;
+    translate: 48px 0;
+  }
+}
+
 .taskPane form {
   display: flex;
   flex-direction: column;

@@ -407,3 +407,33 @@ it("Tomorrow has N opens Tasks filtered by Due tomorrow when the list was delete
   expect(await screen.findByText("Due tomorrow")).toBeTruthy();
   vi.unstubAllGlobals();
 });
+
+it("Today rows show their list name and the priority flag last", () => {
+  tasks([task(1, "Ship it", today, { list: "Home", priority: 3 })]);
+  const meta = document.querySelector(".taskRow .meta")!;
+  expect(meta.querySelector(".listTag")?.textContent).toBe("Home");
+  expect(meta.lastElementChild?.getAttribute("aria-label")).toBe(
+    "High priority",
+  );
+});
+
+it("counted habits show their count inside the tap button", () => {
+  view([item(1, "habit", "Water", "2026-12-01", { days: [], goal: 8 })]);
+  const button = screen.getByRole("button", { name: "Water, add one" });
+  expect(button.textContent).toBe("0/8");
+});
+
+it("closing the task pane returns focus to its row and reopening clears a ghost", async () => {
+  await openApp();
+  const name = await screen.findByRole("button", { name: /Tomorrow one/ });
+  fireEvent.click(name);
+  fireEvent.click(await screen.findByLabelText("Close editor"));
+  await waitFor(() => expect(document.querySelector(".taskPane")).toBeNull());
+  expect(document.activeElement).toBe(name);
+  const ghost = document.createElement("aside");
+  ghost.className = "paneGhost";
+  document.body.append(ghost);
+  fireEvent.click(name);
+  await screen.findByLabelText("Close editor");
+  expect(document.querySelector(".paneGhost")).toBeNull();
+});

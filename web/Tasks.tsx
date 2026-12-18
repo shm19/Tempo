@@ -4,20 +4,14 @@ import { Counter } from "./Counter";
 import { useQuickDialog } from "./useQuickDialog";
 import { ListIcon, listOptions, TaskTitle } from "./EmojiPicker";
 import { type useTaskDrag } from "./taskDrag";
+import "./Tasks.css";
 
 import { Alert } from "./Feedback";
 import { TaskActions, type Target, type Controls } from "./TaskActions";
 
 import { Dropdown } from "./Dropdown";
 import { Priority, PriorityFlag } from "./Priority";
-import {
-  useMemo,
-  useRef,
-  useEffect,
-  useState,
-  type ReactNode,
-  type Ref,
-} from "react";
+import { useMemo, useRef, useEffect, useState, type Ref } from "react";
 import {
   X,
   Repeat,
@@ -30,10 +24,7 @@ import {
   ListChecks,
   Clock3,
   WandSparkles,
-  Check,
-  AlertCircle,
   ArrowRight,
-  CalendarDays,
   ListFilter,
   ListFilterPlus,
 } from "lucide-react";
@@ -382,11 +373,9 @@ function TaskGroup({
   expandDone,
   manual,
   openActions,
-  icon,
   tone,
   startClosed,
 }: {
-  icon?: ReactNode;
   tone?: string;
   startClosed?: boolean;
   openActions: (target: Target) => void;
@@ -441,15 +430,7 @@ function TaskGroup({
           collapse(!closed);
         }}
       >
-        {icon ? (
-          icon
-        ) : idx === -1 ? (
-          <Pin />
-        ) : idx === -2 ? (
-          <Check />
-        ) : (
-          <ListIcon index={idx} />
-        )}
+        {idx === -1 ? <Pin /> : idx >= 0 && <ListIcon index={idx} />}
         {title}
         <small>
           <Counter value={rows.length} />
@@ -553,7 +534,6 @@ function TaskGroup({
                   <TaskTitle item={t} />
                 </span>
                 <span className="meta">
-                  {!!d.priority && <PriorityFlag level={d.priority} />}
                   {d.body?.trim() && (
                     <FileText aria-label="Has note" role="img" />
                   )}
@@ -592,6 +572,12 @@ function TaskGroup({
                       {minutes(d.minutes)}
                     </>
                   )}
+                  {idx < 0 && !options.list && (
+                    <span className="listTag" dir="auto">
+                      {d.list || "Inbox"}
+                    </span>
+                  )}
+                  {!!d.priority && <PriorityFlag level={d.priority} />}
                 </span>
               </button>
               {idx === -2 && d.completedOn && (
@@ -749,14 +735,12 @@ function TasksView(props: TaskProps) {
           {
             title: "Overdue",
             idx: -3,
-            icon: <AlertCircle />,
             tone: "late",
             rows: tasks.filter((x) => !x.data.done && overdue(x)),
           },
           {
             title: "Today",
             idx: -3,
-            icon: <CalendarDays />,
             rows: tasks
               .filter((x) => !x.data.done && !overdue(x))
               .sort((a, b) =>
@@ -766,7 +750,6 @@ function TasksView(props: TaskProps) {
           {
             title: "Done today",
             idx: -2,
-            icon: <Check />,
             startClosed: true,
             rows: done,
           },
@@ -967,17 +950,22 @@ function TasksView(props: TaskProps) {
         !todayGroups[1].rows.length &&
         done.length > 0 && (
           <div className="allDone">
-            <Check />
-            <b>All done for today</b>
-            <span className="quiet">
-              {done.length} {done.length === 1 ? "task" : "tasks"} finished.
-            </span>
-            {tomorrowCount > 0 && (
-              <button onClick={props.openTomorrow}>
-                Tomorrow has {tomorrowCount}{" "}
-                {tomorrowCount === 1 ? "task" : "tasks"}
-              </button>
-            )}
+            <svg viewBox="0 0 64 52" aria-hidden="true">
+              <path className="draw" d="M6 30l14 13L58 8" />
+              <path d="M4 48h56" strokeDasharray="2 5" />
+            </svg>
+            <div>
+              <h3>All done for today</h3>
+              <span className="quiet">
+                {done.length} {done.length === 1 ? "task" : "tasks"} finished.
+              </span>
+              {tomorrowCount > 0 && (
+                <button onClick={props.openTomorrow}>
+                  Tomorrow has {tomorrowCount}{" "}
+                  {tomorrowCount === 1 ? "task" : "tasks"}
+                </button>
+              )}
+            </div>
           </div>
         )}
       {todayGroups?.map((g) => (
@@ -985,7 +973,6 @@ function TasksView(props: TaskProps) {
           key={g.title}
           title={g.title}
           idx={g.idx}
-          icon={g.icon}
           tone={g.tone}
           startClosed={g.startClosed}
           options={props}

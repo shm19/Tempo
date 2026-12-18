@@ -9,6 +9,7 @@ import { deletionMotion, restoreItem } from "./deletion";
 import { usePointer } from "./pointer";
 import { Counter } from "./Counter";
 import { usePageTurn } from "./pageTurn";
+import { clearPaneGhosts, closePane } from "./paneClose";
 import { WorkspaceSearch } from "./WorkspaceSearch";
 import type { Proceed, SaveGuard } from "./Autosave";
 import { useTaskDrag } from "./taskDrag";
@@ -301,6 +302,9 @@ function Workspace() {
   const pane = editor?.kind === "task";
   const writing = editor?.kind === "note" || editor?.kind === "journal";
   const activeId = pane && "id" in editor ? editor.id : undefined;
+  useLayoutEffect(() => {
+    if (pane) clearPaneGhosts();
+  }, [pane, editorKey]);
   function leave(next: Proceed) {
     function proceed(saved?: Item) {
       guard.current = null;
@@ -655,7 +659,13 @@ function Workspace() {
       remove={remove}
       close={() => {
         guard.current = null;
-        edit(undefined);
+        closePane(
+          document.querySelector<HTMLElement>(".taskPane.editor"),
+          () => edit(undefined),
+          document.querySelector<HTMLElement>(
+            '.taskRow[data-selected="true"] .taskName',
+          ),
+        );
       }}
       start={(id) => {
         go("Focus");
@@ -1045,7 +1055,9 @@ function Workspace() {
               <div className={page === "Today" ? "todayGrid" : undefined}>
                 <section
                   className={
-                    page === "Today" ? "todayCard tasksCard" : undefined
+                    page === "Today"
+                      ? "todayCard tasksCard taskSheet"
+                      : "taskSheet"
                   }
                   aria-labelledby={
                     page === "Today" ? "today-tasks-title" : undefined

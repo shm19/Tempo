@@ -4,7 +4,6 @@ import {
   BookHeart,
   Check,
   Play,
-  Plus,
   Target,
   Timer,
   Wallet,
@@ -95,20 +94,10 @@ function HabitsCard({ items, today, go, put, help }: CardProps) {
           <div className={"tdHabit" + (full ? " ticked" : "")} key={h.id}>
             <Badge habit={h} />
             <span className="tdName">
-              <span>{h.title}</span>
-              {goal > 1 && (
-                <small>
-                  {n} of {goal}
-                </small>
-              )}
+              <span dir="auto">{h.title}</span>
             </span>
-            {goal > 1 && !full && (
-              <span className="tdCount">
-                {n}/{goal}
-              </span>
-            )}
             <button
-              className="tdCheck"
+              className={goal > 1 ? "tdCheck tdCount" : "tdCheck"}
               aria-pressed={full}
               aria-label={h.title + (goal > 1 && !full ? ", add one" : "")}
               onClick={() =>
@@ -117,7 +106,7 @@ function HabitsCard({ items, today, go, put, help }: CardProps) {
                 )
               }
             >
-              {full ? <Check /> : goal > 1 ? <Plus /> : null}
+              {goal > 1 ? n + "/" + goal : <Check />}
             </button>
           </div>
         );

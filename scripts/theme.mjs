@@ -82,3 +82,50 @@ for (const file of readdirSync("web").filter((f) => f.endsWith(".css"))) {
       );
   }
 }
+
+const rules = readdirSync("web")
+  .filter((f) => f.endsWith(".css"))
+  .flatMap((file) =>
+    Array.from(
+      readFileSync("web/" + file, "utf8").matchAll(/([^{}]+)\{([^{}]*)\}/g),
+      ([, selectors, body]) =>
+        selectors.split(",").map((s) => ({
+          file,
+          selector: s.trim().replace(/\s+/g, " "),
+          body,
+        })),
+    ).flat(),
+  );
+const quiet = /(?:^|[;{\s])color:\s*var\(--(?:muted|ink-3)\)/;
+const missing = [];
+const shaded = rules
+  .filter((r) => /background:\s*var\(--(?:selected|paper-deep)\)/.test(r.body))
+  .map((r) => r.selector.split(" ").pop())
+  .filter((s) => /^\.[\w-]+\[[^\]]+\]$/.test(s));
+for (const state of new Set(shaded)) {
+  const base = state.slice(0, state.indexOf("["));
+  for (const r of rules) {
+    const at = r.selector.indexOf(base + " ");
+    if (at < 0 || !quiet.test(r.body)) continue;
+    const tail = r.selector.slice(at + base.length);
+    if (/svg$/.test(tail)) continue;
+    if (
+      !rules.some(
+        (o) =>
+          o.selector.endsWith(state + tail) &&
+          /(?:^|[;{\s])color:/.test(o.body) &&
+          !quiet.test(o.body),
+      )
+    )
+      missing.push(
+        "web/" +
+          r.file +
+          " " +
+          r.selector +
+          " needs an --ink-2 override under " +
+          state +
+          ".",
+      );
+  }
+}
+if (missing.length) throw Error(missing.join("\n"));
