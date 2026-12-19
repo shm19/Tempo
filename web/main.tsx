@@ -66,7 +66,7 @@ import {
 } from "./model";
 import { SmartListNav } from "./SmartListNav";
 import { SmartIcon } from "./SmartIcon";
-import { getSmartLists, uniqueName } from "./smartLists";
+import { getSmartLists, storedSmartLists, uniqueName } from "./smartLists";
 import {
   blankFilter,
   filterKey,
@@ -396,7 +396,13 @@ function Workspace() {
   }
   async function writeSmart(next: SmartList[]) {
     const latest = preference(itemsNow.current, today);
-    await put({ ...latest, data: { ...latest.data, smartLists: next } }, true);
+    await put(
+      {
+        ...latest,
+        data: { ...latest.data, smartLists: storedSmartLists(next) },
+      },
+      true,
+    );
   }
   async function changeSmartLists(
     next: SmartList[],
@@ -633,7 +639,7 @@ function Workspace() {
           ? "current"
           : ""
       }
-      onClick={() => go(v)}
+      onClick={() => (v === "Tasks" ? openSmart("today") : go(v))}
     >
       <Icon />
       <span>{v}</span>

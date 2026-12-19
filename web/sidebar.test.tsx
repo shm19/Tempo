@@ -1,4 +1,5 @@
 import { render, fireEvent, screen, within } from "@testing-library/react";
+import { dayKey } from "./model";
 import { it, expect, vi, beforeEach, afterEach } from "vitest";
 import { App } from "./main";
 
@@ -38,7 +39,7 @@ it("starts expanded, remembers the compact rail and restores the full sidebar", 
   expect(screen.getByRole("heading", { name: "Career" })).toBeTruthy();
   expect(next.container.querySelector(".compactNav")).toBeTruthy();
   expect(nav.getByTitle("Career").getAttribute("aria-current")).toBe("page");
-  expect(nav.getByTitle("Today").getAttribute("aria-describedby")).toBe(
+  expect(nav.getAllByTitle("Today")[0].getAttribute("aria-describedby")).toBe(
     "nav-Today",
   );
   expect(document.getElementById("nav-Today")?.textContent).toBe("0");
@@ -89,7 +90,7 @@ it("orders the nav with lists under Tasks, then Reflect and Money, then Settings
     "Settings",
   ];
   const nodes = names.map((n) =>
-    n === "Expenses" ? nav.getByTitle(n) : nav.getByLabelText(n),
+    n === "Expenses" ? nav.getByTitle(n) : nav.getAllByLabelText(n)[0],
   );
   nodes.slice(1).forEach((node, i) => {
     expect(
@@ -206,7 +207,7 @@ it("keeps the rail toggles and expands Lists while a task is dragged", async () 
                     id: 1,
                     kind: "task",
                     title: "Practice scales",
-                    date: "2000-01-01",
+                    date: dayKey(new Date()),
                     data: { list: "Inbox" },
                   },
                 ]
@@ -220,9 +221,9 @@ it("keeps the rail toggles and expands Lists while a task is dragged", async () 
   fireEvent.click(nav.getByRole("button", { name: "Collapse sidebar" }));
   for (const n of ["Lists", "Reflect", "Money"])
     expect(nav.getByRole("button", { name: n })).toBeTruthy();
+  fireEvent.click(nav.getByLabelText("Tasks"));
   fireEvent.click(nav.getByRole("button", { name: "Lists" }));
   expect(shut(nav, "Career")).toBe(true);
-  fireEvent.click(nav.getByLabelText("Tasks"));
   const row = (await screen.findByText("Practice scales")).closest(
     "[draggable]",
   )!;
@@ -253,13 +254,13 @@ it("turns the page on navigation but not on first load, backwards when going up 
   fireEvent.click(nav.getByLabelText("Calendar"));
   expect(main.getAttribute("data-turn")).toBe("a");
   expect(main.getAttribute("data-dir")).toBe("forward");
-  fireEvent.click(nav.getByLabelText("Today"));
+  fireEvent.click(nav.getAllByLabelText("Today")[0]);
   expect(main.getAttribute("data-turn")).toBe("b");
   expect(main.getAttribute("data-dir")).toBe("back");
   fireEvent.click(nav.getByLabelText("Career"));
   expect(main.getAttribute("data-dir")).toBe("forward");
   fireEvent.click(nav.getByLabelText("Tasks"));
-  expect(main.getAttribute("data-dir")).toBe("back");
+  expect(main.getAttribute("data-dir")).toBe("forward");
   const flip = main.getAttribute("data-turn");
   fireEvent.click(nav.getByLabelText("Tasks"));
   expect(main.getAttribute("data-turn")).toBe(flip);
@@ -302,4 +303,18 @@ it("shows the Tempo wordmark and the date folio line on Today only", async () =>
   );
   fireEvent.click(nav.getByLabelText("Focus"));
   expect(document.querySelector("main .folio")).toBeNull();
+});
+
+it("opens the Today smart list when Tasks is clicked", async () => {
+  render(<App />);
+  const nav = await openNav();
+  fireEvent.click(nav.getByLabelText("Tasks"));
+  const smart = nav.getAllByLabelText("Today")[1];
+  expect(smart.getAttribute("aria-current")).toBe("page");
+  expect(
+    nav.getAllByLabelText("Today")[0].getAttribute("aria-current"),
+  ).toBeNull();
+  expect(
+    screen.getAllByRole("heading", { name: "Today" }).length,
+  ).toBeGreaterThan(0);
 });

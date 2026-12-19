@@ -57,6 +57,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T165 BUILT · Automatic habits (T161) sit in their own section below the owner's habits, separated by space, with a small label saying they update automatically (owner 2026-12-19). All 4 are seeded.
 - T166 BUILT · Hardening from the T162–T163 review: a failed automatic-habit seed is logged and the server keeps serving; test that seeding runs once across restarts and deletes; tag remove buttons at least 24px; announce removed tags; NFC-normalize tags; drop the unused planGroceries result.
 - T167 BUILT · Typing or pasting several tags separated by commas adds each as its own tag (found in the browser check: #weekend,Family became one tag).
+- T168 BUILT · Tasks gets a built-in Today smart list (tasks due today) with its own icon like Tomorrow, first under Tasks and not removable; clicking Tasks in the sidebar opens it by default (owner 2026-12-19). The plain all-tasks view is now reached only through a list or filter, not the Tasks button.
 
 ## Design pass
 

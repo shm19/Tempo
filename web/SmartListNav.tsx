@@ -2,7 +2,7 @@ import { useEffect, useState, type KeyboardEvent } from "react";
 import { Check, Ellipsis } from "lucide-react";
 import { Counter } from "./Counter";
 import { SmartIcon } from "./SmartIcon";
-import { smartCount, uniqueName } from "./smartLists";
+import { smartCount, todaySmartList, uniqueName } from "./smartLists";
 import type { Item, SmartList } from "./model";
 
 export function SmartListNav({
@@ -85,15 +85,17 @@ export function SmartListNav({
               <Counter value={smartCount(items, l.filter, today)} />
             </small>
           </button>
-          <button
-            className="smartMenuButton"
-            aria-label={"Options for " + l.name}
-            aria-haspopup="menu"
-            aria-expanded={menu === l.id}
-            onClick={() => setMenu(menu === l.id ? undefined : l.id)}
-          >
-            <Ellipsis />
-          </button>
+          {l.id !== todaySmartList.id && (
+            <button
+              className="smartMenuButton"
+              aria-label={"Options for " + l.name}
+              aria-haspopup="menu"
+              aria-expanded={menu === l.id}
+              onClick={() => setMenu(menu === l.id ? undefined : l.id)}
+            >
+              <Ellipsis />
+            </button>
+          )}
           {menu === l.id && (
             <div
               className="smartMenu"
@@ -122,7 +124,7 @@ export function SmartListNav({
               </button>
               <button
                 role="menuitem"
-                disabled={i === 0}
+                disabled={lists[i - 1]?.id === todaySmartList.id || i === 0}
                 onClick={() => {
                   setMenu(undefined);
                   move(i, -1);

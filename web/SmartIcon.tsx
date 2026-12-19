@@ -1,4 +1,5 @@
 import {
+  CalendarCheck,
   CalendarClock,
   CalendarRange,
   Flag,
@@ -9,6 +10,7 @@ import {
 } from "lucide-react";
 
 const icons = {
+  "calendar-check": CalendarCheck,
   "calendar-clock": CalendarClock,
   "calendar-range": CalendarRange,
   "list-filter": ListFilter,
