@@ -11,6 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
   var window: NSWindow!
   var web: WKWebView!
   var retries = 0
+  var statusItem: NSStatusItem!
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     let config = WKWebViewConfiguration()
@@ -40,6 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
     window.makeKeyAndOrderFront(nil)
 
     buildMenu()
+    buildStatusItem()
     web.load(URLRequest(url: tempoURL))
     NSApp.activate(ignoringOtherApps: true)
   }
@@ -70,6 +72,53 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
     item.action = #selector(toggleSidebar)
     item.isBordered = true
     return item
+  }
+
+  func buildStatusItem() {
+    statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    let icon = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { rect in
+      let base = NSFont.systemFont(ofSize: 15, weight: .semibold)
+      let font = NSFont(descriptor: base.fontDescriptor.withDesign(.serif)!, size: 15)!
+      let t = NSAttributedString(string: "T", attributes: [.font: font, .foregroundColor: NSColor.black])
+      let size = t.size()
+      t.draw(at: NSPoint(x: (rect.width - size.width) / 2 - 2, y: (rect.height - size.height) / 2))
+      NSBezierPath(ovalIn: NSRect(x: (rect.width + size.width) / 2 - 1, y: 3.5, width: 3.2, height: 3.2)).fill()
+      return true
+    }
+    icon.isTemplate = true
+    statusItem.button?.image = icon
+    statusItem.button?.toolTip = "Tempo"
+    let menu = NSMenu()
+    func add(_ title: String, _ action: Selector, _ page: String? = nil) {
+      let i = NSMenuItem(title: title, action: action, keyEquivalent: "")
+      i.target = self
+      i.representedObject = page
+      menu.addItem(i)
+    }
+    add("Open Tempo", #selector(showWindow))
+    add("Quick Capture…", #selector(statusCapture))
+    menu.addItem(.separator())
+    for page in ["Today", "Tasks", "Focus", "Journal", "Habits", "Expenses"] {
+      add(page, #selector(statusGo(_:)), page)
+    }
+    menu.addItem(.separator())
+    menu.addItem(NSMenuItem(title: "Quit Tempo", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+    statusItem.menu = menu
+  }
+
+  @objc func showWindow() {
+    NSApp.activate(ignoringOtherApps: true)
+    window.makeKeyAndOrderFront(nil)
+  }
+
+  @objc func statusCapture() {
+    showWindow()
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { self.quickCapture() }
+  }
+
+  @objc func statusGo(_ sender: NSMenuItem) {
+    showWindow()
+    goTo(sender)
   }
 
   @objc func toggleSidebar() {

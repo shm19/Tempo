@@ -59,6 +59,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T167 BUILT · Typing or pasting several tags separated by commas adds each as its own tag (found in the browser check: #weekend,Family became one tag).
 - T168 BUILT · Tasks gets a built-in Today smart list (tasks due today) with its own icon like Tomorrow, first under Tasks and not removable; clicking Tasks in the sidebar opens it by default (owner 2026-12-19). The plain all-tasks view is now reached only through a list or filter, not the Tasks button.
 - T169 BUILT · Mac app with sidebar controls (owner 2026-12-19; keep the web version too). Native Swift window (mac/TempoApp.swift, built by mac/build.sh, no Xcode) showing the Tempo service on 127.0.0.1:4300: toolbar sidebar button and View > Toggle Sidebar (⌃⌘S), Go menu (⌘1–9 pages, ⌘, Settings), Find (⌘F), Quick Capture (⌘⇧Enter), Reload (⌘R), photo picker, microphone, downloads to ~/Downloads, outside links open in the browser, starts the launchd service if it is down. Verified it loads the live app; window look checked by the owner.
+- T170 BUILT · Tempo icon in the macOS menu bar (owner 2026-12-19): menu with Open Tempo, Quick Capture, Today, Tasks, Focus, Journal, Habits, Expenses and Quit. Installed in ~/Applications; look checked by the owner.
 
 ## Design pass
 
