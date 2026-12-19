@@ -187,8 +187,8 @@ for (const state of new Set(shaded)) {
 }
 if (missing.length) throw Error(missing.join("\n"));
 
-const currentNav = rules.find((rule) =>
-  rule.selector === "#workspaceNav .navRow:has(> button.current)",
+const currentNav = rules.find(
+  (rule) => rule.selector === "#workspaceNav .navRow:has(> button.current)",
 );
 if (
   !currentNav ||
@@ -196,6 +196,19 @@ if (
   /gradient\(|nav-mark|border-left/.test(currentNav.body)
 )
   throw Error("Use the shared hover fill with no sidebar selection stripe.");
+
+const token = (name) =>
+  theme.match(new RegExp("--" + name + ":\\s*(#[a-f0-9]{6});", "i"))?.[1];
+const hoverNav = rules.find(
+  (rule) => rule.selector === "#workspaceNav .navRow:hover",
+);
+const hoverToken = hoverNav?.body.match(
+  /(?:^|[;{\s])background:\s*var\(--([\w-]+)\)\s*;/,
+)?.[1];
+if (!hoverToken || token(hoverToken) === token("nav-hover"))
+  throw Error(
+    "Hover on a non-current sidebar row must not use the current page fill; set #workspaceNav .navRow:hover background to --nav-hover-soft.",
+  );
 
 const currentAt = theme.indexOf(
   "button:not(.navChevron, .smartMenuButton).current",

@@ -61,6 +61,7 @@
   --on-accent: #fbf8f2;
   --accent-hover: #3a362f;
   --nav-hover: #ece4d4;
+  --nav-hover-soft: #f1eadd;
   --priority-high: #b4532f;
   --priority-medium: #8a6220;
   --priority-low: #56687a;
@@ -434,7 +435,7 @@ nav {
   > button:not(.navChevron, .smartMenuButton):hover,
 #workspaceNav .navRow:hover {
   color: var(--text);
-  background: var(--nav-hover);
+  background: var(--nav-hover-soft);
   translate: 3px 0;
 }
 :is(#workspaceNav, #workspaceNav :is(.navBlock, .navRow, .smartRow))
