@@ -56,7 +56,7 @@ for (const [foreground, background] of [
   ["ink-2", "selected"],
   ["ink-2", "paper-deep"],
   ["warn", "panel"],
-  ["text", "nav-active"],
+  ["text", "nav-hover"],
   ["on-accent", "danger"],
   ["on-accent", "danger-hover"],
   ["on-accent", "accent-hover"],
@@ -85,13 +85,6 @@ for (const [foreground, background] of [
         ". --rule stays decorative; use --field-line for control edges.",
     );
 }
-
-const paper = luminance("bg");
-const active = luminance("nav-active");
-if ((paper + 0.05) / (luminance("nav-mark") + 0.05) < 3)
-  throw Error("Keep the active sidebar mark at 3:1 against the paper.");
-if (active >= luminance("nav-hover") || (paper + 0.05) / (active + 0.05) > 1.5)
-  throw Error("Keep the sidebar fill subtle and darker than hover.");
 
 for (const ring of ["ring-open", "ring-missed"]) {
   const pair = [luminance(ring), luminance("bg")];
@@ -194,18 +187,15 @@ for (const state of new Set(shaded)) {
 }
 if (missing.length) throw Error(missing.join("\n"));
 
-for (const r of rules)
-  if (
-    /var\(--nav-active\)/.test(r.body) &&
-    !/(?:^|[;{\s])color:\s*var\(--text\)/.test(r.body)
-  )
-    throw Error(
-      "web/" +
-        r.file +
-        " " +
-        r.selector +
-        " Use --text for the active sidebar label.",
-    );
+const currentNav = rules.find((rule) =>
+  rule.selector === "#workspaceNav .navRow:has(> button.current)",
+);
+if (
+  !currentNav ||
+  !/(?:^|[;{\s])background:\s*var\(--nav-hover\)\s*;/.test(currentNav.body) ||
+  /gradient\(|nav-mark|border-left/.test(currentNav.body)
+)
+  throw Error("Use the shared hover fill with no sidebar selection stripe.");
 
 const currentAt = theme.indexOf(
   "button:not(.navChevron, .smartMenuButton).current",

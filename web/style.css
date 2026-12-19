@@ -61,8 +61,6 @@
   --on-accent: #fbf8f2;
   --accent-hover: #3a362f;
   --nav-hover: #ece4d4;
-  --nav-active: #ddd8cf;
-  --nav-mark: #b4532f;
   --priority-high: #b4532f;
   --priority-medium: #8a6220;
   --priority-low: #56687a;
@@ -443,16 +441,8 @@ nav {
   > button:not(.navChevron, .smartMenuButton).current,
 #workspaceNav .navRow:has(> button.current) {
   color: var(--text);
-  font-weight: 500;
-  background: linear-gradient(
-    90deg,
-    var(--nav-mark) 0 3px,
-    var(--bg) 3px 5px,
-    var(--nav-active) 5px
-  );
-  border-radius: 0;
-  translate: 1px 0;
-  box-shadow: none;
+  font-weight: 600;
+  background: var(--nav-hover);
 }
 :is(#workspaceNav, #workspaceNav :is(.navBlock, .navRow, .smartRow))
   > button.current

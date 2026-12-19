@@ -42,6 +42,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T150 BUILT · One button and hover system on every page (owner 2026-12-18: "the primary key and hover also in each page is incostint"). One primary style, one secondary, one quiet/ghost, one row hover, defined once in style.css; pages stop restyling buttons locally. A check fails when a page CSS file sets background or color on button classes outside the shared ones. Tier M · Done: lint/scan check, tests, browser check on every page.
 - T151 BUILT · Soften the active sidebar fill and retain the terracotta edge. Supersedes the full-row contrast target in T149. Checked on Today and covered by theme checks.
 - T152 BUILT · Add buttons beside inline task and Buying List capture open the detailed editors. Shorten the expense placeholder to Add an expense. Verified on the separate port 4301 preview with a copy of the workspace database.
+- T153 BUILT · Use the sidebar hover fill for the active page, with a heavier label and no left stripe. Supersedes T151. Verified in the branch preview.
 
 ## Design pass
 
