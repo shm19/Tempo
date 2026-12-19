@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Bell, X } from "lucide-react";
-import { habitDue, journalFor, timeNow, type Props } from "./model";
+import { habitCount, habitDue, journalFor, timeNow, type Props } from "./model";
 export function Reminder({
   items,
   today,
@@ -33,7 +33,7 @@ export function Reminder({
       x.data.habitReminder &&
       x.data.habitReminder <= clock &&
       habitDue(x, today) &&
-      !x.data.days?.includes(today) &&
+      habitCount(x, today) < (x.data.goal || 1) &&
       !dismissed.includes(x.id + "/" + today + "/" + x.data.habitReminder),
   );
   const alert = task || habit;

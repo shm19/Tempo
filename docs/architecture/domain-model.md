@@ -31,3 +31,5 @@ GET `/api/status` returns the Telegram configuration flag and a stable calendar 
 Food recipes store servings, optional protein grams per serving, ingredients with name and amount, and ordered preparation steps. Daily food records are unique by date and hold lunch, dinner, and other protein sources. A meal snapshots its name and total protein when saved. Marking it eaten includes it in the daily total, with unknown amounts shown separately. Grocery orders store recipe quantities in their description.
 
 Workout moves store their equipment type. Workout groups store ordered move IDs, recurring weekdays, and a repeat start date. Each workout day snapshots its exercise names and equipment and stores sets, completion, and optional minutes. A rest record overrides the repeat for its date.
+
+Automatic habits are normal records initialized once per workspace. The app derives check-ins from saved journal entries, completed workouts, expenses and purchase payments, or eaten home meals. Manual completion and exclusion dates persist on the habit.

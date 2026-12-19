@@ -343,10 +343,8 @@ async fn api_attachments_pruned_only_after_last_reference() -> Result<()> {
     );
     assert_eq!(request(&app, "GET", path, "", "").await.1, b"sound");
     let (_, body) = request(&app, "GET", items, "", "").await;
-    assert_eq!(
-        serde_json::from_slice::<Value>(&body)?[0]["title"],
-        "New recording"
-    );
+    let listed: Vec<store::Item> = serde_json::from_slice(&body)?;
+    assert!(listed.iter().any(|item| item.title == "New recording"));
     let mut changed = note;
     assert_eq!(
         request(
@@ -1007,8 +1005,9 @@ async fn purchases_keep_separate_versioned_orders_for_one_product() -> Result<()
         .0,
         StatusCode::OK
     );
-    let rows: Vec<store::Item> =
+    let mut rows: Vec<store::Item> =
         serde_json::from_slice(&request(&app, "GET", "/api/items", "", "").await.1)?;
+    rows.retain(|item| item.kind == "purchase");
     assert_eq!(rows.len(), 2);
     assert_ne!(rows[0].id, rows[1].id);
     assert_eq!(rows[0].data, order.data);
@@ -1771,5 +1770,124 @@ fn workout_groups_reject_overlapping_weekdays_on_create_and_update() -> Result<(
     )
     .is_err());
     assert!(store::save(&db, Some(monday.id), monday).is_ok());
+    Ok(())
+}
+
+#[tokio::test]
+async fn automatic_habits_are_seeded_once_and_support_delete_and_undo() -> Result<()> {
+    let db = database();
+    let day = |date: &str, name: &str, at_home: Option<bool>| {
+        let mut meal = json!({"name":name,"portions":1,"eaten":true});
+        if let Some(value) = at_home {
+            meal["atHome"] = value.into();
+        }
+        store::Item {
+            date: date.into(),
+            title: "Food".into(),
+            ..record("foodDay", json!({"lunch":meal,"sources":[]}))
+        }
+    };
+    for item in [
+        store::Item {
+            date: "2026-01-01".into(),
+            ..record("journal", json!({"body":"First entry"}))
+        },
+        day("2026-01-02", "Eating out", None),
+        day("2026-01-03", "Restaurant lunch", Some(false)),
+        day("2026-01-04", "Soup", Some(true)),
+    ] {
+        store::save(&db, None, item)?;
+    }
+    let app = server::router(db, false, None);
+    let list = |app: &Router| {
+        let app = app.clone();
+        async move {
+            let (status, body) = request(&app, "GET", "/api/items", "", "").await;
+            assert_eq!(status, StatusCode::OK);
+            serde_json::from_slice::<Vec<store::Item>>(&body)
+                .unwrap()
+                .into_iter()
+                .filter(|item| item.kind == "habit")
+                .collect::<Vec<_>>()
+        }
+    };
+    let seeded = list(&app).await;
+    assert_eq!(seeded.len(), 4);
+    let journal = seeded
+        .iter()
+        .find(|x| x.data["automation"] == "journal")
+        .unwrap();
+    let food = seeded
+        .iter()
+        .find(|x| x.data["automation"] == "homeFood")
+        .unwrap();
+    assert_eq!(journal.date, "2026-01-01");
+    assert_eq!(food.date, "2026-01-04");
+    assert_eq!(food.data["days"], json!([]));
+    assert_eq!(list(&app).await[0].id, seeded[0].id);
+
+    let remove = format!("/api/items/{}?version={}", food.id, food.version);
+    assert_eq!(
+        request(&app, "DELETE", &remove, "", "").await.0,
+        StatusCode::OK
+    );
+    assert_eq!(list(&app).await.len(), 3);
+    let restore = format!("/api/items/{}/restore?version={}", food.id, food.version);
+    assert_eq!(
+        request(&app, "POST", &restore, "", "").await.0,
+        StatusCode::OK
+    );
+    let restored = list(&app)
+        .await
+        .into_iter()
+        .find(|row| row.id == food.id)
+        .unwrap();
+    assert_eq!(restored.version, food.version + 1);
+    assert_eq!(restored.data["automation"], "homeFood");
+    Ok(())
+}
+
+#[test]
+fn automatic_habit_metadata_validates_exclusions_and_protects_identity() -> Result<()> {
+    let db = database();
+    let habit = store::save(
+        &db,
+        None,
+        record("habit", json!({"days":[],"automation":"journal"})),
+    )?;
+    let edit = |data| store::Item {
+        data,
+        ..habit.clone()
+    };
+    for data in [
+        json!({"days":[]}),
+        json!({"days":[],"automation":"workout"}),
+        json!({"days":[],"automation":"journal","automaticDates":["2026-01-02"]}),
+        json!({"days":[],"automation":"journal","automaticExcluded":["2026-02-30"]}),
+        json!({"days":[],"automation":"journal","automaticExcluded":["2026-01-02","2026-01-02"]}),
+    ] {
+        assert!(store::save(&db, Some(habit.id), edit(data)).is_err());
+    }
+    assert!(store::save(
+        &db,
+        None,
+        record("habit", json!({"days":[],"automation":"journal"}))
+    )
+    .is_err());
+    assert!(store::save(
+        &db,
+        None,
+        record(
+            "habit",
+            json!({"days":[],"automaticExcluded":["2026-01-02"]})
+        )
+    )
+    .is_err());
+    let saved = store::save(
+        &db,
+        Some(habit.id),
+        edit(json!({"days":[],"automation":"journal","automaticExcluded":["2026-01-02"]})),
+    )?;
+    assert_eq!(saved.data["automaticExcluded"], json!(["2026-01-02"]));
     Ok(())
 }

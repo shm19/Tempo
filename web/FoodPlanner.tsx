@@ -66,6 +66,9 @@ function MealForm({
   const [name, setName] = useState(meal?.name ?? "");
   const [portions, setPortions] = useState(String(meal?.portions ?? 1));
   const [protein, setProtein] = useState(meal?.protein?.toString() ?? "");
+  const [atHome, setAtHome] = useState(
+    meal?.atHome ?? meal?.name !== "Eating out",
+  );
   const [manual, override] = useState(false);
   const [eaten, mark] = useState(meal?.eaten ?? false);
   const recipe = recipes.find((r) => String(r.id) === choice);
@@ -93,6 +96,7 @@ function MealForm({
           portions: Number(portions),
           protein: protein === "" ? calculated : Number(protein),
           eaten,
+          atHome: choice !== "out" && atHome,
         });
       }}
     >
@@ -115,6 +119,7 @@ function MealForm({
           choose(v);
           dirty();
           override(false);
+          setAtHome(v !== "out");
           setProtein("");
           mark(false);
         }}
@@ -182,6 +187,16 @@ function MealForm({
           />
         </label>
       </div>
+      {choice !== "out" && (
+        <label className="foodCheck">
+          <input
+            type="checkbox"
+            checked={atHome}
+            onChange={(e) => setAtHome(e.target.checked)}
+          />
+          Home meal
+        </label>
+      )}
       <label className="foodCheck">
         <input
           type="checkbox"

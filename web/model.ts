@@ -33,6 +33,7 @@ export type FoodMeal = {
   portions: number;
   protein?: number;
   eaten: boolean;
+  atHome?: boolean;
 };
 export type ProteinSource = { name: string; protein: number };
 export type WorkoutEquipment = "dumbbell" | "bodyweight" | "band";
@@ -47,7 +48,11 @@ export type WorkoutExercise = {
   equipment: WorkoutEquipment;
   sets: WorkoutSet[];
 };
+export type HabitAutomation = "journal" | "workout" | "expenses" | "homeFood";
 export type Data = {
+  automation?: HabitAutomation;
+  automaticExcluded?: string[];
+  automaticDates?: string[];
   equipment?: WorkoutEquipment;
   moveIds?: number[];
   repeatFrom?: string;
@@ -146,8 +151,13 @@ export function habitDue(h: Item, date: string) {
     return !!h.data.weekdays?.includes(new Date(date + "T12:00").getDay());
   return true;
 }
+export function habitDays(h: Item) {
+  return [
+    ...new Set([...(h.data.days ?? []), ...(h.data.automaticDates ?? [])]),
+  ];
+}
 export function habitCount(h: Item, d: string) {
-  return h.data.days?.includes(d)
+  return h.data.days?.includes(d) || h.data.automaticDates?.includes(d)
     ? h.data.goal || 1
     : h.data.progress?.[d] || 0;
 }
@@ -162,6 +172,13 @@ export function changeDay(h: Item, d: string, delta = 1): Item {
   if (next >= goal) days.push(d);
   else if (next) progress[d] = next;
   const data = { ...h.data, days };
+  if (h.data.automation) {
+    const excluded = new Set(h.data.automaticExcluded);
+    if (next < goal) excluded.add(d);
+    else excluded.delete(d);
+    data.automaticExcluded = [...excluded];
+    delete data.automaticDates;
+  }
   if (Object.keys(progress).length) data.progress = progress;
   else delete data.progress;
   return { ...h, data };

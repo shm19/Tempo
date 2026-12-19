@@ -195,3 +195,4 @@ See BACKLOG.md for features under development.
 - Journal · Photo attachments appear as thumbnails. Open the full photo in a modal and close it with Escape or the close button.
 - Habits · Weekly rows use a compact label. Selected weekdays are shown in habit details. Streaks skip scheduled rest days.
 - Workout · Save moves and group them into weekday repeats. Record sets, weight or band resistance, and optional duration. Browse monthly training days, workout time, and exercise history.
+- Habits · Daily journal, completed workouts, spending, and an eaten home meal can check in automatically. Use the same controls to override a date.

@@ -1,3 +1,4 @@
+import { automationLabels } from "./automaticHabits";
 import { EmojiGlyph } from "./EmojiPicker";
 import { useDirection } from "./direction";
 import { Counter } from "./Counter";
@@ -27,6 +28,7 @@ import {
 import {
   habitDue,
   habitCount,
+  habitDays,
   shift,
   changeDay,
   type Item,
@@ -40,7 +42,8 @@ const monthBounds = ({ monthKey, monthStart, shiftMonth }: Calendar) => ({
   monthStart: (date: string) => monthStart(monthKey(date)),
   after: (start: string) => monthStart(shiftMonth(monthKey(start), 1)),
 });
-const count = (h: Item, date: string) => !!h.data.days?.includes(date);
+const count = (h: Item, date: string) =>
+  habitCount(h, date) >= (h.data.goal || 1);
 const weekdayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const weekdays = (h: Item, join: string) =>
   (h.data.weekdays ?? []).map((i) => weekdayNames[i]).join(join);
@@ -66,9 +69,7 @@ export function stats(
   cal: Calendar = gregorianCalendar,
 ) {
   const end = monthBounds(cal).after(start);
-  const logs = new Set(
-    (h.data.days || []).filter((d) => d >= h.date && d <= today),
-  );
+  const logs = new Set(habitDays(h).filter((d) => d >= h.date && d <= today));
   const month = dates(start, 31).filter((d) => d < end);
   const eligible = month.filter((d) => habitDue(h, d) && d <= today);
   const checked = eligible.filter((d) => logs.has(d));
@@ -395,6 +396,12 @@ export function Habits({
               ? " · " + selected.data.habitReminder
               : ""}
           </small>
+          {selected.data.automation && (
+            <p className="hbMeta">
+              {automationLabels[selected.data.automation]} You can still check
+              or uncheck a day.
+            </p>
+          )}
           <div className="hbPaneDays" role="group" aria-label="Pick a day">
             {week.map((d) => (
               <button

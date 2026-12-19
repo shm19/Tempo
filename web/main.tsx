@@ -1,3 +1,4 @@
+import { withAutomaticHabits } from "./automaticHabits";
 import { Workout } from "./Workout";
 import { Food } from "./FoodPlanner";
 import { BuyingList } from "./BuyingList";
@@ -121,7 +122,7 @@ function Workspace() {
     stored.set(sidebarKey, value ? "yes" : "no");
   }
 
-  const [items, setItems] = useState<Item[]>([]),
+  const [rawItems, setItems] = useState<Item[]>([]),
     [today, day] = useState(dayKey(new Date())),
     [page, setPage] = useState("Today"),
     [selected, select] = useState<string>(),
@@ -163,6 +164,10 @@ function Workspace() {
     const id = setInterval(() => tick((n) => n + 1), 30000);
     return () => clearInterval(id);
   }, []);
+  const items = useMemo(
+    () => withAutomaticHabits(rawItems, today),
+    [rawItems, today],
+  );
   const calendar = calendarOf(items);
   const cal = useMemo(() => makeCalendar(calendar), [calendar]);
   const collapsed = compact && !creating;
@@ -453,7 +458,8 @@ function Workspace() {
     });
   }
   async function put(x: Draft | Item, quiet = false) {
-    const saved = await write(x);
+    const { automaticDates: _, ...data } = x.data;
+    const saved = await write({ ...x, data });
     version.current++;
     setItems((prev) =>
       [saved, ...prev.filter((t) => t.id !== saved.id)].sort(

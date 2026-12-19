@@ -96,8 +96,10 @@ fn validate_food_recipe(title: &str, data: &Value) -> Result<()> {
 }
 
 fn food_meal_ok(meal: &Value) -> bool {
-    fields_only(meal, &["recipeId", "name", "portions", "protein", "eaten"])
-        && bounded_text(&meal["name"], 120)
+    fields_only(
+        meal,
+        &["recipeId", "name", "portions", "protein", "eaten", "atHome"],
+    ) && bounded_text(&meal["name"], 120)
         && meal
             .get("recipeId")
             .is_none_or(|id| id.as_i64().is_some_and(|n| n > 0))
@@ -106,6 +108,7 @@ fn food_meal_ok(meal: &Value) -> bool {
             .is_some_and(|n| n > 0.0 && n <= 20.0)
         && meal.get("protein").is_none_or(|v| protein_ok(v, 9_999.0))
         && meal["eaten"].is_boolean()
+        && meal.get("atHome").is_none_or(Value::is_boolean)
 }
 
 fn validate_food_day(title: &str, data: &Value) -> Result<()> {
@@ -572,6 +575,30 @@ impl Item {
             ),
             "note" => ensure!(d["body"].is_string(), "Provide a note body"),
             "habit" => {
+                ensure!(
+                    d.get("automaticDates").is_none(),
+                    "Automatic check-ins are derived from workspace activity"
+                );
+                let automation = d.get("automation");
+                ensure!(
+                    automation.is_none_or(|source| matches!(
+                        source.as_str(),
+                        Some("journal" | "workout" | "expenses" | "homeFood")
+                    )),
+                    "Invalid automatic habit source"
+                );
+                if let Some(exclusions) = d.get("automaticExcluded") {
+                    let mut dates = HashSet::new();
+                    ensure!(
+                        automation.is_some()
+                            && exclusions.as_array().is_some_and(|days| {
+                                days.iter().all(|d| {
+                                    d.as_str().is_some_and(|s| date_ok(s) && dates.insert(s))
+                                })
+                            }),
+                        "Provide unique valid exclusion dates for an automatic habit"
+                    );
+                }
                 let goal = d
                     .get("goal")
                     .map_or(Some(1), Value::as_u64)
@@ -938,7 +965,10 @@ pub fn open(path: &Path) -> Result<Connection> {
     CREATE TEMP TABLE deleted_media(owner INTEGER,id INTEGER,mime TEXT,content BLOB,PRIMARY KEY(owner,id));
     CREATE TEMP TABLE staging(id INTEGER PRIMARY KEY, mime TEXT NOT NULL, content BLOB NOT NULL, created INTEGER DEFAULT(unixepoch()));")?;
     migrate(&db)?;
-    db.execute_batch("CREATE UNIQUE INDEX IF NOT EXISTS workout_day_date ON items(date) WHERE kind='workoutDay';")?;
+    db.execute_batch(
+        "CREATE UNIQUE INDEX IF NOT EXISTS workout_day_date ON items(date) WHERE kind='workoutDay';
+         CREATE UNIQUE INDEX IF NOT EXISTS automatic_habit_source ON items(json_extract(data,'$.automation')) WHERE kind='habit';",
+    )?;
     Ok(db)
 }
 
@@ -982,6 +1012,75 @@ pub fn items(db: &Connection, kind: Option<&str>) -> Result<Vec<Item>> {
         })
     }
     Ok(out)
+}
+
+pub fn seed_automatic_habits(db: &Connection, today: &str) -> Result<()> {
+    const MARKER: &str = "automatic_habits_v1";
+    if db
+        .prepare("SELECT 1 FROM metadata WHERE key=?")?
+        .exists([MARKER])?
+    {
+        return Ok(());
+    }
+    let tx = immediate(db)?;
+    if tx.execute("INSERT OR IGNORE INTO metadata VALUES (?,'1')", [MARKER])? == 0 {
+        return Ok(());
+    }
+    for (source, title, icon, first_date) in [
+        (
+            "journal",
+            "Daily journal",
+            "✍️",
+            "SELECT min(date) FROM items WHERE kind='journal'",
+        ),
+        (
+            "workout",
+            "Workout",
+            "🏋️",
+            "SELECT min(date) FROM items WHERE kind='workoutDay' AND json_extract(data,'$.completed')=1",
+        ),
+        (
+            "expenses",
+            "Log spending",
+            "💰",
+            "SELECT min(day) FROM (
+                SELECT date AS day FROM items WHERE kind='expense'
+                UNION ALL
+                SELECT json_extract(p.value, '$.date') FROM items i, json_each(i.data,'$.payments') p WHERE i.kind='purchase'
+            )",
+        ),
+        (
+            "homeFood",
+            "Eat at home",
+            "🍳",
+            "SELECT min(i.date) FROM items i, json_each(i.data) meal WHERE i.kind='foodDay'
+             AND meal.key IN ('lunch','dinner') AND json_extract(meal.value,'$.eaten')=1
+             AND coalesce(json_extract(meal.value,'$.atHome'), lower(trim(json_extract(meal.value,'$.name')))<>'eating out')=1",
+        ),
+    ] {
+        if tx
+            .prepare("SELECT 1 FROM items WHERE kind='habit' AND json_extract(data,'$.automation')=?")?
+            .exists([source])?
+        {
+            continue;
+        }
+        let start = tx.query_row(first_date, [], |row| row.get::<_, Option<String>>(0))?;
+        save_in(
+            &tx,
+            None,
+            Item {
+                id: 0,
+                version: 0,
+                kind: "habit".into(),
+                date: start
+                    .filter(|d| date_ok(d) && d.as_str() <= today)
+                    .unwrap_or_else(|| today.into()),
+                title: title.into(),
+                data: json!({"automation":source,"days":[],"icon":icon}),
+            },
+        )?;
+    }
+    Ok(tx.commit()?)
 }
 
 fn media_ids(data: &Value) -> impl Iterator<Item = i64> + '_ {
@@ -1120,6 +1219,12 @@ pub fn save_in(tx: &Connection, id: Option<i64>, mut item: Item) -> Result<Item>
     }
     let data = item.data.to_string();
     if let (Some(id), Some(old)) = (id, old) {
+        if item.kind == "habit" {
+            ensure!(
+                old.get("automation") == item.data.get("automation"),
+                "The source of an automatic habit cannot change"
+            );
+        }
         if item.kind == "purchase" {
             ensure!(
                 old["productId"] == item.data["productId"],
