@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Food · Tempo mockup</title>
+<style>
+:root{--paper:#f5f0e6;--light:#fbf8f2;--panel:#eee7da;--ink:#1f1d1a;--muted:#726b5f;--rule:#d9cebb;--terra:#9d4324;--olive:#4c5734;--active:#ddd8cf;--serif:Georgia,serif}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(122deg,var(--light),var(--paper) 65%,#ebe2cf);color:var(--ink);font:14px/1.48 system-ui,sans-serif;min-height:100vh}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:1px solid transparent;background:none;border-radius:5px;padding:8px 10px;text-align:left}button:hover{background:#ded5c4}button:active{transform:scale(.97)}:focus-visible{outline:2px solid #2f5d7c;outline-offset:2px}h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:normal}h1{font-size:50px;letter-spacing:-2px;line-height:1.02}h2{font-size:28px}h3{font-size:19px}small,.muted{color:var(--muted)}.caps{font-size:10px;letter-spacing:.13em;text-transform:uppercase;font-weight:650;color:var(--muted)}.shell{display:grid;grid-template-columns:184px minmax(0,1fr);min-height:100vh}.nav{border-right:1px solid #d9a08a;padding:24px 0 20px 16px;display:flex;flex-direction:column;gap:2px}.brand{font:italic bold 27px var(--serif);padding:0 12px 20px}.brand i{color:var(--terra)}.nav button,.nav span.navItem{padding:7px 12px;display:block;border-radius:0;color:#514a40}.nav button.active{background:#ece4d4;color:var(--ink);font-weight:600}.nav .caps{margin:20px 12px 4px}.nav .caption{margin:auto 12px 0;padding-top:24px}.main{padding:30px clamp(16px,3vw,44px) 36px;min-width:0}.top,.tools,.paneTop,.foot,.sectionHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.top{align-items:flex-end}.tabs{display:flex;gap:14px;border-bottom:1px solid var(--rule);margin:18px 0 20px}.tabs button{border-radius:0;border-bottom:2px solid transparent;padding:9px 2px}.tabs .active{border-bottom-color:var(--terra);font-weight:650}.primary{background:#25231f;color:#fbf8f2;text-align:center}.primary:hover{background:#443b31}.secondary{border:1px solid #aa9d87}.ghost{color:var(--terra)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 294px;gap:24px}.pane{min-width:0;border-left:1px solid var(--rule);padding-left:20px}.paneTop{margin-bottom:14px}.paneTop button{font-size:17px;padding:2px 8px}.pane p,.pane form,.pane .foot{margin-top:12px}.pane input:not([type=checkbox]),.pane select,.pane textarea{display:block;width:100%;border:0;border-bottom:1px solid #aa9d87;background:transparent;padding:8px 0;margin-bottom:12px}.pane textarea{resize:vertical}.pane label{display:block}.pane .foot{justify-content:flex-start}.ingredients{list-style:none;padding:0;margin:8px 0 12px}.ingredients li,.shop label,.clearList>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule)}.ingredients li span:first-child{font-weight:550}.ingredients li span:last-child{color:var(--muted)}.stat{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-block:1px solid var(--rule);margin:14px 0}.stat b{font:26px var(--serif);color:var(--olive)}.tools{margin-bottom:12px}.tools h2{font-size:23px}.dayWrap{overflow:auto}.week{display:grid;grid-template-columns:repeat(7,minmax(94px,1fr));gap:4px;min-width:682px}.day{min-width:0;padding:0 4px 8px;background:#fff3;border-top:1px solid var(--rule)}.day.today{background:#e9dfcb70;border-top:2px solid var(--terra)}.dayHead{width:100%;display:flex;align-items:baseline;gap:5px;padding:8px 4px;border-bottom:1px solid var(--rule)}.dayHead b{font:22px var(--serif)}.slots{display:grid;grid-template-rows:repeat(2,minmax(116px,auto));gap:4px;margin-top:4px}.slot{display:flex;min-width:0;flex-direction:column;border:1px solid transparent;gap:4px;padding:8px 6px;border-radius:4px;overflow-wrap:anywhere;font-size:12px}.slot.filled{background:#e5e7d8;color:#354020}.slot.snack{background:#e6e2d9;color:var(--ink)}.slot.out{background:#ecdfcd;color:#693b25}.slot.picked{border-color:var(--terra)}.slot.empty{border:1px dashed var(--rule);color:var(--muted)}.slot strong{font-weight:600;line-height:1.23}.slot .caps{font-size:8px;line-height:1.4}.slot small{margin-top:auto;color:inherit;font-size:10px}.dayTotal{display:block;width:100%;border-radius:0;border-top:1px solid var(--rule);padding:9px 4px 0;color:var(--olive);font-size:11px}.prep{margin-top:18px;border-block:1px solid var(--rule);padding:13px 0;display:flex;gap:8px;align-items:center;justify-content:space-between}.card{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 8px;border-bottom:1px solid var(--rule);border-radius:0}.card b{display:block;font:22px var(--serif)}.card.selected{background:var(--active)}.shop input{accent-color:var(--terra)}.toast{position:fixed;bottom:18px;right:18px;max-width:min(360px,90vw);background:#25231f;color:white;padding:12px 16px;border-radius:7px;z-index:4}.calDay{margin-bottom:16px}.calDay h3{border-bottom:1px solid var(--rule);padding-bottom:5px}.foot button{padding:7px 9px}.formRow{display:grid;grid-template-columns:1fr 1fr;gap:12px}.blank{padding:16px 0;color:var(--muted)}
+.recipeLayout{grid-template-columns:minmax(180px,256px) minmax(0,1fr)}.recipeLayout .pane{padding-left:28px}.recipeLayout .pane>form{max-width:760px}.recipeLayout .pane textarea{background:#fff3;padding:10px 12px;border:1px solid var(--rule);border-radius:6px}.recipeSteps{padding-left:22px;max-width:64ch}.recipeSteps li{padding:8px 0}.dayTotal.selected{background:#ddd8cf}.recipeLayout .card b{font-size:19px}.recipeLayout .sectionHead h2{font-size:22px}
+@media(max-width:1250px){.layout{grid-template-columns:minmax(0,1fr) 260px;gap:16px}.pane{padding-left:14px}.shell{grid-template-columns:152px minmax(0,1fr)}}
+@media(min-width:801px) and (max-width:1250px){.layout.recipeLayout{grid-template-columns:224px minmax(0,1fr)}}
+@media(max-width:1050px){.layout{grid-template-columns:minmax(0,1fr)}.pane{border-left:0;border-top:1px solid var(--rule);padding:16px 0 0}.pane>div,.pane>form{max-width:580px}}
+@media(max-width:800px){.recipeLayout .pane{padding-left:0}}
+@media(max-width:680px){.shell{grid-template-columns:minmax(0,1fr)}.nav{padding:8px 16px;border-right:0;border-bottom:1px solid var(--rule);flex-direction:row;align-items:center;gap:8px}.nav .brand{padding:0;margin-right:auto}.nav .caps,.nav span.navItem,.nav .caption,.nav [data-mode=shopping]{display:none}.main{padding:16px}h1{font-size:39px}.tools h2{font-size:20px}.dayWrap{margin-right:-16px;padding-right:16px}.top button{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}button:active{transform:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav class="nav" aria-label="Workspace">
+<div class="brand">Tempo<i>.</i></div>
+<span class="navItem">Today</span><span class="navItem">Tasks</span>
+<span class="navItem">Calendar</span><span class="navItem">Focus</span>
+<button data-mode="week" class="active">Food</button><span class="navItem">Insights</span>
+<div class="caps">Reflect</div><span class="navItem">Journal</span><span class="navItem">Habits</span>
+<div class="caps">Money</div><span class="navItem">Expenses</span><button data-mode="shopping">Buying list</button><span class="navItem">Spending</span>
+<small class="caption">Interactive mockup</small>
+</nav>
+<main class="main" id="main"></main>
+</div>
+<div class="toast" role="status" id="notice" hidden></div>
+<script>
+const recipes=[
+ {id:'chicken',name:'Chicken & rice',protein:35,yield:4,icon:'◍',ingredients:[['Chicken breast',600,'g'],['Rice',300,'g'],['Broccoli',400,'g']],steps:['Rinse the rice and cook it according to the packet.','Cut the broccoli into florets. Toss with olive oil and roast until tender.','Season and cook the chicken. Let it rest before slicing.','Divide the chicken, broccoli and rice between four containers.']},
+ {id:'lentils',name:'Turkey & lentil stew',protein:41,yield:4,ingredients:[['Ground turkey',500,'g'],['Lentils',240,'g'],['Crushed tomatoes',400,'g'],['Carrots',200,'g']],steps:['Dice the carrots and rinse the lentils.','Brown the turkey in a pot, then stir in the carrots.','Add the lentils, tomatoes, and water. Simmer until tender, then divide into four servings.']},
+ {id:'salmon',name:'Salmon bowl',protein:31,yield:2,icon:'◐',ingredients:[['Salmon',300,'g'],['Rice',150,'g'],['Cucumber',1,'pc']],method:'Roast the salmon and serve over rice with sliced cucumber.'}
+]
+const all=[...recipes,{id:'out',name:'Eating out',protein:null}]
+const slots=['Lunch','Dinner']
+const extras={0:{0:[{name:'Whey shake',protein:25}],1:[{name:'Greek yogurt',protein:17}],5:[{name:'Protein shake',protein:25}]}}
+const initial={
+ '0-0':{id:'chicken',portions:1,eaten:true},'0-1':{id:'salmon',portions:1,eaten:true},
+ '1-0':{id:'chicken',portions:1,eaten:true},'1-1':{id:'out',portions:1,eaten:true},
+ '2-0':{id:'chicken',portions:1,eaten:true},'2-1':{id:'lentils',portions:1,eaten:true},
+ '3-0':{id:'out',portions:1,protein:28,eaten:true},'3-1':{id:'salmon',portions:1,eaten:true},
+ '4-0':{id:'chicken',portions:1,eaten:true},'4-1':{id:'lentils',portions:1,eaten:true},
+ '5-0':{id:'lentils',portions:1,eaten:true},'5-1':{id:'salmon',portions:1},
+ '6-0':{id:'out',portions:1},'6-1':{id:'lentils',portions:1}
+}
+const weeks={0:initial}
+const shopping=[{name:'Rice',qty:200,unit:'g'}]
+let mode='week',week=0,focus='0-1',recipe='chicken',panel='day',editId='chicken',activeDay=5,timer
+const main=document.querySelector('#main')
+const find=id=>all.find(r=>r.id===id)
+const book=()=>weeks[week]??(weeks[week]={})
+function dayExtras(d){const days=extras[week]??(extras[week]={});return days[d]??(days[d]=[])}
+const stepList=r=>r.steps??(r.method?[r.method]:[])
+const totalFor=(entries,d)=>entries.reduce((sum,e)=>sum+(protein(e)??0),0)+dayExtras(d).reduce((sum,e)=>sum+e.protein,0)
+
+const dates=()=>Array.from({length:7},(_,d)=>new Date(2026,11,14+week*7+d,12))
+const dateLabel=date=>date.toLocaleDateString('en-GB',{month:'short',day:'numeric'})
+const dayLabel=date=>date.toLocaleDateString('en-GB',{weekday:'short'})
+const isToday=d=>week===0&&d===5
+const slotName=(d,s)=>dayLabel(dates()[d])+' · '+slots[s]
+const entry=()=>book()[focus]
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const foodName=e=>find(e.id).name
+const protein=e=>e.protein!==undefined?e.protein:find(e.id).protein===null?null:find(e.id).protein*e.portions
+const btn=(title,action,cls='',aria='')=>'<button type="button" class="'+cls+'" data-action="'+action+'"'+(aria?' aria-label="'+esc(aria)+'"':'')+'>'+title+'</button>'
+function notify(msg){const n=document.querySelector('#notice');n.textContent=msg;n.hidden=false;clearTimeout(timer);timer=setTimeout(()=>n.hidden=true,4200)}
+function go(m){mode=m;if(m==='recipes')recipe=recipes[0].id;panel=m==='recipes'?'recipe':m==='week'?'day':'';render()}
+function title(){
+ const d=dates()
+ const label=mode==='shopping'?'Buying list':'Food'
+ return '<header class="top"><div><div class="caps">'+(mode==='shopping'?'Money':'Meal planner')+'</div><h1>'+label+'</h1></div><div>'+
+ (mode==='week'?btn('+ Plan meal','add','primary'):mode==='shopping'?btn('← Back to Food','mode:week','secondary'):'')+'</div></header>'+
+ (['week','recipes'].includes(mode)?'<div class="tabs" aria-label="Food views">'+['Week','Recipes'].map((t,i)=>{const m=['week','recipes'][i];return btn(t,'mode:'+m,mode===m?'active':'')}).join('')+'</div>':'<div class="tabs"></div>')+
+ (mode==='week'?'<div class="tools"><h2>'+dateLabel(d[0])+' – '+dateLabel(d[6])+', '+d[6].getFullYear()+'</h2><div>'+btn('‹','prev','secondary','Previous week')+' '+btn('Today','today','secondary')+' '+btn('›','next','secondary','Next week')+'</div></div>':'')
+}
+function plan(){
+ const picked=book()
+ return '<div class="dayWrap"><div class="week">'+dates().map((date,d)=>{
+ const meals=slots.map((_,s)=>picked[d+'-'+s]).filter(Boolean)
+ const eaten=meals.filter(e=>e.eaten)
+ const total=totalFor(eaten,d)
+ const unknown=eaten.filter(e=>protein(e)===null).length
+ return '<section class="day '+(isToday(d)?'today':'')+'">'+btn('<span>'+dayLabel(date)+'</span><b>'+date.getDate()+'</b>','day:'+d,'dayHead','Select '+dayLabel(date)+' '+date.getDate())+'<div class="slots">'+slots.map((s,i)=>{
+ const key=d+'-'+i,e=picked[key]
+ return btn('<span class="caps">'+s+'</span>'+(e?'<strong>'+esc(foodName(e))+'</strong><small>'+(protein(e)===null?'Protein unknown':protein(e)+' g protein')+(e.eaten?' · Ate':' · Planned')+'</small>':'<strong>+</strong>'),'slot:'+key,'slot '+(e?'filled '+(e.id==='out'?'out':''):'empty')+(key===focus&&['meal','editor'].includes(panel)?' picked':''),slotName(d,i)+(e?', '+foodName(e):', add meal'))
+ }).join('')+'</div>'+btn('<b>'+total+' g</b> eaten'+(unknown?'<br><small>'+unknown+' amount unknown</small>':'')+'<br><small>'+ (dayExtras(d).length?dayExtras(d).length+' other source'+(dayExtras(d).length===1?'':'s'):'Log other protein')+'</small>','day:'+d,'dayTotal'+(panel==='day'&&activeDay===d?' selected':''),'Protein on '+dayLabel(date))+'</section>'
+ }).join('')+'</div></div>'+
+ (week===0?'<div class="prep"><div><div class="caps">Batch prep · Sun, 13 Dec</div><h3>Chicken &amp; rice</h3><small>4 portions · 35 g protein each · 140 g per batch</small></div>'+btn('View recipe','show:chicken','secondary')+'</div>':'')
+}
+function paneHead(label){return '<div class="paneTop"><span class="caps">'+label+'</span>'+btn('×','close','','Close details')+'</div>'}
+function recipePane(r){
+ return paneHead('Recipe')+'<h2>'+esc(r.name)+'</h2><div class="stat"><span>'+r.yield+' servings per batch</span><b>'+(r.protein===null?'Unknown':r.protein+' g / serving')+'</b></div><h3>Ingredients</h3><ul class="ingredients">'+r.ingredients.map(([n,q,u])=>'<li><span>'+esc(n)+'</span><span>'+q+' '+u+'</span></li>').join('')+'</ul><h3>Preparation steps</h3><ol class="recipeSteps">'+stepList(r).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol><div class="foot">'+btn('Edit recipe','editRecipe','secondary')+btn('Add ingredients to Buying List','ingredients','primary')+btn('Plan a serving','use:'+r.id,'secondary')+'</div>'
+}
+function mealPane(){
+ const e=entry(),[d,s]=focus.split('-').map(Number),r=find(e.id)
+ return paneHead(esc(slotName(d,s)))+'<h2>'+esc(r.name)+'</h2><div class="stat"><span>'+e.portions+' '+(e.portions===1?'portion':'portions')+'</span><b>'+(protein(e)===null?'Unknown':protein(e)+' g protein')+'</b></div>'+
+ (r.yield?'<p class="muted">'+(r.id==='chicken'&&week===0?'From Sunday’s batch':'Recipe · '+r.yield+' servings')+'</p>':'')+
+ '<div class="foot">'+btn(e.eaten?'Undo eaten':'Mark as eaten','ate',e.eaten?'ghost':'primary')+btn('Edit meal','edit','secondary')+(e.id!=='out'?btn('Eating out instead','out','ghost'):'')+'</div>'+
+ (r.yield?'<div class="foot">'+btn('View recipe','show:'+r.id,'ghost')+'</div>':'')
+}
+function editor(){
+ const e=entry(),[d,s]=focus.split('-').map(Number)
+ const options=(list,selected)=>list.map(([k,l])=>'<option value="'+k+'" '+(String(k)===String(selected)?'selected':'')+'>'+esc(l)+'</option>').join('')
+ return paneHead(e?'Edit meal':'Plan meal')+'<h2>'+esc(slotName(d,s))+'</h2><form id="mealEditor"><label>Food<select name="food">'+options(all.map(r=>[r.id,r.name]),editId)+'</select></label><div class="formRow"><label>Day<select name="day">'+options(dates().map((date,i)=>[i,dayLabel(date)+' '+date.getDate()]),d)+'</select></label><label>Meal<select name="slot">'+options(slots.map((s,i)=>[i,s]),s)+'</select></label></div><div class="formRow"><label>Portions<input name="portions" type="number" min="0.25" max="20" step="0.25" required value="'+(e?.portions??1)+'"></label><label>Protein total (g)<input name="protein" type="number" min="0" max="999" step="0.1" placeholder="Use saved amount" value="'+(e?.protein??'')+'"></label></div><small>Leave protein blank to use the saved amount. Eating out can stay unknown.</small><div class="foot"><button class="primary">Save meal</button>'+(e?btn('Remove meal','remove','ghost'):'')+'</div></form>'
+}
+function ingredientsPane(){
+ const r=find(recipe)
+ return paneHead('Buying list')+'<h2>Review ingredients</h2><p>'+esc(r.name)+' · '+r.yield+' servings</p><form class="shop" id="shopForm">'+r.ingredients.map(([n,q,u],i)=>{
+ const match=shopping.find(x=>x.name===n&&x.unit===u)
+ return '<label><span><input name="ingredients" type="checkbox" value="'+i+'" checked> '+esc(n)+(match?'<br><small>Combine with '+match.qty+' '+u+' on your list</small>':'')+'</span><span>'+q+' '+u+'</span></label>'
+ }).join('')+'<p><small>Uncheck anything you already have.</small></p><div class="foot"><button class="primary">Add selected</button>'+btn('Back','show:'+recipe,'secondary')+'</div></form>'
+}
+function library(){
+ return '<section class="recipeList"><div class="sectionHead"><h2>Recipes</h2>'+btn('+ Recipe','newFood','secondary')+'</div>'+
+ recipes.map(r=>btn('<span><b>'+esc(r.name)+'</b><small>'+r.yield+' servings · '+(r.protein===null?'Protein unknown':r.protein+' g per serving')+'</small></span>','pick:'+r.id,'card '+(recipe===r.id&&panel?'selected':''))).join('')+'</section>'
+}
+function stepField(i,text=''){
+ return '<label><span class="caps">Step '+(i+1)+'</span><textarea name="step" rows="3" placeholder="Describe this step">'+esc(text)+'</textarea></label>'
+}
+function recipeEditor(r){
+ return paneHead(r?'Edit recipe':'New recipe')+'<form id="foodForm"><label>Recipe name<input required name="name" maxlength="80" value="'+esc(r?.name??'')+'"></label><div class="formRow"><label>Servings<input type="number" min="1" max="99" name="servings" value="'+(r?.yield??1)+'" required></label><label>Protein per serving (g)<input name="protein" type="number" min="0" max="999" step="0.1" value="'+(r?.protein??'')+'"></label></div><label>Ingredients<textarea rows="4" name="ingredients" placeholder="Chicken breast, 600, g">'+esc(r?.ingredients.map(a=>a.join(', ')).join('\n')??'')+'</textarea></label><h3>Preparation steps</h3><div id="steps">'+(r?stepList(r):['']).map((t,i)=>stepField(i,t)).join('')+'</div><div class="foot">'+btn('+ Add step','addStep','secondary')+'<button class="primary">Save recipe</button></div></form>'
+}
+function dayPane(){
+ const d=activeDay,date=dates()[d],entries=slots.map((_,i)=>book()[d+'-'+i]),eaten=entries.filter(e=>e?.eaten)
+ return paneHead('Daily protein')+'<h2>'+dayLabel(date)+' '+dateLabel(date)+'</h2><div class="stat"><span>Protein eaten</span><b>'+totalFor(eaten,d)+' g</b></div><ul class="ingredients">'+entries.map((e,i)=>'<li><span>'+slots[i]+'<br><small>'+(e?esc(foodName(e)):'No meal planned')+'</small></span><span>'+(e?.eaten?(protein(e)===null?'Unknown':protein(e)+' g'):e?'Planned':'—')+'</span></li>').join('')+'</ul><h3>Other protein</h3><ul class="ingredients">'+dayExtras(d).map((x,i)=>'<li><span>'+esc(x.name)+'</span><span>'+x.protein+' g '+btn('×','deleteExtra:'+i,'ghost','Remove '+x.name)+'</span></li>').join('')+'</ul><form id="extraForm"><div class="formRow"><label>Source<input name="source" placeholder="e.g. Whey shake" maxlength="80" required></label><label>Protein (g)<input name="grams" placeholder="25" type="number" min="0.1" max="999" step="0.1" required></label></div><button class="secondary">Add protein</button></form>'
+}
+function side(){
+ const r=find(recipe)
+ if(panel==='newFood'||panel==='editRecipe')return recipeEditor(panel==='editRecipe'?r:undefined)
+ if(panel==='ingredients')return ingredientsPane()
+ if(panel==='recipe')return recipePane(r)
+ if(panel==='day')return dayPane()
+ if(panel==='editor')return editor()
+ return panel==='meal'&&entry()?mealPane():''
+}
+function render(){
+ document.querySelectorAll('nav button').forEach(b=>{const current=b.dataset.mode===mode||b.dataset.mode==='week'&&['recipes','quick'].includes(mode);b.classList.toggle('active',current);if(current)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})
+ if(mode==='shopping'){main.innerHTML=title()+'<h2>Groceries</h2><div class="clearList">'+shopping.map(x=>'<div><span>'+esc(x.name)+'</span><b>'+x.qty+' '+esc(x.unit)+'</b></div>').join('')+'</div>';return}
+ const detail=side()
+ main.innerHTML=title()+'<div class="layout'+(mode==='recipes'?' recipeLayout':'')+'"'+(detail?'':' style="grid-template-columns:minmax(0,1fr)"')+'><div style="min-width:0">'+(mode==='week'?plan():library())+'</div>'+(detail?'<aside aria-label="Food details" class="pane">'+detail+'</aside>':'')+'</div>'
+}
+function jump(){if(matchMedia('(max-width:1050px)').matches)main.querySelector('.pane')?.scrollIntoView({block:'nearest'})}
+document.addEventListener('click',event=>{
+ const b=event.target.closest('button')
+ if(!b)return
+ const [act,id]=(b.dataset.action||'').split(':')
+ if(b.dataset.mode||act==='mode'){go(b.dataset.mode||id);return}
+ if(act==='prev'||act==='next'||act==='today'){week=act==='today'?0:week+(act==='prev'?-1:1);focus='0-0';activeDay=act==='today'?5:0;panel=mode==='week'?'day':''}
+ else if(act==='slot'){mode='week';focus=id;panel=entry()?'meal':'editor';editId=entry()?.id??'chicken'}
+ else if(act==='add'){focus=Array.from({length:14},(_,i)=>Math.floor(i/2)+'-'+i%2).find(k=>!book()[k])??'0-0';editId=entry()?.id??'chicken';panel='editor'}
+ else if(act==='edit'){editId=entry().id;panel='editor'}
+ else if(act==='out'){editId='out';panel='editor';render();document.querySelector('#mealEditor [name=portions]').value=1;document.querySelector('#mealEditor [name=protein]').value='';jump();return}
+ else if(act==='use'){mode='week';focus=Array.from({length:14},(_,i)=>Math.floor(i/2)+'-'+i%2).find(k=>!book()[k])??'0-0';editId=id;panel='editor'}
+ else if(act==='remove'){delete book()[focus];panel='';notify('Meal removed.')}
+ else if(act==='show'||act==='pick'){recipe=id;mode='recipes';panel='recipe'}
+ else if(act==='day'){activeDay=Number(id);panel='day'}
+ else if(act==='ate'){entry().eaten=!entry().eaten}
+ else if(act==='deleteExtra'){dayExtras(activeDay).splice(Number(id),1);panel='day'}
+ else if(act==='editRecipe'){panel='editRecipe'}
+ else if(act==='addStep'){const list=document.querySelector('#steps');list.insertAdjacentHTML('beforeend',stepField(list.children.length));list.lastElementChild.querySelector('textarea').focus();return}
+ else if(act==='ingredients')panel='ingredients'
+ else if(act==='newFood')panel='newFood'
+ else if(act==='close')panel=''
+ else return
+ render()
+ if(['slot','add','edit','use','out','show','pick','ingredients','newFood','day','editRecipe'].includes(act))jump()
+})
+document.addEventListener('submit',e=>{
+ e.preventDefault()
+ const form=e.target,d=new FormData(form)
+ if(form.id==='mealEditor'){
+ const key=d.get('day')+'-'+d.get('slot')
+ if(key!==focus&&book()[key]){notify('That meal slot is filled. Pick an empty slot or edit the meal there.');return}
+ const prior=entry();delete book()[focus];focus=key
+ book()[key]={id:d.get('food'),portions:Number(d.get('portions')),protein:d.get('protein')===''?undefined:Number(d.get('protein')),eaten:prior?.id===d.get('food')&&!!prior.eaten}
+ panel='meal';notify('Meal saved.')
+ }else if(form.id==='shopForm'){
+ const selected=d.getAll('ingredients')
+ if(!selected.length){notify('Choose at least one ingredient.');return}
+ selected.forEach(i=>{const [name,qty,unit]=find(recipe).ingredients[i];const existing=shopping.find(x=>x.name===name&&x.unit===unit);if(existing)existing.qty+=qty;else shopping.push({name,qty,unit})})
+ go('shopping');notify('Ingredients added to Groceries.');return
+ }else if(form.id==='extraForm'){
+ const name=d.get('source').trim()
+ if(!name)return
+ dayExtras(activeDay).push({name,protein:Number(d.get('grams'))})
+ }else if(form.id==='foodForm'){
+ const name=d.get('name').trim()
+ if(!name)return
+ const p=d.get('protein')===''?null:Number(d.get('protein')),id=panel==='editRecipe'?recipe:'recipe-'+all.length
+ const ingredients=d.get('ingredients').split('\n').map(line=>line.split(',').map(v=>v.trim())).filter(([n,q,u])=>n&&Number(q)>0&&u).map(([n,q,u])=>[n,Number(q),u])
+ const r={id,name,protein:p,yield:Number(d.get('servings')),ingredients,steps:d.getAll('step').map(t=>t.trim()).filter(Boolean)}
+ if(panel==='editRecipe')Object.assign(find(recipe),r)
+ else{recipes.push(r);all.push(r)}
+ panel='recipe';recipe=id
+ }
+ render()
+})
+render()
+</script>
+</body>
+</html>

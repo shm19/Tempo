@@ -1,4 +1,6 @@
 export type Kind =
+  | "foodRecipe"
+  | "foodDay"
   | "purchase"
   | "expense"
   | "task"
@@ -21,7 +23,23 @@ export type SmartList = {
   icon: string;
   filter: import("./taskFilter").TaskFilter;
 };
+export type Ingredient = { name: string; amount: string };
+export type FoodMeal = {
+  recipeId?: number;
+  name: string;
+  portions: number;
+  protein?: number;
+  eaten: boolean;
+};
+export type ProteinSource = { name: string; protein: number };
 export type Data = {
+  servings?: number;
+  protein?: number;
+  ingredients?: Ingredient[];
+  recipeSteps?: string[];
+  lunch?: FoodMeal;
+  dinner?: FoodMeal;
+  sources?: ProteinSource[];
   amount?: number;
   category?: string;
   note?: string;

@@ -1539,3 +1539,83 @@ fn smart_lists_in_settings_are_validated() -> Result<()> {
     )?;
     Ok(())
 }
+
+#[test]
+fn food_can_log_past_meals_and_protein_on_independent_dates() -> Result<()> {
+    let db = database();
+    let recipe = store::save(
+        &db,
+        None,
+        record(
+            "foodRecipe",
+            json!({
+                "servings": 4,
+                "protein": 35.5,
+                "ingredients": [{"name":"Chicken","amount":"600 g"}],
+                "recipeSteps": ["Season the chicken.", "Roast it."]
+            }),
+        ),
+    )?;
+    let day = store::Item {
+        title: "Food".into(),
+        ..record(
+            "foodDay",
+            json!({
+                "lunch": {"recipeId":recipe.id,"name":"Chicken","portions":1.5,"protein":53.25,"eaten":true},
+                "dinner": {"name":"Eating out","portions":1,"eaten":false},
+                "sources": [{"name":"Whey shake","protein":25}]
+            }),
+        )
+    };
+    let saved = store::save(&db, None, day.clone())?;
+    assert!(store::save(&db, None, day.clone())
+        .unwrap_err()
+        .to_string()
+        .starts_with("Version conflict"));
+    let next_day = store::Item {
+        date: "2026-12-15".into(),
+        ..day
+    };
+    store::save(&db, None, next_day)?;
+    let mut updated = saved.clone();
+    updated.data["lunch"]["eaten"] = json!(false);
+    store::save(&db, Some(saved.id), updated)?;
+    assert!(store::save(&db, Some(saved.id), saved.clone()).is_err());
+    let days = store::items(&db, Some("foodDay"))?;
+    assert_eq!(days.len(), 2);
+    assert_eq!(days[1].data["lunch"]["eaten"], false);
+    assert_eq!(days[0].data["lunch"]["eaten"], true);
+    assert_eq!(days[1].data["sources"][0]["protein"], 25);
+    assert!(store::items(&db, Some("task"))?.is_empty());
+    Ok(())
+}
+
+#[test]
+fn food_rejects_invalid_values_and_fields() {
+    let db = database();
+    for data in [
+        json!({"servings":0,"ingredients":[],"recipeSteps":[]}),
+        json!({"servings":100,"ingredients":[],"recipeSteps":[]}),
+        json!({"servings":1,"protein":-1,"ingredients":[],"recipeSteps":[]}),
+        json!({"servings":1,"protein":null,"ingredients":[],"recipeSteps":[]}),
+        json!({"servings":1,"ingredients":[{"name":"Rice"}],"recipeSteps":[]}),
+        json!({"servings":1,"ingredients":[],"recipeSteps":[" "]}),
+        json!({"servings":1,"ingredients":[],"recipeSteps":[],"list":"Work"}),
+    ] {
+        assert!(store::save(&db, None, record("foodRecipe", data)).is_err());
+    }
+    for data in [
+        json!({"sources":[],"breakfast":{"name":"Tea","portions":1,"eaten":true}}),
+        json!({"lunch":{"name":"Salmon","portions":0,"eaten":false},"sources":[]}),
+        json!({"lunch":{"name":"Salmon","portions":1,"eaten":"yes"},"sources":[]}),
+        json!({"lunch":{"name":"Salmon","portions":1,"recipeId":-7,"eaten":false},"sources":[]}),
+        json!({"sources":[{"name":"Shake","protein":1000}]}),
+        json!({"sources":[{"name":" ","protein":20}]}),
+    ] {
+        let day = store::Item {
+            title: "Food".into(),
+            ..record("foodDay", data)
+        };
+        assert!(store::save(&db, None, day).is_err());
+    }
+}

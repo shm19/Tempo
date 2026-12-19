@@ -1,3 +1,4 @@
+import { Food } from "./FoodPlanner";
 import { BuyingList } from "./BuyingList";
 import { Expenses } from "./Expenses";
 import { calendarOf, makeCalendar } from "./calendar";
@@ -38,6 +39,7 @@ import {
   ChartNoAxesCombined,
   ListChecks,
   Timer,
+  Utensils,
   Settings2,
   Menu,
   PanelLeftClose,
@@ -80,6 +82,7 @@ const views = [
   ["Tasks", ListChecks],
   ["Calendar", CalendarRange],
   ["Focus", Timer],
+  ["Food", Utensils],
   ["Insights", ChartNoAxesCombined],
 ] as const;
 const [todayView, tasksView, ...restViews] = views;
@@ -475,6 +478,8 @@ function Workspace() {
       await refresh();
     const noun = {
       purchase: "Purchase",
+      foodRecipe: "Recipe",
+      foodDay: "Food log",
       expense: "Expense",
       task: "Task",
       habit: "Habit",
@@ -1118,6 +1123,7 @@ function Workspace() {
               <Calendar {...props} menuButton={menuButton} />
             )}
             {page === "Focus" && <Focus {...props} remove={remove} />}
+            {page === "Food" && <Food {...props} guard={guard} />}
             {page === "Insights" && <Insights {...props} />}
             {page === "Habits" && (
               <Habits

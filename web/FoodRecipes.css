@@ -1,0 +1,92 @@
+.foodRecipes {
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);
+  gap: var(--space-24);
+}
+.foodRecipeHeading {
+  margin-bottom: var(--space-12);
+}
+.foodRecipeIndex p {
+  color: var(--muted);
+}
+.foodRecipeRow {
+  width: 100%;
+  padding: var(--space-12);
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  justify-content: space-between;
+  text-align: left;
+}
+.foodRecipeRow small,
+.foodRecipeRow strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.foodRecipeEditor {
+  min-width: 0;
+  padding-left: var(--space-24);
+  border-left: 1px solid var(--rule);
+}
+.foodRecipeEditor form {
+  max-width: 720px;
+}
+.foodRecipeFields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: var(--space-16);
+}
+.foodRecipeFields label {
+  display: grid;
+  gap: var(--space-4);
+}
+.foodRecipeFields h3 {
+  margin-bottom: var(--space-8);
+}
+.foodRecipeNumbers,
+.foodIngredientRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-12);
+}
+.foodIngredientRow {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 140px) auto;
+  margin-bottom: var(--space-8);
+}
+.foodRecipeFields :is(textarea, input:not([type="checkbox"])) {
+  width: 100%;
+}
+.foodRecipeFields textarea {
+  resize: vertical;
+}
+.foodStep,
+.foodRecipeFields .foodGroceryRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  margin-bottom: var(--space-8);
+}
+.foodRecipeFields .foodGroceryRow {
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+  padding: var(--space-12) 0;
+}
+.foodStep > button {
+  margin-top: var(--space-16);
+}
+.foodRecipeActions {
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+@media (max-width: 760px) {
+  .foodRecipes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .foodRecipeEditor {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+    padding: var(--space-16) 0 0;
+  }
+}

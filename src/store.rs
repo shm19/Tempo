@@ -37,6 +37,100 @@ fn category_name(v: &Value) -> bool {
         .is_some_and(|name| !name.trim().is_empty() && name.chars().count() <= 80)
 }
 
+fn fields_only(value: &Value, allowed: &[&str]) -> bool {
+    value
+        .as_object()
+        .is_some_and(|object| object.keys().all(|key| allowed.contains(&key.as_str())))
+}
+
+fn bounded_text(value: &Value, max: usize) -> bool {
+    value
+        .as_str()
+        .is_some_and(|text| !text.trim().is_empty() && text.chars().count() <= max)
+}
+
+fn protein_ok(value: &Value, max: f64) -> bool {
+    value
+        .as_f64()
+        .is_some_and(|grams| (0.0..=max).contains(&grams))
+}
+
+fn food_rows(value: &Value, row_ok: impl Fn(&Value) -> bool) -> bool {
+    value
+        .as_array()
+        .is_some_and(|rows| rows.len() <= 100 && rows.iter().all(row_ok))
+}
+
+fn validate_food_recipe(title: &str, data: &Value) -> Result<()> {
+    ensure!(
+        fields_only(data, &["servings", "protein", "ingredients", "recipeSteps"]),
+        "Unknown recipe field"
+    );
+    ensure!(
+        title.chars().count() <= 120,
+        "Use at most 120 characters for the recipe name"
+    );
+    ensure!(
+        data["servings"]
+            .as_u64()
+            .is_some_and(|n| (1..=99).contains(&n)),
+        "Use 1 to 99 servings"
+    );
+    ensure!(
+        data.get("protein").is_none_or(|v| protein_ok(v, 999.0)),
+        "Use 0 to 999 grams of protein per serving"
+    );
+    ensure!(
+        food_rows(&data["ingredients"], |row| {
+            fields_only(row, &["name", "amount"])
+                && bounded_text(&row["name"], 120)
+                && bounded_text(&row["amount"], 80)
+        }),
+        "Provide up to 100 ingredient names and amounts"
+    );
+    ensure!(
+        food_rows(&data["recipeSteps"], |step| bounded_text(step, 4000)),
+        "Provide up to 100 nonempty cooking steps of at most 4000 characters each"
+    );
+    Ok(())
+}
+
+fn food_meal_ok(meal: &Value) -> bool {
+    fields_only(meal, &["recipeId", "name", "portions", "protein", "eaten"])
+        && bounded_text(&meal["name"], 120)
+        && meal
+            .get("recipeId")
+            .is_none_or(|id| id.as_i64().is_some_and(|n| n > 0))
+        && meal["portions"]
+            .as_f64()
+            .is_some_and(|n| n > 0.0 && n <= 20.0)
+        && meal.get("protein").is_none_or(|v| protein_ok(v, 9_999.0))
+        && meal["eaten"].is_boolean()
+}
+
+fn validate_food_day(title: &str, data: &Value) -> Result<()> {
+    ensure!(title == "Food", "Use Food as the daily record title");
+    ensure!(
+        fields_only(data, &["lunch", "dinner", "sources"]),
+        "Unknown daily food field"
+    );
+    ensure!(
+        ["lunch", "dinner"]
+            .iter()
+            .all(|key| data.get(key).is_none_or(food_meal_ok)),
+        "Provide a valid lunch or dinner"
+    );
+    ensure!(
+        food_rows(&data["sources"], |row| {
+            fields_only(row, &["name", "protein"])
+                && bounded_text(&row["name"], 120)
+                && protein_ok(&row["protein"], 999.0)
+        }),
+        "Provide up to 100 protein sources with names and 0 to 999 grams of protein each"
+    );
+    Ok(())
+}
+
 fn product_id(id: &str) -> bool {
     id.len() == 36
         && id.bytes().enumerate().all(|(i, c)| match i {
@@ -294,6 +388,8 @@ impl Item {
             }
         }
         match self.kind.as_str() {
+            "foodRecipe" => validate_food_recipe(&self.title, d)?,
+            "foodDay" => validate_food_day(&self.title, d)?,
             "purchase" => validate_purchase(d)?,
             "expense" => validate_expense(&self.title, d)?,
             "task" => {
@@ -661,6 +757,7 @@ fn migrate(db: &Connection) -> Result<()> {
         "CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTOINCREMENT, version INTEGER NOT NULL DEFAULT 1, kind TEXT NOT NULL, date TEXT NOT NULL, title TEXT NOT NULL, data TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS by_kind_date ON items(kind,date);
     CREATE UNIQUE INDEX IF NOT EXISTS journal_date ON items(date) WHERE kind='journal';
+    CREATE UNIQUE INDEX IF NOT EXISTS food_day_date ON items(date) WHERE kind='foodDay';
     CREATE UNIQUE INDEX IF NOT EXISTS singleton_settings ON items(kind) WHERE kind='settings';
     CREATE TABLE IF NOT EXISTS media(id INTEGER PRIMARY KEY AUTOINCREMENT, mime TEXT NOT NULL, content BLOB NOT NULL);
     CREATE TABLE IF NOT EXISTS spawned(task INTEGER PRIMARY KEY);
@@ -827,6 +924,13 @@ fn shamsi_calendar(db: &Connection) -> Result<bool> {
 
 pub fn save_in(tx: &Connection, id: Option<i64>, mut item: Item) -> Result<Item> {
     item.validate()?;
+    if item.kind == "foodDay" {
+        ensure!(
+            !tx.prepare("SELECT 1 FROM items WHERE kind='foodDay' AND date=?1 AND id IS NOT ?2")?
+                .exists(params![item.date, id])?,
+            "Version conflict: this day's food record already exists. Refresh and try again."
+        );
+    }
     for m in media_ids(&item.data) {
         let promoted=tx.execute("INSERT INTO media(id,mime,content) SELECT id,mime,content FROM staging WHERE id=? AND created>unixepoch()-3600",[m])?;
         if promoted > 0 {
