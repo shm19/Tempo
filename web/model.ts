@@ -50,6 +50,7 @@ export type WorkoutExercise = {
 };
 export type HabitAutomation = "journal" | "workout" | "expenses" | "homeFood";
 export type Data = {
+  tags?: string[];
   automation?: HabitAutomation;
   automaticExcluded?: string[];
   automaticDates?: string[];

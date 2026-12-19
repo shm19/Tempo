@@ -51,7 +51,10 @@ Work through the design pass in order, one row at a time. External checks and la
 - T159 BUILT · Open a daily focus breakdown from each bar. Show session titles, times, and totals grouped by list, with the same filters as the chart. Verified with 98 minutes across three groups.
 - T160 BUILT · Workout below Food. Add a move library, repeating weekday groups, set logging, optional session duration, and monthly exercise progress. Approved design in docs/design/mockups/workout.html. Verified recurring sessions, set logging, reload, and month breakdown in Chrome.
 - T161 BUILT · Automatic Habits for Journal entries, completed workouts, logged expenses, and at least one eaten home meal per day. Support manual check-in overrides. Verified all four source actions and overrides across reload in Chrome.
-- T162 QUEUED · Journal tags and mood by tag in Insights below Focus time per day. Show individual mood counts and sample sizes.
+- T162 BUILT · Journal tags (owner: hashtags) and mood by tag in Insights below Focus time per day. Show individual mood counts and sample sizes. Chips show #tag; a leading # is stripped; Enter or comma adds; earlier tags are suggested; search matches tags with or without #. Started by Codex, finished by Claude.
+- T163 IN PROGRESS · Review fixes for Codex rows T151–T162: food day index on existing databases, seed automatic habits at server start (not on GET), cap automaticExcluded, legacy-habit regression test, Buying List grocery dedupe by title, Food and Workout weeks follow the Shamsi week start, shared iconButton class, one grocery message, distinct Add task names, controls disabled while saving, automatic habit tests, tag added on blur. Branch codex/tempo-next.
+- T164 QUEUED · Sidebar: keep the T153 current-page look (owner 2026-12-19) but give hover on other rows a lighter fill, so the current page always stands out; theme check that hover differs from current.
+- T165 QUEUED · Automatic habits (T161) sit in their own section below the owner's habits, separated by space, with a small label saying they update automatically (owner 2026-12-19). All 4 are seeded.
 
 ## Design pass
 

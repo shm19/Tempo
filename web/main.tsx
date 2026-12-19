@@ -558,6 +558,14 @@ function Workspace() {
     }
   }
   const lists = getLists(items);
+  const knownTags = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const x of items)
+      if (x.kind === "journal")
+        for (const tag of x.data.tags ?? [])
+          if (!seen.has(tag.toLowerCase())) seen.set(tag.toLowerCase(), tag);
+    return [...seen.values()].sort((a, b) => a.localeCompare(b));
+  }, [items]);
   const prefs = preference(items, today);
   const icons = prefs.data.listIcons || {};
   const emojis = lists.map((name) =>
@@ -665,6 +673,7 @@ function Workspace() {
       value={editor}
       changed={changed}
       lists={lists}
+      knownTags={knownTags}
       put={async (x) => {
         const saved = await put(x, true);
         if (

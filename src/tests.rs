@@ -1891,3 +1891,68 @@ fn automatic_habit_metadata_validates_exclusions_and_protects_identity() -> Resu
     assert_eq!(saved.data["automaticExcluded"], json!(["2026-01-02"]));
     Ok(())
 }
+
+#[test]
+fn journal_tags_preserve_names_and_support_older_entries() -> Result<()> {
+    let db = database();
+    let tags = json!(["Weekend trip", "Café", "感謝"]);
+    let saved = store::save(
+        &db,
+        None,
+        record("journal", json!({"body":"A good day","tags":tags})),
+    )?;
+    assert_eq!(saved.data["tags"], tags);
+    let updated = store::save(
+        &db,
+        Some(saved.id),
+        store::Item {
+            data: json!({"body":"Keep this","tags":["Travel"]}),
+            ..saved
+        },
+    )?;
+    assert_eq!(updated.data["tags"], json!(["Travel"]));
+
+    let older = store::save(
+        &db,
+        None,
+        store::Item {
+            date: "2026-12-12".into(),
+            ..record("journal", json!({"body":"Older entry"}))
+        },
+    )?;
+    let older = store::save(&db, Some(older.id), older)?;
+    assert!(older.data.get("tags").is_none());
+    Ok(())
+}
+
+#[test]
+fn journal_tags_reject_invalid_values_and_other_item_kinds() {
+    let db = database();
+    for tags in [
+        json!(null),
+        json!("Good"),
+        json!([4]),
+        json!([""]),
+        json!([" Weekend"]),
+        json!(["Weekend "]),
+        json!(["Break\nline"]),
+        json!(["Café", "CAFÉ"]),
+        json!(["感".repeat(33)]),
+        json!((1..=13).map(|n| format!("Tag {n}")).collect::<Vec<_>>()),
+    ] {
+        assert!(store::save(&db, None, record("journal", json!({"body":"","tags":tags}))).is_err());
+    }
+    let allowed = format!("{}{}", "感".repeat(31), "🙂");
+    assert!(store::save(
+        &db,
+        None,
+        record("journal", json!({"body":"","tags":[allowed]}))
+    )
+    .is_ok());
+    assert!(store::save(
+        &db,
+        None,
+        record("note", json!({"body":"","tags":["Weekend"]}))
+    )
+    .is_err());
+}

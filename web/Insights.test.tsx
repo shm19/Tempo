@@ -42,7 +42,7 @@ it("fits the focus chart to a rounded top with light minute gridlines", () => {
   expect(v.container.querySelector(".pl")).toBeNull();
 });
 
-it("shows only the daily focus chart and no sections below it", () => {
+it("keeps the daily focus chart above the journal mood breakdown", () => {
   render(
     <Insights
       today={today}
@@ -53,7 +53,7 @@ it("shows only the daily focus chart and no sections below it", () => {
   );
   expect(
     screen.getAllByRole("heading").map((h) => h.textContent?.trim()),
-  ).toEqual(["Dec 8 – Dec 14, 2026", "Focus time per day"]);
+  ).toEqual(["Dec 8 – Dec 14, 2026", "Focus time per day", "Mood by tag"]);
   expect(screen.queryByText("Practice")).toBeNull();
 });
 

@@ -75,3 +75,31 @@ it("opens a day from the week strip and marks days that have an entry", () => {
     "Mon, Dec 14",
   );
 });
+
+it("shows tags with # on previews and finds them with or without #", () => {
+  const tagged: Item = {
+    ...entry,
+    data: { ...entry.data, tags: ["weekend"] },
+  };
+  const show = (query: string) =>
+    render(
+      <Writing
+        items={[tagged, settings]}
+        today={today}
+        put={vi.fn()}
+        edit={vi.fn()}
+        go={vi.fn()}
+        telegram={false}
+        help={vi.fn()}
+        query={query}
+      />,
+    );
+  for (const query of ["#weekend", "weekend"]) {
+    const v = show(query);
+    expect(screen.getByText("#weekend")).toBeTruthy();
+    expect(screen.getByText("Rain, finally")).toBeTruthy();
+    v.unmount();
+  }
+  show("#other");
+  expect(screen.queryByText("Rain, finally")).toBeNull();
+});

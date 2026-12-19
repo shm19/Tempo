@@ -489,6 +489,24 @@ impl Item {
         if let Some(v) = d.get("list") {
             ensure!(nonempty(v), "Enter a list name")
         }
+        if let Some(tags) = d.get("tags") {
+            ensure!(self.kind == "journal", "Only journal entries can have tags");
+            let mut seen = HashSet::new();
+            ensure!(
+                tags.as_array().is_some_and(|entries| {
+                    entries.len() <= 12
+                        && entries.iter().all(|tag| {
+                            tag.as_str().is_some_and(|name| {
+                                bounded_text(tag, 32)
+                                    && name.trim() == name
+                                    && !name.chars().any(char::is_control)
+                                    && seen.insert(name.to_lowercase())
+                            })
+                        })
+                }),
+                "Use up to 12 unique tags of 1 to 32 characters with no surrounding spaces or control characters"
+            );
+        }
         if matches!(self.kind.as_str(), "task" | "habit" | "purchase") {
             if let Some(v) = d.get("icon") {
                 ensure!(

@@ -1,3 +1,4 @@
+import "./JournalTags.css";
 import { DateTimePicker } from "./DateTimePicker";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BookHeart, Paperclip, SquarePen } from "lucide-react";
@@ -57,6 +58,8 @@ export function Writing({
       " " +
       (x.data.body || "") +
       " " +
+      (x.data.tags || []).map((tag) => "#" + tag + " " + tag).join(" ") +
+      " " +
       x.date +
       " " +
       (moods[(x.data.mood || 0) - 1] || "")
@@ -94,6 +97,13 @@ export function Writing({
         </small>
         <h3>{x.title || "Journal"}</h3>
         <p>{x.data.body}</p>
+        {!!x.data.tags?.length && (
+          <small className="journalEntryTags">
+            {x.data.tags.map((tag) => (
+              <span key={tag}>#{tag}</span>
+            ))}
+          </small>
+        )}
       </button>
     );
   }

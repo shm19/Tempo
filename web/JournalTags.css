@@ -1,0 +1,57 @@
+.journalTags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+.journalTagChips,
+.journalTagInput,
+.journalEntryTags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.journalTagChips {
+  padding: 0;
+  margin: 0;
+  list-style-type: none;
+}
+.journalTagChip,
+.journalEntryTags > span {
+  border-radius: var(--r-pill);
+  border: 1px solid var(--rule);
+  color: var(--ink-2);
+  background: var(--paper-deep);
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding-inline: var(--space-8);
+  font-size: var(--fs-meta);
+}
+.journalTagChip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-right: var(--space-4);
+}
+.journalTagChip button {
+  padding: var(--space-4);
+}
+.journalTagInput {
+  flex: 1 1 230px;
+}
+.journalTagInput input {
+  flex: 1 1 110px;
+  min-width: 0;
+  padding: var(--space-4) var(--space-8);
+}
+.journalTagInput button {
+  white-space: nowrap;
+  font-size: var(--fs-meta);
+}
+.journalTagMessage {
+  flex-basis: 100%;
+  color: var(--ink-2);
+}

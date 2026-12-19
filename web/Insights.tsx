@@ -1,3 +1,4 @@
+import { MoodByTag } from "./MoodByTag";
 import { Counter } from "./Counter";
 import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -208,6 +209,7 @@ export function Insights({ items, today }: Props) {
           })}
         </div>
       </div>
+      <MoodByTag items={items} today={today} />
       {detailDay && (
         <FocusDay
           day={detailDay}

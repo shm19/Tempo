@@ -5,6 +5,7 @@ import { useConfirm } from "./Feedback";
 import { Alert } from "./Feedback";
 import { DateTimePicker } from "./DateTimePicker";
 import { HabitFields } from "./HabitFields";
+import { JournalTags } from "./JournalTags";
 import { TaskSchedule } from "./TaskSchedule";
 import "./TaskPane.css";
 import { Ellipsis, ListChecks } from "lucide-react";
@@ -29,6 +30,7 @@ type Options = {
   changed?: boolean;
   value: Draft | Item;
   lists: string[];
+  knownTags?: string[];
   close: () => void;
   put: (x: Draft | Item) => Promise<Item>;
   remove: (x: Item) => Promise<void>;
@@ -37,6 +39,7 @@ type Options = {
 export function Editor({
   value,
   lists,
+  knownTags,
   close,
   put,
   remove,
@@ -428,6 +431,13 @@ export function Editor({
               </>
             )}
           </div>
+        )}
+        {journal && (
+          <JournalTags
+            tags={d.tags}
+            known={knownTags}
+            change={(tags) => update({ tags })}
+          />
         )}
         {(task || journal || note) && (
           <textarea
