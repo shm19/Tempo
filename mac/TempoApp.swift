@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import WebKit
 
 let tempoURL = URL(string: "http://127.0.0.1:4300/")!
@@ -42,6 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
 
     buildMenu()
     buildStatusItem()
+    registerHotKey()
     web.load(URLRequest(url: tempoURL))
     NSApp.activate(ignoringOtherApps: true)
   }
@@ -96,7 +98,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
       menu.addItem(i)
     }
     add("Open Tempo", #selector(showWindow))
-    add("Quick Capture…", #selector(statusCapture))
+    add("New Task…  ⌃⌥T", #selector(statusCapture))
     menu.addItem(.separator())
     for page in ["Today", "Tasks", "Focus", "Journal", "Habits", "Expenses"] {
       add(page, #selector(statusGo(_:)), page)
@@ -104,6 +106,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
     menu.addItem(.separator())
     menu.addItem(NSMenuItem(title: "Quit Tempo", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     statusItem.menu = menu
+  }
+
+  func registerHotKey() {
+    var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
+    InstallEventHandler(
+      GetApplicationEventTarget(),
+      { _, _, _ in
+        DispatchQueue.main.async { (NSApp.delegate as? AppDelegate)?.statusCapture() }
+        return noErr
+      }, 1, &spec, nil, nil)
+    var ref: EventHotKeyRef?
+    RegisterEventHotKey(
+      UInt32(kVK_ANSI_T), UInt32(controlKey | optionKey),
+      EventHotKeyID(signature: OSType(0x544D504F), id: 1), GetApplicationEventTarget(), 0, &ref)
   }
 
   @objc func showWindow() {
