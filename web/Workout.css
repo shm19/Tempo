@@ -102,9 +102,6 @@
   font-size: var(--fs-meta);
   color: var(--ink-2);
 }
-.wkSets button {
-  padding: var(--space-4);
-}
 .wkSetForm,
 .wkDialog form {
   display: grid;

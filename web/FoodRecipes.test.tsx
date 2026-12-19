@@ -32,7 +32,7 @@ const recipe: FoodRecipe = {
 };
 function mount(
   recipes: FoodRecipe[],
-  addGroceries = vi.fn(async (_: Ingredient[], _recipeTitle: string) => {}),
+  addGroceries = vi.fn(async (_: Ingredient[], _recipeTitle: string) => 1),
 ) {
   const write = vi.fn(async (draft: Draft | Item) => ({
     ...draft,
@@ -96,9 +96,9 @@ it("only sends checked ingredients and retains the review on a failed save", asy
   const { addGroceries } = mount(
     [recipe],
     vi
-      .fn<(ingredients: Ingredient[]) => Promise<void>>()
+      .fn<(ingredients: Ingredient[]) => Promise<number>>()
       .mockRejectedValueOnce(new Error("Offline"))
-      .mockResolvedValueOnce(undefined),
+      .mockResolvedValueOnce(1),
   );
   click("Review ingredients for Buying List");
   const panel = within(screen.getByRole("region", { name: "Recipe details" }));
@@ -115,5 +115,16 @@ it("only sends checked ingredients and retains the review on a failed save", asy
   await waitFor(() =>
     expect(addGroceries).toHaveBeenNthCalledWith(2, expected, recipe.title),
   );
-  await screen.findByText("Ingredients added to Buying List.");
+  await screen.findByText("1 ingredient added to Buying List.");
+});
+
+it("says nothing was added when every ingredient is already on the list", async () => {
+  mount(
+    [recipe],
+    vi.fn(async (_: Ingredient[], _title: string) => 0),
+  );
+  click("Review ingredients for Buying List");
+  click("Add selected to Buying List");
+  await screen.findByText("Ingredients are already on the Buying List.");
+  expect(screen.queryByText(/added to Buying List/)).toBeNull();
 });

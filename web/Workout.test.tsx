@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { Workout } from "./Workout";
+import { CalendarProvider } from "./CalendarContext";
 import { Confirmations } from "./Feedback";
 import type { Item, Draft } from "./model";
 
@@ -96,3 +97,27 @@ it("logs a repeated workout, saves its duration and totals the completed day", a
   fireEvent.click(screen.getByRole("button", { name: "View progress" }));
   expect(screen.getByText("45m", { exact: false })).toBeTruthy();
 });
+
+it.each([
+  ["gregorian", 5],
+  ["shamsi", 0],
+] as const)(
+  "starts the training week on the %s calendar's first day",
+  (system, index) => {
+    render(
+      <CalendarProvider system={system}>
+        <Workout
+          today={today}
+          items={[move]}
+          guard={{ current: null }}
+          put={async (x) => ({ id: 9, version: 1, ...x }) as Item}
+        />
+      </CalendarProvider>,
+    );
+    const days = within(screen.getByLabelText("Training week")).getAllByRole(
+      "button",
+    );
+    expect(days).toHaveLength(7);
+    expect(days[index].getAttribute("aria-pressed")).toBe("true");
+  },
+);

@@ -14,7 +14,7 @@ type Props = {
   addGroceries: (
     ingredients: Ingredient[],
     recipeTitle: string,
-  ) => Promise<void>;
+  ) => Promise<number>;
   plan?: (recipe: FoodRecipe) => void;
 };
 type Form = {
@@ -197,12 +197,19 @@ function RecipeEditor({
     send(true);
     fail("");
     try {
-      await addGroceries(
+      const added = await addGroceries(
         review.map((index) => data.ingredients[index]),
         draft.title,
       );
       setReview(null);
-      notify("Ingredients added to Buying List.");
+      notify(
+        added
+          ? added +
+              " ingredient" +
+              (added === 1 ? "" : "s") +
+              " added to Buying List."
+          : "Ingredients are already on the Buying List.",
+      );
     } catch (error) {
       fail(
         error instanceof Error ? error.message : "Could not add ingredients.",
@@ -221,6 +228,7 @@ function RecipeEditor({
         {!review && (
           <button
             type="button"
+            className="iconButton"
             aria-label="Close recipe"
             onClick={() => leave(close)}
           >
@@ -350,6 +358,7 @@ function RecipeEditor({
                   />
                   <button
                     type="button"
+                    className="iconButton"
                     aria-label={"Remove ingredient " + (i + 1)}
                     onClick={() =>
                       change(
@@ -395,6 +404,7 @@ function RecipeEditor({
                   </label>
                   <button
                     type="button"
+                    className="iconButton"
                     aria-label={"Remove step " + (i + 1)}
                     onClick={() =>
                       change(

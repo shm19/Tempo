@@ -4,9 +4,11 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { Confirmations } from "./Feedback";
+import { CalendarProvider } from "./CalendarContext";
 import type { Draft, Item } from "./model";
 import { WorkoutLibrary } from "./WorkoutLibrary";
 import type { WorkoutGroup, WorkoutMove } from "./workoutData";
@@ -35,17 +37,22 @@ const group: WorkoutGroup = {
   data: { moveIds: [10], weekdays: [1], repeatFrom: "2026-12-01" },
 };
 
-function setup(groups: WorkoutGroup[]) {
+function setup(
+  groups: WorkoutGroup[],
+  system: "gregorian" | "shamsi" = "gregorian",
+) {
   const put = vi.fn(async (value: Item | Draft) => ({ id: 100, ...value }));
   render(
-    <Confirmations>
-      <WorkoutLibrary
-        moves={[move, other]}
-        groups={groups}
-        today={today}
-        put={put}
-      />
-    </Confirmations>,
+    <CalendarProvider system={system}>
+      <Confirmations>
+        <WorkoutLibrary
+          moves={[move, other]}
+          groups={groups}
+          today={today}
+          put={put}
+        />
+      </Confirmations>
+    </CalendarProvider>,
   );
   return put;
 }
@@ -119,4 +126,35 @@ it("adds a named move with its equipment type", async () => {
     kind: "workoutMove",
     data: { equipment: "dumbbell" },
   });
+});
+
+it("lists repeat days from the calendar's first weekday", () => {
+  const names = (system: "gregorian" | "shamsi") => {
+    setup([group], system);
+    const labels = within(
+      screen.getByRole("group", { name: "Repeat on weekdays" }),
+    )
+      .getAllByRole("checkbox")
+      .map((box) => box.closest("label")?.textContent);
+    cleanup();
+    return labels;
+  };
+  expect(names("gregorian")).toEqual([
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat",
+    "Sun",
+  ]);
+  expect(names("shamsi")).toEqual([
+    "Sat",
+    "Sun",
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+  ]);
 });

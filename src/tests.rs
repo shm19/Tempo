@@ -1798,6 +1798,7 @@ async fn automatic_habits_are_seeded_once_and_support_delete_and_undo() -> Resul
     ] {
         store::save(&db, None, item)?;
     }
+    store::seed_automatic_habits(&db, "2026-12-19")?;
     let app = server::router(db, false, None);
     let list = |app: &Router| {
         let app = app.clone();
@@ -1825,6 +1826,7 @@ async fn automatic_habits_are_seeded_once_and_support_delete_and_undo() -> Resul
     assert_eq!(food.date, "2026-01-04");
     assert_eq!(food.data["days"], json!([]));
     assert_eq!(list(&app).await[0].id, seeded[0].id);
+    assert_eq!(list(&app).await.len(), 4);
 
     let remove = format!("/api/items/{}?version={}", food.id, food.version);
     assert_eq!(
@@ -1859,30 +1861,52 @@ fn automatic_habit_metadata_validates_exclusions_and_protects_identity() -> Resu
         data,
         ..habit.clone()
     };
-    for data in [
-        json!({"days":[]}),
-        json!({"days":[],"automation":"workout"}),
-        json!({"days":[],"automation":"journal","automaticDates":["2026-01-02"]}),
-        json!({"days":[],"automation":"journal","automaticExcluded":["2026-02-30"]}),
-        json!({"days":[],"automation":"journal","automaticExcluded":["2026-01-02","2026-01-02"]}),
+    let long: Vec<String> = (0..3661)
+        .map(|n| {
+            let (y, m) = (2000 + n / 372, n % 372 / 31 + 1);
+            format!("{y}-{m:02}-{:02}", n % 31 + 1)
+        })
+        .collect();
+    for (data, message) in [
+        (json!({"days":[]}), "cannot change"),
+        (json!({"days":[],"automation":"workout"}), "cannot change"),
+        (
+            json!({"days":[],"automation":"journal","automaticDates":["2026-01-02"]}),
+            "derived from workspace activity",
+        ),
+        (
+            json!({"days":[],"automation":"journal","automaticExcluded":["2026-02-30"]}),
+            "exclusion dates",
+        ),
+        (
+            json!({"days":[],"automation":"journal","automaticExcluded":["2026-01-02","2026-01-02"]}),
+            "exclusion dates",
+        ),
+        (
+            json!({"days":[],"automation":"journal","automaticExcluded":long}),
+            "exclusion dates",
+        ),
     ] {
-        assert!(store::save(&db, Some(habit.id), edit(data)).is_err());
+        let error = store::save(&db, Some(habit.id), edit(data)).unwrap_err();
+        assert!(error.to_string().contains(message), "{error}");
     }
-    assert!(store::save(
+    let error = store::save(
         &db,
         None,
-        record("habit", json!({"days":[],"automation":"journal"}))
+        record("habit", json!({"days":[],"automation":"journal"})),
     )
-    .is_err());
-    assert!(store::save(
+    .unwrap_err();
+    assert!(error.to_string().contains("UNIQUE"), "{error}");
+    let error = store::save(
         &db,
         None,
         record(
             "habit",
-            json!({"days":[],"automaticExcluded":["2026-01-02"]})
-        )
+            json!({"days":[],"automaticExcluded":["2026-01-02"]}),
+        ),
     )
-    .is_err());
+    .unwrap_err();
+    assert!(error.to_string().contains("exclusion dates"), "{error}");
     let saved = store::save(
         &db,
         Some(habit.id),
@@ -1955,4 +1979,77 @@ fn journal_tags_reject_invalid_values_and_other_item_kinds() {
         record("note", json!({"body":"","tags":["Weekend"]}))
     )
     .is_err());
+}
+
+#[test]
+fn food_day_index_is_created_on_a_database_already_at_the_current_version() {
+    let path = temp_database_path("foodindex");
+    let db = store::open(&path).unwrap();
+    db.execute("DROP INDEX food_day_date", []).unwrap();
+    assert_eq!(user_version(&db), 2);
+    drop(db);
+    let db = store::open(&path).unwrap();
+    let day = || store::Item {
+        title: "Food".into(),
+        ..record("foodDay", json!({"sources":[]}))
+    };
+    store::save(&db, None, day()).unwrap();
+    let error = store::save(&db, None, day()).unwrap_err();
+    assert!(error.to_string().contains("already exists"), "{error}");
+    drop(db);
+    remove_database(&path);
+}
+
+#[test]
+fn legacy_habits_survive_seeding_and_resave() -> Result<()> {
+    let db = database();
+    let legacy = store::save(
+        &db,
+        None,
+        record(
+            "habit",
+            json!({"days":["2026-12-14"],"frequency":"weekly","weekdays":[1,3],"goal":2,"progress":{"2026-12-15":1}}),
+        ),
+    )?;
+    store::seed_automatic_habits(&db, "2026-12-19")?;
+    let intervals = store::save(
+        &db,
+        None,
+        record(
+            "habit",
+            json!({"days":[],"frequency":"interval","interval":3}),
+        ),
+    )?;
+    let again = store::save(&db, Some(legacy.id), legacy.clone())?;
+    assert_eq!(again.version, legacy.version + 1);
+    store::save(&db, Some(intervals.id), intervals)?;
+    let habits = store::items(&db, Some("habit"))?;
+    assert_eq!(habits.len(), 6);
+    assert_eq!(
+        habits
+            .iter()
+            .filter(|h| h.data.get("automation").is_some())
+            .count(),
+        4
+    );
+    Ok(())
+}
+
+#[test]
+fn deleting_a_seeded_habit_allows_the_same_source_again() -> Result<()> {
+    let mut db = database();
+    store::seed_automatic_habits(&db, "2026-12-19")?;
+    let journal = store::items(&db, Some("habit"))?
+        .into_iter()
+        .find(|h| h.data["automation"] == "journal")
+        .unwrap();
+    store::remove(&mut db, journal.id, journal.version)?;
+    let fresh = store::save(
+        &db,
+        None,
+        record("habit", json!({"days":[],"automation":"journal"})),
+    )?;
+    assert_ne!(fresh.id, journal.id);
+    assert!(store::restore(&mut db, journal.id, journal.version).is_err());
+    Ok(())
 }

@@ -56,7 +56,7 @@ it("opens the task details with the current list and date without submitting tex
   show("Tasks", "Work");
   type("Keep this draft");
   fireEvent.click(
-    screen.getByRole("button", { name: "Add task" }),
+    screen.getByRole("button", { name: "Add task with details" }),
   );
   expect(edit).toHaveBeenCalledWith(
     expect.objectContaining({

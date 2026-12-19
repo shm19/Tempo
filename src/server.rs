@@ -163,11 +163,7 @@ async fn secure_headers(req: Request, next: Next) -> Response {
 }
 
 async fn list(State(app): State<App>) -> Response {
-    app.run(|db| {
-        store::seed_automatic_habits(db, &crate::today())?;
-        Ok(Json(store::items(db, None)?))
-    })
-    .await
+    app.run(|db| Ok(Json(store::items(db, None)?))).await
 }
 
 async fn write(app: App, id: Option<i64>, bytes: Bytes) -> Response {

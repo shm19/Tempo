@@ -1,6 +1,7 @@
 import { ChevronRight, Pencil, Plus, X } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import type { SaveGuard } from "./Autosave";
+import { useCalendar } from "./CalendarContext";
 import { Dropdown } from "./Dropdown";
 import { Alert, useConfirm } from "./Feedback";
 import type { Draft, Item } from "./model";
@@ -29,15 +30,6 @@ type GroupEdit = {
 };
 
 const maxMoves = 30;
-const weekdays = [
-  [1, "Mon"],
-  [2, "Tue"],
-  [3, "Wed"],
-  [4, "Thu"],
-  [5, "Fri"],
-  [6, "Sat"],
-  [0, "Sun"],
-] as const;
 const equipmentOptions = (Object.keys(equipmentLabels) as Equipment[]).map(
   (value) => ({ value, label: equipmentLabels[value] }),
 );
@@ -143,6 +135,7 @@ function MoveDialog({
         <h2 id="workout-move-title">{move ? "Edit move" : "New move"}</h2>
         <button
           type="button"
+          className="iconButton"
           aria-label="Close move editor"
           disabled={busy}
           onClick={dismiss}
@@ -180,6 +173,9 @@ function MoveDialog({
 }
 
 export function WorkoutLibrary({ moves, groups, today, put, guard }: Props) {
+  const { weekdayIndexes, weekdayLabels } = useCalendar();
+  const labels = weekdayLabels();
+  const weekdays = weekdayIndexes(1).map((day, i) => [day, labels[i]] as const);
   const [group, setGroup] = useState<GroupEdit | undefined>(() =>
     groups[0] ? editGroup(groups[0]) : undefined,
   );
@@ -336,6 +332,7 @@ export function WorkoutLibrary({ moves, groups, today, put, guard }: Props) {
                 </div>
                 <button
                   type="button"
+                  className="iconButton"
                   aria-label={"Edit " + item.title}
                   onClick={() => showMove(item)}
                 >

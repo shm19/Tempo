@@ -5,7 +5,7 @@ import { Alert, useConfirm } from "./Feedback";
 import { FoodRecipes } from "./FoodRecipes";
 import { Dropdown } from "./Dropdown";
 import { SegmentedControl } from "./SegmentedControl";
-import { catalog, isOrder, newOrder, remaining } from "./purchases";
+import { isOrder } from "./purchases";
 import {
   shift,
   type Draft,
@@ -15,7 +15,10 @@ import {
 } from "./model";
 import {
   eatenProtein,
+  isEatingOut,
+  isHomeMeal,
   isRecipe,
+  planGroceries,
   mealNames,
   mealSlots,
   proteinLabel,
@@ -33,7 +36,6 @@ const options = [
   { value: "week", label: "Week" },
   { value: "recipes", label: "Recipes" },
 ] as const;
-const normalize = (value: string) => value.trim().toLocaleLowerCase();
 
 function MealForm({
   meal,
@@ -57,7 +59,7 @@ function MealForm({
   const [choice, choose] = useState(
     meal?.recipeId && recipes.some((r) => r.id === meal.recipeId)
       ? String(meal.recipeId)
-      : meal?.name === "Eating out"
+      : meal && isEatingOut(meal)
         ? "out"
         : !meal && plannedRecipe
           ? String(plannedRecipe.id)
@@ -66,9 +68,7 @@ function MealForm({
   const [name, setName] = useState(meal?.name ?? "");
   const [portions, setPortions] = useState(String(meal?.portions ?? 1));
   const [protein, setProtein] = useState(meal?.protein?.toString() ?? "");
-  const [atHome, setAtHome] = useState(
-    meal?.atHome ?? meal?.name !== "Eating out",
-  );
+  const [atHome, setAtHome] = useState(meal ? isHomeMeal(meal) : true);
   const [manual, override] = useState(false);
   const [eaten, mark] = useState(meal?.eaten ?? false);
   const recipe = recipes.find((r) => String(r.id) === choice);
@@ -77,7 +77,9 @@ function MealForm({
       ? meal.name
       : recipe.title
     : choice === "out"
-      ? "Eating out"
+      ? meal && isEatingOut(meal)
+        ? meal.name
+        : "Eating out"
       : name.trim();
   const calculated =
     recipe?.data.protein === undefined
@@ -102,7 +104,12 @@ function MealForm({
     >
       <div className="foodBetween">
         <h3>{mealNames[slot]}</h3>
-        <button type="button" aria-label="Close meal editor" onClick={close}>
+        <button
+          type="button"
+          className="iconButton"
+          aria-label="Close meal editor"
+          onClick={close}
+        >
           <X size={16} />
         </button>
       </div>
@@ -155,7 +162,7 @@ function MealForm({
                 choice ===
                   (meal.recipeId
                     ? String(meal.recipeId)
-                    : meal.name === "Eating out"
+                    : isEatingOut(meal)
                       ? "out"
                       : "custom")
               )
@@ -241,7 +248,7 @@ function FoodWeek({
   clearPlan: () => void;
   guard: SaveGuard;
 }) {
-  const { displayDate, dayOfMonth } = useCalendar();
+  const { displayDate, dayOfMonth, weekOffset } = useCalendar();
   const formatDay = (day: string) =>
     displayDate(day, { weekday: "long", month: "short", day: "numeric" });
   const weekday = (day: string) => displayDate(day, { weekday: "short" });
@@ -274,7 +281,7 @@ function FoodWeek({
     };
   });
   const days = Array.from({ length: 7 }, (_, i) =>
-    shift(weekStart(selected), i),
+    shift(weekStart(selected, weekOffset), i),
   );
   const rows = new Map(
     items.filter((x) => x.kind === "foodDay").map((x) => [x.date, x]),
@@ -616,51 +623,24 @@ export function Food({
   today,
   put,
   guard,
-  help,
 }: {
   items: Item[];
   today: string;
   put: Put;
   guard: SaveGuard;
-  help: (message: string) => void;
 }) {
   const [view, setView] = useState<"week" | "recipes">("week");
   const [plan, setPlan] = useState<number>();
   const recipes = items.filter(isRecipe);
   async function addGroceries(ingredients: Ingredient[], recipeTitle: string) {
-    const orders = items.filter(isOrder);
-    const saved = catalog(orders);
-    const pending = orders.filter(remaining);
-    let added = 0;
-    for (const { name, amount } of ingredients) {
-      const body = recipeTitle + " · " + amount;
-      if (
-        pending.some(
-          (order) =>
-            normalize(order.title) === normalize(name) &&
-            order.data.body === body,
-        )
-      )
-        continue;
-      const match = saved.find(
-        (r) => normalize(r.order.title) === normalize(name),
-      );
-      const { id: _, ...draft } = newOrder(today, name, "Groceries", match);
-      const result = await put(
-        { ...draft, data: { ...draft.data, body } },
-        true,
-      );
-      if (isOrder(result)) pending.push(result);
-      added++;
-    }
-    help(
-      added
-        ? added +
-            " ingredient" +
-            (added === 1 ? "" : "s") +
-            " added to Buying List"
-        : "Ingredients are already on the Buying List",
+    const { create } = planGroceries(
+      ingredients,
+      items.filter(isOrder),
+      recipeTitle,
+      today,
     );
+    for (const draft of create) await put(draft, true);
+    return create.length;
   }
   return (
     <div className="foodPage">

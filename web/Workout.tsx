@@ -108,7 +108,7 @@ function SetLog({
                 {!completed && (
                   <button
                     type="button"
-                    className="ghost"
+                    className="iconButton"
                     aria-label={"Remove set " + (index + 1)}
                     disabled={busy}
                     onClick={() => remove(index)}
@@ -150,6 +150,7 @@ function SetLog({
             {exercise.equipment === "band" && (
               <Dropdown
                 label="Band resistance"
+                disabled={busy}
                 value={band}
                 options={bands.map((value) => ({ value, label: value }))}
                 onChange={(value) => setBand(value as typeof band)}
@@ -172,14 +173,23 @@ function SetLog({
             <button className="primary" disabled={busy}>
               Log set
             </button>
-            <button type="button" className="secondary" onClick={progress}>
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy}
+              onClick={progress}
+            >
               View progress
             </button>
           </div>
         </form>
       )}
       {completed && (
-        <button className="secondary wkViewProgress" onClick={progress}>
+        <button
+          className="secondary wkViewProgress"
+          disabled={busy}
+          onClick={progress}
+        >
           View progress
         </button>
       )}
@@ -229,6 +239,7 @@ function SessionDialog({
         <button
           type="button"
           ref={cancel}
+          className="iconButton"
           disabled={busy}
           aria-label="Close workout dialog"
           onClick={close}
@@ -277,7 +288,7 @@ function SessionDialog({
 }
 
 export function Workout({ items, today, put, guard }: Props) {
-  const { displayDate, dayOfMonth } = useCalendar();
+  const { displayDate, dayOfMonth, weekOffset } = useCalendar();
   const [tab, setTab] = useState<Tab>("week");
   const [day, setDay] = useState(today);
   const [move, setMove] = useState<number>();
@@ -332,7 +343,7 @@ export function Workout({ items, today, put, guard }: Props) {
       )
       .at(0);
   const calendarDays = Array.from({ length: 7 }, (_, i) =>
-    shift(weekStart(day), i),
+    shift(weekStart(day, weekOffset), i),
   );
   async function store(title: string, data: WorkoutDayData) {
     if (writing.current) return;

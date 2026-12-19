@@ -610,9 +610,10 @@ impl Item {
                     ensure!(
                         automation.is_some()
                             && exclusions.as_array().is_some_and(|days| {
-                                days.iter().all(|d| {
-                                    d.as_str().is_some_and(|s| date_ok(s) && dates.insert(s))
-                                })
+                                days.len() <= 3660
+                                    && days.iter().all(|day| {
+                                        day.as_str().is_some_and(|s| date_ok(s) && dates.insert(s))
+                                    })
                             }),
                         "Provide unique valid exclusion dates for an automatic habit"
                     );
@@ -942,7 +943,6 @@ fn migrate(db: &Connection) -> Result<()> {
         "CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTOINCREMENT, version INTEGER NOT NULL DEFAULT 1, kind TEXT NOT NULL, date TEXT NOT NULL, title TEXT NOT NULL, data TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS by_kind_date ON items(kind,date);
     CREATE UNIQUE INDEX IF NOT EXISTS journal_date ON items(date) WHERE kind='journal';
-    CREATE UNIQUE INDEX IF NOT EXISTS food_day_date ON items(date) WHERE kind='foodDay';
     CREATE UNIQUE INDEX IF NOT EXISTS singleton_settings ON items(kind) WHERE kind='settings';
     CREATE TABLE IF NOT EXISTS media(id INTEGER PRIMARY KEY AUTOINCREMENT, mime TEXT NOT NULL, content BLOB NOT NULL);
     CREATE TABLE IF NOT EXISTS spawned(task INTEGER PRIMARY KEY);
@@ -985,6 +985,7 @@ pub fn open(path: &Path) -> Result<Connection> {
     migrate(&db)?;
     db.execute_batch(
         "CREATE UNIQUE INDEX IF NOT EXISTS workout_day_date ON items(date) WHERE kind='workoutDay';
+         CREATE UNIQUE INDEX IF NOT EXISTS food_day_date ON items(date) WHERE kind='foodDay';
          CREATE UNIQUE INDEX IF NOT EXISTS automatic_habit_source ON items(json_extract(data,'$.automation')) WHERE kind='habit';",
     )?;
     Ok(db)

@@ -266,7 +266,7 @@ export function Capture({
       details={
         inline
           ? {
-              label: "Add task",
+              label: "Add task with details",
               open: () =>
                 edit({
                   ...defaults,

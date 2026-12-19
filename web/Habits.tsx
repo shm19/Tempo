@@ -399,7 +399,8 @@ export function Habits({
           {selected.data.automation && (
             <p className="hbMeta">
               {automationLabels[selected.data.automation]} You can still check
-              or uncheck a day.
+              or uncheck a day. An unchecked automatic day stays unchecked even
+              if the activity happens later.
             </p>
           )}
           <div className="hbPaneDays" role="group" aria-label="Pick a day">

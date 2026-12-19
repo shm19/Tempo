@@ -29,7 +29,6 @@ function setup(initial: Item[] = []) {
           items={items}
           today={today}
           guard={guard}
-          help={vi.fn()}
           put={async (x) => {
             const result = await write(x);
             set((rows) => [

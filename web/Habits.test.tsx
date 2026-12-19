@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Habits, schedule } from "./Habits";
+import { withAutomaticHabits } from "./automaticHabits";
 import { changeDay, type Draft, type Item } from "./model";
 
 const today = "2026-12-14";
@@ -169,4 +170,34 @@ it("picks the day from inside the history for counted check-ins", () => {
   fireEvent.click(days.querySelector('[aria-label^="Sat, Dec 12"]')!);
   fireEvent.click(screen.getByLabelText("Remove one check-in for Drink water"));
   expect(put).toHaveBeenLastCalledWith(changeDay(water, "2026-12-12", -1));
+});
+
+it("saves an automatic habit check-in without the derived dates", () => {
+  const journal: Item = {
+    id: 30,
+    version: 1,
+    kind: "habit",
+    title: "Daily journal",
+    date: "2026-12-01",
+    data: { automation: "journal", days: [] },
+  };
+  const entry: Item = {
+    id: 31,
+    version: 1,
+    kind: "journal",
+    title: "Entry",
+    date: "2026-12-13",
+    data: { body: "x" },
+  };
+  view(withAutomaticHabits([journal, entry], today));
+  fireEvent.click(
+    screen.getByLabelText("Daily journal, Sun, Dec 13, checked in"),
+  );
+  const saved = put.mock.calls.at(-1)?.[0] as Item;
+  expect(saved.data).not.toHaveProperty("automaticDates");
+  expect(saved.data.automaticExcluded).toEqual(["2026-12-13"]);
+  fireEvent.click(screen.getByLabelText(/Daily journal, Mon, Dec 14/));
+  const next = put.mock.calls.at(-1)?.[0] as Item;
+  expect(next.data).not.toHaveProperty("automaticDates");
+  expect(next.data.days).toEqual(["2026-12-14"]);
 });

@@ -101,6 +101,9 @@ async fn main() -> Result<()> {
         .map(PathBuf::from)
         .unwrap_or_else(|| "data/tempo.sqlite3".into());
     let db = store::open(&path)?;
+    if command == "serve" {
+        store::seed_automatic_habits(&db, &today())?;
+    }
     let arg = |i| {
         args.get(i)
             .map(String::as_str)

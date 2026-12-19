@@ -21,7 +21,7 @@ export function JournalTags({
   const listId = useId();
   const taken = new Set(tags.map((tag) => tag.toLowerCase()));
   const full = tags.length >= tagLimit;
-  function add() {
+  function add(refocus = true) {
     const next = value.replace(/^\s*#+/, "").trim();
     if (!next || full) return;
     if ([...next].length > tagLength || /\p{Cc}/u.test(next)) {
@@ -35,7 +35,7 @@ export function JournalTags({
     change([...tags, next]);
     setValue("");
     setMessage("");
-    if (tags.length < tagLimit - 1) field.current?.focus();
+    if (refocus && tags.length < tagLimit - 1) field.current?.focus();
   }
   return (
     <div className="journalTags" role="group" aria-label="Journal tags">
@@ -71,6 +71,7 @@ export function JournalTags({
             setMessage("");
           }}
           list={listId}
+          onBlur={() => add(false)}
           onKeyDown={(event) => {
             if (event.nativeEvent.isComposing) return;
             if (event.key === "Enter" || event.key === ",") {
@@ -92,7 +93,7 @@ export function JournalTags({
         <button
           type="button"
           className="secondary"
-          onClick={add}
+          onClick={() => add()}
           disabled={full || !value.trim()}
         >
           <Plus size={15} aria-hidden="true" /> Add tag

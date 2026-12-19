@@ -182,7 +182,7 @@ it("keeps completed timer data when the request fails", async () => {
     expect.objectContaining({ data: expect.objectContaining({ minutes: 1 }) }),
   );
 });
-it("tracks planned and focus minutes and counts only active habit days", () => {
+it("shows daily focus minutes in Insights without percentages and keeps habits off the calendar day and week", () => {
   const page = render(<Insights {...props()} />);
   expect(
     screen.getByRole("button", { name: "Dec 14 · 12m focus" }).textContent,

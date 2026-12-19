@@ -94,3 +94,11 @@ it("suggests known tags that are not on the entry", () => {
   const values = [...container.querySelectorAll("option")].map((o) => o.value);
   expect(values).toEqual(["Gym"]);
 });
+
+it("adds a typed tag on blur", () => {
+  const changed = show();
+  const input = type("Calm");
+  input.focus();
+  fireEvent.blur(input);
+  expect(changed).toHaveBeenCalledWith(["Calm"]);
+});

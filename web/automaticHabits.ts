@@ -1,5 +1,5 @@
 import { habitDue, type HabitAutomation, type Item } from "./model";
-import { mealSlots } from "./food";
+import { isHomeMeal, mealSlots } from "./food";
 import { isOrder } from "./purchases";
 
 export const automationLabels: Record<HabitAutomation, string> = {
@@ -27,10 +27,7 @@ export function withAutomaticHabits(items: Item[], today: string): Item[] {
       item.kind === "foodDay" &&
       mealSlots.some((slot) => {
         const meal = item.data[slot];
-        return (
-          meal?.eaten &&
-          (meal.atHome ?? meal.name.trim().toLowerCase() !== "eating out")
-        );
+        return meal?.eaten && isHomeMeal(meal);
       })
     )
       dates.homeFood.add(item.date);

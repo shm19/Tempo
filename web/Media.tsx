@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Expand, ImagePlus, Mic, FileAudio, Square, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useDialog } from "./useDialog";
+import { request } from "./api";
 import "./Media.css";
 
 function PhotoViewer({ url, close }: { url: string; close: () => void }) {
@@ -39,8 +40,6 @@ function PhotoViewer({ url, close }: { url: string; close: () => void }) {
     document.body,
   );
 }
-import { request } from "./api";
-
 function Attachment({
   value,
   remove,
