@@ -1,14 +1,62 @@
 import { Alert } from "./Feedback";
 import { useEffect, useRef, useState } from "react";
-import { ImagePlus, Mic, FileAudio, Square, X } from "lucide-react";
+import { Expand, ImagePlus, Mic, FileAudio, Square, X } from "lucide-react";
+import { createPortal } from "react-dom";
+import { useDialog } from "./useDialog";
+import "./Media.css";
+
+function PhotoViewer({ url, close }: { url: string; close: () => void }) {
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const dialog = useDialog(closeButton);
+  return createPortal(
+    <dialog
+      ref={dialog}
+      className="photoViewer"
+      aria-label="Photo preview"
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) close();
+      }}
+    >
+      <div className="photoViewerHeader">
+        <h2>Photo preview</h2>
+        <button
+          ref={closeButton}
+          type="button"
+          aria-label="Close photo preview"
+          onClick={close}
+        >
+          <X />
+        </button>
+      </div>
+      <div className="photoViewerCanvas">
+        <img alt="Attached image" src={url} />
+      </div>
+    </dialog>,
+    document.body,
+  );
+}
 import { request } from "./api";
 
-function Attachment({ value }: { value: Blob | number }) {
+function Attachment({
+  value,
+  remove,
+  disabled,
+}: {
+  value: Blob | number;
+  remove: () => void;
+  disabled: boolean;
+}) {
   const [file, setFile] = useState<{ url: string; type: string }>();
   const [error, setError] = useState(false);
+  const [viewing, view] = useState(false);
   useEffect(() => {
     setFile(undefined);
     setError(false);
+    view(false);
     let active = true,
       url = "";
     async function load() {
@@ -21,22 +69,51 @@ function Attachment({ value }: { value: Blob | number }) {
         setFile({ url, type: blob.type });
       }
     }
-    load().catch(() => setError(true));
+    load().catch(() => {
+      if (active) setError(true);
+    });
     return () => {
       active = false;
       if (url) URL.revokeObjectURL(url);
     };
   }, [value]);
-  return error ? (
-    <span>Could not open attachment</span>
-  ) : !file ? (
-    <span>Loading…</span>
-  ) : file.type.startsWith("audio/") ? (
-    <audio controls src={file.url} />
-  ) : (
-    <a href={file.url} target="_blank" rel="noreferrer">
-      <img alt="Attached image" src={file.url} />
-    </a>
+  const photo = file?.type.startsWith("image/");
+  return (
+    <div className={photo ? "attachment photoAttachment" : "attachment"}>
+      {error ? (
+        <span>Could not open attachment</span>
+      ) : !file ? (
+        <span role="status">Loading…</span>
+      ) : photo ? (
+        <>
+          <button
+            type="button"
+            className="photoThumbnail"
+            aria-label="Open photo preview"
+            onClick={() => view(true)}
+          >
+            <img alt="Attached image" src={file.url} />
+            <span className="photoExpand" aria-hidden="true">
+              <Expand />
+            </span>
+          </button>
+          {viewing && <PhotoViewer url={file.url} close={() => view(false)} />}
+        </>
+      ) : file.type.startsWith("audio/") ? (
+        <audio controls src={file.url} />
+      ) : (
+        <span>Unsupported attachment</span>
+      )}
+      <button
+        type="button"
+        className="attachmentRemove"
+        disabled={disabled}
+        aria-label="Remove attachment"
+        onClick={remove}
+      >
+        <X />
+      </button>
+    </div>
   );
 }
 export type AttachmentValue = Blob | number;
@@ -160,22 +237,18 @@ export function Media({
         ))}
       </div>
       {message && <Alert error>{message}</Alert>}
-      {values.map((v, i) => (
-        <div
-          className="attachment flex"
-          key={typeof v === "number" ? v : "blob" + i}
-        >
-          <Attachment value={v} />
-          <button
-            type="button"
-            disabled={record || pending}
-            aria-label="Remove attachment"
-            onClick={() => change(values.filter((_, j) => j !== i))}
-          >
-            <X />
-          </button>
+      {values.length > 0 && (
+        <div className="attachmentGallery">
+          {values.map((v, i) => (
+            <Attachment
+              value={v}
+              key={typeof v === "number" ? v : "blob" + i}
+              disabled={record || pending}
+              remove={() => change(values.filter((_, j) => j !== i))}
+            />
+          ))}
         </div>
-      ))}
+      )}
     </div>
   );
 }

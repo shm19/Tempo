@@ -186,7 +186,9 @@ export function Editor({
       if (
         e.key !== "Escape" ||
         e.defaultPrevented ||
-        document.querySelector(".quickDialog[open],.confirmation[open]")
+        document.querySelector(
+          ".quickDialog[open],.confirmation[open],.photoViewer[open]",
+        )
       )
         return;
       if (more) {

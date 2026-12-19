@@ -149,27 +149,6 @@
   font-size: var(--fs-meta);
   color: var(--ink-3);
 }
-.library .writingMedia .media {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-12);
-}
-.library .writingMedia .mediaTools {
-  flex-basis: 100%;
-  background: var(--panel);
-}
-.library .writingMedia .attachment {
-  margin: 0;
-  gap: var(--space-4);
-  align-items: flex-start;
-}
-.library .writingMedia .attachment img {
-  max-height: 110px;
-  border: 4px solid var(--elevated);
-  border-radius: var(--r-xs);
-  box-shadow: var(--shadow-card);
-}
 @media (max-width: 980px) {
   .workspaceSplit.library.library {
     grid-template-columns: minmax(0, 1fr);

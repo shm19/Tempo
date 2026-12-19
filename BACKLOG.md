@@ -45,6 +45,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T153 BUILT · Use the sidebar hover fill for the active page, with a heavier label and no left stripe. Supersedes T151. Verified in the branch preview.
 - T154 BUILT · Standalone Food. Review and edit any day, plan lunch and dinner, log protein eaten, and send selected recipe ingredients to the Buying List. Use the approved Food layout and selectable date headings. Tier L. Verified Friday edits, protein totals after reload, and groceries on isolated SQLite.
 - T155 BUILT · Remove the Habits help paragraph and expand the shared emoji picker with muted colors. Verified in the branch preview and covered by the habit icon test.
+- T156 BUILT · Give Journal photos a consistent thumbnail grid and open full images in an in-app modal. Keep Escape inside the viewer and restore thumbnail focus. Verified with upload on desktop and mobile.
 
 ## Design pass
 
