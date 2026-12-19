@@ -37,11 +37,9 @@ export function planGroceries(
   const open = new Set(orders.filter(remaining).map((o) => normalize(o.title)));
   const saved = catalog(orders);
   const create: Draft[] = [];
-  let existing = 0;
   for (const { name, amount } of ingredients) {
     const key = normalize(name);
     if (open.has(key)) {
-      existing++;
       continue;
     }
     open.add(key);
@@ -52,7 +50,7 @@ export function planGroceries(
       data: { ...draft.data, body: recipeTitle + " · " + amount },
     });
   }
-  return { create, existing };
+  return { create };
 }
 export function eatenProtein(day: DayData) {
   const eaten = mealSlots

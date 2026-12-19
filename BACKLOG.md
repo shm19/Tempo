@@ -55,7 +55,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T163 BUILT · Review fixes for Codex rows T151–T162: food day index on existing databases, seed automatic habits at server start (not on GET), cap automaticExcluded, legacy-habit regression test, Buying List grocery dedupe by title, Food and Workout weeks follow the Shamsi week start, shared iconButton class, one grocery message, distinct Add task names, controls disabled while saving, automatic habit tests, tag added on blur. Branch codex/tempo-next.
 - T164 BUILT · Sidebar: keep the T153 current-page look (owner 2026-12-19) but give hover on other rows a lighter fill, so the current page always stands out; theme check that hover differs from current.
 - T165 BUILT · Automatic habits (T161) sit in their own section below the owner's habits, separated by space, with a small label saying they update automatically (owner 2026-12-19). All 4 are seeded.
-- T166 IN PROGRESS · Hardening from the T162–T163 review: a failed automatic-habit seed is logged and the server keeps serving; test that seeding runs once across restarts and deletes; tag remove buttons at least 24px; announce removed tags; NFC-normalize tags; drop the unused planGroceries result.
+- T166 BUILT · Hardening from the T162–T163 review: a failed automatic-habit seed is logged and the server keeps serving; test that seeding runs once across restarts and deletes; tag remove buttons at least 24px; announce removed tags; NFC-normalize tags; drop the unused planGroceries result.
 
 ## Design pass
 

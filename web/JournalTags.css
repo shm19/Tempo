@@ -37,6 +37,8 @@
   padding-right: var(--space-4);
 }
 .journalTagChip button {
+  min-width: 24px;
+  min-height: 24px;
   padding: var(--space-4);
 }
 .journalTagInput {

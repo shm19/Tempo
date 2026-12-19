@@ -33,7 +33,6 @@ it("skips an ingredient with an open order of the same title whatever its body",
     "Stew",
     today,
   );
-  expect(plan.existing).toBe(1);
   expect(plan.create.map((d) => d.title)).toEqual(["Broccoli"]);
   expect(plan.create[0].data.body).toBe("Stew · 400 g");
 });
@@ -45,7 +44,6 @@ it("creates again when the earlier order is fully bought and ignores repeats in 
     today,
   );
   expect(plan.create).toHaveLength(1);
-  expect(plan.existing).toBe(1);
   expect(plan.create[0].data).toMatchObject({ productId: "p1" });
 });
 it("starts the week on the calendar's first day", () => {

@@ -22,7 +22,10 @@ export function JournalTags({
   const taken = new Set(tags.map((tag) => tag.toLowerCase()));
   const full = tags.length >= tagLimit;
   function add(refocus = true) {
-    const next = value.replace(/^\s*#+/, "").trim();
+    const next = value
+      .replace(/^\s*#+/, "")
+      .trim()
+      .normalize("NFC");
     if (!next || full) return;
     if ([...next].length > tagLength || /\p{Cc}/u.test(next)) {
       setMessage("Use up to 32 characters per tag, without line breaks.");
@@ -79,7 +82,7 @@ export function JournalTags({
               add();
             } else if (event.key === "Backspace" && !value && tags.length) {
               change(tags.slice(0, -1));
-              setMessage("");
+              setMessage("Removed tag " + tags[tags.length - 1]);
             }
           }}
         />
@@ -99,11 +102,9 @@ export function JournalTags({
           <Plus size={15} aria-hidden="true" /> Add tag
         </button>
       </div>
-      {(message || full) && (
-        <small className="journalTagMessage" id={messageId} role="status">
-          {full ? "12 tags maximum per entry." : message}
-        </small>
-      )}
+      <small className="journalTagMessage" id={messageId} role="status">
+        {full ? "12 tags maximum per entry." : message}
+      </small>
     </div>
   );
 }

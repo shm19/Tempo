@@ -85,6 +85,25 @@ it("removes the last tag with Backspace only on an empty input", () => {
   type("");
   fireEvent.keyDown(input, { key: "Backspace" });
   expect(changed).toHaveBeenCalledWith(["a"]);
+  expect(screen.getByRole("status").textContent).toBe("Removed tag b");
+});
+
+it("keeps the status region mounted and normalizes tags to NFC", () => {
+  const changed = show(["caf\u00e9"]);
+  expect(screen.getByRole("status").textContent).toBe("");
+  type("cafe\u0301");
+  fireEvent.keyDown(screen.getByRole("combobox", { name: "New tag" }), {
+    key: "Enter",
+  });
+  expect(changed).not.toHaveBeenCalled();
+  expect(screen.getByRole("status").textContent).toBe(
+    "This tag is already on the entry.",
+  );
+  type("nai\u0308ve");
+  fireEvent.keyDown(screen.getByRole("combobox", { name: "New tag" }), {
+    key: "Enter",
+  });
+  expect(changed).toHaveBeenCalledWith(["caf\u00e9", "na\u00efve"]);
 });
 
 it("suggests known tags that are not on the entry", () => {

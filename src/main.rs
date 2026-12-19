@@ -102,7 +102,9 @@ async fn main() -> Result<()> {
         .unwrap_or_else(|| "data/tempo.sqlite3".into());
     let db = store::open(&path)?;
     if command == "serve" {
-        store::seed_automatic_habits(&db, &today())?;
+        if let Err(error) = store::seed_automatic_habits(&db, &today()) {
+            eprintln!("Automatic habits were not seeded: {error:#}");
+        }
     }
     let arg = |i| {
         args.get(i)

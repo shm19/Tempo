@@ -1799,6 +1799,12 @@ async fn automatic_habits_are_seeded_once_and_support_delete_and_undo() -> Resul
         store::save(&db, None, item)?;
     }
     store::seed_automatic_habits(&db, "2026-12-19")?;
+    let mut db = db;
+    let first = store::items(&db, Some("habit"))?.remove(0);
+    store::remove(&mut db, first.id, first.version)?;
+    store::seed_automatic_habits(&db, "2026-12-19")?;
+    assert_eq!(store::items(&db, Some("habit"))?.len(), 3);
+    store::restore(&mut db, first.id, first.version)?;
     let app = server::router(db, false, None);
     let list = |app: &Router| {
         let app = app.clone();

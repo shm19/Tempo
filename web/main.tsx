@@ -562,8 +562,10 @@ function Workspace() {
     const seen = new Map<string, string>();
     for (const x of items)
       if (x.kind === "journal")
-        for (const tag of x.data.tags ?? [])
+        for (const raw of x.data.tags ?? []) {
+          const tag = raw.normalize("NFC");
           if (!seen.has(tag.toLowerCase())) seen.set(tag.toLowerCase(), tag);
+        }
     return [...seen.values()].sort((a, b) => a.localeCompare(b));
   }, [items]);
   const prefs = preference(items, today);
