@@ -98,7 +98,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
       menu.addItem(i)
     }
     add("Open Tempo", #selector(showWindow))
-    add("New Task…  ⌃⌥T", #selector(statusCapture))
+    add("New Task…  ⌥⌘A", #selector(statusCapture))
     menu.addItem(.separator())
     for page in ["Today", "Tasks", "Focus", "Journal", "Habits", "Expenses"] {
       add(page, #selector(statusGo(_:)), page)
@@ -118,7 +118,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
       }, 1, &spec, nil, nil)
     var ref: EventHotKeyRef?
     RegisterEventHotKey(
-      UInt32(kVK_ANSI_T), UInt32(controlKey | optionKey),
+      UInt32(kVK_ANSI_A), UInt32(cmdKey | optionKey),
       EventHotKeyID(signature: OSType(0x544D504F), id: 1), GetApplicationEventTarget(), 0, &ref)
   }
 
