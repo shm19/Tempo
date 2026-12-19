@@ -89,9 +89,16 @@ it("marks weekly off days as disabled dashed cells and due days as open", () => 
   expect(put).not.toHaveBeenCalled();
 });
 
-it("drops the weekday list from weekly habits that have none", () => {
-  expect(schedule({ ...walk, data: { frequency: "weekly" } })).toBe("Weekly");
-  expect(schedule(walk)).toBe("Weekly · Mon");
+it("keeps weekdays in the detail pane and leaves the row label compact", () => {
+  const multi: Item = {
+    ...walk,
+    data: { ...walk.data, weekdays: [1, 3, 5] },
+  };
+  view([multi]);
+  expect(schedule(multi)).toBe("Weekly");
+  expect(screen.queryByText(/Weekly · Mon/)).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /Take a walk.*Weekly/ }));
+  expect(screen.getByText(/Weekly · Mon, Wed, Fri/)).toBeTruthy();
 });
 
 it("checks in from any day cell", () => {

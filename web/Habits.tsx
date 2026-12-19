@@ -45,9 +45,8 @@ const weekdayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const weekdays = (h: Item, join: string) =>
   (h.data.weekdays ?? []).map((i) => weekdayNames[i]).join(join);
 export const schedule = (h: Item) =>
-  (h.data.frequency === "weekly"
-    ? ["Weekly", weekdays(h, " ")].filter(Boolean).join(" · ")
-    : "Daily") + ((h.data.goal || 1) > 1 ? " · " + h.data.goal + " a day" : "");
+  (h.data.frequency === "weekly" ? "Weekly" : "Daily") +
+  ((h.data.goal || 1) > 1 ? " · " + h.data.goal + " a day" : "");
 const stateText = (state: string, n: number, goal: number) =>
   state === "off"
     ? "off day"

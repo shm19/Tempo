@@ -46,6 +46,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T154 BUILT · Standalone Food. Review and edit any day, plan lunch and dinner, log protein eaten, and send selected recipe ingredients to the Buying List. Use the approved Food layout and selectable date headings. Tier L. Verified Friday edits, protein totals after reload, and groceries on isolated SQLite.
 - T155 BUILT · Remove the Habits help paragraph and expand the shared emoji picker with muted colors. Verified in the branch preview and covered by the habit icon test.
 - T156 BUILT · Give Journal photos a consistent thumbnail grid and open full images in an in-app modal. Keep Escape inside the viewer and restore thumbnail focus. Verified with upload on desktop and mobile.
+- T157 BUILT · Show Weekly in habit rows and keep configured weekdays in the detail pane. Verified the existing streak behavior skips rest days and stops at a missed scheduled day.
 
 ## Design pass
 

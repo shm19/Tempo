@@ -126,6 +126,7 @@ it("counts only complete days and skips rest days in streaks", () => {
     eligible: 2,
     total: 2,
   });
+  expect(stats(full, "2026-12-01", "2026-12-15").streak).toBe(0);
 });
 it("offers Daily and Weekly only", () => {
   setup();
