@@ -1,9 +1,10 @@
 import { Counter } from "./Counter";
-import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { listOptions } from "./EmojiPicker";
 import { priorityOptions } from "./Priority";
 import { Dropdown } from "./Dropdown";
+import { useDialog } from "./useDialog";
 import { getLists, shift, minutes, type Props } from "./model";
 import { useCalendar } from "./CalendarContext";
 import { focusDays } from "./insightData";
@@ -11,6 +12,79 @@ import { niceScale } from "./SpendingParts";
 import type { DayFormat } from "./calendar";
 import "./Insights.css";
 const mins = (n: number) => minutes(n).trim();
+function FocusDay({
+  day,
+  label,
+  close,
+}: {
+  day: ReturnType<typeof focusDays>[number];
+  label: string;
+  close: () => void;
+}) {
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const dialog = useDialog(closeButton);
+  const groups = [...day.groups].sort(
+    (a, b) => b[1].minutes - a[1].minutes || a[0].localeCompare(b[0]),
+  );
+  return (
+    <dialog
+      className="focusDayDialog"
+      ref={dialog}
+      aria-labelledby="focus-day-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) close();
+      }}
+    >
+      <div className="focusDayHeader">
+        <div>
+          <h2 id="focus-day-title">{label}</h2>
+          <small>{mins(day.focus)} focused</small>
+        </div>
+        <button
+          ref={closeButton}
+          type="button"
+          aria-label="Close focus breakdown"
+          onClick={close}
+        >
+          <X size={18} />
+        </button>
+      </div>
+      {groups.length === 0 && (
+        <p>No focus sessions match this day and filters.</p>
+      )}
+      {groups.map(([list, group]) => (
+        <section className="focusDayGroup" key={list}>
+          <div className="focusDayList">
+            <h3>{list || "No list"}</h3>
+            <strong>{mins(group.minutes)}</strong>
+          </div>
+          <ul>
+            {[...group.sessions]
+              .sort(
+                (a, b) =>
+                  (a.data.time ?? "").localeCompare(b.data.time ?? "") ||
+                  a.id - b.id,
+              )
+              .map((session) => (
+                <li key={session.id}>
+                  <div>
+                    <span>{session.title.trim() || "Focus session"}</span>
+                    {session.data.time && <small>{session.data.time}</small>}
+                  </div>
+                  <span>{mins(session.data.minutes ?? 0)}</span>
+                </li>
+              ))}
+          </ul>
+        </section>
+      ))}
+    </dialog>
+  );
+}
+
 export function Insights({ items, today }: Props) {
   const { displayDate } = useCalendar();
   const pretty = (
@@ -21,8 +95,10 @@ export function Insights({ items, today }: Props) {
   const end = shift(today, offset);
   const [list, setList] = useState("");
   const [priority, setPriority] = useState("");
+  const [detailDate, setDetail] = useState<string>();
   const lists = getLists(items);
   const days = focusDays(items, end, list, priority);
+  const detailDay = days.find((day) => day.date === detailDate);
   const { top, ticks } = niceScale(Math.max(...days.map((d) => d.focus)));
   return (
     <div className="insights">
@@ -106,9 +182,11 @@ export function Insights({ items, today }: Props) {
           {days.map((d) => {
             const label = pretty(d.date) + " · " + mins(d.focus) + " focus";
             return (
-              <div
+              <button
+                type="button"
                 className="insBar"
-                role="img"
+                aria-haspopup="dialog"
+                onClick={() => setDetail(d.date)}
                 key={d.date}
                 aria-label={label}
                 title={label}
@@ -125,11 +203,18 @@ export function Insights({ items, today }: Props) {
                   }}
                 />
                 <small>{pretty(d.date, { weekday: "short" })}</small>
-              </div>
+              </button>
             );
           })}
         </div>
       </div>
+      {detailDay && (
+        <FocusDay
+          day={detailDay}
+          label={displayDate(detailDay.date)}
+          close={() => setDetail(undefined)}
+        />
+      )}
     </div>
   );
 }

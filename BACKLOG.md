@@ -48,6 +48,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T156 BUILT · Give Journal photos a consistent thumbnail grid and open full images in an in-app modal. Keep Escape inside the viewer and restore thumbnail focus. Verified with upload on desktop and mobile.
 - T157 BUILT · Show Weekly in habit rows and keep configured weekdays in the detail pane. Verified the existing streak behavior skips rest days and stops at a missed scheduled day.
 - T158 BUILT · Keep only the daily focus chart on Insights, with week navigation and list and priority filters. Remove the reports beneath it. Verified in Chrome.
+- T159 BUILT · Open a daily focus breakdown from each bar. Show session titles, times, and totals grouped by list, with the same filters as the chart. Verified with 98 minutes across three groups.
 
 ## Design pass
 

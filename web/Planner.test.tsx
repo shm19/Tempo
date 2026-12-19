@@ -185,14 +185,14 @@ it("keeps completed timer data when the request fails", async () => {
 it("tracks planned and focus minutes and counts only active habit days", () => {
   const page = render(<Insights {...props()} />);
   expect(
-    screen.getByRole("img", { name: "Dec 14 · 12m focus" }).textContent,
+    screen.getByRole("button", { name: "Dec 14 · 12m focus" }).textContent,
   ).toContain("12m");
   expect(page.container.querySelector(".pl-stats")).toBeNull();
   expect(screen.queryByText(/%/)).toBeNull();
   expect(screen.queryByText("Plan vs actual")).toBeNull();
   expect(screen.queryByText(/Activity/)).toBeNull();
   click("Earlier week");
-  expect(screen.getByRole("img", { name: "Dec 7 · 0m focus" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Dec 7 · 0m focus" })).toBeTruthy();
   page.unmount();
   const view = render(<Calendar {...props()} />);
   click("Day");
@@ -364,12 +364,18 @@ it("filters linked time by priority without classing unlinked records as low or 
   render(<Insights {...props()} items={items} />);
   fireEvent.click(screen.getByRole("combobox", { name: "Insights priority" }));
   fireEvent.click(screen.getByRole("option", { name: "High" }));
-  expect(screen.getByRole("img", { name: "Dec 14 · 12m focus" })).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "Dec 14 · 12m focus" }),
+  ).toBeTruthy();
   fireEvent.click(screen.getByRole("combobox", { name: "Insights priority" }));
   fireEvent.click(screen.getByRole("option", { name: "None" }));
-  expect(screen.getByRole("img", { name: "Dec 14 · 0m focus" })).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "Dec 14 · 0m focus" }),
+  ).toBeTruthy();
   fireEvent.click(screen.getByText("Reset"));
-  expect(screen.getByRole("img", { name: "Dec 14 · 12m focus" })).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "Dec 14 · 12m focus" }),
+  ).toBeTruthy();
   expect(screen.queryByText("Walk")).toBeNull();
 });
 it("counts up, excludes stopwatch pauses and keeps the task after reload", async () => {

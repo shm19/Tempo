@@ -143,3 +143,56 @@ u.insTick span {
     min-width: 100%;
   }
 }
+.insBars .insBar:hover {
+  background: var(--accent-soft);
+}
+.focusDayDialog {
+  width: min(530px, calc(100vw - var(--space-32)));
+  max-height: 85dvh;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  padding: var(--space-20);
+  box-shadow: var(--shadow-modal);
+}
+.focusDayDialog::backdrop {
+  background: #2a221856;
+  backdrop-filter: blur(2px);
+}
+.focusDayHeader,
+.focusDayList,
+.focusDayGroup li {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: var(--space-12);
+}
+.focusDayHeader {
+  padding-bottom: var(--space-12);
+}
+.focusDayDialog p,
+.focusDayList {
+  border-top: 1px solid var(--rule);
+  padding-top: var(--space-12);
+}
+.focusDayGroup {
+  margin-top: var(--space-12);
+}
+.focusDayGroup ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.focusDayGroup li {
+  padding: var(--space-8) 0;
+  border-bottom: 1px solid var(--rule-soft);
+  overflow-wrap: anywhere;
+}
+.focusDayGroup li small {
+  display: block;
+}
+.focusDayList strong,
+.focusDayGroup li > span {
+  flex-shrink: 0;
+}

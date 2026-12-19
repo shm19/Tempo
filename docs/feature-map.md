@@ -24,7 +24,7 @@ See BACKLOG.md for features under development.
 ## Planning and feedback
 - Calendar · Day, week and month views with task dragging, direct editing and recorded sessions.
 - Focus · Choose a task and use Pomo or Stopwatch. Pause, continue and finish to save whole focus minutes.
-- Insights · View total recorded focus time for each day.
+- Insights · View total recorded focus time for each day. Select a bar to see its focus sessions and their time grouped by list.
 
 ## Buying list
 - Expenses · Money spent, grouped by day within a month. Header has the title, month picker and search across months; no tiles. A Filter button opens a popover of categories with icons and counts as checkboxes (All, Clear; default all; the button reads Filter · N categories when filtered; Esc closes; the selection is remembered on this device). A muted line says Nothing added for today with No spend today (and Undo) until today has spending or a no-spend mark.
