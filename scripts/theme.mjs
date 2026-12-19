@@ -86,15 +86,12 @@ for (const [foreground, background] of [
     );
 }
 
-for (const token of ["nav-active", "nav-mark"]) {
-  const pair = [luminance(token), luminance("bg")];
-  if ((Math.max(...pair) + 0.05) / (Math.min(...pair) + 0.05) < 3)
-    throw Error(
-      "Sidebar --" +
-        token +
-        " needs 3:1 contrast on --bg so the current page stands out.",
-    );
-}
+const paper = luminance("bg");
+const active = luminance("nav-active");
+if ((paper + 0.05) / (luminance("nav-mark") + 0.05) < 3)
+  throw Error("Keep the active sidebar mark at 3:1 against the paper.");
+if (active >= luminance("nav-hover") || (paper + 0.05) / (active + 0.05) > 1.5)
+  throw Error("Keep the sidebar fill subtle and darker than hover.");
 
 for (const ring of ["ring-open", "ring-missed"]) {
   const pair = [luminance(ring), luminance("bg")];
@@ -207,7 +204,7 @@ for (const r of rules)
         r.file +
         " " +
         r.selector +
-        " Use --text on --nav-active; quieter inks drop below 4.5:1.",
+        " Use --text for the active sidebar label.",
     );
 
 const currentAt = theme.indexOf(

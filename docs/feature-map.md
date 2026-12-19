@@ -128,6 +128,7 @@ See BACKLOG.md for features under development.
 - Tasks · Description above the checklist. Enter to add a row. A note icon identifies tasks with descriptions.
 
 - Workspace · Refresh beside the sidebar status. Use ⌘/Ctrl + Shift + Enter for quick capture.
+- Workspace · The current page has a light warm-gray fill and a terracotta edge in the sidebar.
 
 - Today · Choose a mood in Journal.
 

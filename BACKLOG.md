@@ -40,6 +40,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T148 BUILT · Delete a focus session (owner 2026-12-18: "I added a focus record mistakely and there is no way to remove it"). Feature map line 116 says focus records have a confirmed Delete in More actions; the Paper Focus history has no way to reach it. Each session in Focus history gets a reachable Delete (row menu or the edit form) with confirm and Undo. Tier S · Done: component test, browser check on a copy.
 - T149 BUILT · Sidebar shows the current page clearly (owner 2026-12-18: "on the sidebar its really hard to see what page i'm in"). The active row gets a visible fill, a terracotta mark at the edge and ink text, at 3:1 against the sidebar; hover stays quieter than active. Tier S · Done: theme.mjs pair check, browser check on every page.
 - T150 BUILT · One button and hover system on every page (owner 2026-12-18: "the primary key and hover also in each page is incostint"). One primary style, one secondary, one quiet/ghost, one row hover, defined once in style.css; pages stop restyling buttons locally. A check fails when a page CSS file sets background or color on button classes outside the shared ones. Tier M · Done: lint/scan check, tests, browser check on every page.
+- T151 BUILT · Soften the active sidebar fill and retain the terracotta edge. Supersedes the full-row contrast target in T149. Checked on Today and covered by theme checks.
 
 ## Design pass
 
