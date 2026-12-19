@@ -146,3 +146,7 @@ This covers open editors. Loading the app, navigating away with pending changes,
 ## Private calendar export
 
 In Settings → Calendar export, download Tempo.ics for a one-time import into another calendar. Only open scheduled tasks are included. Event titles are readable by anyone with the file. Dates without times become all-day events. Times float in the importing calendar’s local zone, as Tempo stores wall times without zone IDs. A timed task with an estimate includes that duration. Recurring tasks export their current occurrence only. Each task has a stable ID within the workspace. Some clients duplicate repeated imports, so import into a separate calendar you can replace. No public feed or external writes are enabled.
+
+## Mac app
+
+`mac/build.sh` builds `mac/build/Tempo.app`; `mac/build.sh --install` also copies it to `~/Applications`. It needs only the Xcode command line tools. The app is a window onto the Tempo service at http://127.0.0.1:4300 (launchd agent `com.shayan.tempo`) and starts that service if it is down. The browser version keeps working on the same data.

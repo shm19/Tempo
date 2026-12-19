@@ -58,6 +58,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T166 BUILT · Hardening from the T162–T163 review: a failed automatic-habit seed is logged and the server keeps serving; test that seeding runs once across restarts and deletes; tag remove buttons at least 24px; announce removed tags; NFC-normalize tags; drop the unused planGroceries result.
 - T167 BUILT · Typing or pasting several tags separated by commas adds each as its own tag (found in the browser check: #weekend,Family became one tag).
 - T168 BUILT · Tasks gets a built-in Today smart list (tasks due today) with its own icon like Tomorrow, first under Tasks and not removable; clicking Tasks in the sidebar opens it by default (owner 2026-12-19). The plain all-tasks view is now reached only through a list or filter, not the Tasks button.
+- T169 BUILT · Mac app with sidebar controls (owner 2026-12-19; keep the web version too). Native Swift window (mac/TempoApp.swift, built by mac/build.sh, no Xcode) showing the Tempo service on 127.0.0.1:4300: toolbar sidebar button and View > Toggle Sidebar (⌃⌘S), Go menu (⌘1–9 pages, ⌘, Settings), Find (⌘F), Quick Capture (⌘⇧Enter), Reload (⌘R), photo picker, microphone, downloads to ~/Downloads, outside links open in the browser, starts the launchd service if it is down. Verified it loads the live app; window look checked by the owner.
 
 ## Design pass
 
@@ -113,7 +114,7 @@ Use shared components throughout. Check keyboard and touch access, reduced motio
 
 ## Mac app (decision 21)
 
-- T133 QUEUED · Mac app (Tauri v2): one window with Tempo's own sidebar, Dock icon, starts the bundled Tempo server against ~/…/Tempo/data/tempo.sqlite3 on a free localhost port and stops it on quit; one instance only (a second launch focuses the window); menu bar item with Quick capture (⌘⇧Enter) as a global shortcut. Unsigned build for the owner's own use. Tier L · Done: builds an .app, opens on the owner's data with a backup taken first, quit leaves no server running, README section.
+- T133 SUPERSEDED by T169 (decision 29) · Mac app (Tauri v2): one window with Tempo's own sidebar, Dock icon, starts the bundled Tempo server against ~/…/Tempo/data/tempo.sqlite3 on a free localhost port and stops it on quit; one instance only (a second launch focuses the window); menu bar item with Quick capture (⌘⇧Enter) as a global shortcut. Unsigned build for the owner's own use. Tier L · Done: builds an .app, opens on the owner's data with a backup taken first, quit leaves no server running, README section.
 - T134 QUEUED · Android app: parked by decision 21 (no public server). Revisit with an own server or a private network such as Tailscale.
 
 ## Server deployment (parked by decision 21 until an own server)

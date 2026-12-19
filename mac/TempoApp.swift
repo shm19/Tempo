@@ -1,0 +1,312 @@
+import AppKit
+import WebKit
+
+let tempoURL = URL(string: "http://127.0.0.1:4300/")!
+let paper = NSColor(srgbRed: 0xF5 / 255, green: 0xF0 / 255, blue: 0xE6 / 255, alpha: 1)
+let sidebarItem = NSToolbarItem.Identifier("toggleSidebar")
+
+final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
+  WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate
+{
+  var window: NSWindow!
+  var web: WKWebView!
+  var retries = 0
+
+  func applicationDidFinishLaunching(_ notification: Notification) {
+    let config = WKWebViewConfiguration()
+    config.websiteDataStore = .default()
+    web = WKWebView(frame: .zero, configuration: config)
+    web.navigationDelegate = self
+    web.uiDelegate = self
+    web.setValue(false, forKey: "drawsBackground")
+
+    window = NSWindow(
+      contentRect: NSRect(x: 0, y: 0, width: 1280, height: 860),
+      styleMask: [.titled, .closable, .miniaturizable, .resizable],
+      backing: .buffered, defer: false)
+    window.title = "Tempo"
+    window.titleVisibility = .hidden
+    window.titlebarAppearsTransparent = true
+    window.backgroundColor = paper
+    window.minSize = NSSize(width: 720, height: 520)
+    let toolbar = NSToolbar(identifier: "main")
+    toolbar.delegate = self
+    toolbar.displayMode = .iconOnly
+    window.toolbar = toolbar
+    window.toolbarStyle = .unifiedCompact
+    window.contentView = web
+    window.center()
+    window.setFrameAutosaveName("TempoMain")
+    window.makeKeyAndOrderFront(nil)
+
+    buildMenu()
+    web.load(URLRequest(url: tempoURL))
+    NSApp.activate(ignoringOtherApps: true)
+  }
+
+  func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+    if !hasVisibleWindows { window.makeKeyAndOrderFront(nil) }
+    return true
+  }
+
+  func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+    [sidebarItem, .flexibleSpace]
+  }
+
+  func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+    [sidebarItem, .flexibleSpace]
+  }
+
+  func toolbar(
+    _ toolbar: NSToolbar, itemForItemIdentifier id: NSToolbarItem.Identifier,
+    willBeInsertedIntoToolbar flag: Bool
+  ) -> NSToolbarItem? {
+    guard id == sidebarItem else { return nil }
+    let item = NSToolbarItem(itemIdentifier: id)
+    item.label = "Sidebar"
+    item.toolTip = "Show or hide the sidebar (⌃⌘S)"
+    item.image = NSImage(systemSymbolName: "sidebar.leading", accessibilityDescription: "Toggle sidebar")
+    item.target = self
+    item.action = #selector(toggleSidebar)
+    item.isBordered = true
+    return item
+  }
+
+  @objc func toggleSidebar() {
+    run(
+      "document.querySelector('#workspaceNav button[aria-label=\"Collapse sidebar\"], #workspaceNav button[aria-label=\"Expand sidebar\"], button[aria-label=\"Collapse sidebar\"], button[aria-label=\"Expand sidebar\"]')?.click()"
+    )
+  }
+
+  @objc func goTo(_ sender: NSMenuItem) {
+    let name = sender.representedObject as! String
+    run("document.querySelector('#workspaceNav button[aria-label=\"\(name)\"]')?.click()")
+  }
+
+  @objc func search() { key("f", meta: true, shift: false, code: "KeyF") }
+  @objc func quickCapture() { key("Enter", meta: true, shift: true, code: "Enter") }
+  @objc func reload() { web.load(URLRequest(url: tempoURL)) }
+
+  func key(_ key: String, meta: Bool, shift: Bool, code: String) {
+    run(
+      "window.dispatchEvent(new KeyboardEvent('keydown',{key:'\(key)',code:'\(code)',metaKey:\(meta),shiftKey:\(shift),bubbles:true}))"
+    )
+  }
+
+  func run(_ script: String) {
+    web.evaluateJavaScript(script, completionHandler: nil)
+  }
+
+  func buildMenu() {
+    let main = NSMenu()
+    func submenu(_ title: String, _ items: [NSMenuItem]) {
+      let holder = NSMenuItem()
+      let menu = NSMenu(title: title)
+      items.forEach(menu.addItem)
+      holder.submenu = menu
+      main.addItem(holder)
+    }
+    func item(_ title: String, _ action: Selector?, _ key: String, _ mods: NSEvent.ModifierFlags = .command)
+      -> NSMenuItem
+    {
+      let i = NSMenuItem(title: title, action: action, keyEquivalent: key)
+      i.keyEquivalentModifierMask = mods
+      return i
+    }
+    submenu(
+      "Tempo",
+      [
+        item("About Tempo", #selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""),
+        .separator(),
+        item("Hide Tempo", #selector(NSApplication.hide(_:)), "h"),
+        item("Hide Others", #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]),
+        item("Show All", #selector(NSApplication.unhideAllApplications(_:)), ""),
+        .separator(),
+        item("Quit Tempo", #selector(NSApplication.terminate(_:)), "q"),
+      ])
+    submenu(
+      "Edit",
+      [
+        item("Undo", Selector(("undo:")), "z"),
+        item("Redo", Selector(("redo:")), "z", [.command, .shift]),
+        .separator(),
+        item("Cut", #selector(NSText.cut(_:)), "x"),
+        item("Copy", #selector(NSText.copy(_:)), "c"),
+        item("Paste", #selector(NSText.paste(_:)), "v"),
+        item("Select All", #selector(NSText.selectAll(_:)), "a"),
+        .separator(),
+        item("Find…", #selector(search), "f"),
+        item("Quick Capture", #selector(quickCapture), "\r", [.command, .shift]),
+      ])
+    submenu(
+      "View",
+      [
+        item("Toggle Sidebar", #selector(toggleSidebar), "s", [.command, .control]),
+        item("Reload", #selector(reload), "r"),
+        item("Enter Full Screen", #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control]),
+      ])
+    let pages = [
+      "Today", "Tasks", "Calendar", "Focus", "Food", "Workout", "Insights", "Journal", "Habits",
+    ]
+    submenu(
+      "Go",
+      pages.enumerated().map { index, name in
+        let i = item(name, #selector(goTo(_:)), String(index + 1))
+        i.representedObject = name
+        return i
+      } + [
+        .separator(),
+        {
+          let i = item("Expenses", #selector(goTo(_:)), "")
+          i.representedObject = "Expenses"
+          return i
+        }(),
+        {
+          let i = item("Buying list", #selector(goTo(_:)), "")
+          i.representedObject = "Buying list"
+          return i
+        }(),
+        {
+          let i = item("Spending", #selector(goTo(_:)), "")
+          i.representedObject = "Spending"
+          return i
+        }(),
+        .separator(),
+        {
+          let i = item("Settings", #selector(goTo(_:)), ",")
+          i.representedObject = "Settings"
+          return i
+        }(),
+      ])
+    let windowMenu = NSMenu(title: "Window")
+    windowMenu.addItem(item("Minimize", #selector(NSWindow.performMiniaturize(_:)), "m"))
+    windowMenu.addItem(item("Zoom", #selector(NSWindow.performZoom(_:)), ""))
+    windowMenu.addItem(item("Close", #selector(NSWindow.performClose(_:)), "w"))
+    let windowHolder = NSMenuItem()
+    windowHolder.submenu = windowMenu
+    main.addItem(windowHolder)
+    NSApp.windowsMenu = windowMenu
+    NSApp.mainMenu = main
+  }
+
+  func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { retries = 0 }
+
+  func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+    retries += 1
+    if retries == 1 {
+      let task = Process()
+      task.launchPath = "/bin/launchctl"
+      task.arguments = ["kickstart", "gui/\(getuid())/com.shayan.tempo"]
+      try? task.run()
+    }
+    if retries <= 10 {
+      DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { self.reload() }
+    } else {
+      webView.loadHTMLString(
+        "<body style=\"font:15px -apple-system;background:#f5f0e6;color:#2b2620;padding:48px\"><h2>Tempo is not running</h2><p>The Tempo service on port 4300 did not answer. Start it with <code>launchctl kickstart gui/$(id -u)/com.shayan.tempo</code>, then press ⌘R.</p></body>",
+        baseURL: nil)
+      retries = 0
+    }
+  }
+
+  func webView(
+    _ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
+    decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+  ) {
+    if action.shouldPerformDownload {
+      decisionHandler(.download)
+      return
+    }
+    if let url = action.request.url, let host = url.host, host != "127.0.0.1", host != "localhost" {
+      NSWorkspace.shared.open(url)
+      decisionHandler(.cancel)
+      return
+    }
+    decisionHandler(.allow)
+  }
+
+  func webView(
+    _ webView: WKWebView, decidePolicyFor response: WKNavigationResponse,
+    decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void
+  ) {
+    decisionHandler(response.canShowMIMEType ? .allow : .download)
+  }
+
+  func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+    download.delegate = self
+  }
+
+  func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
+    download.delegate = self
+  }
+
+  func download(
+    _ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String,
+    completionHandler: @escaping (URL?) -> Void
+  ) {
+    let folder = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
+    var target = folder.appendingPathComponent(suggestedFilename)
+    var n = 1
+    while FileManager.default.fileExists(atPath: target.path) {
+      let base = (suggestedFilename as NSString).deletingPathExtension
+      let ext = (suggestedFilename as NSString).pathExtension
+      target = folder.appendingPathComponent("\(base) \(n)" + (ext.isEmpty ? "" : ".\(ext)"))
+      n += 1
+    }
+    completionHandler(target)
+  }
+
+  func webView(
+    _ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+    for action: WKNavigationAction, windowFeatures: WKWindowFeatures
+  ) -> WKWebView? {
+    if let url = action.request.url { NSWorkspace.shared.open(url) }
+    return nil
+  }
+
+  func webView(
+    _ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters,
+    initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void
+  ) {
+    let panel = NSOpenPanel()
+    panel.allowsMultipleSelection = parameters.allowsMultipleSelection
+    panel.canChooseDirectories = parameters.allowsDirectories
+    panel.beginSheetModal(for: window) { result in
+      completionHandler(result == .OK ? panel.urls : nil)
+    }
+  }
+
+  func webView(
+    _ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+    initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType,
+    decisionHandler: @escaping (WKPermissionDecision) -> Void
+  ) {
+    decisionHandler(origin.host == "127.0.0.1" || origin.host == "localhost" ? .grant : .deny)
+  }
+
+  func webView(
+    _ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
+    initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void
+  ) {
+    let alert = NSAlert()
+    alert.messageText = message
+    alert.beginSheetModal(for: window) { _ in completionHandler() }
+  }
+
+  func webView(
+    _ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
+    initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void
+  ) {
+    let alert = NSAlert()
+    alert.messageText = message
+    alert.addButton(withTitle: "OK")
+    alert.addButton(withTitle: "Cancel")
+    alert.beginSheetModal(for: window) { completionHandler($0 == .alertFirstButtonReturn) }
+  }
+}
+
+let app = NSApplication.shared
+let delegate = AppDelegate()
+app.delegate = delegate
+app.setActivationPolicy(.regular)
+app.run()
