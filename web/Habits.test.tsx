@@ -201,3 +201,30 @@ it("saves an automatic habit check-in without the derived dates", () => {
   expect(next.data).not.toHaveProperty("automaticDates");
   expect(next.data.days).toEqual(["2026-12-14"]);
 });
+
+it("lists automatic habits under their own label after manual habits", () => {
+  const journal: Item = {
+    id: 30,
+    version: 1,
+    kind: "habit",
+    title: "Daily journal",
+    date: "2026-12-01",
+    data: { automation: "journal", days: [] },
+  };
+  view([journal, guitar]);
+  const label = screen.getByText("Updated automatically");
+  const names = Array.from(
+    document.querySelectorAll(".hbName > span:last-child, .hbGroup"),
+  ).map((n) => n.firstChild?.textContent);
+  expect(names).toEqual([
+    "Play guitar",
+    "Updated automatically",
+    "Daily journal",
+  ]);
+  expect(label).toBeTruthy();
+});
+
+it("shows no automatic label without automatic habits", () => {
+  view();
+  expect(screen.queryByText("Updated automatically")).toBeNull();
+});

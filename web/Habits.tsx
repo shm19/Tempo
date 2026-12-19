@@ -3,6 +3,7 @@ import { EmojiGlyph } from "./EmojiPicker";
 import { useDirection } from "./direction";
 import { Counter } from "./Counter";
 import {
+  Fragment,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -269,89 +270,100 @@ export function Habits({
               })}
               <span>Streak</span>
             </div>
-            {habits.map((h) => {
+            {[
+              ...habits.filter((h) => !h.data.automation),
+              ...habits.filter((h) => h.data.automation),
+            ].map((h, i, all) => {
               const s = stats(h, month, today, cal);
               const goal = h.data.goal || 1;
               return (
-                <div
-                  key={h.id}
-                  data-record={h.id}
-                  className={"hbLine hbRow" + (id === h.id ? " hbActive" : "")}
-                >
-                  <span className="hbNameCell">
-                    <button
-                      className="hbName"
-                      aria-expanded={id === h.id}
-                      onClick={() => open(h.id)}
-                    >
-                      <Badge habit={h} />
-                      <span>
-                        {h.title}
-                        <small>{schedule(h)}</small>
-                      </span>
-                    </button>
-                  </span>
-                  {week.map((d) => {
-                    const due = habitDue(h, d);
-                    const n = habitCount(h, d);
-                    const state = !due
-                      ? "off"
-                      : n >= goal
-                        ? "on"
-                        : n
-                          ? "part"
-                          : d < today
-                            ? "miss"
-                            : "open";
-                    const label = h.title + ", " + displayDate(d);
-                    const counted = goal > 1;
-                    return (
-                      <span
-                        key={d}
-                        className={chosen === d ? "hbChosen" : undefined}
+                <Fragment key={h.id}>
+                  {h.data.automation && !all[i - 1]?.data.automation && (
+                    <h2 className="hbGroup">Updated automatically</h2>
+                  )}
+                  <div
+                    data-record={h.id}
+                    className={
+                      "hbLine hbRow" + (id === h.id ? " hbActive" : "")
+                    }
+                  >
+                    <span className="hbNameCell">
+                      <button
+                        className="hbName"
+                        aria-expanded={id === h.id}
+                        onClick={() => open(h.id)}
                       >
-                        <button
-                          className={
-                            "hbCheck " + state + (d === today ? " today" : "")
-                          }
-                          aria-label={label + ", " + stateText(state, n, goal)}
-                          title={stateText(state, n, goal)}
-                          disabled={!due || d > today}
-                          aria-pressed={count(h, d)}
-                          onClick={() =>
-                            !(counted && n >= goal) && toggle(h, d)
-                          }
-                          onContextMenu={(e) => {
-                            if (!counted || !n) return;
-                            e.preventDefault();
-                            toggle(h, d, -1);
-                          }}
+                        <Badge habit={h} />
+                        <span>
+                          {h.title}
+                          <small>{schedule(h)}</small>
+                        </span>
+                      </button>
+                    </span>
+                    {week.map((d) => {
+                      const due = habitDue(h, d);
+                      const n = habitCount(h, d);
+                      const state = !due
+                        ? "off"
+                        : n >= goal
+                          ? "on"
+                          : n
+                            ? "part"
+                            : d < today
+                              ? "miss"
+                              : "open";
+                      const label = h.title + ", " + displayDate(d);
+                      const counted = goal > 1;
+                      return (
+                        <span
+                          key={d}
+                          className={chosen === d ? "hbChosen" : undefined}
                         >
-                          {state === "on" ? <Check /> : state === "part" && n}
-                        </button>
-                        {counted && n > 0 && d <= today && (
                           <button
-                            className="hbLess"
-                            aria-label={"Remove one check-in, " + label}
-                            onClick={() => toggle(h, d, -1)}
+                            className={
+                              "hbCheck " + state + (d === today ? " today" : "")
+                            }
+                            aria-label={
+                              label + ", " + stateText(state, n, goal)
+                            }
+                            title={stateText(state, n, goal)}
+                            disabled={!due || d > today}
+                            aria-pressed={count(h, d)}
+                            onClick={() =>
+                              !(counted && n >= goal) && toggle(h, d)
+                            }
+                            onContextMenu={(e) => {
+                              if (!counted || !n) return;
+                              e.preventDefault();
+                              toggle(h, d, -1);
+                            }}
                           >
-                            <Minus />
+                            {state === "on" ? <Check /> : state === "part" && n}
                           </button>
-                        )}
-                      </span>
-                    );
-                  })}
-                  <span className="hbStreak">
-                    {s.streak ? (
-                      <>
-                        <Flame />
-                        {s.streak} {s.streak === 1 ? "day" : "days"}
-                      </>
-                    ) : (
-                      "—"
-                    )}
-                  </span>
-                </div>
+                          {counted && n > 0 && d <= today && (
+                            <button
+                              className="hbLess"
+                              aria-label={"Remove one check-in, " + label}
+                              onClick={() => toggle(h, d, -1)}
+                            >
+                              <Minus />
+                            </button>
+                          )}
+                        </span>
+                      );
+                    })}
+                    <span className="hbStreak">
+                      {s.streak ? (
+                        <>
+                          <Flame />
+                          {s.streak} {s.streak === 1 ? "day" : "days"}
+                        </>
+                      ) : (
+                        "—"
+                      )}
+                    </span>
+                  </div>
+                </Fragment>
               );
             })}
           </div>
