@@ -194,3 +194,4 @@ See BACKLOG.md for features under development.
 - Habits · Choose an icon from the expanded emoji picker. Emoji colors are softened to match the Paper theme.
 - Journal · Photo attachments appear as thumbnails. Open the full photo in a modal and close it with Escape or the close button.
 - Habits · Weekly rows use a compact label. Selected weekdays are shown in habit details. Streaks skip scheduled rest days.
+- Workout · Save moves and group them into weekday repeats. Record sets, weight or band resistance, and optional duration. Browse monthly training days, workout time, and exercise history.

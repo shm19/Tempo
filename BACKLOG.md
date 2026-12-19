@@ -49,6 +49,9 @@ Work through the design pass in order, one row at a time. External checks and la
 - T157 BUILT · Show Weekly in habit rows and keep configured weekdays in the detail pane. Verified the existing streak behavior skips rest days and stops at a missed scheduled day.
 - T158 BUILT · Keep only the daily focus chart on Insights, with week navigation and list and priority filters. Remove the reports beneath it. Verified in Chrome.
 - T159 BUILT · Open a daily focus breakdown from each bar. Show session titles, times, and totals grouped by list, with the same filters as the chart. Verified with 98 minutes across three groups.
+- T160 BUILT · Workout below Food. Add a move library, repeating weekday groups, set logging, optional session duration, and monthly exercise progress. Approved design in docs/design/mockups/workout.html. Verified recurring sessions, set logging, reload, and month breakdown in Chrome.
+- T161 QUEUED · Automatic Habits for Journal entries, completed workouts, logged expenses, and at least one eaten home meal per day. Support manual check-in overrides.
+- T162 QUEUED · Journal tags and mood by tag in Insights below Focus time per day. Show individual mood counts and sample sizes.
 
 ## Design pass
 

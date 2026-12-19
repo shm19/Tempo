@@ -1,4 +1,7 @@
 export type Kind =
+  | "workoutMove"
+  | "workoutGroup"
+  | "workoutDay"
   | "foodRecipe"
   | "foodDay"
   | "purchase"
@@ -32,7 +35,27 @@ export type FoodMeal = {
   eaten: boolean;
 };
 export type ProteinSource = { name: string; protein: number };
+export type WorkoutEquipment = "dumbbell" | "bodyweight" | "band";
+export type WorkoutSet = {
+  reps: number;
+  load?: number;
+  band?: "Light" | "Medium" | "Heavy";
+};
+export type WorkoutExercise = {
+  moveId: number;
+  name: string;
+  equipment: WorkoutEquipment;
+  sets: WorkoutSet[];
+};
 export type Data = {
+  equipment?: WorkoutEquipment;
+  moveIds?: number[];
+  repeatFrom?: string;
+  groupId?: number;
+  rest?: true;
+  completed?: boolean;
+  duration?: number;
+  exercises?: WorkoutExercise[];
   servings?: number;
   protein?: number;
   ingredients?: Ingredient[];

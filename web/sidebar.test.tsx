@@ -78,6 +78,8 @@ it("orders the nav with lists under Tasks, then Reflect and Money, then Settings
     "Create a list",
     "Calendar",
     "Focus",
+    "Food",
+    "Workout",
     "Insights",
     "Journal",
     "Habits",

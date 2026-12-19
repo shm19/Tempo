@@ -1619,3 +1619,157 @@ fn food_rejects_invalid_values_and_fields() {
         assert!(store::save(&db, None, day).is_err());
     }
 }
+
+#[test]
+fn workout_days_snapshot_moves_and_protect_versioned_records() -> Result<()> {
+    let db = database();
+    let movement = store::save(
+        &db,
+        None,
+        store::Item {
+            title: "Floor press".into(),
+            ..record("workoutMove", json!({"equipment":"dumbbell"}))
+        },
+    )?;
+    let group = store::save(
+        &db,
+        None,
+        store::Item {
+            title: "Upper body".into(),
+            ..record(
+                "workoutGroup",
+                json!({"moveIds":[movement.id],"weekdays":[1,4],"repeatFrom":"2026-12-14"}),
+            )
+        },
+    )?;
+    let finished = record(
+        "workoutDay",
+        json!({
+            "groupId":group.id,
+            "completed":true,
+            "duration":48,
+            "exercises":[
+                {"moveId":movement.id,"name":movement.title,"equipment":"dumbbell",
+                 "sets":[{"reps":11,"load":12.5},{"reps":10,"load":12.5}]}
+            ]
+        }),
+    );
+    let saved = store::save(&db, None, finished.clone())?;
+    let renamed_move = store::Item {
+        title: "Dumbbell floor press".into(),
+        ..movement
+    };
+    store::save(&db, Some(renamed_move.id), renamed_move)?;
+
+    assert!(store::save(&db, None, finished)
+        .unwrap_err()
+        .to_string()
+        .starts_with("Version conflict"));
+    let edited = store::Item {
+        data: json!({
+            "groupId":group.id,
+            "completed":true,
+            "duration":53,
+            "exercises":saved.data["exercises"]
+        }),
+        ..saved.clone()
+    };
+    let second = store::save(&db, Some(saved.id), edited)?;
+    assert!(store::save(&db, Some(saved.id), saved).is_err());
+    assert_eq!(second.data["duration"], 53);
+    assert_eq!(second.data["exercises"][0]["name"], "Floor press");
+
+    let rest = store::Item {
+        date: "2026-12-15".into(),
+        title: "Rest".into(),
+        ..record(
+            "workoutDay",
+            json!({"rest":true,"completed":false,"exercises":[]}),
+        )
+    };
+    let rest = store::save(&db, None, rest)?;
+    assert_eq!(rest.data["rest"], true);
+    assert_eq!(store::items(&db, Some("workoutDay"))?.len(), 2);
+    Ok(())
+}
+
+#[test]
+fn workout_rejects_invalid_equipment_schedules_and_sets() {
+    let db = database();
+    for data in [
+        json!({"equipment":"barbell"}),
+        json!({"equipment":"bodyweight","minutes":30}),
+    ] {
+        assert!(store::save(&db, None, record("workoutMove", data)).is_err());
+    }
+    for data in [
+        json!({"moveIds":[],"weekdays":[1,4],"repeatFrom":"2026-12-14"}),
+        json!({"moveIds":[1,1],"weekdays":[1,4],"repeatFrom":"2026-12-14"}),
+        json!({"moveIds":[1],"weekdays":[1,1],"repeatFrom":"2026-12-14"}),
+        json!({"moveIds":[1],"weekdays":[7],"repeatFrom":"2026-12-14"}),
+        json!({"moveIds":[1],"weekdays":[],"repeatFrom":"2026-02-30"}),
+    ] {
+        assert!(store::save(&db, None, record("workoutGroup", data)).is_err());
+    }
+    let day = |equipment: &str, sets: Value| {
+        json!({
+            "completed": true,
+            "exercises": [{"moveId":1,"name":"Curl","equipment":equipment,"sets":sets}]
+        })
+    };
+    for data in [
+        day("dumbbell", json!([{"reps":12,"load":-1}])),
+        day("dumbbell", json!([{"reps":12}])),
+        day("bodyweight", json!([{"reps":12,"load":0}])),
+        day("band", json!([{"reps":12,"band":"Unknown"}])),
+        day("band", json!([{"reps":0,"band":"Light"}])),
+        day("band", json!([{"reps":12,"band":"Light","extra":"x"}])),
+        day("bodyweight", json!([])),
+        json!({"rest":true,"completed":false,"exercises":[],"duration":20}),
+        json!({"completed":false,"exercises":[]}),
+    ] {
+        assert!(store::save(&db, None, record("workoutDay", data)).is_err());
+    }
+    for (i, data) in [
+        day("band", json!([{"reps":12,"band":"Medium"}])),
+        day("bodyweight", json!([{"reps":12}])),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        assert!(store::save(
+            &db,
+            None,
+            store::Item {
+                date: format!("2026-12-1{i}"),
+                ..record("workoutDay", data)
+            },
+        )
+        .is_ok());
+    }
+}
+
+#[test]
+fn workout_groups_reject_overlapping_weekdays_on_create_and_update() -> Result<()> {
+    let db = store::open(std::path::Path::new(":memory:"))?;
+    let group = |day| {
+        record(
+            "workoutGroup",
+            json!({"moveIds":[1],"weekdays":[day],"repeatFrom":"2026-12-14"}),
+        )
+    };
+    let monday = store::save(&db, None, group(1))?;
+    assert!(store::save(&db, None, group(1)).is_err());
+    let wednesday = store::save(&db, None, group(3))?;
+    assert!(store::save(
+        &db,
+        Some(wednesday.id),
+        store::Item {
+            version: wednesday.version,
+            ..group(1)
+        }
+    )
+    .is_err());
+    assert!(store::save(&db, Some(monday.id), monday).is_ok());
+    Ok(())
+}

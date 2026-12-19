@@ -29,3 +29,5 @@ A successful deletion copies the item and associated media to temporary in-memor
 GET `/api/status` returns the Telegram configuration flag and a stable calendar namespace generated once per database. Calendar exports combine this namespace with the item ID. Restoring a backup preserves the namespace. Calendar generation runs in the browser without publishing a feed.
 
 Food recipes store servings, optional protein grams per serving, ingredients with name and amount, and ordered preparation steps. Daily food records are unique by date and hold lunch, dinner, and other protein sources. A meal snapshots its name and total protein when saved. Marking it eaten includes it in the daily total, with unknown amounts shown separately. Grocery orders store recipe quantities in their description.
+
+Workout moves store their equipment type. Workout groups store ordered move IDs, recurring weekdays, and a repeat start date. Each workout day snapshots its exercise names and equipment and stores sets, completion, and optional minutes. A rest record overrides the repeat for its date.

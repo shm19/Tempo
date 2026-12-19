@@ -131,6 +131,132 @@ fn validate_food_day(title: &str, data: &Value) -> Result<()> {
     Ok(())
 }
 
+fn equipment_ok(value: &Value) -> bool {
+    matches!(value.as_str(), Some("dumbbell" | "bodyweight" | "band"))
+}
+
+fn positive_id(value: &Value) -> Option<i64> {
+    value.as_i64().filter(|id| *id > 0)
+}
+
+fn distinct_numbers<I: Iterator<Item = Option<i64>>>(values: I) -> bool {
+    let mut seen = std::collections::HashSet::new();
+    values
+        .into_iter()
+        .all(|value| value.is_some_and(|n| seen.insert(n)))
+}
+
+fn validate_workout_group(data: &Value) -> Result<()> {
+    ensure!(
+        fields_only(data, &["moveIds", "weekdays", "repeatFrom"]),
+        "Unknown workout group field"
+    );
+    ensure!(
+        data["moveIds"].as_array().is_some_and(|moves| {
+            (1..=30).contains(&moves.len()) && distinct_numbers(moves.iter().map(positive_id))
+        }),
+        "Choose 1 to 30 distinct moves"
+    );
+    ensure!(
+        data["weekdays"].as_array().is_some_and(|days| {
+            distinct_numbers(
+                days.iter()
+                    .map(|day| day.as_i64().filter(|n| (0..=6).contains(n))),
+            )
+        }),
+        "Choose distinct weekdays from 0 to 6"
+    );
+    ensure!(
+        data["repeatFrom"].as_str().is_some_and(date_ok),
+        "Use a valid start date for the workout group"
+    );
+    Ok(())
+}
+
+fn workout_set_ok(set: &Value, equipment: &Value) -> bool {
+    fields_only(set, &["reps", "load", "band"])
+        && set["reps"].as_u64().is_some_and(|n| (1..=150).contains(&n))
+        && match equipment.as_str() {
+            Some("dumbbell") => {
+                set["load"]
+                    .as_f64()
+                    .is_some_and(|n| (0.0..=150.0).contains(&n))
+                    && set.get("band").is_none()
+            }
+            Some("band") => {
+                matches!(set["band"].as_str(), Some("Light" | "Medium" | "Heavy"))
+                    && set.get("load").is_none()
+            }
+            Some("bodyweight") => set.get("load").is_none() && set.get("band").is_none(),
+            _ => false,
+        }
+}
+
+fn workout_exercise_ok(exercise: &Value) -> bool {
+    fields_only(exercise, &["moveId", "name", "equipment", "sets"])
+        && bounded_text(&exercise["name"], 120)
+        && equipment_ok(&exercise["equipment"])
+        && exercise["sets"].as_array().is_some_and(|sets| {
+            sets.len() <= 100
+                && sets
+                    .iter()
+                    .all(|set| workout_set_ok(set, &exercise["equipment"]))
+        })
+}
+
+fn validate_workout_day(data: &Value) -> Result<()> {
+    ensure!(
+        fields_only(
+            data,
+            &["groupId", "rest", "completed", "duration", "exercises"]
+        ),
+        "Unknown workout day field"
+    );
+    let completed = data["completed"]
+        .as_bool()
+        .ok_or_else(|| anyhow!("Provide workout completion status"))?;
+    let exercises = data["exercises"]
+        .as_array()
+        .ok_or_else(|| anyhow!("Provide workout exercises"))?;
+    if let Some(rest) = data.get("rest") {
+        ensure!(
+            rest == true
+                && !completed
+                && exercises.is_empty()
+                && data.get("groupId").is_none()
+                && data.get("duration").is_none(),
+            "A rest day has no workout, groups, or duration"
+        );
+        return Ok(());
+    }
+    ensure!(
+        data.get("groupId")
+            .is_none_or(|id| positive_id(id).is_some()),
+        "Choose a valid workout group"
+    );
+    ensure!(
+        (1..=30).contains(&exercises.len())
+            && distinct_numbers(exercises.iter().map(|row| positive_id(&row["moveId"])))
+            && exercises.iter().all(workout_exercise_ok),
+        "Provide 1 to 30 distinct exercises with valid sets"
+    );
+    ensure!(
+        !completed
+            || exercises.iter().any(|exercise| {
+                exercise["sets"]
+                    .as_array()
+                    .is_some_and(|sets| !sets.is_empty())
+            }),
+        "Log at least one set before completing a workout"
+    );
+    ensure!(
+        data.get("duration")
+            .is_none_or(|v| v.as_u64().is_some_and(|n| (1..=600).contains(&n))),
+        "Use 1 to 600 whole minutes for workout duration"
+    );
+    Ok(())
+}
+
 fn product_id(id: &str) -> bool {
     id.len() == 36
         && id.bytes().enumerate().all(|(i, c)| match i {
@@ -390,6 +516,20 @@ impl Item {
         match self.kind.as_str() {
             "foodRecipe" => validate_food_recipe(&self.title, d)?,
             "foodDay" => validate_food_day(&self.title, d)?,
+            "workoutMove" | "workoutGroup" | "workoutDay" => {
+                ensure!(
+                    self.title.chars().count() <= 120,
+                    "Use at most 120 characters for workout names"
+                );
+                match self.kind.as_str() {
+                    "workoutMove" => ensure!(
+                        fields_only(d, &["equipment"]) && equipment_ok(&d["equipment"]),
+                        "Select dumbbell, bodyweight, or band equipment"
+                    ),
+                    "workoutGroup" => validate_workout_group(d)?,
+                    _ => validate_workout_day(d)?,
+                }
+            }
             "purchase" => validate_purchase(d)?,
             "expense" => validate_expense(&self.title, d)?,
             "task" => {
@@ -798,6 +938,7 @@ pub fn open(path: &Path) -> Result<Connection> {
     CREATE TEMP TABLE deleted_media(owner INTEGER,id INTEGER,mime TEXT,content BLOB,PRIMARY KEY(owner,id));
     CREATE TEMP TABLE staging(id INTEGER PRIMARY KEY, mime TEXT NOT NULL, content BLOB NOT NULL, created INTEGER DEFAULT(unixepoch()));")?;
     migrate(&db)?;
+    db.execute_batch("CREATE UNIQUE INDEX IF NOT EXISTS workout_day_date ON items(date) WHERE kind='workoutDay';")?;
     Ok(db)
 }
 
@@ -924,11 +1065,23 @@ fn shamsi_calendar(db: &Connection) -> Result<bool> {
 
 pub fn save_in(tx: &Connection, id: Option<i64>, mut item: Item) -> Result<Item> {
     item.validate()?;
-    if item.kind == "foodDay" {
+    if item.kind == "workoutGroup" {
         ensure!(
-            !tx.prepare("SELECT 1 FROM items WHERE kind='foodDay' AND date=?1 AND id IS NOT ?2")?
-                .exists(params![item.date, id])?,
-            "Version conflict: this day's food record already exists. Refresh and try again."
+            !tx.prepare("SELECT 1 FROM items i, json_each(i.data,'$.weekdays') old, json_each(?2) new WHERE i.kind='workoutGroup' AND i.id IS NOT ?1 AND old.value=new.value")?
+                .exists(params![id, item.data["weekdays"].to_string()])?,
+            "This weekday is already assigned to another workout group"
+        );
+    }
+    if matches!(item.kind.as_str(), "foodDay" | "workoutDay") {
+        ensure!(
+            !tx.prepare("SELECT 1 FROM items WHERE kind=?1 AND date=?2 AND id IS NOT ?3")?
+                .exists(params![item.kind, item.date, id])?,
+            "Version conflict: this day's {} record already exists. Refresh and try again.",
+            if item.kind == "foodDay" {
+                "food"
+            } else {
+                "workout"
+            }
         );
     }
     for m in media_ids(&item.data) {

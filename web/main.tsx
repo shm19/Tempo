@@ -1,3 +1,4 @@
+import { Workout } from "./Workout";
 import { Food } from "./FoodPlanner";
 import { BuyingList } from "./BuyingList";
 import { Expenses } from "./Expenses";
@@ -40,6 +41,7 @@ import {
   ListChecks,
   Timer,
   Utensils,
+  Dumbbell,
   Settings2,
   Menu,
   PanelLeftClose,
@@ -83,6 +85,7 @@ const views = [
   ["Calendar", CalendarRange],
   ["Focus", Timer],
   ["Food", Utensils],
+  ["Workout", Dumbbell],
   ["Insights", ChartNoAxesCombined],
 ] as const;
 const [todayView, tasksView, ...restViews] = views;
@@ -478,6 +481,9 @@ function Workspace() {
       await refresh();
     const noun = {
       purchase: "Purchase",
+      workoutMove: "Move",
+      workoutGroup: "Workout group",
+      workoutDay: "Workout",
       foodRecipe: "Recipe",
       foodDay: "Food log",
       expense: "Expense",
@@ -1124,6 +1130,7 @@ function Workspace() {
             )}
             {page === "Focus" && <Focus {...props} remove={remove} />}
             {page === "Food" && <Food {...props} guard={guard} />}
+            {page === "Workout" && <Workout {...props} guard={guard} />}
             {page === "Insights" && <Insights {...props} />}
             {page === "Habits" && (
               <Habits
