@@ -61,6 +61,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T169 BUILT · Mac app with sidebar controls (owner 2026-12-19; keep the web version too). Native Swift window (mac/TempoApp.swift, built by mac/build.sh, no Xcode) showing the Tempo service on 127.0.0.1:4300: toolbar sidebar button and View > Toggle Sidebar (⌃⌘S), Go menu (⌘1–9 pages, ⌘, Settings), Find (⌘F), Quick Capture (⌘⇧Enter), Reload (⌘R), photo picker, microphone, downloads to ~/Downloads, outside links open in the browser, starts the launchd service if it is down. Verified it loads the live app; window look checked by the owner.
 - T170 BUILT · Tempo icon in the macOS menu bar (owner 2026-12-19): menu with Open Tempo, Quick Capture, Today, Tasks, Focus, Journal, Habits, Expenses and Quit. Installed in ~/Applications; look checked by the owner.
 - T171 BUILT · Global shortcut ⌥⌘A (owner changed it from ⌃⌥T) adds a new task from any app (owner 2026-12-19): brings Tempo forward and opens Quick Capture; also in the menu bar menu as New Task. Carbon hot key, so no Accessibility permission. Owner to confirm it fires from other apps.
+- T172 BUILT · Mac app crashed when ⌥⌘A or the menu bar reopened a closed window (owner 2026-12-19). The closed window was freed (EXC_BAD_ACCESS in makeKeyAndOrderFront); it is now kept alive on close. Owner to confirm.
 
 ## Design pass
 

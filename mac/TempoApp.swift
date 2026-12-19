@@ -27,6 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
       styleMask: [.titled, .closable, .miniaturizable, .resizable],
       backing: .buffered, defer: false)
     window.title = "Tempo"
+    window.isReleasedWhenClosed = false
     window.titleVisibility = .hidden
     window.titlebarAppearsTransparent = true
     window.backgroundColor = paper
