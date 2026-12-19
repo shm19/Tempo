@@ -20,11 +20,14 @@ See BACKLOG.md for features under development.
 - Journal · Select a day, rate it and write one entry with optional attachments.
 - Journal → Earlier notes · Access existing standalone notes and their media.
 - Habits · Create a routine and review one or two weeks of eligible dates.
+- Automatic habits · Daily journal, Workout, Log spending and Eat at home tick themselves from that activity and sit in their own section labelled Updated automatically.
+- Journal tags · Add #tags to an entry (Enter, comma or Add tag; earlier tags are suggested); previews show them and search finds them with or without #.
 
 ## Planning and feedback
 - Calendar · Day, week and month views with task dragging, direct editing and recorded sessions.
 - Focus · Choose a task and use Pomo or Stopwatch. Pause, continue and finish to save whole focus minutes.
 - Insights · View total recorded focus time for each day. Select a bar to see its focus sessions and their time grouped by list.
+- Mood by tag · Below Focus time per day in Insights: for each journal tag, the count of each mood and the number of entries, over all time, 30 or 90 days.
 
 ## Buying list
 - Expenses · Money spent, grouped by day within a month. Header has the title, month picker and search across months; no tiles. A Filter button opens a popover of categories with icons and counts as checkboxes (All, Clear; default all; the button reads Filter · N categories when filtered; Esc closes; the selection is remembered on this device). A muted line says Nothing added for today with No spend today (and Undo) until today has spending or a no-spend mark.
@@ -53,7 +56,7 @@ See BACKLOG.md for features under development.
 - Start Tempo.command · Run the packaged Apple Silicon build locally on port 4300.
 - Compose · Self-host the single-user app with a persistent data volume. Verified authentication, CLI writes and persistence across container replacement on Docker Desktop.
 
-- Sidebar sections · Today, Tasks with the task lists nested beneath it (+ New list), Calendar, Focus, Insights, then Reflect (Journal, Habits) and Money (Expenses, Buying list, Spending), then Settings. Lists, Reflect and Money collapse and remember it; opening a page inside a collapsed section expands it, and dragging a task shows the lists.
+- Sidebar sections · Today, Tasks with the task lists nested beneath it (+ New list), Calendar, Focus, Food, Workout, Insights, then Reflect (Journal, Habits) and Money (Expenses, Buying list, Spending), then Settings. Lists, Reflect and Money collapse and remember it; opening a page inside a collapsed section expands it, and dragging a task shows the lists.
 - Desktop sidebar · Toggle icon-only navigation at the wordmark. The browser remembers the preference. Phones keep a full-width drawer.
 
 - Dropdown · Quick capture, editor list selection and focus use the same keyboard and touch picker.
