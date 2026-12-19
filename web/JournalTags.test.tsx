@@ -121,3 +121,14 @@ it("adds a typed tag on blur", () => {
   fireEvent.blur(input);
   expect(changed).toHaveBeenCalledWith(["Calm"]);
 });
+
+it("splits pasted text on commas into separate tags", () => {
+  const changed = show(["Family"]);
+  const input = type("#weekend, Trip,,family");
+  fireEvent.keyDown(input, { key: "Enter" });
+  expect(changed).not.toHaveBeenCalled();
+  expect(screen.getByText("This tag is already on the entry.")).toBeTruthy();
+  type("#weekend, Trip,,");
+  fireEvent.keyDown(input, { key: "Enter" });
+  expect(changed).toHaveBeenLastCalledWith(["Family", "weekend", "Trip"]);
+});

@@ -22,23 +22,26 @@ export function JournalTags({
   const taken = new Set(tags.map((tag) => tag.toLowerCase()));
   const full = tags.length >= tagLimit;
   function add(refocus = true) {
-    const next = value
-      .replace(/^\s*#+/, "")
-      .trim()
-      .normalize("NFC");
-    if (!next || full) return;
-    if ([...next].length > tagLength || /\p{Cc}/u.test(next)) {
-      setMessage("Use up to 32 characters per tag, without line breaks.");
-      return;
+    const next = [...tags];
+    for (const part of value.split(",")) {
+      const tag = part.replace(/^\s*#+/, "").trim().normalize("NFC");
+      if (!tag) continue;
+      if (next.length >= tagLimit) break;
+      if ([...tag].length > tagLength || /\p{Cc}/u.test(tag)) {
+        setMessage("Use up to 32 characters per tag, without line breaks.");
+        return;
+      }
+      if (next.some((t) => t.toLowerCase() === tag.toLowerCase())) {
+        setMessage("This tag is already on the entry.");
+        return;
+      }
+      next.push(tag);
     }
-    if (tags.some((tag) => tag.toLowerCase() === next.toLowerCase())) {
-      setMessage("This tag is already on the entry.");
-      return;
-    }
-    change([...tags, next]);
+    if (next.length === tags.length) return;
+    change(next);
     setValue("");
     setMessage("");
-    if (refocus && tags.length < tagLimit - 1) field.current?.focus();
+    if (refocus && next.length < tagLimit) field.current?.focus();
   }
   return (
     <div className="journalTags" role="group" aria-label="Journal tags">

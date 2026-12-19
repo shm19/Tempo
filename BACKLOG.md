@@ -56,6 +56,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T164 BUILT · Sidebar: keep the T153 current-page look (owner 2026-12-19) but give hover on other rows a lighter fill, so the current page always stands out; theme check that hover differs from current.
 - T165 BUILT · Automatic habits (T161) sit in their own section below the owner's habits, separated by space, with a small label saying they update automatically (owner 2026-12-19). All 4 are seeded.
 - T166 BUILT · Hardening from the T162–T163 review: a failed automatic-habit seed is logged and the server keeps serving; test that seeding runs once across restarts and deletes; tag remove buttons at least 24px; announce removed tags; NFC-normalize tags; drop the unused planGroceries result.
+- T167 BUILT · Typing or pasting several tags separated by commas adds each as its own tag (found in the browser check: #weekend,Family became one tag).
 
 ## Design pass
 
