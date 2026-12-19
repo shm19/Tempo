@@ -191,3 +191,4 @@ See BACKLOG.md for features under development.
 - Settings → Notifications and Data · Telegram status and commands for this Mac (no token fields), backup and CLI agent commands with copy buttons.
 
 - Food · Plan lunch and dinner, select any date to edit meals or log protein, and count only eaten meals and logged sources. Save recipes with numbered steps. Review ingredients before sending groceries to Buying List.
+- Habits · Choose an icon from the expanded emoji picker. Emoji colors are softened to match the Paper theme.

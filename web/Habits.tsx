@@ -1,3 +1,4 @@
+import { EmojiGlyph } from "./EmojiPicker";
 import { useDirection } from "./direction";
 import { Counter } from "./Counter";
 import {
@@ -104,7 +105,9 @@ export function Badge({ habit: h }: { habit: Item }) {
             : Target;
   const Icon = icon;
   return (
-    <span className={"hbIcon hb" + (h.id % 5)}>{h.data.icon || <Icon />}</span>
+    <span className={"hbIcon hb" + (h.id % 5)}>
+      {h.data.icon ? <EmojiGlyph value={h.data.icon} /> : <Icon />}
+    </span>
   );
 }
 export function Habits({
@@ -352,13 +355,6 @@ export function Habits({
               );
             })}
           </div>
-        )}
-        {habits.length > 0 && (
-          <p className="hbNote">
-            Dashed circles are off days. A red ring is a missed day. Counted
-            habits add one per tap; hover a row and use − or right-click a day
-            to remove one. Select a name for its history.
-          </p>
         )}
         {!habits.length && (
           <div className="empty">

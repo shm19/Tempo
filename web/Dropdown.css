@@ -126,6 +126,9 @@
     min-height: 44px;
   }
 }
+.emojiGlyph {
+  filter: saturate(0.65);
+}
 .pickerGrid:popover-open {
   display: grid;
   gap: var(--space-4) 0;

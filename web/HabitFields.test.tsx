@@ -44,6 +44,12 @@ function fill(label: string, value: string) {
   return input.checkValidity();
 }
 
+it("saves an emoji from the expanded habit picker", () => {
+  const current = setup();
+  pick("Habit icon", "Meal prep");
+  expect(current().data.icon).toBe("🍲");
+});
+
 it("edits a habit without selecting the title or overwriting check-ins", () => {
   const current = setup();
   expect(document.activeElement).not.toBe(screen.getByLabelText("Title"));

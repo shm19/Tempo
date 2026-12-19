@@ -259,11 +259,6 @@
   height: 14px;
   color: var(--ochre);
 }
-.hbNote {
-  margin-top: var(--space-20);
-  font-size: var(--fs-meta);
-  color: var(--ink-3);
-}
 .hbDetails {
   padding: var(--space-28) var(--space-32) var(--space-48);
 }

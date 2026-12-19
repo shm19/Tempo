@@ -10,6 +10,14 @@ import {
   SmilePlus,
 } from "lucide-react";
 import { Dropdown } from "./Dropdown";
+
+export function EmojiGlyph({ value }: { value: string }) {
+  return (
+    <span className="emojiGlyph" aria-hidden="true">
+      {value}
+    </span>
+  );
+}
 const icons = [
   ...[
     ["🎧", "Headphones"],
@@ -44,10 +52,52 @@ const icons = [
     ["💻", "Study"],
     ["🌙", "Sleep"],
     ["❤️", "Heart"],
+    ["🫖", "Tea"],
+    ["☕", "Coffee"],
+    ["🥛", "Milk"],
+    ["🥗", "Salad"],
+    ["🥣", "Breakfast bowl"],
+    ["🍲", "Meal prep"],
+    ["🥕", "Vegetables"],
+    ["🍋", "Lemon"],
+    ["🥜", "Nuts"],
+    ["🥤", "Protein shake"],
+    ["🍞", "Bread"],
+    ["🧺", "Laundry"],
+    ["🪥", "Brush teeth"],
+    ["🧴", "Skincare"],
+    ["🧹", "Tidy up"],
+    ["🫧", "Clean"],
+    ["🪴", "Water plants"],
+    ["🌿", "Herbs"],
+    ["🍂", "Autumn"],
+    ["🌻", "Sunflower"],
+    ["🌤️", "Go outside"],
+    ["🥾", "Hike"],
+    ["🚲", "Cycling"],
+    ["🏊", "Swimming"],
+    ["🧗", "Climbing"],
+    ["🛌", "Bedtime"],
+    ["⏳", "Focus"],
+    ["🕯️", "Wind down"],
+    ["📚", "Study books"],
+    ["📝", "Write notes"],
+    ["🎨", "Drawing"],
+    ["🧵", "Sewing"],
+    ["🎹", "Piano"],
+    ["🎙️", "Record audio"],
+    ["📷", "Photography"],
+    ["🧩", "Puzzle"],
+    ["♟️", "Chess"],
+    ["🐾", "Pet care"],
+    ["💬", "Check in"],
+    ["🫶", "Gratitude"],
+    ["🦷", "Floss"],
+    ["📵", "Screen break"],
   ].map(([value, label]) => ({
     value,
     label,
-    icon: <span aria-hidden="true">{value}</span>,
+    icon: <EmojiGlyph value={value} />,
   })),
 ];
 
@@ -71,7 +121,7 @@ export function EmojiPicker({
     options.push({
       value,
       label: "Current icon",
-      icon: <span aria-hidden="true">{value}</span>,
+      icon: <EmojiGlyph value={value} />,
     });
   options.push({ value: "", label: "Automatic", icon: fallback });
   return (

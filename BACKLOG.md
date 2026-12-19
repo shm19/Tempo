@@ -44,6 +44,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T152 BUILT · Add buttons beside inline task and Buying List capture open the detailed editors. Shorten the expense placeholder to Add an expense. Verified on the separate port 4301 preview with a copy of the workspace database.
 - T153 BUILT · Use the sidebar hover fill for the active page, with a heavier label and no left stripe. Supersedes T151. Verified in the branch preview.
 - T154 BUILT · Standalone Food. Review and edit any day, plan lunch and dinner, log protein eaten, and send selected recipe ingredients to the Buying List. Use the approved Food layout and selectable date headings. Tier L. Verified Friday edits, protein totals after reload, and groceries on isolated SQLite.
+- T155 BUILT · Remove the Habits help paragraph and expand the shared emoji picker with muted colors. Verified in the branch preview and covered by the habit icon test.
 
 ## Design pass
 
