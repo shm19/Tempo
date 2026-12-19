@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { Insights } from "./Insights";
 import type { Item } from "./model";
 
@@ -27,7 +27,7 @@ it("fits the focus chart to a rounded top with light minute gridlines", () => {
   );
   expect(ticks).toEqual(["0m", "20m", "40m", "1h", "1h 20m", "1h 40m"]);
   const bar = (name: string) =>
-    screen.getByRole("button", { name }).querySelector("i")!.style.height;
+    screen.getByRole("img", { name }).querySelector("i")!.style.height;
   expect(bar("Dec 14 · 1h 35m focus")).toBe(
     "max(4px, calc(var(--insBar) * 0.95))",
   );
@@ -36,7 +36,7 @@ it("fits the focus chart to a rounded top with light minute gridlines", () => {
   expect(v.container.querySelector(".pl")).toBeNull();
 });
 
-it("shows the picked day's focus records under the chart", () => {
+it("shows only the daily focus chart and no sections below it", () => {
   render(
     <Insights
       today={today}
@@ -45,9 +45,8 @@ it("shows the picked day's focus records under the chart", () => {
       edit={vi.fn()}
     />,
   );
-  const day = screen.getByRole("button", { name: "Dec 12 · 40m focus" });
-  fireEvent.click(day);
-  expect(day.getAttribute("aria-pressed")).toBe("true");
-  expect(screen.getByRole("heading", { name: "Sat, Dec 12" })).toBeTruthy();
-  expect(screen.getByText("Focus · 40m")).toBeTruthy();
+  expect(
+    screen.getAllByRole("heading").map((h) => h.textContent?.trim()),
+  ).toEqual(["Dec 8 – Dec 14, 2026", "Focus time per day"]);
+  expect(screen.queryByText("Practice")).toBeNull();
 });

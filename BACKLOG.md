@@ -47,6 +47,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T155 BUILT · Remove the Habits help paragraph and expand the shared emoji picker with muted colors. Verified in the branch preview and covered by the habit icon test.
 - T156 BUILT · Give Journal photos a consistent thumbnail grid and open full images in an in-app modal. Keep Escape inside the viewer and restore thumbnail focus. Verified with upload on desktop and mobile.
 - T157 BUILT · Show Weekly in habit rows and keep configured weekdays in the detail pane. Verified the existing streak behavior skips rest days and stops at a missed scheduled day.
+- T158 BUILT · Keep only the daily focus chart on Insights, with week navigation and list and priority filters. Remove the reports beneath it. Verified in Chrome.
 
 ## Design pass
 

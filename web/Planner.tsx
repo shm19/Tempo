@@ -696,4 +696,3 @@ export function Focus({
 }
 
 export { Insights } from "./Insights";
-export { summarize } from "./insightData";

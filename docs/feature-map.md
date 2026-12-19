@@ -24,7 +24,7 @@ See BACKLOG.md for features under development.
 ## Planning and feedback
 - Calendar · Day, week and month views with task dragging, direct editing and recorded sessions.
 - Focus · Choose a task and use Pomo or Stopwatch. Pause, continue and finish to save whole focus minutes.
-- Insights · Compare estimates with recorded time and inspect daily moods, habits and task completion.
+- Insights · View total recorded focus time for each day.
 
 ## Buying list
 - Expenses · Money spent, grouped by day within a month. Header has the title, month picker and search across months; no tiles. A Filter button opens a popover of categories with icons and counts as checkboxes (All, Clear; default all; the button reads Filter · N categories when filtered; Esc closes; the selection is remembered on this device). A muted line says Nothing added for today with No spend today (and Undo) until today has spending or a no-spend mark.
@@ -115,13 +115,13 @@ See BACKLOG.md for features under development.
 
 - Editor header · Open More actions for a labeled Delete action on saved tasks, notes, journal entries, habits, focus records and activities. Confirm before permanent removal.
 
-- Insights · Filter tasks and time by list and linked priority. Select a day for completions, estimates and logs. See scheduled habit days, misses, progress today and previous-week counts.
+- Insights · Browse weeks and filter daily focus time by list and linked task priority.
 
 - Focus · Click the countdown to set work and rest durations. Start or skip rest after finishing a full Pomodoro. Rest and pauses are excluded from the record.
 
 - Focus · Select either mode at any time. The other clock pauses without logging a record and can be continued after a reload.
 
-- Insights · Each daily bar shows saved focus time. Habit history shows individual goals and missed dates.
+- Habits · Habit history shows individual goals and missed dates.
 
 - Settings → Journal template · Prefill only new entries. Journal supports an optional title and mood, date picker, text and media. Earlier notes remain available without a separate Notes page.
 
