@@ -296,9 +296,6 @@
 .addLine .capture input:not([type="checkbox"]) {
   font: italic 400 18px / 1.3 var(--serif);
 }
-.addLine .capture .secondary {
-  white-space: nowrap;
-}
 .todayLine {
   display: flex;
   align-items: center;

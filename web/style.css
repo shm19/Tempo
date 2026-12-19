@@ -623,6 +623,10 @@ main {
 .capture:focus-within {
   border-bottom-color: var(--accent-line);
 }
+.capture .captureDetails {
+  flex: none;
+  white-space: nowrap;
+}
 .capture .flex {
   gap: var(--space-8);
   color: var(--muted);

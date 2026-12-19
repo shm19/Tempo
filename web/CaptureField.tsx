@@ -20,6 +20,7 @@ export function CaptureField({
   disabled,
   inputRef,
   trailing,
+  details,
   hint,
   className,
   onKeyDown,
@@ -34,6 +35,7 @@ export function CaptureField({
   disabled?: boolean;
   inputRef?: Ref<HTMLInputElement>;
   trailing?: ReactNode;
+  details?: { label: string; open: () => void };
   hint?: string;
   className?: string;
   onKeyDown?: (e: KeyboardEvent<HTMLInputElement>) => void;
@@ -80,6 +82,17 @@ export function CaptureField({
           }}
         />
         {trailing}
+        {details && (
+          <button
+            type="button"
+            className="secondary captureDetails"
+            disabled={disabled}
+            onClick={details.open}
+          >
+            <Plus />
+            <span>{details.label}</span>
+          </button>
+        )}
         {buttonLabel && (
           <button aria-label={buttonLabel} disabled={disabled || !value.trim()}>
             <CornerDownLeft />

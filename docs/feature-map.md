@@ -183,6 +183,7 @@ See BACKLOG.md for features under development.
 - Settings → Data · Download open scheduled tasks as a private .ics snapshot. Local times, durations and all-day dates are preserved. No personal logs or attachments are exported.
 
 - Today and Tasks · The Filter button stays in the list header. Use the quick-add date preview or open a task to edit its schedule.
+- Tasks, Buying List and Expenses · Press Enter to add from text or use the Add button to open the detail editor.
 
 - Release · Run ./bin/tempo --version to check the binary. See CHANGELOG.md for release notes, verification, upgrade and rollback.
 - Calendar system · Settings → Calendar & dates: Gregorian or Shamsi. Shamsi shows every date, picker, Calendar view, Insights period and Money month in the Solar Hijri calendar with English letters (e.g. Azar 26, 1405) and Saturday-first weeks; stored dates stay Gregorian. Under Shamsi, Monthly task repeats keep the Shamsi day of month (day 31 clamps to the month's last day and returns after short months, Esfand follows leap years, the anchor is stored with its calendar and recomputed if the setting changes; the picker reads "Monthly on day 26", and the server reads the calendar setting), and quick capture and inline add read Shamsi month names with a day and optional year, e.g. "pay rent 1 Dey" or "Azar 30 1405" (only 13xx/14xx years; a month name followed by am, pm, a colon or h is left as text).

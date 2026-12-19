@@ -52,6 +52,23 @@ it("adds to Inbox with today's date on Today, keeps focus and opens no pane", as
   expect(edit).not.toHaveBeenCalled();
 });
 
+it("opens the task details with the current list and date without submitting text", () => {
+  show("Tasks", "Work");
+  type("Keep this draft");
+  fireEvent.click(
+    screen.getByRole("button", { name: "Add task" }),
+  );
+  expect(edit).toHaveBeenCalledWith(
+    expect.objectContaining({
+      title: "",
+      date: "",
+      data: expect.objectContaining({ list: "Work" }),
+    }),
+  );
+  expect(field().value).toBe("Keep this draft");
+  expect(put).not.toHaveBeenCalled();
+});
+
 it("adds in the open list without a date", async () => {
   show("Tasks", "Work");
   type("Write report");

@@ -263,6 +263,19 @@ export function Capture({
       label={inline ? "Add task" : "Quick task"}
       placeholder={inline ? "Add task" : smart ? "Add a task…" : "Add a task"}
       disabled={saving}
+      details={
+        inline
+          ? {
+              label: "Add task",
+              open: () =>
+                edit({
+                  ...defaults,
+                  date: defaultDay,
+                  data: { ...defaults.data, list: selected, priority },
+                }),
+            }
+          : undefined
+      }
       inputRef={(node) => {
         field.current = node;
         if (typeof quickInput === "function") quickInput(node);

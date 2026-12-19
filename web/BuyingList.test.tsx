@@ -69,6 +69,17 @@ const names = () =>
   [...document.querySelectorAll(".taskRow[data-record] .taskName")].map(
     (n) => n.firstElementChild?.textContent,
   );
+it("opens a new item with purchase options without submitting quick capture", () => {
+  const { put } = setup([]);
+  click("Add item");
+  const pane = within(
+    screen.getByRole("region", { name: "Buying list inspector" }),
+  );
+  expect(pane.getByLabelText("Item name")).toBeTruthy();
+  expect(pane.getByLabelText("Est. unit price")).toBeTruthy();
+  expect(put).not.toHaveBeenCalled();
+});
+
 it("lists to-buy rows task-like by due date then priority, with meta and due labels", () => {
   setup([
     order("Apples", { due: "2026-12-30", priority: 1, estimate: 500 }),

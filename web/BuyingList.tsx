@@ -473,7 +473,11 @@ export function BuyingList({
             submit={addItem}
             label="Add an item"
             placeholder="Add an item"
-            buttonLabel="Add item"
+            buttonLabel="Add item from text"
+            details={{
+              label: "Add item",
+              open: () => open(newOrder(today, "")),
+            }}
             disabled={adding}
             inputRef={field}
           />

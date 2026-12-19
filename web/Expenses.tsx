@@ -1,5 +1,4 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
-import { Plus } from "lucide-react";
 import { NoSpendLine } from "./NoSpendLine";
 import { dayKey, type Draft, type Item } from "./model";
 import { preference } from "./Personal";
@@ -238,21 +237,15 @@ export function Expenses({
             value={quick}
             set={setQuick}
             submit={addQuick}
-            label="Add an expense, for example 44.60 groceries"
-            placeholder="Add an expense, e.g. 44.60 groceries"
+            label="Add an expense"
+            placeholder="Add an expense"
             buttonLabel="Add expense from text"
             disabled={saving}
             inputRef={quickInput}
-            trailing={
-              <button
-                type="button"
-                className="secondary"
-                onClick={() => draft("", otherCategory)}
-              >
-                <Plus />
-                <span>Add expense</span>
-              </button>
-            }
+            details={{
+              label: "Add expense",
+              open: () => draft("", otherCategory),
+            }}
           />
         </div>
         {!done && month === cal.monthKey(today) && !q && (
