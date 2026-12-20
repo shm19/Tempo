@@ -8,7 +8,7 @@ import {
   within,
 } from "@testing-library/react";
 import { Confirmations } from "./Feedback";
-import { Settings } from "./Personal";
+import { Settings } from "./Settings";
 import type { Draft, Item, SmartList } from "./model";
 import { defaultSmartLists } from "./smartLists";
 

@@ -9,7 +9,9 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Editor } from "./Editor";
-import { preference, Habits, Daily, Writing, Settings } from "./Personal";
+import { Habits, Daily, Writing } from "./Personal";
+import { preference } from "./preference";
+import { Settings } from "./Settings";
 import { Capture, Tasks } from "./Tasks";
 import {
   dayKey,

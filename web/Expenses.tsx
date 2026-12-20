@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { NoSpendLine } from "./NoSpendLine";
 import { dayKey, type Draft, type Item } from "./model";
-import { preference } from "./Personal";
+import { preference } from "./preference";
 import { useCalendar, useMonth } from "./CalendarContext";
 import { Alert } from "./Feedback";
 import { SearchBox } from "./SearchBox";

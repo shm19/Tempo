@@ -73,7 +73,9 @@ import {
   saveFilter,
   type TaskFilter,
 } from "./taskFilter";
-import { Daily, Writing, Habits, Settings, preference } from "./Personal";
+import { Daily, Writing, Habits } from "./Personal";
+import { preference } from "./preference";
+import { Settings } from "./Settings";
 import { EmojiPicker, ListIcon, ListEmojis } from "./EmojiPicker";
 import { Tasks, QuickDialog } from "./Tasks";
 import { Editor } from "./Editor";

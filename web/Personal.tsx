@@ -8,7 +8,6 @@ import {
   moods,
   journalFor,
   shift,
-  type Draft,
   type Item,
   type Props,
 } from "./model";
@@ -21,13 +20,6 @@ export type DailyProps = Props & {
   help: (s: string, error?: boolean) => void;
   query?: string;
 };
-export const preference = (items: Item[], today: string): Item | Draft =>
-  items.find((x) => x.kind === "settings") || {
-    kind: "settings",
-    title: "Preferences",
-    date: today,
-    data: { reminder: "22:00", breakMinutes: 90 },
-  };
 export function Daily(props: DailyProps) {
   return <TodayCards {...props} />;
 }
@@ -179,4 +171,3 @@ export function Writing({
     </div>
   );
 }
-export { Settings } from "./Settings";

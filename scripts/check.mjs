@@ -1,6 +1,7 @@
 import "./theme.mjs";
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import ts from "typescript";
+const imports = new Map();
 const files = ["web", "src", "tests", "scripts"]
   .filter(existsSync)
   .flatMap((dir) =>
@@ -58,6 +59,29 @@ for (const f of files) {
       );
     if (n.kind === ts.SyntaxKind.AnyKeyword)
       throw Error(f + " Use a precise type instead of any.");
+    if (
+      (ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) &&
+      n.moduleSpecifier &&
+      ts.isStringLiteral(n.moduleSpecifier) &&
+      n.moduleSpecifier.text.startsWith("./") &&
+      f.startsWith("web/") &&
+      !ts.isImportTypeNode(n) &&
+      !(ts.isImportDeclaration(n) && n.importClause?.isTypeOnly) &&
+      !(ts.isExportDeclaration(n) && n.isTypeOnly) &&
+      !(
+        ts.isImportDeclaration(n) &&
+        n.importClause &&
+        !n.importClause.name &&
+        n.importClause.namedBindings &&
+        ts.isNamedImports(n.importClause.namedBindings) &&
+        n.importClause.namedBindings.elements.every((e) => e.isTypeOnly)
+      )
+    ) {
+      const target = ["", ".ts", ".tsx"]
+        .map((ext) => "web/" + n.moduleSpecifier.text.slice(2) + ext)
+        .find((p) => existsSync(p) && /\.tsx?$/.test(p));
+      if (target) imports.set(f, [...(imports.get(f) ?? []), target]);
+    }
     if (ts.isImportDeclaration(n) && ts.isStringLiteral(n.moduleSpecifier)) {
       const path = n.moduleSpecifier.text;
       if (
@@ -77,3 +101,15 @@ for (const f of files) {
   }
   visit(file);
 }
+const done = new Set();
+function walk(f, trail) {
+  if (trail.includes(f))
+    throw Error(
+      [...trail.slice(trail.indexOf(f)), f].join(" -> ") +
+        " Import cycle: move the shared code into its own module so the import graph stays one-way.",
+    );
+  if (done.has(f)) return;
+  for (const next of imports.get(f) ?? []) walk(next, [...trail, f]);
+  done.add(f);
+}
+for (const f of imports.keys()) walk(f, []);

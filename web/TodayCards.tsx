@@ -25,7 +25,7 @@ import {
   type Draft,
   type Item,
 } from "./model";
-import { preference } from "./Personal";
+import { preference } from "./preference";
 import "./TodayCards.css";
 
 type CardProps = {

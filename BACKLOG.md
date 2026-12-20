@@ -64,6 +64,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T172 BUILT · Mac app crashed when ⌥⌘A or the menu bar reopened a closed window (owner 2026-12-19). The closed window was freed (EXC_BAD_ACCESS in makeKeyAndOrderFront); it is now kept alive on close. Owner to confirm.
 - T173 BUILT · Like TickTick (owner 2026-12-20, screenshots): while typing a task title, ~ opens a list picker (lists with icons, filtered as you type, current list checked) and ! opens a priority picker (High, Medium, Low, None). Picking inserts the token (e.g. ~test, !) and sets the task's list or priority; the token is removed from the saved title. Works in inline Add task fields and Quick Capture. Reviewed; checked in the browser on a copy of the owner data.
 - T174 BUILT · The Mac app kept showing the old build after an update (owner 2026-12-20: ~ and ! not working on the app). Pages now send Cache-Control: no-cache, and the app loads and reloads (⌘R) without its cache.
+- T175 BUILT · Archify scan (owner 2026-12-20) found a module import cycle Personal -> Settings -> Personal; a second, Personal -> TodayCards -> Personal, showed up once checked. The settings preference helper moves to web/preference.ts, Settings is imported directly, and scripts/check.mjs now fails the lint on any runtime import cycle in web/.
 
 ## Design pass
 

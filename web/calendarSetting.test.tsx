@@ -8,7 +8,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { Expenses } from "./Expenses";
-import { Settings } from "./Personal";
+import { Settings } from "./Settings";
 import { Habits } from "./Habits";
 import { BuyingList } from "./BuyingList";
 import { Spending } from "./Spending";

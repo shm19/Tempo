@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Gauge } from "lucide-react";
 import { type Draft, type ExpenseCategory, type Item } from "./model";
-import { preference } from "./Personal";
+import { preference } from "./preference";
 import { SegmentedControl } from "./SegmentedControl";
 import { Counter } from "./Counter";
 import { useCalendar, useMonth } from "./CalendarContext";

@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { shift, type Draft, type Item } from "./model";
-import { preference } from "./Personal";
+import { preference } from "./preference";
 import { Dropdown } from "./Dropdown";
 import { useCalendar, useMonth } from "./CalendarContext";
 import { PriorityFlag } from "./Priority";

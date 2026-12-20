@@ -14,7 +14,8 @@ import { categoriesOf } from "./expenseData";
 import { lengthOk, readLengths, saveLengths } from "./FocusTimer";
 import { makeCalendar, calendarOf } from "./calendar";
 import { getLists, taskDefaults, type Item, type SmartList } from "./model";
-import { preference, type DailyProps } from "./Personal";
+import { preference } from "./preference";
+import type { DailyProps } from "./Personal";
 import "./Settings.css";
 
 const sections = [
