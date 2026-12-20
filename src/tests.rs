@@ -186,7 +186,18 @@ async fn security_headers_cover_static_and_api_responses() -> Result<()> {
         assert!(policy.contains("default-src 'self'"), "{path}");
         assert!(policy.contains("frame-ancestors 'none'"), "{path}");
         assert_eq!(headers["x-content-type-options"], "nosniff", "{path}");
+        assert_eq!(
+            headers.get("cache-control").is_some(),
+            !path.starts_with("/api/"),
+            "{path}"
+        );
     }
+    let req = Request::builder()
+        .uri("/assets/app.js")
+        .header("host", "tempo.example")
+        .body(Body::empty())?;
+    let headers = app.oneshot(req).await?.headers().clone();
+    assert!(headers.get("cache-control").is_none());
     Ok(())
 }
 

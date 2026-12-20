@@ -45,7 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
     buildMenu()
     buildStatusItem()
     registerHotKey()
-    web.load(URLRequest(url: tempoURL))
+    web.load(URLRequest(url: tempoURL, cachePolicy: .reloadIgnoringLocalCacheData))
     NSApp.activate(ignoringOtherApps: true)
   }
 
@@ -151,7 +151,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
 
   @objc func search() { key("f", meta: true, shift: false, code: "KeyF") }
   @objc func quickCapture() { key("Enter", meta: true, shift: true, code: "Enter") }
-  @objc func reload() { web.load(URLRequest(url: tempoURL)) }
+  @objc func reload() { web.load(URLRequest(url: tempoURL, cachePolicy: .reloadIgnoringLocalCacheData)) }
 
   func key(_ key: String, meta: Bool, shift: Bool, code: String) {
     run(

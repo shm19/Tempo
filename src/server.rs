@@ -149,8 +149,15 @@ async fn log_request(req: Request, next: Next) -> Response {
 }
 
 async fn secure_headers(req: Request, next: Next) -> Response {
+    let page = !req.uri().path().starts_with("/assets/") && !req.uri().path().starts_with("/api/");
     let mut response = next.run(req).await;
     let headers = response.headers_mut();
+    if page {
+        headers.insert(
+            header::CACHE_CONTROL,
+            header::HeaderValue::from_static("no-cache"),
+        );
+    }
     headers.insert(
         header::CONTENT_SECURITY_POLICY,
         header::HeaderValue::from_static(CONTENT_SECURITY_POLICY),
