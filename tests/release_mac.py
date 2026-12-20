@@ -15,7 +15,7 @@ with tempfile.TemporaryDirectory() as folder,zipfile.ZipFile(sys.argv[1]) as z:
  env=dict(os.environ,TEMPO_BIND='127.0.0.1:4329',TEMPO_DB=str(root/'data/test.db'),TEMPO_WEB=str(root/'web/dist'))
  for k in ['TELEGRAM_CHAT_ID','TELEGRAM_BOT_TOKEN','TEMPO_TOKEN']:env.pop(k,None)
  def cli(*args):return subprocess.check_output([exe,*args],env=env).decode().strip()
- assert cli('--version')=='Tempo 1.0.0'
+ assert cli('--version')=='Tempo 2.0.0'
  assert json.loads(cli('export'))==[]
  base='http://127.0.0.1:4329'
  def call(path,body=None,mime="application/json"):

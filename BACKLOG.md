@@ -66,6 +66,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T174 BUILT · The Mac app kept showing the old build after an update (owner 2026-12-20: ~ and ! not working on the app). Pages now send Cache-Control: no-cache, and the app loads and reloads (⌘R) without its cache.
 - T175 BUILT · Archify scan (owner 2026-12-20) found a module import cycle Personal -> Settings -> Personal; a second, Personal -> TodayCards -> Personal, showed up once checked. The settings preference helper moves to web/preference.ts, Settings is imported directly, and scripts/check.mjs now fails the lint on any runtime import cycle in web/.
 - T176 BUILT · Public README with screenshots and a feature map (owner 2026-12-20). Screenshots in docs/screenshots/ come from a throwaway demo database with invented data, never the owner's. Stale feature-map lines (dark theme, mint, Activity, Buying list tag) updated.
+- T177 BUILT · Tag a stable usable version (owner 2026-12-20): Tempo 2.0.0 in Cargo, npm and the Mac app, CHANGELOG entry with upgrade steps, annotated tag v2.0.0 pushed with v1.0.0.
 
 ## Design pass
 

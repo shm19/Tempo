@@ -1,6 +1,29 @@
-# Unreleased
+# Tempo 2.0.0
 
-- Removed the Activity page, the hourly check-in and Insights plan vs actual. Existing activity records are kept.
+Released December 20, 2026 · Apple Silicon Mac · [README](README.md) · [feature map](docs/feature-map.md)
+
+## What ships
+
+- **Paper look** across every page: warm paper surfaces, ink text, terracotta accents, Fraunces headings and full-height detail panes.
+- **Tasks** gain smart lists (built-in Today, Tomorrow, Next 7 days and your own saved filters), TickTick-style inline add, `~` to pick a list and `!` to pick a priority, and a Completed group per list. Clicking Tasks opens Today.
+- **Today** is a home page with tasks, habits, focus, journal and spending cards.
+- **Money:** Expenses, a Buying list with orders and unit prices, Spending with monthly and per-item insights, and per-category limits that warn without blocking.
+- **Food** (meal plans, protein, recipes to the Buying list) and **Workout** (moves, weekday groups, set logging, monthly progress).
+- **Reflect:** journal #tags with mood by tag in Insights, automatic habits for journal, workout, spending and eating at home, and a habit history pane.
+- **Insights** focuses on focus time per day with list and priority filters and a per-day breakdown.
+- **Settings** redesign, with Shamsi (Solar Hijri) calendar support.
+- **Mac app** (`mac/build.sh --install`): a native window with sidebar controls, a menu bar icon and a global ⌥⌘A shortcut for a new task. Tempo can run as a launchd background service.
+
+## Removed
+
+- The Activity page, the hourly check-in and Insights plan vs actual. Existing activity records are kept and still readable with `tempo list activity`.
+
+## Upgrade from 1.0.0
+
+1. Wait for Saved, then run `./bin/tempo backup "$HOME/Tempo-before-2.0.0.sqlite3"`.
+2. Pull or extract 2.0.0, run `npm ci && npm run build`, copy `target/release/tempo` to `bin/tempo` and restart the server.
+3. On first start the server adds four automatic habits (Daily journal, Workout, Log spending, Eat at home). Delete any you don't want.
+4. Reload open browser tabs and the Mac app once.
 
 # Tempo 1.0.0
 
