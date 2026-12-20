@@ -62,6 +62,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T170 BUILT · Tempo icon in the macOS menu bar (owner 2026-12-19): menu with Open Tempo, Quick Capture, Today, Tasks, Focus, Journal, Habits, Expenses and Quit. Installed in ~/Applications; look checked by the owner.
 - T171 BUILT · Global shortcut ⌥⌘A (owner changed it from ⌃⌥T) adds a new task from any app (owner 2026-12-19): brings Tempo forward and opens Quick Capture; also in the menu bar menu as New Task. Carbon hot key, so no Accessibility permission. Owner to confirm it fires from other apps.
 - T172 BUILT · Mac app crashed when ⌥⌘A or the menu bar reopened a closed window (owner 2026-12-19). The closed window was freed (EXC_BAD_ACCESS in makeKeyAndOrderFront); it is now kept alive on close. Owner to confirm.
+- T173 BUILT · Like TickTick (owner 2026-12-20, screenshots): while typing a task title, ~ opens a list picker (lists with icons, filtered as you type, current list checked) and ! opens a priority picker (High, Medium, Low, None). Picking inserts the token (e.g. ~test, !) and sets the task's list or priority; the token is removed from the saved title. Works in inline Add task fields and Quick Capture. Reviewed; checked in the browser on a copy of the owner data.
 
 ## Design pass
 

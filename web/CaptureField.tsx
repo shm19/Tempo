@@ -1,6 +1,7 @@
 import {
   useId,
   useRef,
+  type InputHTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
   type Ref,
@@ -24,6 +25,7 @@ export function CaptureField({
   hint,
   className,
   onKeyDown,
+  inputProps,
   children,
 }: {
   value: string;
@@ -39,6 +41,7 @@ export function CaptureField({
   hint?: string;
   className?: string;
   onKeyDown?: (e: KeyboardEvent<HTMLInputElement>) => void;
+  inputProps?: InputHTMLAttributes<HTMLInputElement>;
   children?: ReactNode;
 }) {
   const hintId = useId();
@@ -67,6 +70,7 @@ export function CaptureField({
           className="grow"
           dir="auto"
           autoComplete="off"
+          {...inputProps}
           aria-label={label}
           aria-describedby={hint ? hintId : undefined}
           placeholder={placeholder}

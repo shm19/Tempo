@@ -63,6 +63,7 @@ See BACKLOG.md for features under development.
 
 - [Journey review](journeys/review.html) · Review the first four implemented flows, rate 18 journeys locally, filter by availability and export priorities to CSV.
 
+- List and priority tokens · In Add task and Quick Capture, type ~ to pick a list and ! to pick a priority (filter by typing, Enter picks, Escape closes); ~Name and !high also work typed in full; tokens are removed from the saved title and the list or priority control wins if changed afterwards.
 - Quick capture · Press ⌘/Ctrl+Shift+Enter to capture without leaving the current page.
 
 - Today · Unfinished past dates and deadlines stay visible with relative labels and matching counts.

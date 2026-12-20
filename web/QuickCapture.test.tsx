@@ -348,3 +348,76 @@ it("Alt+A is ignored while typing in a field", () => {
   fireEvent.change(other, { target: { value: "x" } });
   expect(altA(other)).toBe(true);
 });
+it("picks a list with ~ in quick capture without closing it", async () => {
+  shortcut(true);
+  const input = screen.getByLabelText<HTMLInputElement>("Quick task");
+  fireEvent.change(input, { target: { value: "Plan ~ca" } });
+  expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
+    "Career",
+  ]);
+  fireEvent.keyDown(input, { key: "Escape" });
+  expect(screen.getByRole("dialog")).toBeTruthy();
+  expect(input.value).toBe("Plan ~ca");
+  fireEvent.change(input, { target: { value: "Plan ~car" } });
+  fireEvent.keyDown(input, { key: "Enter" });
+  expect(input.value).toBe("Plan ~Career ");
+  fireEvent.keyDown(input, { key: "Enter" });
+  await waitFor(() =>
+    expect(
+      api.mock.calls.some(
+        ([, init]) =>
+          init.method === "POST" &&
+          JSON.parse(String(init.body)).title === "Plan" &&
+          JSON.parse(String(init.body)).data.list === "Career",
+      ),
+    ).toBe(true),
+  );
+});
+
+const choose = (control: string, option: string) => {
+  fireEvent.click(screen.getByRole("combobox", { name: control }));
+  fireEvent.click(screen.getByRole("option", { name: option }));
+};
+const posted = () =>
+  api.mock.calls
+    .filter(([, init]) => init.method === "POST")
+    .map(([, init]) => JSON.parse(String(init.body)));
+
+it("lets the list control win over an earlier ~ token", async () => {
+  shortcut(true);
+  const input = screen.getByLabelText<HTMLInputElement>("Quick task");
+  fireEvent.change(input, { target: { value: "Plan ~Career " } });
+  choose("Task list", "Soul");
+  expect(input.value).toBe("Plan");
+  fireEvent.keyDown(input, { key: "Enter" });
+  await waitFor(() => expect(posted().length).toBe(1));
+  expect(posted()[0].title).toBe("Plan");
+  expect(posted()[0].data.list).toBe("Soul");
+});
+
+it("lets !None override a default priority and the control win over !", async () => {
+  shortcut(true);
+  const input = screen.getByLabelText<HTMLInputElement>("Quick task");
+  choose("Priority", "High");
+  fireEvent.change(input, { target: { value: "Plan !None " } });
+  fireEvent.keyDown(input, { key: "Enter" });
+  await waitFor(() => expect(posted().length).toBe(1));
+  expect(posted()[0].data.priority ?? 0).toBe(0);
+  shortcut(true);
+  const again = screen.getByLabelText<HTMLInputElement>("Quick task");
+  fireEvent.change(again, { target: { value: "Next !Low " } });
+  choose("Priority", "Medium");
+  expect(again.value).toBe("Next");
+});
+
+it("native cancel right after Escape on the token menu keeps quick capture open", () => {
+  shortcut(true);
+  const input = screen.getByLabelText<HTMLInputElement>("Quick task");
+  fireEvent.change(input, { target: { value: "Plan ~" } });
+  fireEvent.keyDown(input, { key: "Escape" });
+  fireEvent(
+    screen.getByRole("dialog"),
+    new Event("cancel", { cancelable: true }),
+  );
+  expect(screen.getByRole("dialog")).toBeTruthy();
+});

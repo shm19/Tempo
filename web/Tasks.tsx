@@ -42,6 +42,7 @@ import { useCalendar } from "./CalendarContext";
 import { recognize } from "./parse";
 import { DateTimePicker } from "./DateTimePicker";
 import { CaptureField, composing } from "./CaptureField";
+import { dropToken, extractTokens, useTokenMenu } from "./TokenMenu";
 import { FilterMenu } from "./FilterMenu";
 import { TaskFilterControls, priorityChoices } from "./TaskFilterControls";
 import { SaveSmartForm } from "./SaveSmartForm";
@@ -85,6 +86,7 @@ export function QuickDialog({
 }: TaskProps & { close: () => void }) {
   const [pending, wait] = useState(false);
   const { dialog, input } = useQuickDialog();
+  const menuEscape = useRef(false);
   function dismiss() {
     if (!pending) close();
   }
@@ -93,9 +95,20 @@ export function QuickDialog({
       className="quickDialog"
       ref={dialog}
       aria-label="Quick capture"
+      onKeyDownCapture={(e) => {
+        if (
+          e.key === "Escape" &&
+          dialog.current?.querySelector(
+            '[role="combobox"][aria-expanded="true"]',
+          )
+        ) {
+          menuEscape.current = true;
+          setTimeout(() => (menuEscape.current = false));
+        }
+      }}
       onCancel={(e) => {
         e.preventDefault();
-        dismiss();
+        if (!menuEscape.current) dismiss();
       }}
     >
       <div className="flex">
@@ -195,15 +208,28 @@ export function Capture({
     if (title) draftCache?.set(cacheKey, { title, priority, list: selected });
     else draftCache?.delete(cacheKey);
   }, [draftCache, cacheKey, title, priority, selected]);
+  const lists = useMemo(() => getLists(items), [items]);
+  const tokens = useMemo(() => extractTokens(title, lists), [title, lists]);
+  const chosenList = tokens.list ?? selected;
+  const chosenPriority = tokens.priority ?? priority;
+  const clean = tokens.title;
+  const menu = useTokenMenu({
+    title,
+    set: type,
+    field,
+    lists,
+    list: chosenList,
+    priority: chosenPriority,
+  });
   const base = useMemo(
     () =>
       smart
-        ? recognize(title, selected, new Date(), defaultDay, system)
-        : taskDraft(title.trim(), defaultDay, selected),
-    [smart, title, selected, defaultDay, today, system],
+        ? recognize(clean, chosenList, new Date(), defaultDay, system)
+        : taskDraft(clean, defaultDay, chosenList),
+    [smart, clean, chosenList, defaultDay, today, system],
   );
-  const withPriority = priority
-    ? { ...base, data: { ...base.data, priority } }
+  const withPriority = chosenPriority
+    ? { ...base, data: { ...base.data, priority: chosenPriority } }
     : base;
   const parsed = note?.trim()
     ? { ...withPriority, data: { ...withPriority.data, body: note.trim() } }
@@ -211,15 +237,15 @@ export function Capture({
   const d = parsed.data;
   const changed =
     !inline &&
-    title.trim() &&
+    clean &&
     (parsed.date !== today ||
-      parsed.title !== title.trim() ||
+      parsed.title !== clean ||
       d.time ||
       d.due ||
       d.minutes ||
       d.reminder);
   const submit = async () => {
-    if (!title.trim() || saving) return;
+    if (!clean || saving) return;
     fail("");
     save(true);
     try {
@@ -242,10 +268,10 @@ export function Capture({
           )
             ? saved.date
               ? "Scheduled for " + displayDate(saved.date)
-              : "Added to " + selected + " without a date"
+              : "Added to " + chosenList + " without a date"
             : undefined,
         );
-      else if (!parsed.date) help("Added to " + selected + " without a date");
+      else if (!parsed.date) help("Added to " + chosenList + " without a date");
       else if (parsed.date > today)
         help("Scheduled for " + displayDate(parsed.date));
     } catch (e) {
@@ -271,7 +297,11 @@ export function Capture({
                 edit({
                   ...defaults,
                   date: defaultDay,
-                  data: { ...defaults.data, list: selected, priority },
+                  data: {
+                    ...defaults.data,
+                    list: chosenList,
+                    priority: chosenPriority,
+                  },
                 }),
             }
           : undefined
@@ -282,8 +312,10 @@ export function Capture({
         else if (quickInput)
           (quickInput as { current: HTMLInputElement | null }).current = node;
       }}
+      inputProps={menu.inputProps}
       onKeyDown={(e) => {
-        if (!inline) return;
+        menu.onKeyDown(e);
+        if (e.defaultPrevented || !inline) return;
         if (e.key === "Escape") {
           type("");
           describe(null);
@@ -328,24 +360,31 @@ export function Capture({
             <Priority
               small
               disabled={saving}
-              value={priority}
-              change={setPriority}
+              value={chosenPriority}
+              change={(p) => {
+                setPriority(p);
+                type(dropToken(title, lists, "!"));
+              }}
             />
             <Dropdown
               compact
               label="Task list"
-              value={selected}
+              value={chosenList}
               disabled={saving}
-              onChange={choose}
-              options={listOptions(getLists(items))}
+              onChange={(name) => {
+                choose(name);
+                type(dropToken(title, lists, "~"));
+              }}
+              options={listOptions(lists)}
             />
-            <button aria-label="Add task" disabled={saving || !title.trim()}>
+            <button aria-label="Add task" disabled={saving || !clean}>
               <CornerDownLeft />
             </button>
           </>
         )
       }
     >
+      {menu.menu}
       {inline && note !== null && (
         <textarea
           ref={noteBox}

@@ -2,7 +2,7 @@ import { useRef, useLayoutEffect, type RefObject } from "react";
 
 export function usePicker(
   open: boolean,
-  trigger: RefObject<HTMLButtonElement | null>,
+  trigger: RefObject<HTMLElement | null>,
   box: RefObject<HTMLElement | null>,
   close: () => void,
   mode: "dialog" | "listbox" = "dialog",
