@@ -37,7 +37,7 @@ See BACKLOG.md for features under development.
 - Spending · Money → Spending. Tabs Overview (tiles, last 6 months, top descriptions), By category (month totals, change vs previous month, limit status), Trends (one category or all across 6 months with average, limit, on-pace projection and a verdict), Weekly and By item, all counting every purchase once. Month picker and Limits link shared by all tabs.
 - Weekly · Spending → Weekly. Spend per weekday for one week (Monday start, Saturday under Shamsi) stacked by category, with the week total, change vs last week and a by-category list; Previous/Next week; picking a month jumps to the last week starting in it; the week arrows move the month picker along.
 - By item · Spending → By item (also reached from the order pane's See in Spending). Items are Buying list products (a renamed order stays one item) joined with expenses whose description matches any of its names, plus loose expenses grouped by name (case, spacing, Persian letter and digit variants ignored). Search covers name and category; sort by most often, spent or recent. Pick one for its total and average over 6 calendar months (Shamsi months under Shamsi), monthly bars, the unit-price chart from the sixth purchase with a unit price, and a purchase list where each row opens its order or expense.
-- Buying list in Expenses · Each Buying list purchase shows as a tagged row and opens its order; it is never entered twice.
+- Buying list in Expenses · Each Buying list purchase shows as an expense row and opens its order; it is never entered twice.
 - Buying list · Sidebar page with a count of orders still to buy. Rows look like task rows; no tiles, category headers or sort menu.
 - To buy · Rows sorted by due date then priority. Each has a task-style check (coloured by priority) that buys one unit at the estimated price with an Undo toast (no estimate opens the order to log a price), the title, "Category · 2 of 4 left", the due date (red when overdue) and a priority flag. Clicking a row opens its order.
 - Add item · One field at the top ("Add an item"): Enter creates an order of quantity 1 in Other (an exact title match of a saved item reuses its product and last paid price), keeps focus and opens no pane.
@@ -117,7 +117,7 @@ See BACKLOG.md for features under development.
 
 - Task details · Use the icon beside the title. Automatic removes it. Rows and Calendar display the emoji separately from searchable text.
 
-- Editor header · Open More actions for a labeled Delete action on saved tasks, notes, journal entries, habits, focus records and activities. Confirm before permanent removal.
+- Editor header · Open More actions for a labeled Delete action on saved tasks, notes, journal entries, habits and focus records. Confirm before permanent removal.
 
 - Insights · Browse weeks and filter daily focus time by list and linked task priority.
 
@@ -150,9 +150,9 @@ See BACKLOG.md for features under development.
 
 - Depth · Cards use a soft shadow and top highlight. Floating menus, dialogs, reminders and drawers use a stronger shadow with the same three layers.
 
-- Dark theme · The workspace, panels, raised dialogs and overlay menus use four progressively lighter neutral surfaces.
+- Paper look · Warm paper surfaces with ink text; panels, raised dialogs and overlay menus step up in paper tone (decision 22).
 
-- Color · Neutral work areas and cards use mint for actions and selections. Priority, warnings, calendar lists and comparison data retain distinct colors.
+- Color · Ink for primary actions and terracotta for accents and the current day. Priority, warnings, calendar lists and comparison data retain distinct colors.
 
 - Motion · Interactive colors smoothly reverse. Reduced motion disables transitions, animations and smooth scrolling.
 

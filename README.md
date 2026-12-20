@@ -1,84 +1,225 @@
-# Tempo 1.0.0
+<div align="center">
 
-[Release notes and upgrade guide](CHANGELOG.md) · [Feature map](docs/feature-map.md) · [Journey review](docs/journeys/review.html) · [Backlog](BACKLOG.md)
+# Tempo
 
-A personal task planner and journal. One Rust process serves the React client and opens a SQLite database. No account or paid API is required for local use.
+**A calm, private planner for your whole day: tasks, focus, journal, habits, food, workouts and money in one place.**
 
-## Run on this Mac
+Local-first · Runs on your Mac · No account · One SQLite file
 
-Open **Start Tempo.command** and visit [Tempo locally](http://127.0.0.1:4300). Leave the Terminal window open. Control-C stops the service. The packaged executable is for Apple Silicon. If the address is already serving your workspace, just open it.
+[Getting started](#getting-started) · [Features](#features) · [Feature map](docs/feature-map.md) · [Changelog](CHANGELOG.md) · [Backlog](BACKLOG.md)
 
-Your data lives in `data/tempo.sqlite3` by default. Images and recordings live inside SQLite. The SQLite database and backups are unencrypted. Protect the containing disk and backups. Local mode trusts users and programs on this computer. Set a long random TEMPO_TOKEN if you share the computer. The browser stores the token in tab session storage. The active countdown and text recognition preference stay in that browser.
+<br>
 
-## Plan your day
+<img src="docs/screenshots/today.png" alt="Tempo's Today page: today's tasks beside cards for habits, focus and the journal" width="900">
 
-- Press **⌘⇧Enter or Ctrl+Shift+Enter** for Quick Capture. The header beside Filter no longer has a separate Schedule button. Open an existing task and click its date, or edit the date preview while capturing a task.
-- Right-click a task for quick date, priority and list changes. Drag between rows or onto a list to move it. After deleting an item, choose **Undo** within 10 seconds to restore the original item and media. Reloading or restarting closes this opportunity.
-- Press **⌘F or Ctrl+F** or tap the search icon on touchscreens. Type part of a task, list, habit, journal entry or earlier note title. Use ↑ and ↓ to select, Enter to open and Escape to return.
-- Valid editor changes and Settings save automatically. Wait for Saved before quitting. If a write fails, keep the editor open and retry. Quick Capture submits on Enter.
-- **Settings → Task defaults** sets the priority, scheduled date and list for Quick Capture, detailed tasks, CLI add and Telegram /add. A selected list, calendar slot or explicit date takes precedence. No date leaves plain tasks unscheduled. A time, deadline or reminder needs a schedule, so Quick Capture uses today if no other date is available.
-- Type **Plan QA tomorrow at 3pm for 45m due Friday remind me 10m before**. Press Enter to save or click the preview to adjust. The wand turns English date recognition off. Task duration, start, due date and reminder are separate fields. A relative reminder follows a rescheduled task. Editing a reminder by hand fixes its timestamp.
-- Click a task to pin it, add steps, attach media or start a linked focus timer. Calendar offers day, week and month views. Drag on desktop or open the item to edit on any device.
-- Set optional questions in Settings → Journal template. Each new day starts with a copy. Write, optionally choose a mood and add photos or voice recordings. Earlier notes remain accessible under Journal. Task descriptions stay with their tasks. Attachments are limited to 20 MiB each, up to 32 per record and 160 MiB of pending uploads per server. Microphone input requires localhost or HTTPS and browser permission.
-- Add daily habits and mark completed days. In Focus, click the Pomo clock to edit focus and rest lengths (25 and 5 minutes by default). Stopwatch counts up to 24 hours. Switching modes pauses the previous clock without saving a record. Return to its tab and press Continue to resume it. Finish saves whole minutes only, excluding pauses and rest. After a completed Pomodoro, finish it and choose Start rest or Skip rest. Active timers and duration preferences stay in this browser, while saved records go to the server.
-- In Insights, select a day to review completed tasks and logged time. Focus time per day includes only saved focus records. Older completions without a known date appear on their scheduled day when available.
-- Filter by recorded list or the current priority of a linked task. Priority filters omit unlinked time. Mood and habits always cover all lists. A habit earns one check per scheduled day when the full goal is met. The denominator includes today if scheduled, but today cannot be missed until midnight.
-- The app checks for reminders while open. Settings lets you adjust or disable the 22:00 journal prompt. Use Telegram for delivery while the browser is closed. Keep the server running. Use the same timezone on the server and your devices for predictable results.
-- Records refresh about every 30 seconds while the page is visible and the editor is closed. If another device edits the same record, see [working through a dropped connection](#working-through-a-dropped-connection).
+</div>
 
-## CLI for scheduled agents
+## Why Tempo
 
-Run from this directory or set an absolute TEMPO_DB path. A new path creates a new database. Standard output is JSON for data commands.
+Most planners want an account, a subscription and your data on their servers. Tempo is one small Rust program that serves a React app and keeps everything in a single SQLite database on your own machine. There is no sign-up, no cloud sync, no analytics and no third-party AI. Your tasks, journal and spending never leave the Mac unless you copy them somewhere yourself.
+
+It is built for one person who wants to plan the day, do focused work, reflect at night and keep an eye on spending without juggling five apps. The look is "Paper": warm paper tones, ink text, terracotta accents and Fraunces headings.
+
+## Features
+
+The sidebar is organised in three groups, and so is this list.
+
+### Plan
+
+| | |
+|---|---|
+| **Today** | The home page. Overdue and today's tasks with inline add, plus cards for today's habits, focus minutes, the journal and today's spending. Each card opens its full page. |
+| **Tasks** | Lists with emoji icons, priorities, checklists, descriptions, attachments, repeats (daily, chosen weekdays, monthly), deadlines and reminders. Drag to reorder or move between lists. A Completed group closes each list. |
+| **Smart lists** | Saved filters in the sidebar. Today, Tomorrow and Next 7 days come built in; save any filter (lists, priority, due, sort) as your own. |
+| **Fast capture** | Type `Plan QA tomorrow at 3pm for 45m due Friday remind me 10m before` and Tempo fills in the fields. Type `~` to pick a list and `!` to pick a priority. ⌥A jumps to the Add task field, ⌘⇧Enter opens Quick Capture, and the Mac app adds a global ⌥⌘A from any app. |
+| **Calendar** | Day, week and month views. Drag and resize timed tasks; saved focus sessions show on the grid. |
+| **Focus** | Pomodoro and stopwatch, linked to a task. Saved sessions build a focus record you can edit or delete. |
+| **Food** | Plan lunch and dinner for the week, log protein, keep recipes with steps and send ingredients to the Buying list. |
+| **Workout** | A move library, groups that repeat on chosen weekdays, set logging (weight, band or bodyweight) and monthly progress per exercise. |
+| **Insights** | Focus time per day by week, filtered by list or priority, with a per-day breakdown. Below it, mood by journal tag. |
+
+### Reflect
+
+| | |
+|---|---|
+| **Journal** | One entry per day with an optional template, a mood, `#tags`, photos and voice notes. Earlier standalone notes stay available. |
+| **Habits** | Daily or weekly habits, counted goals, streaks and editable history. **Automatic habits** (Daily journal, Workout, Log spending, Eat at home) tick themselves from what you already did. |
+
+### Money
+
+| | |
+|---|---|
+| **Expenses** | A quiet ledger. Type `lunch 9.80` and press Enter; the category is guessed from keywords. Month picker, search and a category filter. |
+| **Buying list** | Things to buy, as task-like rows with quantity, estimated price, due date and priority. Buying an item records the purchase once, as spending. |
+| **Spending** | Overview, By category, Trends, Weekly and By item tabs, including unit-price history for repeat purchases. |
+| **Limits** | Optional monthly limits per category. They show on Spending and Limits only and never block or nag. |
+
+### Everywhere
+
+- **Search** with ⌘F across tasks, lists, habits, journal entries and notes.
+- **Autosave** and a 10-second **Undo** after every delete.
+- **Settings** for task defaults, smart lists, the journal template, focus lengths, reminders, Telegram status and data tools.
+- **Shamsi calendar**: switch every displayed date, picker, month and week start to the Solar Hijri calendar. Stored dates stay Gregorian.
+- **Calendar export**: download open scheduled tasks as a private `.ics` snapshot.
+
+## Screenshots
+
+All screenshots use invented demo data.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/tasks.png" alt="Today smart list with the ~ list picker open"><br><sub><b>Tasks</b>: the Today smart list with the <code>~</code> list picker open</sub></td>
+    <td width="50%"><img src="docs/screenshots/calendar.png" alt="Calendar week view"><br><sub><b>Calendar</b>: week view with tasks and focus sessions</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/focus.png" alt="Focus timer and focus record"><br><sub><b>Focus</b>: Pomodoro timer and session record</sub></td>
+    <td><img src="docs/screenshots/insights.png" alt="Insights focus time per day chart"><br><sub><b>Insights</b>: focus time per day</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/journal.png" alt="Journal entry with mood and tags"><br><sub><b>Journal</b>: mood, <code>#tags</code> and entry previews</sub></td>
+    <td><img src="docs/screenshots/habits.png" alt="Habits two-week grid with automatic habits"><br><sub><b>Habits</b>: two weeks at a glance, automatic habits below</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/food.png" alt="Food week plan with protein totals"><br><sub><b>Food</b>: the week's meals and protein</sub></td>
+    <td><img src="docs/screenshots/workout.png" alt="Workout week with a completed session"><br><sub><b>Workout</b>: weekly plan and set log</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/spending.png" alt="Spending weekly tab stacked by category"><br><sub><b>Spending</b>: this week by category</sub></td>
+    <td></td>
+  </tr>
+</table>
+
+## Feature map
+
+A short version of [docs/feature-map.md](docs/feature-map.md), which lists every behaviour in detail.
+
+| Area | What's there |
+|---|---|
+| **Capture** | Inline Add task on every list · Quick Capture (⌘⇧Enter) · global ⌥⌘A in the Mac app · English date, time, duration, deadline and reminder parsing (Shamsi month names too) · `~list` and `!priority` tokens · task defaults in Settings |
+| **Tasks** | Lists with icons · priorities · checklists · descriptions and media · daily, weekly and monthly repeats · drag to reorder and move · right-click menu · Completed group · filters as chips · smart lists |
+| **Today** | Overdue and today's tasks · habit, focus, journal and spending cards |
+| **Calendar** | Day, week and month · drag and resize in 5-minute steps · focus sessions on the grid · `.ics` export |
+| **Focus and Insights** | Pomodoro and stopwatch · linked tasks · editable session record · focus per day with list and priority filters · per-day breakdown · mood by tag |
+| **Food and Workout** | Weekly meal plan · protein log · recipes to Buying list · move library · weekday groups · set logging · monthly progress |
+| **Reflect** | Journal with template, mood, `#tags`, photos and voice · earlier notes · habits with goals, streaks and history · automatic habits |
+| **Money** | Expenses with quick add and keyword categories · Buying list with partial purchases · Spending tabs · per-category limits |
+| **Workspace** | Paper theme · collapsible sidebar sections · ⌘F search · autosave · 10-second Undo · conflict copies · reduced motion support |
+| **Automation** | CLI · daily JSON summary · backups · optional weekly report · Telegram bot |
+
+## Getting started
+
+Tempo targets macOS on Apple Silicon. You need Node 22.12+ and Rust stable (with rustfmt and Clippy).
+
+```sh
+git clone https://github.com/shm19/Tempo.git
+cd Tempo
+npm ci
+npm run build
+mkdir -p bin
+cp "${CARGO_TARGET_DIR:-target}/release/tempo" bin/tempo
+```
+
+Then open **Start Tempo.command** (or run it from Terminal) and visit http://127.0.0.1:4300. It serves `web/dist` and stores data in `data/tempo.sqlite3`. Control-C stops it.
+
+You can also run the binary directly. Without `TEMPO_BIND` it listens on 127.0.0.1:3000:
+
+```sh
+TEMPO_BIND=127.0.0.1:4300 ./bin/tempo serve
+```
+
+### Keep it running with launchd
+
+To have Tempo start at login and restart if it stops, add a LaunchAgent. The Mac app expects the label `com.shayan.tempo`. Replace `/path/to/Tempo` with your clone and save as `~/Library/LaunchAgents/com.shayan.tempo.plist`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.shayan.tempo</string>
+  <key>ProgramArguments</key>
+  <array><string>/path/to/Tempo/bin/tempo</string><string>serve</string></array>
+  <key>WorkingDirectory</key><string>/path/to/Tempo</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>TEMPO_BIND</key><string>127.0.0.1:4300</string>
+    <key>TEMPO_WEB</key><string>/path/to/Tempo/web/dist</string>
+    <key>TEMPO_DB</key><string>/path/to/Tempo/data/tempo.sqlite3</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+</dict>
+</plist>
+```
+
+```sh
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.shayan.tempo.plist
+launchctl kickstart -k gui/$(id -u)/com.shayan.tempo
+```
+
+The second command restarts the service; use it after replacing `bin/tempo`. A new `npm run build` also replaces `web/dist`, so a page reload picks up client changes.
+
+### Mac app
+
+```sh
+mac/build.sh --install
+```
+
+This builds a small native Swift/WebKit window (only the Xcode command line tools are needed) and copies it to `~/Applications/Tempo.app`. It opens the service on port 4300 and starts it through launchd if it is down. It adds native sidebar controls and menus, a menu bar item with New Task and page shortcuts, and the global **⌥⌘A** hotkey for Quick Capture from any app. The browser version keeps working on the same data.
+
+## CLI
+
+Run from the project directory, or set an absolute `TEMPO_DB`. A new path creates a new database. Data commands print JSON.
 
 ```sh
 ./bin/tempo summary
 ./bin/tempo summary 2026-12-15
 ./bin/tempo list task
-./bin/tempo add "Review the replay" 2026-12-16 Career
+./bin/tempo add "Review the replay" 2026-12-16 Work
 ./bin/tempo done 12
 ./bin/tempo backup data/snapshot-01.sqlite3
+./bin/tempo --version
 ```
 
-For a daily agent job use only `summary` by default. It reports dated task counts, focus minutes, habit completion and whether you journaled. A daily summary counts tasks dated that day, while Today also brings forward open tasks. An example prompt is “Compare the last seven daily summaries. Identify one pattern and suggest one experiment. Say when there is too little data.” No AI schedule runs automatically. A process with full CLI access can read all private content. For isolated agents pass only the JSON summary.
+- `summary` reports one day's task counts, focus minutes, habit completion and whether you journaled. It holds no private writing, so it is the safest command to hand to an AI agent.
+- `list` accepts task, note, journal, focus, habit or settings. `list activity` is read-only access to records from older versions.
+- `export` prints item JSON including private text and attachment IDs, without binary media. A process with full CLI access can read everything.
+- `backup` writes a consistent online snapshot. To restore, stop Tempo and point `TEMPO_DB` at a copy of the snapshot. Never overwrite a live database.
 
-`list` accepts task, note, journal, focus, habit or settings. `list activity` is read-only access to records kept from older versions. `export` prints item JSON including private text and attachment IDs. It excludes binary media. Use `backup` for a complete online snapshot. Restore by stopping Tempo, choosing a fresh path for the snapshot, and setting TEMPO_DB to that path before restarting. Do not overwrite a live database.
+`python3 scripts/weekly.py` compares the last seven complete days and suggests one change. Add `--agent /path/to/trusted-adapter` to hand the seven daily summaries to a program you trust. Nothing is scheduled by default.
 
 ## Telegram
 
-Create a dedicated bot with BotFather, send it a private message and get your positive numeric private chat ID. Supply TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID via the server environment. Keep secrets outside the repository. Restart Tempo. Only that private chat and matching sender can add, list and complete tasks. Telegram sees bot conversations and reminder text. The server uses outbound long polling. Run one poller per bot. `tempo serve` starts it automatically when configured.
+Optional. Create a bot with BotFather and find your numeric private chat ID. Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in the server environment (never in the repo) and restart; `tempo serve` starts the poller. Only that private chat can use it, and it also delivers reminders while the browser is closed.
 
 ```text
-/add Review the C2M setup
+/add Buy a birthday card
 /list
-/list Career
+/list Work
 /done 12
 ```
 
-Bot capture uses literal text and the configured task defaults. Use web capture for date recognition. No real bot credentials are included.
+Bot capture uses the literal text and your task defaults. Telegram sees the bot conversation and reminder text.
 
-## Build from source
+## Data and privacy
 
-Use Node 22.12+ and Rust stable with rustfmt and Clippy. Linux builds need a C compiler, make, CMake and Perl. With Node 26, set `export NODE_OPTIONS=--no-experimental-webstorage` in your test shell so jsdom supplies browser storage. From the project root run the following.
+- Everything lives in `data/tempo.sqlite3` by default, images and recordings included. `data/` is git-ignored and stays on your machine.
+- The database and its backups are **not encrypted**. Protect the disk and wherever you keep backups.
+- On loopback, Tempo trusts every user and program on the computer. If you share the Mac, set a long random `TEMPO_TOKEN` (`openssl rand -hex 32`). The browser keeps it in tab session storage.
+- No remote analytics and no third-party AI. Date recognition runs locally in the browser and can be turned off.
+- Writes require an `X-Tempo: 1` header and an `Origin` that matches `Host`, so other websites cannot write to your workspace.
+- Open editors survive a dropped connection: pending edits and attachments stay in memory and retry when you are back online. If another device edited the same record, Tempo keeps both versions. See the [changelog](CHANGELOG.md) for upgrade, rollback and verification notes.
 
-```sh
-npm ci
-npm run ci
-mkdir -p bin
-cp "${CARGO_TARGET_DIR:-target}/release/tempo" bin/tempo
-./bin/tempo --version
-python3 tests/weekly.py
-./bin/tempo serve
-```
+<details>
+<summary><b>Optional: self-host on your own server</b></summary>
 
-The standalone CLI server defaults to 127.0.0.1:3000. The Mac launcher uses 4300. For development use `npm run dev:api` and `npm run dev` in separate terminals. Quality gates run with `npm run typecheck`, `npm run lint`, `npm test` and `npm run build`. See docs/architecture/domain-model.md for request formats.
+<br>
 
-## Host on your server
+Tempo is meant to run on your Mac, but `compose.yaml` builds it from source for a server you control. It persists SQLite in the `tempo_data` volume and listens only on host loopback port 4300.
 
-The included Compose service builds from source and persists SQLite in the tempo_data volume. It listens only on host loopback port 4300. Provide TEMPO_TOKEN as a secret with at least 32 printable non-space ASCII characters. Set TZ to your IANA time zone, such as Europe/Berlin, then run `docker compose up -d --build`. Compose refuses to start without it, because the zone decides completion dates and Telegram reminder times. Keep the same token across restarts. To generate a random value use `openssl rand -hex 32` and store it in a password manager.
-
-Use a private tunnel or an HTTPS reverse proxy to reach it from other devices. Tempo rejects writes whose Origin does not match the Host header, so the proxy must pass the original Host, including any nonstandard port. A proxy that rewrites Host loads the app but every save fails with 403 Cross-origin access denied. Allow at least 20 MiB per upload.
-
-Caddy keeps the Host header and obtains certificates on its own:
+- `TEMPO_TOKEN` is required: at least 32 printable non-space ASCII characters, kept the same across restarts. Set `TZ` to your IANA zone (for example `Europe/Berlin`), then run `docker compose up -d --build`.
+- Put it behind a private tunnel or an HTTPS reverse proxy. Never expose unauthenticated HTTP. There is one workspace and no multi-user isolation.
+- The proxy must pass the original `Host` header, including any nonstandard port. Otherwise the app loads but every save fails with `403 Cross-origin access denied`. Allow at least 20 MiB per upload.
 
 ```caddyfile
 tempo.example.com {
@@ -90,8 +231,6 @@ tempo.example.com {
 }
 ```
 
-For nginx, inside the TLS `server` block:
-
 ```nginx
 client_max_body_size 25m;
 add_header Strict-Transport-Security "max-age=31536000" always;
@@ -101,17 +240,13 @@ location / {
 }
 ```
 
-Enter the token in the browser. All devices using this endpoint share one workspace. The app has no multi-user isolation. Do not expose unauthenticated HTTP.
-
-### Backups
-
-The database holds every record and attachment, so keep snapshots on another machine. `scripts/backup.sh` takes a consistent online snapshot with `tempo backup`, copies it out of the volume into TEMPO_BACKUP_DIR, keeps the newest TEMPO_BACKUP_KEEP files (14 by default) and, when TEMPO_BACKUP_REMOTE is set, mirrors that folder with rsync, for example to `user@other-host:tempo-backups/`. Never copy the live volume files directly while Tempo runs. An example root crontab entry for a daily 03:30 snapshot:
+**Backups.** `scripts/backup.sh` takes a snapshot with `tempo backup`, copies it to `TEMPO_BACKUP_DIR`, keeps the newest `TEMPO_BACKUP_KEEP` files (14 by default) and mirrors them with rsync when `TEMPO_BACKUP_REMOTE` is set. Never copy the live volume while Tempo runs.
 
 ```cron
 30 3 * * * cd /srv/tempo && TEMPO_BACKUP_DIR=/srv/tempo-backups TEMPO_BACKUP_REMOTE=backup@other-host:tempo-backups/ sh scripts/backup.sh >> /var/log/tempo-backup.log 2>&1
 ```
 
-Restore drill, once after setup and after upgrades. Replace SNAPSHOT with a file name from the backup folder. The old database and its `-wal` and `-shm` files move to `/data/old-<time>`. Then open Tempo and check that recent records appear.
+To restore, stop the service and replace the database with a snapshot (replace `SNAPSHOT`). The old files move to `/data/old-<time>`.
 
 ```sh
 docker compose stop tempo
@@ -119,34 +254,30 @@ docker compose run --rm --no-deps --user 0 -v /srv/tempo-backups:/restore:ro --e
 docker compose start tempo
 ```
 
-Run `python3 tests/backup.py` to test the script with a fake Docker and temporary data.
+Use `docker compose exec -T tempo tempo summary` for agent access on the host. For a native Linux service, set `TEMPO_DB` and `TEMPO_WEB` to absolute paths and choose the listener with `TEMPO_BIND`. Keep database files outside the web directory.
 
-Run `docker compose exec -T tempo tempo summary` for agent access on the host. To migrate existing records, take a CLI snapshot and copy it into an empty persistent volume before first start, readable and writable by UID 10001. For a native Linux service set TEMPO_DB and TEMPO_WEB to absolute paths, and use TEMPO_BIND to choose the listener. Keep database files outside the web directory.
+</details>
 
-## Optional weekly review
+## Development
 
-Run `python3 scripts/weekly.py` from the project directory with Python 3.9+ for a local comparison of the last seven complete days. Set TEMPO_DB to an absolute database path if using a custom location. The default report uses a simple focus-time comparison. Missing logs appear as zero recorded minutes.
-
-For an agent, append `--agent /absolute/path/to/trusted-adapter`. It receives instructions and seven daily summaries as JSON on stdin. Return a JSON object with string fields `comparison` and `change` on stdout. The adapter runs with your user permissions. Only use one you trust. A remote adapter can transmit these totals. No schedule or delivery is enabled by default.
-
-An example personal crontab entry runs on Mondays at 09:00 local time while the machine is awake. Replace both paths and add the agent option at the end if desired. The report stays in a private file.
-
-```cron
-0 9 * * 1 umask 077 && cd "/absolute/path/to/Tempo" && /usr/bin/python3 scripts/weekly.py --output "$HOME/tempo-weekly.txt"
+```sh
+npm run dev:api
+npm run dev
+npm run ci
 ```
 
-Run `python3 tests/weekly.py` to exercise the scheduler and a test adapter with temporary data.
+`dev:api` runs the Rust API on 127.0.0.1:3000 and `dev` runs the Vite client with hot reload. `npm run ci` runs `typecheck`, `lint` (`scripts/check.mjs`, rustfmt and Clippy), `test` (Vitest and cargo test) and `build`. The pre-commit hook runs typecheck, lint and tests; pre-push runs the build. With Node 26, set `NODE_OPTIONS=--no-experimental-webstorage` so jsdom provides browser storage. Linux builds also need a C compiler, make, CMake and Perl.
 
-## Working through a dropped connection
+| Part | Stack |
+|---|---|
+| Server | Rust, axum, SQLite (rusqlite) |
+| Client | React, strict TypeScript, Vite |
+| Mac app | Swift, AppKit, WebKit |
 
-Keep the editor and browser tab open. Pending edits and newly attached images or recordings stay in memory. When the browser reports it is online again, Tempo retries the pending save. If a request failed while the browser still appeared online, use Retry. When another device has edited the same task or entry, save a separate task or keep the journal draft under Journal → Earlier notes. The other version remains intact.
+Project docs:
 
-This covers open editors. Loading the app, navigating away with pending changes, reloading, closing the tab, and quick actions outside the editor require a connection. Wait for Saved before leaving. No offline copy is written to browser storage.
-
-## Private calendar export
-
-In Settings → Calendar export, download Tempo.ics for a one-time import into another calendar. Only open scheduled tasks are included. Event titles are readable by anyone with the file. Dates without times become all-day events. Times float in the importing calendar’s local zone, as Tempo stores wall times without zone IDs. A timed task with an estimate includes that duration. Recurring tasks export their current occurrence only. Each task has a stable ID within the workspace. Some clients duplicate repeated imports, so import into a separate calendar you can replace. No public feed or external writes are enabled.
-
-## Mac app
-
-`mac/build.sh` builds `mac/build/Tempo.app`; `mac/build.sh --install` also copies it to `~/Applications`. It needs only the Xcode command line tools. The app is a window onto the Tempo service at http://127.0.0.1:4300 (launchd agent `com.shayan.tempo`) and starts that service if it is down. The browser version keeps working on the same data.
+- [BACKLOG.md](BACKLOG.md): what is being built, one row at a time
+- [docs/decisions.md](docs/decisions.md): accepted product and technical decisions
+- [docs/feature-map.md](docs/feature-map.md): every user-facing behaviour
+- [docs/architecture/domain-model.md](docs/architecture/domain-model.md): record kinds and request formats
+- [CHANGELOG.md](CHANGELOG.md): release notes, upgrade and rollback
