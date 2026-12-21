@@ -246,7 +246,11 @@ export function guessCategory(text: string, categories: ExpenseCategory[]) {
   });
   return hit?.name ?? otherCategory;
 }
-export function parseQuickAdd(text: string, categories: ExpenseCategory[]) {
+export function parseQuickAdd(
+  text: string,
+  categories: ExpenseCategory[],
+  chosen?: string,
+) {
   const words = text.trim().split(/\s+/).filter(Boolean);
   if (!words.length) return;
   const at = words.findIndex((w) => !!parsePrice(w));
@@ -255,7 +259,7 @@ export function parseQuickAdd(text: string, categories: ExpenseCategory[]) {
     .filter((_, i) => i !== at)
     .join(" ")
     .slice(0, 120);
-  const category = guessCategory(description, categories);
+  const category = chosen ?? guessCategory(description, categories);
   return { amount, description: description || category, category };
 }
 export const dateName = (date: string, { displayDate } = gregorianCalendar) =>

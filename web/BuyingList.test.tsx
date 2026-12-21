@@ -175,6 +175,21 @@ it("adds an item from the add field with quantity 1 in Other, keeps focus and op
   expect(screen.queryByLabelText("Buying list inspector")).toBeNull();
 });
 
+it("picks a category with ~ for a new item and strips the token from the title", async () => {
+  const { put } = setup([]);
+  const input = screen.getByLabelText("Add an item") as HTMLInputElement;
+  fireEvent.change(input, { target: { value: "Batteries ~ho" } });
+  fireEvent.keyDown(input, { key: "Enter" });
+  expect(put).not.toHaveBeenCalled();
+  expect(input.value).toBe("Batteries ~Home ");
+  fireEvent.keyDown(input, { key: "Enter" });
+  await waitFor(() => expect(put).toHaveBeenCalled());
+  expect(put.mock.calls[0][0]).toMatchObject({
+    title: "Batteries",
+    data: { category: "Home", quantity: 1 },
+  });
+});
+
 it("reuses the saved product id and last paid price when the typed title matches", async () => {
   const milk = done("Milk", "2026-12-01", 250);
   milk.data.productId = "milk-id";

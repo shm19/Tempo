@@ -177,6 +177,42 @@ it("quick add saves a dated expense with the amount anywhere in the text", async
   });
 });
 
+it("quick add picks a category with ~ and Enter, then saves amount, description and category", async () => {
+  const { put } = setup([]);
+  const input = screen.getByLabelText(/Add an expense/) as HTMLInputElement;
+  fireEvent.change(input, { target: { value: "lunch 9.80 ~tra" } });
+  expect(screen.getByRole("option", { name: /Transport/ })).toBeTruthy();
+  fireEvent.keyDown(input, { key: "Enter" });
+  expect(put).not.toHaveBeenCalled();
+  expect(input.value).toBe("lunch 9.80 ~Transport ");
+  expect(screen.queryByRole("listbox")).toBeNull();
+  fireEvent.keyDown(input, { key: "Enter" });
+  await waitFor(() => expect(put).toHaveBeenCalled());
+  expect(put.mock.calls[0][0]).toEqual({
+    kind: "expense",
+    title: "lunch",
+    date: today,
+    data: { amount: 980, category: "Transport" },
+  });
+});
+
+it("a typed ~Category overrides the keyword guess and Escape only closes the popup", async () => {
+  const { put } = setup([]);
+  const input = screen.getByLabelText(/Add an expense/) as HTMLInputElement;
+  fireEvent.change(input, { target: { value: "taxi 12 ~groceries" } });
+  fireEvent.submit(input.closest("form")!);
+  await waitFor(() => expect(put).toHaveBeenCalled());
+  expect(put.mock.calls[0][0]).toMatchObject({
+    title: "taxi",
+    data: { amount: 1200, category: "Groceries" },
+  });
+  fireEvent.change(input, { target: { value: "lunch 9 ~ho" } });
+  expect(screen.getByRole("listbox")).toBeTruthy();
+  fireEvent.keyDown(input, { key: "Escape" });
+  expect(screen.queryByRole("listbox")).toBeNull();
+  expect(input.value).toBe("lunch 9 ~ho");
+});
+
 it("quick add saves once when Enter is pressed twice and disables the input meanwhile", async () => {
   const { put } = setup([]);
   let finish = () => {};

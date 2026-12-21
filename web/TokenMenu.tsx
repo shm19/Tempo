@@ -48,6 +48,16 @@ export function extractTokens(text: string, lists: string[]) {
   return { title: gap(title), list, priority };
 }
 
+export function extractCategory(text: string, names: string[]) {
+  let list: string | undefined;
+  for (const name of [...names].sort((a, b) => b.length - a.length))
+    if (listToken(name).test(text)) {
+      list = name;
+      break;
+    }
+  return { title: dropToken(text, names, "~"), list };
+}
+
 export function useTokenMenu({
   title,
   set,
@@ -55,13 +65,17 @@ export function useTokenMenu({
   lists,
   list,
   priority,
+  options: choices,
+  label = "Lists",
 }: {
   title: string;
   set: (text: string) => void;
   field: RefObject<HTMLInputElement | null>;
   lists: string[];
   list: string;
-  priority: number;
+  priority?: number;
+  options?: ReturnType<typeof listOptions>;
+  label?: string;
 }) {
   const id = useId();
   const popup = useRef<HTMLSpanElement>(null);
@@ -72,14 +86,17 @@ export function useTokenMenu({
     field.current?.selectionStart ?? title.length,
     title.length,
   );
-  const match = /(^|\s)([~!])([^\s~!]*)$/.exec(title.slice(0, caret));
+  const match = (
+    priority === undefined ? /(^|\s)(~)([^\s~]*)$/ : /(^|\s)([~!])([^\s~!]*)$/
+  ).exec(title.slice(0, caret));
   const start = match ? match.index + match[1].length : 0;
   const query = match?.[3].toLowerCase() ?? "";
   const options = !match
     ? []
-    : (match[2] === "~" ? listOptions(lists) : priorityOptions).filter((o) =>
-        o.label.toLowerCase().includes(query),
-      );
+    : (match[2] === "~"
+        ? (choices ?? listOptions(lists))
+        : priorityOptions
+      ).filter((o) => o.label.toLowerCase().includes(query));
   const open = !!match && options.length > 0 && shut !== title;
   const key = match ? match[2] + query : "";
   const active = Math.min(
@@ -132,7 +149,7 @@ export function useTokenMenu({
       id={id}
       ref={popup}
       role="listbox"
-      aria-label={match![2] === "~" ? "Lists" : "Priority"}
+      aria-label={match![2] === "~" ? label : "Priority"}
       popover="manual"
       className="pickerMenu"
     >

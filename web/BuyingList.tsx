@@ -6,6 +6,7 @@ import { Dropdown } from "./Dropdown";
 import { useCalendar, useMonth } from "./CalendarContext";
 import { PriorityFlag } from "./Priority";
 import { CaptureField } from "./CaptureField";
+import { extractCategory, useTokenMenu } from "./TokenMenu";
 import { Alert } from "./Feedback";
 import {
   FilterChoice,
@@ -230,6 +231,20 @@ export function BuyingList({
       ...orders.map((o) => o.data.category),
     ]),
   ];
+  const tokens = extractCategory(title, names);
+  const menu = useTokenMenu({
+    title,
+    set: setTitle,
+    field,
+    lists: names,
+    list: tokens.list ?? "",
+    options: names.map((name) => ({
+      label: name,
+      value: name,
+      icon: <span aria-hidden="true">{categoryIcon(categories, name)}</span>,
+    })),
+    label: "Categories",
+  });
   const selected = selection?.order;
   const current = selected?.id
     ? (orders.find((x) => x.id === selected.id) ?? selected)
@@ -291,7 +306,7 @@ export function BuyingList({
     );
   }
   async function addItem() {
-    const name = title.trim();
+    const name = tokens.title;
     if (!name || adding) return;
     setAdding(true);
     const match = catalog(orders).find(
@@ -319,7 +334,7 @@ export function BuyingList({
             ),
         );
       } else {
-        const { id: _, ...draft } = newOrder(today, name, undefined, match);
+        const { id: _, ...draft } = newOrder(today, name, tokens.list, match);
         await put(draft);
       }
       setTitle("");
@@ -480,7 +495,11 @@ export function BuyingList({
             }}
             disabled={adding}
             inputRef={field}
-          />
+            inputProps={menu.inputProps}
+            onKeyDown={menu.onKeyDown}
+          >
+            {menu.menu}
+          </CaptureField>
         </div>
         <h2 className="buyGroup">
           <span>To buy · {open_.length}</span>

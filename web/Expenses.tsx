@@ -26,6 +26,7 @@ import {
 } from "./expenseData";
 import { ExpenseRow } from "./ExpenseRow";
 import { CaptureField } from "./CaptureField";
+import { extractCategory, useTokenMenu } from "./TokenMenu";
 import {
   FilterMenu,
   FilterSection,
@@ -90,6 +91,20 @@ export function Expenses({
   const q = query.trim();
   const searched = q ? rows.filter((r) => matches(r, q, cal)) : monthly;
   const names = categories.map((c) => c.name);
+  const tokens = extractCategory(quick, names);
+  const menu = useTokenMenu({
+    title: quick,
+    set: setQuick,
+    field: quickInput,
+    lists: names,
+    list: tokens.list ?? "",
+    options: names.map((name) => ({
+      label: name,
+      value: name,
+      icon: <span aria-hidden="true">{categoryIcon(categories, name)}</span>,
+    })),
+    label: "Categories",
+  });
   for (const r of searched)
     if (!names.includes(r.category)) names.push(r.category);
   const [hidden, hide] = useStoredList("tempo-expense-filter", names);
@@ -134,7 +149,7 @@ export function Expenses({
   }
   async function addQuick() {
     if (adding.current) return;
-    const parsed = parseQuickAdd(quick, categories);
+    const parsed = parseQuickAdd(tokens.title, categories, tokens.list);
     if (!parsed) return;
     if (!parsed.amount) {
       draft(parsed.description, parsed.category);
@@ -242,11 +257,15 @@ export function Expenses({
             buttonLabel="Add expense from text"
             disabled={saving}
             inputRef={quickInput}
+            inputProps={menu.inputProps}
+            onKeyDown={menu.onKeyDown}
             details={{
               label: "Add expense",
               open: () => draft("", otherCategory),
             }}
-          />
+          >
+            {menu.menu}
+          </CaptureField>
         </div>
         {!done && month === cal.monthKey(today) && !q && (
           <NoSpendLine mark={noSpend} />
