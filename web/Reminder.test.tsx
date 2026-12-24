@@ -67,3 +67,25 @@ it("ignores a stored spending reminder time", () => {
   const screen = render(<Reminder {...props} items={[settings]} />);
   expect(screen.queryByRole("status")).toBeNull();
 });
+
+it("keeps a dismissed reminder dismissed after leaving and returning", () => {
+  const today = "2026-12-15";
+  const items: Item[] = [
+    {
+      kind: "task",
+      id: 31,
+      date: today,
+      title: "Plan",
+      data: { reminder: today + "T00:00" },
+    },
+    { kind: "journal", id: 32, date: today, title: "", data: { body: "" } },
+  ];
+  const props = { today, items, put: vi.fn(), edit: vi.fn() };
+  const first = render(<Reminder {...props} />);
+  fireEvent.click(first.getByLabelText("Dismiss reminder"));
+  expect(first.queryByRole("status")).toBeNull();
+  first.unmount();
+  const next = render(<Reminder {...props} />);
+  expect(next.queryByRole("status")).toBeNull();
+  sessionStorage.clear();
+});

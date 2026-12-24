@@ -1071,7 +1071,7 @@ function Workspace() {
                 </div>
               )}
             {error && <Alert error>{error}</Alert>}
-            {page !== "Focus" && <Reminder {...props} />}
+            <Reminder {...props} />
             {page === "Expenses" && (
               <Expenses
                 {...props}

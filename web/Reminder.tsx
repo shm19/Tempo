@@ -1,6 +1,17 @@
 import { useEffect, useState } from "react";
 import { Bell, X } from "lucide-react";
 import { habitCount, habitDue, journalFor, timeNow, type Props } from "./model";
+const dismissedKey = "tempo-dismissed";
+function readDismissed(): string[] {
+  try {
+    const saved: unknown = JSON.parse(
+      sessionStorage.getItem(dismissedKey) || "[]",
+    );
+    return Array.isArray(saved) ? saved.map(String) : [];
+  } catch {
+    return [];
+  }
+}
 export function Reminder({
   items,
   today,
@@ -8,7 +19,7 @@ export function Reminder({
   go,
 }: Props & { go?: (page: string) => void }) {
   const [clock, update] = useState(timeNow);
-  const [dismissed, hide] = useState<string[]>([]);
+  const [dismissed, hide] = useState(readDismissed);
   useEffect(() => {
     const t = setInterval(() => update(timeNow()), 15000);
     return () => clearInterval(t);
@@ -89,7 +100,11 @@ export function Reminder({
       </button>
       <button
         aria-label="Dismiss reminder"
-        onClick={() => hide([...dismissed, key])}
+        onClick={() => {
+          const next = [...dismissed, key];
+          sessionStorage.setItem(dismissedKey, JSON.stringify(next));
+          hide(next);
+        }}
       >
         <X />
       </button>
