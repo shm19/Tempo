@@ -95,7 +95,18 @@ export const defaultCategories: ExpenseCategory[] = [
   {
     name: "Transport",
     icon: "🚌",
-    keywords: ["taxi", "uber", "bus", "metro", "train", "fuel", "اسنپ"],
+    keywords: [
+      "taxi",
+      "uber",
+      "snap",
+      "tapsi",
+      "bus",
+      "metro",
+      "train",
+      "fuel",
+      "اسنپ",
+      "تپسی",
+    ],
   },
   {
     name: "Home",
@@ -245,6 +256,43 @@ export function guessCategory(text: string, categories: ExpenseCategory[]) {
     return words.length > 0 && wholeWords(words).test(spelled);
   });
   return hit?.name ?? otherCategory;
+}
+const weekdays = [
+  "sunday",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+];
+const pastDays: [string, (match: string[], today: string) => number][] = [
+  ["day before yesterday|پریروز", () => 2],
+  ["yesterday|دیروز", () => 1],
+  ["today|امروز", () => 0],
+  ["([\\d۰-۹٠-٩]{1,3})\\s+days?\\s+ago", (m) => Number(latinDigits(m[1]))],
+  [
+    "last\\s+(" + weekdays.join("|") + ")",
+    (m, today) =>
+      (new Date(today + "T12:00").getDay() -
+        weekdays.indexOf(m[1].toLowerCase()) +
+        7) %
+        7 || 7,
+  ],
+];
+export function spokenDay(text: string, today: string) {
+  for (const [words, daysAgo] of pastDays) {
+    const match = new RegExp(
+      "(?<![\\p{L}\\p{N}])(?:" + words + ")(?![\\p{L}\\p{N}])",
+      "iu",
+    ).exec(text);
+    if (match)
+      return {
+        text: text.replace(match[0], " ").replace(/\s+/g, " ").trim(),
+        date: shift(today, -daysAgo(match, today)),
+      };
+  }
+  return { text };
 }
 export function parseQuickAdd(
   text: string,

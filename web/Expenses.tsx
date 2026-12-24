@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { NoSpendLine } from "./NoSpendLine";
-import { dayKey, type Draft, type Item } from "./model";
+import { dayKey, shift, type Draft, type Item } from "./model";
 import { preference } from "./preference";
 import { useCalendar, useMonth } from "./CalendarContext";
 import { Alert } from "./Feedback";
@@ -20,6 +20,8 @@ import {
   monthsOf,
   otherCategory,
   parseQuickAdd,
+  dateName,
+  spokenDay,
   todayDone,
   total,
   type Row,
@@ -92,6 +94,7 @@ export function Expenses({
   const searched = q ? rows.filter((r) => matches(r, q, cal)) : monthly;
   const names = categories.map((c) => c.name);
   const tokens = extractCategory(quick, names);
+  const spoken = spokenDay(tokens.title, today);
   const menu = useTokenMenu({
     title: quick,
     set: setQuick,
@@ -122,14 +125,14 @@ export function Expenses({
     if (guard.current) guard.current(next);
     else next();
   }
-  function draft(title: string, categoryName: string) {
+  function draft(title: string, categoryName: string, date = today) {
     leave(() => {
       clearPaneGhosts();
       setFresh((n) => n + 1);
       setPane({
         kind: "expense",
         title,
-        date: today,
+        date,
         data: { amount: 0, category: categoryName },
       });
     });
@@ -149,16 +152,17 @@ export function Expenses({
   }
   async function addQuick() {
     if (adding.current) return;
-    const parsed = parseQuickAdd(tokens.title, categories, tokens.list);
+    const parsed = parseQuickAdd(spoken.text, categories, tokens.list);
     if (!parsed) return;
     if (!parsed.amount) {
-      draft(parsed.description, parsed.category);
+      draft(parsed.description, parsed.category, spoken.date);
       setQuick("");
       return;
     }
     adding.current = true;
     setSaving(true);
-    const date = dayKey(new Date());
+    const now = dayKey(new Date());
+    const date = spokenDay(tokens.title, now).date ?? now;
     try {
       const saved = await put(
         {
@@ -259,6 +263,17 @@ export function Expenses({
             inputRef={quickInput}
             inputProps={menu.inputProps}
             onKeyDown={menu.onKeyDown}
+            trailing={
+              spoken.date && (
+                <span className="dateChip" role="status">
+                  {spoken.date === today
+                    ? "Today"
+                    : spoken.date === shift(today, -1)
+                      ? "Yesterday"
+                      : dateName(spoken.date, cal)}
+                </span>
+              )
+            }
             details={{
               label: "Add expense",
               open: () => draft("", otherCategory),

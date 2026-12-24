@@ -1350,7 +1350,8 @@ nav form input.grow {
     height: 18px;
   }
 }
-.inlineAdd .dateChip {
+.inlineAdd .dateChip,
+.addLine .dateChip {
   display: inline-flex;
   align-items: center;
   gap: var(--space-4);

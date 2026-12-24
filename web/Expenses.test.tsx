@@ -880,3 +880,17 @@ it("returns focus to the expense row when its pane closes", () => {
   expect(screen.queryByLabelText("Note")).toBeNull();
   expect(document.activeElement).toBe(line);
 });
+
+it("shows the recognised day while typing and dates the expense to it", async () => {
+  const { put } = setup([]);
+  const input = screen.getByLabelText(/Add an expense/);
+  fireEvent.change(input, { target: { value: "taxi 80 yesterday" } });
+  expect(screen.getByText("Yesterday").className).toBe("dateChip");
+  fireEvent.submit(input.closest("form")!);
+  await screen.findByText(/Added 80 · Transport/);
+  expect(put.mock.calls[0][0]).toMatchObject({
+    title: "taxi",
+    date: "2026-12-16",
+    data: { amount: 8000, category: "Transport" },
+  });
+});

@@ -17,6 +17,7 @@ import {
   markNoSpend,
   matches,
   parseQuickAdd,
+  spokenDay,
   todayDone,
   topDescriptions,
   total,
@@ -555,4 +556,28 @@ it("folds Persian letter variants and Eastern digits in item names", () => {
   expect(itemKey("چاي")).toBe(itemKey("چای"));
   expect(itemKey("شیر ۲")).toBe("شیر 2");
   expect(itemKey("كتاب")).toBe(itemKey("کتاب"));
+});
+
+it.each([
+  ["taxi 80 yesterday", "taxi 80", "2026-12-23"],
+  ["Yesterday taxi 80", "taxi 80", "2026-12-23"],
+  ["taxi 80 day before yesterday", "taxi 80", "2026-12-22"],
+  ["taxi 80 3 days ago", "taxi 80", "2026-12-21"],
+  ["taxi 80 ۳ days ago", "taxi 80", "2026-12-21"],
+  ["taxi 80 last friday", "taxi 80", "2026-12-18"],
+  ["taxi 80 last thursday", "taxi 80", "2026-12-17"],
+  ["نان ۲۰ دیروز", "نان ۲۰", "2026-12-23"],
+  ["yesterdays news 5", "yesterdays news 5", undefined],
+])("reads the day in %s", (raw, text, date) => {
+  expect(spokenDay(raw, "2026-12-24")).toEqual(
+    date ? { text, date } : { text },
+  );
+});
+
+it("counts Snap and Tapsi as Transport but not Snapfood", () => {
+  const guess = (text: string) => guessCategory(text, defaultCategories);
+  expect(["Snap to work", "tapsi", "تپسی"].map(guess)).toEqual(
+    Array(3).fill("Transport"),
+  );
+  expect(guess("snapfood")).toBe("Other");
 });

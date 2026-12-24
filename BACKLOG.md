@@ -69,6 +69,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T177 BUILT · Tag a stable usable version (owner 2026-12-20): Tempo 2.0.0 in Cargo, npm and the Mac app, CHANGELOG entry with upgrade steps, annotated tag v2.0.0 pushed with v1.0.0.
 - T178 BUILT · ~ picks the category inline in Add an expense and in the Buying list add field (owner 2026-12-21), reusing the task token picker (T173). A picked category overrides the keyword guess; the token is stripped from the description; the price keeps being read from the text.
 - T179 BUILT · The "Added" toast on Expenses stretched into a huge black shape and pushed the details pane down while a pane was open (owner 2026-12-24). It was a cell in the page grid; every dismissible Alert now mounts in the shared floating container, Buying list included.
+- T180 BUILT · Add an expense understands yesterday, day before yesterday, N days ago, last Friday and دیروز, shows the day in the field while typing and strips it from the description; Transport keywords gain snap, tapsi and تپسی, in the defaults and in the owner's saved settings (owner 2026-12-24).
 
 ## Design pass
 
