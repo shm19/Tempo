@@ -305,6 +305,20 @@ export function BuyingList({
       10000,
     );
   }
+  async function addOneMore(order: Order) {
+    const grown: Order = {
+      ...order,
+      data: { ...order.data, quantity: order.data.quantity + 1 },
+    };
+    const next = await put(grown, true);
+    announce(
+      "Added 1 more to " + order.title,
+      () =>
+        void put({ ...next, data: order.data }, true).catch((e) =>
+          help(String(e), true),
+        ),
+    );
+  }
   async function addItem() {
     const name = tokens.title;
     if (!name || adding) return;
@@ -319,21 +333,20 @@ export function BuyingList({
             remaining(o) && o.data.productId === match.order.data.productId,
         )
       : undefined;
+    if (same && selection?.order.id === same.id) {
+      setAdding(false);
+      leave((saved) => {
+        close();
+        setTitle("");
+        void addOneMore(
+          saved && saved.id === same.id && isOrder(saved) ? saved : same,
+        ).catch((e) => help(String(e), true));
+      });
+      return;
+    }
     try {
-      if (same) {
-        const grown: Order = {
-          ...same,
-          data: { ...same.data, quantity: same.data.quantity + 1 },
-        };
-        const next = await put(grown, true);
-        announce(
-          "Added 1 more to " + same.title,
-          () =>
-            void put({ ...next, data: same.data }, true).catch((e) =>
-              help(String(e), true),
-            ),
-        );
-      } else {
+      if (same) await addOneMore(same);
+      else {
         const { id: _, ...draft } = newOrder(today, name, tokens.list, match);
         await put(draft);
       }

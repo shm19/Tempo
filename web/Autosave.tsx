@@ -147,9 +147,11 @@ export function useAutosave(snapshot: Snapshot) {
       return (
         <Alert error>
           <span>{error}</span>
-          <button type="button" onClick={() => void flush()}>
-            Retry
-          </button>
+          {!(conflict && discard) && (
+            <button type="button" onClick={() => void flush()}>
+              Retry
+            </button>
+          )}
           {conflict && discard && snapshot.copyLabel && (
             <button
               type="button"

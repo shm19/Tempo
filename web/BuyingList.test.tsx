@@ -497,3 +497,23 @@ it("opens the order's item in Spending from the order pane", () => {
   click(/See in Spending/);
   expect(openSpending).toHaveBeenCalledWith("p:p-Soap");
 });
+
+it("adds one more to the order whose pane is open without losing its edit", async () => {
+  const milk = order("Milk", { quantity: 2 });
+  const { put } = setup([milk], milk.id);
+  fireEvent.change(screen.getByLabelText("Item name"), {
+    target: { value: "Milk 1L" },
+  });
+  const input = screen.getByLabelText("Add an item");
+  fireEvent.change(input, { target: { value: "milk" } });
+  fireEvent.submit(input.closest("form")!);
+  await screen.findByText("Added 1 more to Milk 1L");
+  expect(put.mock.calls).toHaveLength(2);
+  expect(put.mock.calls[0][0]).toMatchObject({ version: 1, title: "Milk 1L" });
+  expect(put.mock.calls[1][0]).toMatchObject({
+    version: 2,
+    title: "Milk 1L",
+    data: { quantity: 3 },
+  });
+  expect(screen.queryByLabelText("Item name")).toBeNull();
+});

@@ -63,6 +63,7 @@ import {
   type Draft,
   type Item,
   type SmartList,
+  afterEdit,
 } from "./model";
 import { SmartListNav } from "./SmartListNav";
 import { SmartIcon } from "./SmartIcon";
@@ -511,6 +512,15 @@ function Workspace() {
     }[x.kind];
     if (!quiet) help(noun + ("id" in x ? " updated" : " saved"));
     return saved;
+  }
+  function putOutsidePane(x: Draft | Item) {
+    if (!("id" in x) || x.id !== activeId) return put(x);
+    const before = items.find((t) => t.id === x.id) ?? x;
+    return new Promise<Item>((resolve, reject) =>
+      leave((saved) => {
+        put(afterEdit(before, x, saved)).then(resolve, reject);
+      }),
+    );
   }
   async function remove(x: Item, quiet = false) {
     await request("items/" + x.id + "?version=" + x.version, {
@@ -1151,7 +1161,11 @@ function Workspace() {
               </div>
             )}
             {page === "Calendar" && (
-              <Calendar {...props} menuButton={menuButton} />
+              <Calendar
+                {...props}
+                put={putOutsidePane}
+                menuButton={menuButton}
+              />
             )}
             {page === "Focus" && <Focus {...props} remove={remove} />}
             {page === "Food" && <Food {...props} guard={guard} />}

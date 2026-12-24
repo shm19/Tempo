@@ -116,12 +116,22 @@ it("records only units still needed, keeps the estimate and flushes navigation e
     title: "Skipjack tuna",
   });
 });
-it("updates one payment without adding a second, and protects a conflicting draft", async () => {
+it("offers no Retry on a version conflict, because it can never succeed", async () => {
   const { save, close } = setup(order, 0);
   save.mockRejectedValueOnce(new ConflictError("Order was updated"));
   change("Paid per unit", "100");
   click("Update purchase");
   await screen.findByText("Order was updated");
+  expect(close).not.toHaveBeenCalled();
+  expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Discard changes" })).toBeTruthy();
+});
+it("updates one payment without adding a second, and protects an unsaved draft", async () => {
+  const { save, close } = setup(order, 0);
+  save.mockRejectedValueOnce(new Error("Server is busy"));
+  change("Paid per unit", "100");
+  click("Update purchase");
+  await screen.findByText("Server is busy");
   expect(close).not.toHaveBeenCalled();
   click("Retry");
   await screen.findByText("Saved");
