@@ -47,7 +47,7 @@ See BACKLOG.md for features under development.
 
 ## Settings
 - Settings · One page with a left section list that follows scrolling and an autosave Saved indicator. Sections: Tasks (defaults, recognize dates and times, smart lists with the sidebar row menu, lists with icon change and New list), Calendar & dates, Focus, Reflect, Money (link to Limits), Notifications, Data. Every choice uses the shared Dropdown. Settings kept only in this browser carry a "This browser" tag.
-- Reminders · Open tasks or journal from the in-app banner, or dismiss for the session.
+- Reminders · Open tasks or journal from the in-app banner on any page, Focus included, or dismiss for the session.
 
 ## Conflicts
 - Editor · A stale save or delete returns a conflict. The newer record and its attachments survive.
@@ -136,7 +136,7 @@ See BACKLOG.md for features under development.
 
 - Today · Choose a mood in Journal.
 
-- Search · Use the touchscreen search icon or ⌘F or Ctrl+F. Search titles across tasks, lists, habits, Journal and earlier notes. Use the arrows, Enter or Escape.
+- Search · Use the touchscreen search icon or ⌘F or Ctrl+F. Search titles and text across tasks (notes and checklists included), lists, habits, Journal and earlier notes; a match inside the text shows a snippet, and each group lists at most 50. Use the arrows, Enter or Escape.
 
 - Text fields · Search and quick capture use a single focus line. Search shows an illustrated empty state before typing.
 

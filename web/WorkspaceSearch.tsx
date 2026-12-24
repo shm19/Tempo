@@ -22,6 +22,19 @@ const types = [
   ["note", "Earlier notes", FileText],
 ] as const;
 
+const shownPerGroup = 50;
+const plain = (text: string) => text.normalize().toLowerCase();
+function snippet(text: string, term: string) {
+  const line = text.normalize().replace(/\s+/g, " ").trim();
+  const at = plain(line).indexOf(term);
+  if (at < 0) return "";
+  const from = Math.max(0, at - 24);
+  const to = at + term.length + 40;
+  return (
+    (from ? "…" : "") + line.slice(from, to) + (to < line.length ? "…" : "")
+  );
+}
+
 type Result = { title: string; detail: string; target: Item | string };
 
 function matches(
@@ -30,11 +43,11 @@ function matches(
   query: string,
   displayDate: Calendar["displayDate"],
 ) {
-  const term = query.trim().normalize().toLowerCase();
+  const term = plain(query.trim().replace(/\s+/g, " "));
   const groups = types.map(([kind, label, Icon]) => {
     const results: Result[] = [];
-    const includes = (title: string) =>
-      title.normalize().toLowerCase().includes(term);
+    const inText: Result[] = [];
+    const includes = (title: string) => plain(title).includes(term);
     if (term && kind === "list") {
       for (const title of lists)
         if (includes(title)) results.push({ title, detail: "", target: title });
@@ -43,8 +56,14 @@ function matches(
         if (item.kind !== kind) continue;
         const title =
           item.title.trim() || (kind === "journal" ? "Journal" : "Untitled");
-        if (!includes(title)) continue;
-        const detail =
+        const { body, note, steps } = item.data;
+        const found = includes(title)
+          ? ""
+          : [body, note, ...(steps ?? []).map((s) => s.title)]
+              .map((text) => (text ? snippet(text, term) : ""))
+              .find(Boolean);
+        if (found === undefined) continue;
+        const about =
           kind === "task"
             ? [
                 item.data.list,
@@ -56,10 +75,17 @@ function matches(
             : kind === "habit"
               ? ""
               : displayDate(item.date);
-        results.push({ title, detail, target: item });
+        const detail = [found, about].filter(Boolean).join(" · ");
+        (found ? inText : results).push({ title, detail, target: item });
       }
     }
-    return { label, Icon, results };
+    results.push(...inText);
+    return {
+      label,
+      Icon,
+      total: results.length,
+      results: results.slice(0, shownPerGroup),
+    };
   });
   return { groups, rows: groups.flatMap((g) => g.results) };
 }
@@ -108,7 +134,7 @@ export function WorkspaceSearch({
         <input
           ref={input}
           role="combobox"
-          aria-label="Search titles"
+          aria-label="Search titles and text"
           aria-controls="workspaceMatches"
           aria-expanded="true"
           aria-autocomplete="list"
@@ -144,11 +170,14 @@ export function WorkspaceSearch({
       </div>
       <div role="listbox" aria-label="Results" id="workspaceMatches">
         {groups.map(
-          ({ label, Icon, results }) =>
+          ({ label, Icon, total, results }) =>
             results.length > 0 && (
               <div role="group" aria-label={label} key={label}>
                 <small>
-                  {label} · {results.length}
+                  {label} ·{" "}
+                  {total > results.length
+                    ? `first ${results.length} of ${total}`
+                    : total}
                 </small>
                 {results.map(({ target, title, detail }) => {
                   const i = offset++;
@@ -228,7 +257,7 @@ export function WorkspaceSearch({
           </svg>
           <p role="status">
             {query.trim()
-              ? "No matching titles"
+              ? "No matches"
               : "Search tasks, lists, habits, journal entries and notes"}
           </p>
         </div>

@@ -271,7 +271,7 @@ it("opens grouped title search, restores focus and opens a list from the keyboar
   fireEvent.keyDown(field, { metaKey: true, key: "k" });
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(fireEvent.keyDown(field, { metaKey: true, key: "f" })).toBe(false);
-  const search = screen.getByLabelText("Search titles");
+  const search = screen.getByLabelText("Search titles and text");
   expect(document.activeElement).toBe(search);
   fireEvent(
     screen.getByRole("dialog"),
@@ -279,14 +279,14 @@ it("opens grouped title search, restores focus and opens a list from the keyboar
   );
   expect(document.activeElement).toBe(field);
   fireEvent.keyDown(window, { ctrlKey: true, key: "f" });
-  const query = screen.getByLabelText("Search titles");
+  const query = screen.getByLabelText("Search titles and text");
   fireEvent.change(query, { target: { value: "  WORk " } });
   expect(screen.getByRole("option").textContent).toBe("Work");
   fireEvent.keyDown(query, { key: "Enter" });
   expect(await screen.findByRole("heading", { name: "Work" })).toBeTruthy();
 });
 
-it("searches saved titles across categories without exposing body matches or activities", async () => {
+it("searches saved titles across categories and their text, without activities", async () => {
   const items = ["task", "habit", "journal", "note", "activity"].map(
     (kind, i) => ({
       id: i + 1,
@@ -300,9 +300,11 @@ it("searches saved titles across categories without exposing body matches or act
   fireEvent.click(screen.getByLabelText("Refresh workspace"));
   await screen.findByTitle("Work");
   fireEvent.click(screen.getByLabelText("Search workspace"));
-  const input = screen.getByLabelText("Search titles");
+  const input = screen.getByLabelText("Search titles and text");
   fireEvent.change(input, { target: { value: "hidden words" } });
-  expect(screen.getByText("No matching titles")).toBeTruthy();
+  expect(screen.getAllByRole("option")).toHaveLength(4);
+  fireEvent.change(input, { target: { value: "nowhere" } });
+  expect(screen.getByText("No matches")).toBeTruthy();
   expect(document.querySelector(".searchFoot")?.textContent).toBe(
     "↑↓ moveEnter openEsc close",
   );

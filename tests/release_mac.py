@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory() as folder,zipfile.ZipFile(sys.argv[1]) as z:
     p.get_by_label("Filter and sort",exact=True).wait_for()
     assert not p.get_by_text("Schedule",exact=True).count()
    p.keyboard.press("Meta+f")
-   p.get_by_label("Search titles").fill("Package check")
+   p.get_by_label("Search titles and text").fill("Package check")
    p.get_by_role("option").first.click()
    p.get_by_label("Schedule task",exact=True).click()
    p.get_by_text("Date",exact=True).first.wait_for()
