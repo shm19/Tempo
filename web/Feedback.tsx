@@ -6,6 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import { CircleAlert, CircleCheck, Trash2, X } from "lucide-react";
 import "./Feedback.css";
 
@@ -89,7 +90,8 @@ export function Alert({
   error?: boolean;
   dismiss?: () => void;
 }) {
-  return (
+  const host = dismiss && document.querySelector(".alerts");
+  const alert = (
     <div
       className={"feedback" + (dismiss ? " floating" : "")}
       role={error ? "alert" : "status"}
@@ -107,4 +109,5 @@ export function Alert({
       )}
     </div>
   );
+  return host ? createPortal(alert, host) : alert;
 }

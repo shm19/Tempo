@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { Confirmations, useConfirm } from "./Feedback";
+import { Alert, Confirmations, useConfirm } from "./Feedback";
 
 HTMLDialogElement.prototype.showModal = function () {
   this.open = true;
@@ -41,3 +41,19 @@ it.each([
     expect(!!yes.querySelector("svg")).toBe(icon);
   },
 );
+
+it("floats a dismissible alert in the shared host, never inside the page layout", () => {
+  const page = (open: boolean) => (
+    <>
+      <section data-testid="page">
+        {open && <Alert dismiss={vi.fn()}>Added 60</Alert>}
+        <Alert error>Could not save</Alert>
+      </section>
+      <div className="alerts" />
+    </>
+  );
+  const { container, rerender } = render(page(false));
+  rerender(page(true));
+  expect(container.querySelector(".alerts")?.textContent).toBe("Added 60");
+  expect(screen.getByTestId("page").textContent).toBe("Could not save");
+});
