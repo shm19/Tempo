@@ -7,7 +7,7 @@ See BACKLOG.md for features under development.
 - Telegram · Private chat commands for capture, lists and completion. Automated bot tests passed. Live delivery requires credentials.
 
 ## Text scheduling
-- Quick capture · Toggle the wand to detect dates, time, task estimate, due date and reminders.
+- Quick capture · Toggle the wand to detect dates, time, task estimate, due date and reminders. Bare month names and sun, sat or wed inside a title stay words; "at 1" to "at 5" mean the afternoon.
 - Inline add · Today, Tasks and each list start with one "Add task" field and a date chip (Today on Today, none elsewhere); typed dates are recognised. Enter adds in place and keeps focus, Shift+Enter adds a description line, Undo follows. ⌘/Ctrl+Shift+Enter opens the full Quick capture form. Option/Alt+A, outside a text field, focuses the field (opening Tasks first when the page has none).
 - Completed group · Each list ends with a "Completed N" group, open by default and remembered per list: ticked rows in a muted colour, newest first, completion date on the right. Unticking moves a task back.
 - Parsed schedule · Open the preview to edit the time fields or type a literal title with the wand disabled.

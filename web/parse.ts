@@ -1,5 +1,5 @@
-import { parse } from "chrono-node";
-import { dayKey, taskDraft } from "./model";
+import { parse, type ParsedResult } from "chrono-node";
+import { dayKey, shift, taskDraft } from "./model";
 import {
   jalaliMonthLength,
   toGregorian,
@@ -50,6 +50,51 @@ function shamsiDates(text: string, now: Date) {
     return all;
   });
 }
+const bareMonth =
+  /^(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?$/i;
+const wordlikeDay = /^(?:sun|sat|wed)\.?$/i;
+const datePrefix =
+  /\b(?:on|in|by|due|before|until|till|from|next|this|last|every|remind(?: me)?)\s*$/i;
+const phraseEnd =
+  /^\s*(?:$|[,.;:!?)~\d]|[-–—]\s|(?:at|by|due|remind)\b|for\s+\d)/i;
+function isOrdinaryWord({ text: word, index }: ParsedResult, text: string) {
+  const before = text.slice(0, index);
+  if (datePrefix.test(before)) return false;
+  if (bareMonth.test(word)) return true;
+  return (
+    wordlikeDay.test(word) &&
+    (/\b(?:the|a|my)\s*$/i.test(before) ||
+      !phraseEnd.test(text.slice(index + word.length)))
+  );
+}
+function startOf(
+  { start, text: words, index }: ParsedResult,
+  raw: string,
+  now: Date,
+) {
+  const date = start.date();
+  const hour = start.get("hour") ?? 0;
+  const written = raw.slice(Math.max(0, index - 3), index + words.length);
+  if (
+    !start.isCertain("hour") ||
+    start.isCertain("meridiem") ||
+    /morning|night/i.test(written) ||
+    !new RegExp("\\bat\\s+" + hour + "(?!\\d)", "i").test(written) ||
+    hour < 1 ||
+    hour > 5
+  )
+    return date;
+  date.setHours(hour + 12);
+  if (
+    !(["day", "weekday", "month", "year"] as const).some((part) =>
+      start.isCertain(part),
+    )
+  ) {
+    const earlier = new Date(shift(dayKey(date), -1) + "T" + hm(date));
+    if (earlier >= now) return earlier;
+  }
+  return date;
+}
 function duration(n: string, u: string) {
   return Number(n) * (u.startsWith("h") ? 60 : 1);
 }
@@ -84,7 +129,7 @@ export function recognize(
     }
   }
   const dates = parse(text, now, { forwardDate: true }).filter(
-    (x) => !/^\d{1,4}$/.test(x.text),
+    (x) => !/^\d{1,4}$/.test(x.text) && !isOrdinaryWord(x, text),
   );
   let scheduled = false;
   const spans: [number, number][] = [];
@@ -95,7 +140,7 @@ export function recognize(
         .match(
           /\b(due(?: on)?|by|remind(?: me)?(?: at| on| in)?|on|at)\s*$/i,
         )?.[0] || "";
-    const date = result.start.date(),
+    const date = startOf(result, text, now),
       timed = result.start.isCertain("hour");
     if (/^due|^by/i.test(prefix)) {
       if (timed || data.due) continue;
