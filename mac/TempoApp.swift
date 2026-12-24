@@ -257,6 +257,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
 
   func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { retries = 0 }
 
+  func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { reloadSoon() }
+
+  func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+    if (error as NSError).code != NSURLErrorCancelled { reloadSoon() }
+  }
+
+  func reloadSoon() {
+    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { self.reload() }
+  }
+
   func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
     retries += 1
     if retries == 1 {
@@ -266,7 +276,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
       try? task.run()
     }
     if retries <= 10 {
-      DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { self.reload() }
+      reloadSoon()
     } else {
       webView.loadHTMLString(
         "<body style=\"font:15px -apple-system;background:#f5f0e6;color:#2b2620;padding:48px\"><h2>Tempo is not running</h2><p>The Tempo service on port 4300 did not answer. Start it with <code>launchctl kickstart gui/$(id -u)/com.shayan.tempo</code>, then press ⌘R.</p></body>",
