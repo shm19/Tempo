@@ -458,6 +458,46 @@ fn month_end_and_weekday_validation() {
 }
 
 #[test]
+fn completing_a_reopened_repeat_replaces_a_deleted_copy_only() -> Result<()> {
+    let db = database();
+    let toggle = |done: bool| -> Result<()> {
+        let mut task = store::items(&db, None)?
+            .into_iter()
+            .find(|x| x.id == 1)
+            .unwrap();
+        task.data["done"] = done.into();
+        store::save(&db, Some(1), task)?;
+        Ok(())
+    };
+    let mut task = store::Item::task("Water plants", "2026-12-14", "Home");
+    task.data["repeat"] = "daily".into();
+    store::save(&db, None, task)?;
+    toggle(true)?;
+    db.execute(
+        "UPDATE items SET title='Renamed', date='2026-12-01' WHERE id<>1",
+        [],
+    )?;
+    toggle(false)?;
+    toggle(true)?;
+    assert_eq!(store::items(&db, None)?.len(), 2);
+    toggle(false)?;
+    db.execute("DELETE FROM items WHERE id<>1", [])?;
+    toggle(true)?;
+    let copy = store::items(&db, None)?
+        .into_iter()
+        .find(|x| x.id != 1)
+        .unwrap();
+    assert_eq!(copy.date, "2026-12-15");
+    assert_eq!(copy.data["done"], false);
+    toggle(false)?;
+    db.execute("DELETE FROM items WHERE id<>1", [])?;
+    db.execute("DELETE FROM successors", [])?;
+    toggle(true)?;
+    assert_eq!(store::items(&db, None)?.len(), 1);
+    Ok(())
+}
+
+#[test]
 fn only_unscheduled_tasks_allow_an_empty_date() {
     let db = database();
     let mut t = store::Item::task("Unscheduled", "", "Work");

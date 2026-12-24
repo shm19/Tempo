@@ -74,7 +74,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T182 BUILT · Ticking or dragging a task in Calendar, or adding one more of an item in Buying list, while its pane is open no longer leaves the pane unable to save; a version conflict no longer offers a Retry that cannot work (Fable review).
 - T183 BUILT · Quick add leaves ordinary words alone: bare month names, and sun, sat, mar, may or wed inside a title, are not dates; "at 5" means 17:00 (Fable review).
 - T184 BUILT · Add an expense picks the price, not the quantity, in "2 pizzas 30", and drops the word after a price in "شیر ۲۰ هزار" (Fable review).
-- T185 QUEUED · A repeating task that is unticked, whose next copy is deleted, makes a new copy when completed again (Fable review). T130 stays open.
+- T185 BUILT · A repeating task that is unticked, whose next copy is deleted, makes a new copy when completed again (Fable review). T130 stays open.
 - T186 QUEUED · Reminders show and chime on the Focus page too, and a dismissed one stays dismissed for the session (Fable review, owner: "and then do the next as well").
 - T187 QUEUED · Workspace search finds text inside journals, notes and tasks, with a snippet, at most 50 results per group (Fable review).
 - T188 QUEUED · A running focus timer redraws only its clock, and the focus history shows the latest 100 records with Show more (Fable review).

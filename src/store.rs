@@ -984,7 +984,8 @@ pub fn open(path: &Path) -> Result<Connection> {
     CREATE TEMP TABLE staging(id INTEGER PRIMARY KEY, mime TEXT NOT NULL, content BLOB NOT NULL, created INTEGER DEFAULT(unixepoch()));")?;
     migrate(&db)?;
     db.execute_batch(
-        "CREATE UNIQUE INDEX IF NOT EXISTS workout_day_date ON items(date) WHERE kind='workoutDay';
+        "CREATE TABLE IF NOT EXISTS successors(task INTEGER PRIMARY KEY, child INTEGER NOT NULL);
+         CREATE UNIQUE INDEX IF NOT EXISTS workout_day_date ON items(date) WHERE kind='workoutDay';
          CREATE UNIQUE INDEX IF NOT EXISTS food_day_date ON items(date) WHERE kind='foodDay';
          CREATE UNIQUE INDEX IF NOT EXISTS automatic_habit_source ON items(json_extract(data,'$.automation')) WHERE kind='habit';",
     )?;
@@ -1257,10 +1258,16 @@ pub fn save_in(tx: &Connection, id: Option<i64>, mut item: Item) -> Result<Item>
             && old["done"] == false
             && item.data["done"] == true
             && item.data.get("repeat").is_some()
-            && tx.execute("INSERT OR IGNORE INTO spawned(task) VALUES(?)", [id])? == 1
         {
             let child = crate::recurring::next(&item, shamsi_calendar(tx)?)?;
-            save_in(tx, None, child)?;
+            let first = tx.execute("INSERT OR IGNORE INTO spawned(task) VALUES(?)", [id])? == 1;
+            if first || successor_deleted(tx, id)? {
+                let child = save_in(tx, None, child)?;
+                tx.execute(
+                    "INSERT OR REPLACE INTO successors(task,child) VALUES(?,?)",
+                    [id, child.id],
+                )?;
+            }
         }
         prune(tx, &old)?
     } else {
@@ -1306,6 +1313,12 @@ pub fn done(db: &Connection, id: i64) -> Result<Value> {
         tx.commit()?
     }
     Ok(json!({"id":id,"done":true}))
+}
+
+fn successor_deleted(tx: &Connection, id: i64) -> Result<bool> {
+    Ok(tx
+        .prepare("SELECT 1 FROM successors WHERE task=? AND child NOT IN (SELECT id FROM items)")?
+        .exists([id])?)
 }
 
 pub fn summary(db: &Connection, date: &str) -> Result<Value> {
