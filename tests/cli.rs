@@ -195,3 +195,73 @@ fn backup_snapshot_can_be_read_through_the_binary() {
         }
     }
 }
+
+#[cfg(target_os = "macos")]
+#[test]
+fn mac_backup_keeps_the_newest_snapshots_and_refuses_a_missing_database() {
+    let root = env::temp_dir().join(format!(
+        "tempo mac backup {}-{}",
+        std::process::id(),
+        chrono::Local::now().timestamp_micros()
+    ));
+    let dest = root.join("Tempo Backups");
+    std::fs::create_dir_all(&dest).unwrap();
+    let db = root.join("tempo.sqlite3");
+    let run = |keep: &str| {
+        Command::new(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/scripts/backup-mac.sh"
+        ))
+        .env("TEMPO_BIN", env!("CARGO_BIN_EXE_tempo"))
+        .env("TEMPO_DB", &db)
+        .env("TEMPO_BACKUP_DIR", &dest)
+        .env("TEMPO_BACKUP_KEEP", keep)
+        .output()
+        .unwrap()
+    };
+    assert!(!run("2").status.success());
+    assert!(!db.exists());
+    let added = Command::new(env!("CARGO_BIN_EXE_tempo"))
+        .args(["add", "Kept", "2026-12-14", "Work"])
+        .env("TEMPO_DB", &db)
+        .output()
+        .unwrap();
+    assert!(added.status.success());
+    for day in ["2026-01-01", "2026-01-02"] {
+        std::fs::write(dest.join(format!("tempo-{day}.sqlite3")), "old").unwrap();
+    }
+    std::fs::write(dest.join("mine.sqlite3"), "untouched").unwrap();
+    for _ in 0..2 {
+        let result = run("2");
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+    }
+    for keep in ["0", "-1", "abc"] {
+        assert!(!run(keep).status.success());
+    }
+    let hidden = std::fs::read_dir(&dest)
+        .unwrap()
+        .filter(|entry| {
+            let name = entry.as_ref().unwrap().file_name();
+            name.to_string_lossy().starts_with('.')
+        })
+        .count();
+    assert_eq!(hidden, 0);
+    let today = dest.join(format!(
+        "tempo-{}.sqlite3",
+        chrono::Local::now().format("%Y-%m-%d")
+    ));
+    let listed = Command::new(env!("CARGO_BIN_EXE_tempo"))
+        .arg("list")
+        .env("TEMPO_DB", &today)
+        .output()
+        .unwrap();
+    assert!(String::from_utf8_lossy(&listed.stdout).contains("Kept"));
+    assert!(!dest.join("tempo-2026-01-01.sqlite3").exists());
+    assert!(dest.join("tempo-2026-01-02.sqlite3").exists());
+    assert!(dest.join("mine.sqlite3").exists());
+    std::fs::remove_dir_all(root).unwrap();
+}

@@ -70,6 +70,16 @@ Work through the design pass in order, one row at a time. External checks and la
 - T178 BUILT · ~ picks the category inline in Add an expense and in the Buying list add field (owner 2026-12-21), reusing the task token picker (T173). A picked category overrides the keyword guess; the token is stripped from the description; the price keeps being read from the text.
 - T179 BUILT · The "Added" toast on Expenses stretched into a huge black shape and pushed the details pane down while a pane was open (owner 2026-12-24). It was a cell in the page grid; every dismissible Alert now mounts in the shared floating container, Buying list included.
 - T180 BUILT · Add an expense understands yesterday, day before yesterday, N days ago, last Friday and دیروز, shows the day in the field while typing and strips it from the description; Transport keywords gain snap, tapsi and تپسی, in the defaults and in the owner's saved settings (owner 2026-12-24).
+- T181 BUILT · Daily automatic backup of the Mac database outside the project folder, 30 kept, with a notice when it fails (Fable review 2026-12-24, owner: "Fix top five").
+- T182 QUEUED · Ticking or dragging a task in Calendar, or adding one more of an item in Buying list, while its pane is open no longer leaves the pane unable to save; a version conflict no longer offers a Retry that cannot work (Fable review).
+- T183 QUEUED · Quick add leaves ordinary words alone: bare month names, and sun, sat, mar, may or wed inside a title, are not dates; "at 5" means 17:00 (Fable review).
+- T184 QUEUED · Add an expense picks the price, not the quantity, in "2 pizzas 30", and drops the word after a price in "شیر ۲۰ هزار" (Fable review).
+- T185 QUEUED · A repeating task that is unticked, whose next copy is deleted, makes a new copy when completed again (Fable review). T130 stays open.
+- T186 QUEUED · Reminders show and chime on the Focus page too, and a dismissed one stays dismissed for the session (Fable review, owner: "and then do the next as well").
+- T187 QUEUED · Workspace search finds text inside journals, notes and tasks, with a snippet, at most 50 results per group (Fable review).
+- T188 QUEUED · A running focus timer redraws only its clock, and the focus history shows the latest 100 records with Show more (Fable review).
+- T189 QUEUED · The daily summary counts automatic habits as done (Fable review).
+- T190 QUEUED · The Mac app reloads by itself when its web process dies or a load breaks off (Fable review).
 
 ## Design pass
 

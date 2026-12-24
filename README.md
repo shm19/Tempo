@@ -184,6 +184,7 @@ Run from the project directory, or set an absolute `TEMPO_DB`. A new path create
 - `summary` reports one day's task counts, focus minutes, habit completion and whether you journaled. It holds no private writing, so it is the safest command to hand to an AI agent.
 - `list` accepts task, note, journal, focus, habit or settings. `list activity` is read-only access to records from older versions.
 - `export` prints item JSON including private text and attachment IDs, without binary media. A process with full CLI access can read everything.
+- `scripts/backup-mac.sh install` sets up a daily backup on macOS at 13:00 (or at the next wake) into `~/Tempo Backups`, keeps the newest 30 and shows a notification when it fails. Change the folder or count with `TEMPO_BACKUP_DIR` and `TEMPO_BACKUP_KEEP` when running it by hand.
 - `backup` writes a consistent online snapshot. To restore, stop Tempo and point `TEMPO_DB` at a copy of the snapshot. Never overwrite a live database.
 
 `python3 scripts/weekly.py` compares the last seven complete days and suggests one change. Add `--agent /path/to/trusted-adapter` to hand the seven daily summaries to a program you trust. Nothing is scheduled by default.
