@@ -78,7 +78,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T186 BUILT · Reminders show and chime on the Focus page too, and a dismissed one stays dismissed for the session (Fable review, owner: "and then do the next as well").
 - T187 BUILT · Workspace search finds text inside journals, notes and tasks, with a snippet, at most 50 results per group (Fable review).
 - T188 BUILT · A running focus timer redraws only its clock, and the focus history shows the latest 100 records with Show more (Fable review).
-- T189 QUEUED · The daily summary counts automatic habits as done (Fable review).
+- T189 BUILT · The daily summary counts automatic habits as done (Fable review).
 - T190 QUEUED · The Mac app reloads by itself when its web process dies or a load breaks off (Fable review).
 
 ## Design pass

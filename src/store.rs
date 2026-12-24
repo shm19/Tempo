@@ -1324,10 +1324,23 @@ fn successor_deleted(tx: &Connection, id: i64) -> Result<bool> {
 pub fn summary(db: &Connection, date: &str) -> Result<Value> {
     ensure!(date_ok(date), "Use YYYY-MM-DD");
     let mut stmt=db.prepare("WITH records AS (
-      SELECT kind,date,data,EXISTS(SELECT 1 FROM json_each(data,'$.days') WHERE value=?1) AS checked
+      SELECT kind,date,data,EXISTS(SELECT 1 FROM json_each(data,'$.days') WHERE value=?1) AS checked,
+        date<=?1 AND NOT EXISTS(SELECT 1 FROM json_each(data,'$.automaticExcluded') WHERE value=?1)
+        AND CASE json_extract(data,'$.automation')
+          WHEN 'journal' THEN EXISTS(SELECT 1 FROM items i WHERE i.kind='journal' AND i.date=?1)
+          WHEN 'workout' THEN EXISTS(SELECT 1 FROM items i WHERE i.kind='workoutDay' AND i.date=?1
+            AND json_extract(i.data,'$.completed')=1 AND coalesce(json_extract(i.data,'$.rest'),0)=0)
+          WHEN 'expenses' THEN EXISTS(SELECT 1 FROM items i WHERE i.kind='expense' AND i.date=?1)
+            OR EXISTS(SELECT 1 FROM items i, json_each(i.data,'$.payments') p
+              WHERE i.kind='purchase' AND json_extract(p.value,'$.date')=?1)
+          WHEN 'homeFood' THEN EXISTS(SELECT 1 FROM items i, json_each(i.data) meal
+            WHERE i.kind='foodDay' AND i.date=?1 AND meal.key IN ('lunch','dinner')
+            AND json_extract(meal.value,'$.eaten')=1
+            AND coalesce(json_extract(meal.value,'$.atHome'), lower(trim(json_extract(meal.value,'$.name')))<>'eating out')=1)
+          ELSE 0 END AS automatic
       FROM items WHERE date=?1 OR kind='habit'
     )
-    SELECT kind,count(*),sum(json_extract(data,'$.done')),sum(json_extract(data,'$.minutes')),sum(checked)
+    SELECT kind,count(*),sum(json_extract(data,'$.done')),sum(json_extract(data,'$.minutes')),sum(checked OR automatic)
     FROM records WHERE kind!='habit' OR checked OR (date<=?1 AND CASE json_extract(data,'$.frequency')
         WHEN 'weekly' THEN EXISTS(SELECT 1 FROM json_each(data,'$.weekdays') WHERE value=CAST(strftime('%w',?1) AS INTEGER))
         WHEN 'interval' THEN (julianday(?1)-julianday(date)) % json_extract(data,'$.interval')=0

@@ -1824,6 +1824,40 @@ fn workout_groups_reject_overlapping_weekdays_on_create_and_update() -> Result<(
     Ok(())
 }
 
+#[test]
+fn summary_counts_automatic_habits_from_the_day_activity() -> Result<()> {
+    let db = database();
+    store::seed_automatic_habits(&db, "2026-12-14")?;
+    let done = |date: &str| store::summary(&db, date).unwrap()["habitsDone"].clone();
+    assert_eq!(done("2026-12-14"), 0);
+    store::save(&db, None, record("journal", json!({"body":"Entry"})))?;
+    assert_eq!(done("2026-12-14"), 1);
+    store::save(
+        &db,
+        None,
+        record("expense", json!({"amount":1200,"category":"Other"})),
+    )?;
+    assert_eq!(done("2026-12-14"), 2);
+    let lunch = |name: &str| json!({"lunch":{"name":name,"portions":1,"eaten":true},"sources":[]});
+    let mut food = record("foodDay", lunch("Eating out"));
+    food.title = "Food".into();
+    let mut food = store::save(&db, None, food)?;
+    assert_eq!(done("2026-12-14"), 2);
+    food.data = lunch("Soup");
+    store::save(&db, Some(food.id), food)?;
+    assert_eq!(done("2026-12-14"), 3);
+    let mut journal = store::items(&db, Some("habit"))?
+        .into_iter()
+        .find(|x| x.data["automation"] == "journal")
+        .unwrap();
+    journal.data["automaticExcluded"] = json!(["2026-12-14"]);
+    store::save(&db, Some(journal.id), journal)?;
+    assert_eq!(done("2026-12-14"), 2);
+    assert_eq!(done("2026-12-15"), 0);
+    assert_eq!(store::summary(&db, "2026-12-14")?["habits"], 4);
+    Ok(())
+}
+
 #[tokio::test]
 async fn automatic_habits_are_seeded_once_and_support_delete_and_undo() -> Result<()> {
     let db = database();
