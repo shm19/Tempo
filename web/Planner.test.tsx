@@ -10,7 +10,7 @@ import {
   within,
 } from "@testing-library/react";
 import { Calendar, Focus, Insights } from "./Planner";
-import type { Item, Props } from "./model";
+import { shift, type Item, type Props } from "./model";
 import { gregorianCalendar } from "./calendar";
 const { longDate } = gregorianCalendar;
 const today = "2026-12-14";
@@ -665,4 +665,21 @@ it("deletes a focus record only after confirming", async () => {
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));
   });
   expect(remove).toHaveBeenCalledWith(expect.objectContaining({ id: 8 }));
+});
+
+it("lists the latest 100 focus records and shows more on request", () => {
+  const items: Item[] = Array.from({ length: 130 }, (_, i) => ({
+    id: i + 1,
+    kind: "focus",
+    title: "Session " + i,
+    date: shift("2026-12-15", -i),
+    data: { time: "10:00", minutes: 25, list: "Inbox" },
+  }));
+  render(<Focus {...props()} items={items} />);
+  expect(document.querySelectorAll(".focusRecord")).toHaveLength(100);
+  expect(screen.getByText("Session 0")).toBeTruthy();
+  expect(screen.queryByText("Session 129")).toBeNull();
+  click("Show more");
+  expect(screen.getByText("Session 129")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
 });

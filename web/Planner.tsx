@@ -14,7 +14,7 @@ import {
   type Edge,
 } from "./calendarLayout";
 import { FocusTimer } from "./FocusTimer";
-export { useFocusClock } from "./FocusTimer";
+export { FocusClock } from "./FocusTimer";
 import { Alert } from "./Feedback";
 import { DateTimePicker } from "./DateTimePicker";
 
@@ -578,6 +578,7 @@ function Overflow({
     </dialog>
   );
 }
+const historyPage = 100;
 export function Focus({
   items,
   edit,
@@ -592,12 +593,13 @@ export function Focus({
   const history = items
     .filter((x) => x.kind === "focus")
     .sort((a, b) => b.date.localeCompare(a.date) || byTime(b, a));
+  const [shown, setShown] = useState(historyPage);
   const groups = new Map<string, Item[]>();
-  for (const x of history) {
+  for (const x of history.slice(0, shown)) {
     if (!groups.has(x.date)) groups.set(x.date, []);
     groups.get(x.date)!.push(x);
   }
-  const done = groups.get(today) || [];
+  const done = history.filter((x) => x.date === today);
   const durationOf = (records: Item[]) =>
     records.reduce((n, x) => n + (x.data.minutes || 0), 0);
   const summary: [string, number, ((n: number) => string)?][] = [
@@ -690,6 +692,14 @@ export function Focus({
             ))}
           </section>
         ))}
+        {history.length > shown && (
+          <button
+            className="secondary"
+            onClick={() => setShown(shown + historyPage)}
+          >
+            Show more
+          </button>
+        )}
       </aside>
     </div>
   );

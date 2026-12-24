@@ -180,6 +180,9 @@ export const readLengths = preferences;
 export const saveLengths = (next: Lengths) =>
   localStorage.setItem(preferenceKey, JSON.stringify(next));
 export const lengthOk = valid;
+export function FocusClock({ id }: { id: string }) {
+  return <small id={id}>{useFocusClock()}</small>;
+}
 function clockValue(session: Session, left: number) {
   if (session.phase !== "stopwatch") return fmtClock(left);
   const seconds = Math.floor((session.duration - left) / 1000);

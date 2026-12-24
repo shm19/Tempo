@@ -55,7 +55,7 @@ import {
 } from "lucide-react";
 import "./Fonts.css";
 import "./style.css";
-import { Calendar, Focus, Insights, useFocusClock } from "./Planner";
+import { Calendar, Focus, FocusClock, Insights } from "./Planner";
 import {
   onToday,
   dayKey,
@@ -180,8 +180,7 @@ function Workspace() {
       ? "Local workspace"
       : "Self-hosted";
   const toggleLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
-  const version = useRef(0),
-    clock = useFocusClock();
+  const version = useRef(0);
   const [draftCache] = useState(
     () => new Map<string, { title: string; priority: number; list: string }>(),
   );
@@ -656,7 +655,7 @@ function Workspace() {
       <Icon />
       <span>{v}</span>
       <span className="grow" />
-      {v === "Focus" && <small id="nav-Focus">{clock}</small>}
+      {v === "Focus" && <FocusClock id="nav-Focus" />}
       {v === "Today" && (
         <small id="nav-Today">
           <Counter
