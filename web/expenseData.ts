@@ -294,15 +294,24 @@ export function spokenDay(text: string, today: string) {
   }
   return { text };
 }
+const priceUnit = /^(?:هزار|هزارتومن|هزارتومان|تومن|تومان|tomans?)$/i;
 export function parseQuickAdd(
   text: string,
   categories: ExpenseCategory[],
   chosen?: string,
 ) {
-  const words = text.trim().split(/\s+/).filter(Boolean);
+  const words: string[] = [];
+  let priced = false;
+  for (const word of text.trim().split(/\s+/).filter(Boolean)) {
+    if (priced && priceUnit.test(word)) continue;
+    priced = !!parsePrice(word);
+    words.push(word);
+  }
   if (!words.length) return;
-  const at = words.findIndex((w) => !!parsePrice(w));
-  const amount = at < 0 ? undefined : parsePrice(words[at]);
+  const prices = words.map((w) => parsePrice(w) || 0);
+  const amount =
+    (prices[0] && prices.at(-1)) || Math.max(...prices) || undefined;
+  const at = amount ? prices.lastIndexOf(amount) : -1;
   const description = words
     .filter((_, i) => i !== at)
     .join(" ")

@@ -154,6 +154,26 @@ it("parses quick add with a leading amount and a category by name", () => {
   expect(parseQuickAdd("   ", defaultCategories)).toBeUndefined();
 });
 
+it("takes the price rather than the quantity from a quick add", () => {
+  const read = (text: string) => {
+    const found = parseQuickAdd(text, defaultCategories);
+    return [found?.amount, found?.description];
+  };
+  expect(read("2 pizzas 30")).toEqual([3000, "2 pizzas"]);
+  expect(read("6 eggs 5")).toEqual([500, "6 eggs"]);
+  expect(read("milk 45 for 2 people")).toEqual([4500, "milk for 2 people"]);
+  expect(read("30 coffee with 2 friends")).toEqual([
+    3000,
+    "coffee with 2 friends",
+  ]);
+  expect(read("شیر ۲۰ هزار")).toEqual([2000, "شیر"]);
+  expect(read("pizza 30 for 2")).toEqual([3000, "pizza for 2"]);
+  expect(read("taxi 50 terminal 4")).toEqual([5000, "taxi terminal 4"]);
+  expect(read("شیر ۲۰ هزار تومان")).toEqual([2000, "شیر"]);
+  expect(read("۶ تخم مرغ ۵ هزار تومان")).toEqual([500, "۶ تخم مرغ"]);
+  expect(read("20 تومن شیر")).toEqual([2000, "شیر"]);
+});
+
 it("turns each Buying list payment into one ledger row and never an expense", () => {
   const milk = order("Groceries", [
     { date: "2026-12-16", qty: 2, unit: 250 },
