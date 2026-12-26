@@ -30,7 +30,7 @@ The sidebar is organised in three groups, and so is this list.
 |---|---|
 | **Today** | The home page. Overdue and today's tasks with inline add, plus cards for today's habits, focus minutes, the journal and today's spending. Each card opens its full page. |
 | **Tasks** | Lists with emoji icons, priorities, checklists, descriptions, attachments, repeats (daily, chosen weekdays, monthly), deadlines and reminders. Drag to reorder or move between lists. A Completed group closes each list. |
-| **Smart lists** | Saved filters in the sidebar. Today, Tomorrow and Next 7 days come built in; save any filter (lists, priority, due, sort) as your own. |
+| **Smart lists** | Saved filters in the sidebar. Due today, Tomorrow and Next 7 days come built in; save any filter (lists, priority, due, sort) as your own. |
 | **Fast capture** | Type `Plan QA tomorrow at 3pm for 45m due Friday remind me 10m before` and Tempo fills in the fields. Type `~` to pick a list and `!` to pick a priority. ⌥A jumps to the Add task field, ⌘⇧Enter opens Quick Capture, and the Mac app adds global shortcuts from any app: ⌥⌘A for a task and ⌥⌘S for an expense. |
 | **Calendar** | Day, week and month views. Drag and resize timed tasks; saved focus sessions show on the grid. |
 | **Focus** | Pomodoro and stopwatch, linked to a task. Saved sessions build a focus record you can edit or delete. |
@@ -68,7 +68,7 @@ All screenshots use invented demo data.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/tasks.png" alt="Today smart list with the ~ list picker open"><br><sub><b>Tasks</b>: the Today smart list with the <code>~</code> list picker open</sub></td>
+    <td width="50%"><img src="docs/screenshots/tasks.png" alt="Due today smart list with the ~ list picker open"><br><sub><b>Tasks</b>: the Due today smart list with the <code>~</code> list picker open</sub></td>
     <td width="50%"><img src="docs/screenshots/calendar.png" alt="Calendar week view"><br><sub><b>Calendar</b>: week view with tasks and focus sessions</sub></td>
   </tr>
   <tr>

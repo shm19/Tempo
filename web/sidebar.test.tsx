@@ -307,16 +307,15 @@ it("shows the Tempo wordmark and the date folio line on Today only", async () =>
   expect(document.querySelector("main .folio")).toBeNull();
 });
 
-it("opens the Today smart list when Tasks is clicked", async () => {
+it("opens the Due today smart list when Tasks is clicked", async () => {
   render(<App />);
   const nav = await openNav();
   fireEvent.click(nav.getByLabelText("Tasks"));
-  const smart = nav.getAllByLabelText("Today")[1];
-  expect(smart.getAttribute("aria-current")).toBe("page");
+  expect(nav.getByLabelText("Due today").getAttribute("aria-current")).toBe(
+    "page",
+  );
+  expect(nav.getByLabelText("Today").getAttribute("aria-current")).toBeNull();
   expect(
-    nav.getAllByLabelText("Today")[0].getAttribute("aria-current"),
-  ).toBeNull();
-  expect(
-    screen.getAllByRole("heading", { name: "Today" }).length,
+    screen.getAllByRole("heading", { name: "Due today" }).length,
   ).toBeGreaterThan(0);
 });

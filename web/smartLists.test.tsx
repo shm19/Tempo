@@ -378,19 +378,19 @@ it("injects Today first once, even when saved lists lack or include it", () => {
   ]);
 });
 
-it("opens Today with its tasks when Tasks is clicked, and never stores or edits it", async () => {
+it("opens Due today with its tasks when Tasks is clicked, and never stores or edits it", async () => {
   await start([
     task(1, "A", today),
     task(2, "B", shift(today, 1)),
     settings([defaultSmartLists[0]]),
   ]);
   fireEvent.click(nav().getByLabelText("Tasks"));
-  expect(nav().getAllByLabelText("Today")[1].getAttribute("aria-current")).toBe(
+  expect(nav().getByLabelText("Due today").getAttribute("aria-current")).toBe(
     "page",
   );
   expect(screen.getByText("A")).toBeTruthy();
   expect(screen.queryByText("B")).toBeNull();
-  expect(nav().queryByLabelText("Options for Today")).toBeNull();
+  expect(nav().queryByLabelText("Options for Due today")).toBeNull();
   menu("Tomorrow", "Rename");
   fireEvent.change(screen.getByLabelText("Smart list name"), {
     target: { value: "Later" },

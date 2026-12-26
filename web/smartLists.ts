@@ -23,7 +23,7 @@ export const defaultSmartLists: SmartList[] = [
 ];
 export const todaySmartList: SmartList = {
   id: "today",
-  name: "Today",
+  name: "Due today",
   icon: "calendar-check",
   filter: { ...blankFilter, due: "today" },
 };

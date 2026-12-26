@@ -87,6 +87,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T195 BUILT · Tests give the same result at any hour: the sidebar test no longer breaks after the 22:00 journal reminder.
 - T196 BUILT · Undo keeps workout rules (Codex review 03). Restoring a deleted group is refused when its weekday was given to another group; a day record created again gives a clear message.
 - T197 BUILT · Undo never doubles a repeating task (Codex review 04). A deleted next repeat stays deleted when completing the task again already made a new one.
+- T198 BUILT · "Due today" is the name of the built-in smart list (Codex review 09), so it no longer shares a name with the Today page, which also counts overdue tasks.
 
 ## Design pass
 
