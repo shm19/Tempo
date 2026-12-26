@@ -10,7 +10,13 @@ import {
 
 export type Expense = Item & {
   kind: "expense";
-  data: { amount: number; category: string; note?: string; media?: number[] };
+  data: {
+    amount: number;
+    category: string;
+    note?: string;
+    media?: number[];
+    qty?: number;
+  };
 };
 export const isExpense = (x: Item): x is Expense => x.kind === "expense";
 export type Row = {
@@ -143,6 +149,10 @@ export function expenseRows(
         icon: categoryIcon(categories, x.data.category),
         category: x.data.category,
         amount: x.data.amount,
+        ...(x.data.qty && {
+          qty: x.data.qty,
+          unit: Math.round(x.data.amount / x.data.qty),
+        }),
         note: x.data.note,
         receipt: !!x.data.media?.length,
         expense: x,
@@ -294,6 +304,8 @@ export function spokenDay(text: string, today: string) {
   }
   return { text };
 }
+export const maxItems = 999;
+const itemCount = /^(?:[x×]([1-9]\d{0,2})|([1-9]\d{0,2})[x×])$/i;
 const priceUnit = /^(?:هزار|هزارتومن|هزارتومان|تومن|تومان|tomans?)$/i;
 export function parseQuickAdd(
   text: string,
@@ -302,12 +314,29 @@ export function parseQuickAdd(
 ) {
   const words: string[] = [];
   let priced = false;
+  let qty: number | undefined;
   for (const word of text.trim().split(/\s+/).filter(Boolean)) {
     if (priced && priceUnit.test(word)) continue;
+    const counted = itemCount.exec(latinDigits(word));
+    if (counted && !qty) {
+      qty = Number(counted[1] ?? counted[2]);
+      priced = false;
+      continue;
+    }
     priced = !!parsePrice(word);
     words.push(word);
   }
   if (!words.length) return;
+  const lead = latinDigits(words[0]);
+  if (
+    !qty &&
+    words.length > 2 &&
+    /^[1-9]\d{0,2}$/.test(lead) &&
+    parsePrice(words.at(-1)!)
+  ) {
+    qty = Number(lead);
+    words.shift();
+  }
   const prices = words.map((w) => parsePrice(w) || 0);
   const amount =
     (prices[0] && prices.at(-1)) || Math.max(...prices) || undefined;
@@ -317,7 +346,12 @@ export function parseQuickAdd(
     .join(" ")
     .slice(0, 120);
   const category = chosen ?? guessCategory(description, categories);
-  return { amount, description: description || category, category };
+  return {
+    amount,
+    description: description || category,
+    category,
+    ...(qty && qty > 1 && { qty }),
+  };
 }
 export const dateName = (date: string, { displayDate } = gregorianCalendar) =>
   displayDate(date, { year: "numeric", month: "short", day: "numeric" });

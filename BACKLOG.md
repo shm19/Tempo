@@ -82,6 +82,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T190 BUILT · The Mac app reloads by itself when its web process dies or a load breaks off (Fable review).
 - T191 BUILT · Limits page layout (owner: "fix the layout issue"): the New category buttons no longer break their words, limit fields line up in every row, editable names sit on the same line as locked ones, icons are centred, hidden buttons take no space anywhere.
 - T192 BUILT · Global shortcut to add an expense (owner: "add command + option + s global to add expense similar to task"). ⌥⌘S opens Expenses with the add field focused; the Mac app registers it system-wide and adds New Expense to its menu bar menu.
+- T193 BUILT · Number of items on an expense (owner: "add an option to put number of items for expenses"). Optional, in the detail pane and inline as x3; the amount stays the total and rows show 3 × the price of one.
 
 ## Design pass
 

@@ -69,6 +69,7 @@ export type Data = {
   lunch?: FoodMeal;
   dinner?: FoodMeal;
   sources?: ProteinSource[];
+  qty?: number;
   amount?: number;
   category?: string;
   note?: string;

@@ -154,13 +154,51 @@ it("parses quick add with a leading amount and a category by name", () => {
   expect(parseQuickAdd("   ", defaultCategories)).toBeUndefined();
 });
 
+it("reads a leading count when the text ends with the price", () => {
+  for (const text of ["5 tuna 400", "۵ tuna ۴۰۰ هزار"])
+    expect(parseQuickAdd(text, defaultCategories), text).toEqual({
+      amount: 40000,
+      description: "tuna",
+      category: "Groceries",
+      qty: 5,
+    });
+  expect(parseQuickAdd("400 tuna", defaultCategories)).toEqual({
+    amount: 40000,
+    description: "tuna",
+    category: "Groceries",
+  });
+});
+it("reads x3 or 3x as the number of items and keeps the price as the total", () => {
+  for (const text of [
+    "milk x3 120",
+    "3x milk 120",
+    "120 milk ×3",
+    "milk ۳x ۱۲۰",
+  ])
+    expect(parseQuickAdd(text, defaultCategories), text).toEqual({
+      amount: 12000,
+      description: "milk",
+      category: "Groceries",
+      qty: 3,
+    });
+  expect(parseQuickAdd("milk x3", defaultCategories)).toMatchObject({
+    amount: undefined,
+    qty: 3,
+  });
+  expect(parseQuickAdd("milk x1 40", defaultCategories)).not.toHaveProperty(
+    "qty",
+  );
+  expect(parseQuickAdd("xbox 300", defaultCategories)?.description).toBe(
+    "xbox",
+  );
+});
 it("takes the price rather than the quantity from a quick add", () => {
   const read = (text: string) => {
     const found = parseQuickAdd(text, defaultCategories);
     return [found?.amount, found?.description];
   };
-  expect(read("2 pizzas 30")).toEqual([3000, "2 pizzas"]);
-  expect(read("6 eggs 5")).toEqual([500, "6 eggs"]);
+  expect(read("2 pizzas 30")).toEqual([3000, "pizzas"]);
+  expect(read("6 eggs 5")).toEqual([500, "eggs"]);
   expect(read("milk 45 for 2 people")).toEqual([4500, "milk for 2 people"]);
   expect(read("30 coffee with 2 friends")).toEqual([
     3000,
@@ -170,7 +208,7 @@ it("takes the price rather than the quantity from a quick add", () => {
   expect(read("pizza 30 for 2")).toEqual([3000, "pizza for 2"]);
   expect(read("taxi 50 terminal 4")).toEqual([5000, "taxi terminal 4"]);
   expect(read("شیر ۲۰ هزار تومان")).toEqual([2000, "شیر"]);
-  expect(read("۶ تخم مرغ ۵ هزار تومان")).toEqual([500, "۶ تخم مرغ"]);
+  expect(read("۶ تخم مرغ ۵ هزار تومان")).toEqual([500, "تخم مرغ"]);
   expect(read("20 تومن شیر")).toEqual([2000, "شیر"]);
 });
 

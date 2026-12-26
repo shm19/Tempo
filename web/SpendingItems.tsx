@@ -234,7 +234,7 @@ export function ByItem({
   const data = item && trend(item.rows, month, today, "", 6, cal);
   const buys = item
     ? item.rows
-        .filter((r) => r.order && r.qty && r.unit)
+        .filter((r) => r.qty && r.unit)
         .map((r) => ({ date: r.date, qty: r.qty!, unit: r.unit! }))
     : [];
   return (
@@ -344,9 +344,7 @@ export function ByItem({
                     year: "numeric",
                   })}
                 </span>
-                <span>
-                  {r.order && r.qty ? r.qty + " × " + money(r.unit ?? 0) : ""}
-                </span>
+                <span>{r.qty ? r.qty + " × " + money(r.unit ?? 0) : ""}</span>
                 <b>{money(r.amount)}</b>
               </button>
             ))}

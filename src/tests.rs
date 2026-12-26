@@ -1148,8 +1148,10 @@ fn expenses_validate_and_stay_out_of_the_daily_summary() -> Result<()> {
     let before = store::summary(&db, "2026-12-16")?;
     let mut ok = expense();
     ok.data["media"] = json!([]);
+    ok.data["qty"] = json!(3);
     let saved = store::save(&db, None, ok)?;
     assert_eq!(saved.version, 1);
+    assert_eq!(saved.data["qty"], 3);
     assert_eq!(before, store::summary(&db, "2026-12-16")?);
     assert!(store::done(&db, saved.id).is_err());
     for (key, value) in [
@@ -1159,6 +1161,11 @@ fn expenses_validate_and_stay_out_of_the_daily_summary() -> Result<()> {
         ("amount", json!("44.60")),
         ("amount", json!(90000000001u64)),
         ("amount", json!(null)),
+        ("qty", json!(0)),
+        ("qty", json!(1000)),
+        ("qty", json!(1.5)),
+        ("qty", json!("3")),
+        ("qty", json!(null)),
         ("category", json!("")),
         ("category", json!(" ")),
         ("category", json!("c".repeat(81))),

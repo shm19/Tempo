@@ -132,7 +132,12 @@ export function Expenses({
     if (guard.current) guard.current(next);
     else next();
   }
-  function draft(title: string, categoryName: string, date = today) {
+  function draft(
+    title: string,
+    categoryName: string,
+    date = today,
+    qty?: number,
+  ) {
     leave(() => {
       clearPaneGhosts();
       setFresh((n) => n + 1);
@@ -140,7 +145,7 @@ export function Expenses({
         kind: "expense",
         title,
         date,
-        data: { amount: 0, category: categoryName },
+        data: { amount: 0, category: categoryName, ...(qty && { qty }) },
       });
     });
   }
@@ -162,7 +167,7 @@ export function Expenses({
     const parsed = parseQuickAdd(spoken.text, categories, tokens.list);
     if (!parsed) return;
     if (!parsed.amount) {
-      draft(parsed.description, parsed.category, spoken.date);
+      draft(parsed.description, parsed.category, spoken.date, parsed.qty);
       setQuick("");
       return;
     }
@@ -176,7 +181,11 @@ export function Expenses({
           kind: "expense",
           title: parsed.description,
           date,
-          data: { amount: parsed.amount, category: parsed.category },
+          data: {
+            amount: parsed.amount,
+            category: parsed.category,
+            ...(parsed.qty && { qty: parsed.qty }),
+          },
         },
         true,
       );
@@ -354,7 +363,9 @@ export function Expenses({
       {toast}
       {added && (
         <Alert dismiss={() => setAdded(undefined)}>
-          Added {money(added.data.amount ?? 0)} · {added.data.category}{" "}
+          Added {money(added.data.amount ?? 0)}
+          {added.data.qty ? " for " + added.data.qty + " items" : ""} ·{" "}
+          {added.data.category}{" "}
           <button
             type="button"
             className="mint"

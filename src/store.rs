@@ -336,9 +336,11 @@ fn validate_purchase(d: &Value) -> Result<()> {
 
 fn validate_expense(title: &str, d: &Value) -> Result<()> {
     ensure!(
-        d.as_object().is_some_and(|fields| fields
-            .keys()
-            .all(|key| matches!(key.as_str(), "amount" | "category" | "note" | "media"))),
+        d.as_object()
+            .is_some_and(|fields| fields.keys().all(|key| matches!(
+                key.as_str(),
+                "amount" | "category" | "note" | "media" | "qty"
+            ))),
         "Unknown expense field"
     );
     ensure!(
@@ -350,6 +352,11 @@ fn validate_expense(title: &str, d: &Value) -> Result<()> {
             .as_u64()
             .is_some_and(|n| (1..=90_000_000_000).contains(&n)),
         "Enter an amount in whole cents above zero"
+    );
+    ensure!(
+        d.get("qty")
+            .is_none_or(|n| n.as_u64().is_some_and(|n| (1..=999).contains(&n))),
+        "Enter a whole number of items from 1 to 999"
     );
     ensure!(
         category_name(&d["category"]),

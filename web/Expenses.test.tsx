@@ -155,6 +155,52 @@ it("adds an expense from the pane with amount, description, date and category", 
   expect(put.mock.calls[0][1]).toBe(false);
 });
 
+it("saves the number of items and shows the price of one", async () => {
+  const { put } = setup([]);
+  click("Add expense");
+  fireEvent.change(screen.getByLabelText("Amount"), {
+    target: { value: "120" },
+  });
+  const count = screen.getByLabelText<HTMLInputElement>("Number of items");
+  expect(count.value).toBe("1");
+  click("More items");
+  fireEvent.change(count, { target: { value: "۳" } });
+  expect(screen.getByText("40 each")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: /Save expense/ }));
+  await waitFor(() => expect(put).toHaveBeenCalled());
+  expect(put.mock.calls[0][0].data).toEqual({
+    amount: 12000,
+    category: "Other",
+    qty: 3,
+  });
+});
+it("rejects zero items and leaves the count out for one", async () => {
+  const { put } = setup([]);
+  click("Add expense");
+  fireEvent.change(screen.getByLabelText("Amount"), {
+    target: { value: "120" },
+  });
+  const count = screen.getByLabelText("Number of items");
+  const save = screen.getByRole<HTMLButtonElement>("button", {
+    name: /Save expense/,
+  });
+  fireEvent.change(count, { target: { value: "0" } });
+  expect(save.disabled).toBe(true);
+  fireEvent.change(count, { target: { value: "" } });
+  fireEvent.click(save);
+  await waitFor(() => expect(put).toHaveBeenCalled());
+  expect(put.mock.calls[0][0].data).toEqual({
+    amount: 12000,
+    category: "Other",
+  });
+});
+it("shows the count and price of one on the expense row", () => {
+  const milk = expense("Milk", today, 12000, "Groceries");
+  setup([{ ...milk, data: { ...milk.data, qty: 3 } }]);
+  expect(document.querySelector(".expenseRow")?.textContent).toContain(
+    "3 × 40",
+  );
+});
 it("quick add saves a dated expense with the amount anywhere in the text", async () => {
   const { put } = setup([]);
   const input = screen.getByLabelText(/Add an expense/);

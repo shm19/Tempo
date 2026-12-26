@@ -2,6 +2,8 @@ import { useId, useLayoutEffect, useState } from "react";
 import {
   CalendarDays,
   Check,
+  Hash,
+  Minus,
   Plus,
   ReceiptText,
   Tag,
@@ -15,8 +17,8 @@ import { Dropdown } from "./Dropdown";
 import { Alert, useConfirm } from "./Feedback";
 import { Media, type AttachmentValue } from "./Media";
 import type { ExpenseCategory, Item } from "./model";
-import { categoryIcon, type Expense } from "./expenseData";
-import { money, parsePrice } from "./purchases";
+import { categoryIcon, maxItems, type Expense } from "./expenseData";
+import { latinDigits, money, parsePrice } from "./purchases";
 import "./OrderPane.css";
 import "./Expenses.css";
 
@@ -50,6 +52,7 @@ export function ExpensePane({
     category: expense.data.category,
     note: expense.data.note ?? "",
     amount: decimal(expense.data.amount),
+    qty: String(expense.data.qty ?? 1),
     media: (expense.data.media ?? []) as AttachmentValue[],
   }));
   const [recording, record] = useState(false);
@@ -59,7 +62,12 @@ export function ExpensePane({
   const ask = useConfirm();
   const errorId = useId();
   const cents = parsePrice(draft.amount);
-  const problem = !cents ? "Enter the amount spent." : "";
+  const qty = Number(draft.qty || 1);
+  const problem = !cents
+    ? "Enter the amount spent."
+    : qty < 1 || qty > maxItems
+      ? "Enter a number of items from 1 to " + maxItems + "."
+      : "";
   const change = (values: Partial<typeof draft>) =>
     set((prev) => ({ ...prev, ...values }));
   async function write(previous?: Item) {
@@ -92,6 +100,7 @@ export function ExpensePane({
       data: {
         amount: cents ?? 0,
         category: draft.category,
+        ...(qty > 1 ? { qty } : {}),
         ...(draft.note.trim() ? { note: draft.note } : {}),
         ...(media.length ? { media } : {}),
       },
@@ -192,6 +201,44 @@ export function ExpensePane({
             </div>
           </div>
           <div className="orderFields">
+            <div className="orderLine">
+              <span>
+                <Hash />
+                Items
+                {!!cents && !problem && qty > 1 && (
+                  <small>{money(Math.round(cents / qty))} each</small>
+                )}
+              </span>
+              <div className="orderQty">
+                <button
+                  type="button"
+                  aria-label="Fewer items"
+                  disabled={qty <= 1}
+                  onClick={() => change({ qty: String(qty - 1) })}
+                >
+                  <Minus />
+                </button>
+                <input
+                  aria-label="Number of items"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  maxLength={3}
+                  value={draft.qty}
+                  onChange={(e) => {
+                    const next = latinDigits(e.target.value);
+                    if (/^\d*$/.test(next)) change({ qty: next });
+                  }}
+                />
+                <button
+                  type="button"
+                  aria-label="More items"
+                  disabled={qty >= maxItems}
+                  onClick={() => change({ qty: String(qty + 1) })}
+                >
+                  <Plus />
+                </button>
+              </div>
+            </div>
             <div className="orderLine">
               <span>
                 <CalendarDays />
