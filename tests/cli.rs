@@ -265,3 +265,20 @@ fn mac_backup_keeps_the_newest_snapshots_and_refuses_a_missing_database() {
     assert!(dest.join("mine.sqlite3").exists());
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[cfg(target_os = "macos")]
+#[test]
+fn mac_app_trusts_only_its_own_address() {
+    let mac = concat!(env!("CARGO_MANIFEST_DIR"), "/mac");
+    let binary = env::temp_dir().join(format!("tempo-origin-{}", std::process::id()));
+    let built = Command::new("swiftc")
+        .args(["Origin.swift", "OriginTests.swift", "-o"])
+        .arg(&binary)
+        .current_dir(mac)
+        .status()
+        .unwrap();
+    assert!(built.success());
+    let checked = Command::new(&binary).status().unwrap();
+    let _ = std::fs::remove_file(&binary);
+    assert!(checked.success());
+}

@@ -13,7 +13,6 @@
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSMicrophoneUsageDescription</key><string>Tempo records voice notes for your journal.</string>
-  <key>NSCameraUsageDescription</key><string>Tempo can take photos for your journal.</string>
   <key>NSAppTransportSecurity</key>
   <dict><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict>

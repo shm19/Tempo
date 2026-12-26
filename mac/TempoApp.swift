@@ -2,7 +2,6 @@ import AppKit
 import Carbon.HIToolbox
 import WebKit
 
-let tempoURL = URL(string: "http://127.0.0.1:4300/")!
 let paper = NSColor(srgbRed: 0xF5 / 255, green: 0xF0 / 255, blue: 0xE6 / 255, alpha: 1)
 let sidebarItem = NSToolbarItem.Identifier("toggleSidebar")
 
@@ -311,7 +310,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
       decisionHandler(.download)
       return
     }
-    if let url = action.request.url, let host = url.host, host != "127.0.0.1", host != "localhost" {
+    if let url = action.request.url, let host = url.host,
+      !isTempo(scheme: url.scheme, host: host, port: url.port)
+    {
       NSWorkspace.shared.open(url)
       decisionHandler(.cancel)
       return
@@ -375,7 +376,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
     initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType,
     decisionHandler: @escaping (WKPermissionDecision) -> Void
   ) {
-    decisionHandler(origin.host == "127.0.0.1" || origin.host == "localhost" ? .grant : .deny)
+    let ours = isTempo(scheme: origin.protocol, host: origin.host, port: origin.port)
+    decisionHandler(ours && frame.isMainFrame && type == .microphone ? .grant : .deny)
   }
 
   func webView(
@@ -399,8 +401,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
   }
 }
 
-let app = NSApplication.shared
-let delegate = AppDelegate()
-app.delegate = delegate
-app.setActivationPolicy(.regular)
-app.run()
+@main
+enum Tempo {
+  static let delegate = AppDelegate()
+
+  static func main() {
+    let app = NSApplication.shared
+    app.delegate = delegate
+    app.setActivationPolicy(.regular)
+    app.run()
+  }
+}

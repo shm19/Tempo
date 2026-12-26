@@ -90,6 +90,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T198 BUILT · "Due today" is the name of the built-in smart list (Codex review 09), so it no longer shares a name with the Today page, which also counts overdue tasks.
 - T199 BUILT · Prices that do not divide evenly show ≈, and the unit-price chart shows the amount paid (Codex review 07).
 - T200 BUILT · Receipts upload again by themselves when an earlier upload expired before the save (Codex review 06). Tasks, journal and expenses share one upload helper.
+- T201 BUILT · The Mac app opens only Tempo's own address inside its window and allows only the microphone, never the camera (Codex review 05).
 
 ## Design pass
 
