@@ -23,7 +23,7 @@ import {
   type Draft,
   type Item,
 } from "./model";
-import { upload, UploadInterrupted } from "./api";
+import { useUploads } from "./uploads";
 import { Media, type AttachmentValue } from "./Media";
 type Options = {
   guard?: SaveGuard;
@@ -76,7 +76,7 @@ export function Editor({
   }, []);
   const ask = useConfirm();
   const formRef = useRef<HTMLFormElement>(null);
-  const uploads = useRef(new WeakMap<Blob, number>());
+  const withUploads = useUploads();
   const revision = useMemo(() => ({ x, media }), [x, media]);
   const auto = useAutosave({
     revision,
@@ -105,52 +105,30 @@ export function Editor({
           data.completedOn = dayKey(new Date());
         if (task && data.steps)
           data.steps = steps.filter((s) => s.title.trim());
-        if (task || journal || note) {
-          const ids: number[] = [];
-          for (const file of media) {
-            if (typeof file === "number") {
-              ids.push(file);
-              continue;
-            }
-            let id = uploads.current.get(file);
-            if (id === undefined) {
-              try {
-                id = await upload(file);
-              } catch (e) {
-                if (e instanceof TypeError)
-                  throw new UploadInterrupted(
-                    "Upload interrupted. Keep this tab open and retry when connected.",
-                  );
-                throw e;
-              }
-              uploads.current.set(file, id);
-            }
-            ids.push(id);
+        const send = () => {
+          if (copy) {
+            const title = (x.title.trim() || "Journal") + " (copy)";
+            if (task) return put({ kind: "task", title, date: x.date, data });
+            const mood = journal && d.mood ? "Mood " + d.mood + "/5\n" : "";
+            return put({
+              kind: "note",
+              title,
+              date: x.date,
+              data: { body: mood + (d.body || ""), media: data.media },
+            });
           }
-          data.media = ids;
-        }
-        if (copy) {
-          const title = (x.title.trim() || "Journal") + " (copy)";
-          if (task)
-            return await put({ kind: "task", title, date: x.date, data });
-          const mood = journal && d.mood ? "Mood " + d.mood + "/5\n" : "";
-          return await put({
-            kind: "note",
-            title,
-            date: x.date,
-            data: { body: mood + (d.body || ""), media: data.media },
+          return put({
+            ...x,
+            ...(previous ? { id: previous.id, version: previous.version } : {}),
+            title: x.title.trim() || (journal ? "Journal" : "Untitled note"),
+            data: x.kind === "habit" ? normalizeGoal(data) : data,
           });
-        }
-        return await put({
-          ...x,
-          ...(previous ? { id: previous.id, version: previous.version } : {}),
-          title: x.title.trim() || (journal ? "Journal" : "Untitled note"),
-          data: x.kind === "habit" ? normalizeGoal(data) : data,
+        };
+        if (!(task || journal || note)) return await send();
+        return await withUploads(media, (ids) => {
+          data.media = ids;
+          return send();
         });
-      } catch (e) {
-        if (e instanceof Error && e.message === "Attachment not found")
-          uploads.current = new WeakMap();
-        throw e;
       } finally {
         if (copy) save(false);
       }

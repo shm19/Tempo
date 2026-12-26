@@ -89,6 +89,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T197 BUILT · Undo never doubles a repeating task (Codex review 04). A deleted next repeat stays deleted when completing the task again already made a new one.
 - T198 BUILT · "Due today" is the name of the built-in smart list (Codex review 09), so it no longer shares a name with the Today page, which also counts overdue tasks.
 - T199 BUILT · Prices that do not divide evenly show ≈, and the unit-price chart shows the amount paid (Codex review 07).
+- T200 BUILT · Receipts upload again by themselves when an earlier upload expired before the save (Codex review 06). Tasks, journal and expenses share one upload helper.
 
 ## Design pass
 

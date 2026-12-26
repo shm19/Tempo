@@ -11,19 +11,14 @@ import {
   X,
 } from "lucide-react";
 import { useAutosave, type Proceed, type SaveGuard } from "./Autosave";
-import { upload, UploadInterrupted } from "./api";
 import { DateTimePicker } from "./DateTimePicker";
 import { Dropdown } from "./Dropdown";
 import { Alert, useConfirm } from "./Feedback";
 import { Media, type AttachmentValue } from "./Media";
 import type { ExpenseCategory, Item } from "./model";
-import {
-  categoryIcon,
-  maxItems,
-  priceEach,
-  type Expense,
-} from "./expenseData";
+import { categoryIcon, maxItems, priceEach, type Expense } from "./expenseData";
 import { latinDigits, money, parsePrice } from "./purchases";
+import { useUploads } from "./uploads";
 import "./OrderPane.css";
 import "./Expenses.css";
 
@@ -63,7 +58,7 @@ export function ExpensePane({
   const [recording, record] = useState(false);
   const [busy, wait] = useState(false);
   const [error, fail] = useState("");
-  const [uploads] = useState(() => new WeakMap<Blob, number>());
+  const withUploads = useUploads();
   const ask = useConfirm();
   const errorId = useId();
   const cents = parsePrice(draft.amount);
@@ -76,40 +71,21 @@ export function ExpensePane({
   const change = (values: Partial<typeof draft>) =>
     set((prev) => ({ ...prev, ...values }));
   async function write(previous?: Item) {
-    const media: number[] = [];
-    for (const file of draft.media) {
-      if (typeof file === "number") {
-        media.push(file);
-        continue;
-      }
-      let id = uploads.get(file);
-      if (id === undefined) {
-        try {
-          id = await upload(file);
-        } catch (e) {
-          if (e instanceof TypeError)
-            throw new UploadInterrupted(
-              "Upload interrupted. Keep this tab open and retry when connected.",
-            );
-          throw e;
-        }
-        uploads.set(file, id);
-      }
-      media.push(id);
-    }
-    return save({
-      ...expense,
-      ...(previous ? { id: previous.id, version: previous.version } : {}),
-      title: draft.title.trim() || draft.category,
-      date: draft.date,
-      data: {
-        amount: cents ?? 0,
-        category: draft.category,
-        ...(qty > 1 ? { qty } : {}),
-        ...(draft.note.trim() ? { note: draft.note } : {}),
-        ...(media.length ? { media } : {}),
-      },
-    });
+    return withUploads(draft.media, (media) =>
+      save({
+        ...expense,
+        ...(previous ? { id: previous.id, version: previous.version } : {}),
+        title: draft.title.trim() || draft.category,
+        date: draft.date,
+        data: {
+          amount: cents ?? 0,
+          category: draft.category,
+          ...(qty > 1 ? { qty } : {}),
+          ...(draft.note.trim() ? { note: draft.note } : {}),
+          ...(media.length ? { media } : {}),
+        },
+      }),
+    );
   }
   const auto = useAutosave({
     initial: fresh ? undefined : (expense as Expense),
