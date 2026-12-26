@@ -17,6 +17,7 @@ beforeEach(() => {
   vi.stubGlobal("scrollTo", vi.fn());
 });
 afterEach(() => {
+  vi.useRealTimers();
   localStorage.clear();
   vi.unstubAllGlobals();
 });
@@ -47,6 +48,7 @@ it("starts expanded, remembers the compact rail and restores the full sidebar", 
   expect(next.container.querySelector(".compactNav")).toBeNull();
 });
 it("has no Activity entry or check-in prompt", async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 11, 14, 12) });
   render(<App />);
   await screen.findByRole("button", { name: "Collapse sidebar" });
   const nav = within(screen.getByRole("navigation"));
