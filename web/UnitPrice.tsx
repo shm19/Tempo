@@ -2,10 +2,11 @@ import { useId } from "react";
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { shift } from "./model";
 import { useCalendar } from "./CalendarContext";
+import { priceEach } from "./expenseData";
 import { money } from "./purchases";
 import "./UnitPrice.css";
 
-export type Buy = { date: string; qty: number; unit: number };
+export type Buy = { date: string; qty: number; unit: number; total: number };
 export function UnitPrice({ rows }: { rows: Buy[] }) {
   const { displayDate, monthKey } = useCalendar();
   const short = (date: string) =>
@@ -134,7 +135,11 @@ export function UnitPrice({ rows }: { rows: Buy[] }) {
             const pos = (100 * (at - left)) / (right - left) + "%";
             const lines = purchases.map(
               (r) =>
-                r.qty + " × " + money(r.unit) + " = " + money(r.qty * r.unit),
+                r.qty +
+                " × " +
+                priceEach(r.total, r.qty) +
+                " = " +
+                money(r.total),
             );
             return (
               <button

@@ -18,6 +18,7 @@ import {
   itemsIn,
   itemGroups,
   itemKey,
+  priceEach,
   total,
   trend,
   weekDays,
@@ -236,7 +237,12 @@ export function ByItem({
   const buys = item
     ? item.rows
         .filter((r) => r.qty && r.unit)
-        .map((r) => ({ date: r.date, qty: r.qty!, unit: r.unit! }))
+        .map((r) => ({
+          date: r.date,
+          qty: r.qty!,
+          unit: r.unit!,
+          total: r.amount,
+        }))
     : [];
   return (
     <div className="itemCols">
@@ -264,7 +270,7 @@ export function ByItem({
                 {itemsIn(g.rows) > g.rows.length
                   ? itemsIn(g.rows) +
                     " × " +
-                    money(Math.round(g.total / itemsIn(g.rows)))
+                    priceEach(g.total, itemsIn(g.rows))
                   : g.rows.length + "×"}
               </small>
             </span>
@@ -289,9 +295,7 @@ export function ByItem({
           <div className="buyCards">
             <div>
               <small>Price per item</small>
-              <strong>
-                {money(Math.round(item.total / itemsIn(item.rows)))}
-              </strong>
+              <strong>{priceEach(item.total, itemsIn(item.rows))}</strong>
               <em>
                 {count(itemsIn(item.rows), "item")} in{" "}
                 {count(item.rows.length, "purchase")}
@@ -360,7 +364,9 @@ export function ByItem({
                     year: "numeric",
                   })}
                 </span>
-                <span>{r.qty ? r.qty + " × " + money(r.unit ?? 0) : ""}</span>
+                <span>
+                  {r.qty ? r.qty + " × " + priceEach(r.amount, r.qty) : ""}
+                </span>
                 <b>{money(r.amount)}</b>
               </button>
             ))}

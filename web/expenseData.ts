@@ -307,6 +307,10 @@ export function spokenDay(text: string, today: string) {
   return { text };
 }
 export const maxItems = 999;
+export function priceEach(total: number, qty: number) {
+  const unit = Math.round(total / qty);
+  return (unit * qty === total ? "" : "≈") + money(unit);
+}
 const itemCount = /^(?:[x×]([1-9]\d{0,2})|([1-9]\d{0,2})[x×])$/i;
 const priceUnit = /^(?:هزار|هزارتومن|هزارتومان|تومن|تومان|tomans?)$/i;
 export function parseQuickAdd(

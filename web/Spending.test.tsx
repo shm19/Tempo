@@ -322,6 +322,23 @@ it("divides an item's total by the number of items bought", () => {
   expect(text).toContain("Price per item2508 items in 2 purchases");
 });
 
+it("keeps the amount paid when it does not divide evenly", () => {
+  const tuna = expense("tuna", "2026-12-03", 1000);
+  setup(
+    Array.from({ length: 6 }, (_, i) => ({
+      ...tuna,
+      id: 900 + i,
+      date: "2026-12-0" + (i + 1),
+      data: { ...tuna.data, qty: i ? 3 : 4 },
+    })),
+  );
+  click("By item");
+  const text = document.querySelector(".itemCols")!.textContent;
+  expect(text).toContain("3 × ≈3.33 = 10");
+  expect(text).toContain("4 × 2.50 = 10");
+  expect(text).not.toContain("9.99");
+});
+
 it("searches items case-insensitively", () => {
   setup([expense("Coffee", "2026-12-03", 300, "Eating out"), milk(1)]);
   click("By item");

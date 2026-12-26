@@ -1,5 +1,5 @@
 import { AlignLeft, Paperclip, ShoppingBag } from "lucide-react";
-import { type Row } from "./expenseData";
+import { priceEach, type Row } from "./expenseData";
 import { money } from "./purchases";
 
 export function ExpenseRow({
@@ -32,7 +32,7 @@ export function ExpenseRow({
           )}
           {r.qty !== undefined && r.qty > 1 && (
             <span>
-              {r.qty} × {money(r.unit ?? 0)}
+              {r.qty} × {priceEach(r.amount, r.qty)}
             </span>
           )}
           {r.note && (

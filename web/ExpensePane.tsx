@@ -17,7 +17,12 @@ import { Dropdown } from "./Dropdown";
 import { Alert, useConfirm } from "./Feedback";
 import { Media, type AttachmentValue } from "./Media";
 import type { ExpenseCategory, Item } from "./model";
-import { categoryIcon, maxItems, type Expense } from "./expenseData";
+import {
+  categoryIcon,
+  maxItems,
+  priceEach,
+  type Expense,
+} from "./expenseData";
 import { latinDigits, money, parsePrice } from "./purchases";
 import "./OrderPane.css";
 import "./Expenses.css";
@@ -206,7 +211,7 @@ export function ExpensePane({
                 <Hash />
                 Items
                 {!!cents && !problem && qty > 1 && (
-                  <small>{money(Math.round(cents / qty))} each</small>
+                  <small>{priceEach(cents, qty)} each</small>
                 )}
               </span>
               <div className="orderQty">
