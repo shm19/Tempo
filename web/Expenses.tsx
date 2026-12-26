@@ -1,4 +1,10 @@
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { NoSpendLine } from "./NoSpendLine";
 import { dayKey, shift, type Draft, type Item } from "./model";
 import { preference } from "./preference";
@@ -52,6 +58,7 @@ type Props = {
   menuButton: ReactNode;
   openOrder: (id: number) => void;
   expenseId?: number;
+  quickInput: RefObject<HTMLInputElement | null>;
 };
 
 export function Expenses({
@@ -64,6 +71,7 @@ export function Expenses({
   menuButton,
   openOrder,
   expenseId,
+  quickInput,
 }: Props) {
   const cal = useCalendar();
   const target = items.find((x) => x.id === expenseId && isExpense(x));
@@ -79,8 +87,7 @@ export function Expenses({
     [saving, setSaving] = useState(false),
     [added, setAdded] = useState<Item>(),
     [notice, setNotice] = useState<{ text: string; undo?: () => void }>();
-  const adding = useRef(false),
-    quickInput = useRef<HTMLInputElement>(null);
+  const adding = useRef(false);
   const paneRef = useRef<HTMLElement>(null);
   const prefs = preference(items, today);
   const categories = categoriesOf(prefs.data.expenseCategories);

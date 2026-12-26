@@ -185,6 +185,7 @@ function Workspace() {
     () => new Map<string, { title: string; priority: number; list: string }>(),
   );
   const quickInput = useRef<HTMLInputElement>(null);
+  const expenseInput = useRef<HTMLInputElement>(null);
   const itemsNow = useRef(items);
   itemsNow.current = items;
   const addFocus = useRef(false);
@@ -197,6 +198,24 @@ function Workspace() {
     if (locked || !ready || quick || searching) return;
     function shortcut(event: KeyboardEvent) {
       const target = event.target as HTMLElement | null;
+      if (
+        event.code === "KeyS" &&
+        event.altKey &&
+        (event.metaKey || event.ctrlKey) &&
+        !event.shiftKey &&
+        !event.isComposing &&
+        !event.defaultPrevented &&
+        !document.querySelector("dialog[open]")
+      ) {
+        event.preventDefault();
+        if (event.repeat) return;
+        if (page === "Expenses") expenseInput.current?.focus();
+        else {
+          addFocus.current = true;
+          go("Expenses");
+        }
+        return;
+      }
       if (
         event.code === "KeyA" &&
         event.altKey &&
@@ -243,11 +262,16 @@ function Workspace() {
     }
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
-  }, [locked, ready, editor, quick, searching, capture, taskPage]);
+  }, [locked, ready, editor, quick, searching, capture, page, taskPage]);
   useEffect(() => {
-    if (addFocus.current && taskPage) {
+    const field = taskPage
+      ? quickInput
+      : page === "Expenses"
+        ? expenseInput
+        : undefined;
+    if (addFocus.current && field) {
       addFocus.current = false;
-      quickInput.current?.focus();
+      field.current?.focus();
     }
   }, [page, taskPage]);
   const refresh = useCallback(async () => {
@@ -1079,6 +1103,7 @@ function Workspace() {
                 menuButton={menuButton}
                 openOrder={openOrder}
                 expenseId={expenseId}
+                quickInput={expenseInput}
               />
             )}
             {page === "Spending" && (

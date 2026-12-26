@@ -44,7 +44,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
 
     buildMenu()
     buildStatusItem()
-    registerHotKey()
+    registerHotKeys()
     web.load(URLRequest(url: tempoURL, cachePolicy: .reloadIgnoringLocalCacheData))
     NSApp.activate(ignoringOtherApps: true)
   }
@@ -100,6 +100,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
     }
     add("Open Tempo", #selector(showWindow))
     add("New Task…  ⌥⌘A", #selector(statusCapture))
+    add("New Expense…  ⌥⌘S", #selector(statusExpense))
     menu.addItem(.separator())
     for page in ["Today", "Tasks", "Focus", "Journal", "Habits", "Expenses"] {
       add(page, #selector(statusGo(_:)), page)
@@ -109,18 +110,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
     statusItem.menu = menu
   }
 
-  func registerHotKey() {
+  func registerHotKeys() {
     var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
     InstallEventHandler(
       GetApplicationEventTarget(),
-      { _, _, _ in
-        DispatchQueue.main.async { (NSApp.delegate as? AppDelegate)?.statusCapture() }
+      { _, event, _ in
+        var pressed = EventHotKeyID()
+        GetEventParameter(
+          event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil,
+          MemoryLayout<EventHotKeyID>.size, nil, &pressed)
+        let isExpense = pressed.id == 2
+        DispatchQueue.main.async {
+          guard let app = NSApp.delegate as? AppDelegate else { return }
+          if isExpense { app.statusExpense() } else { app.statusCapture() }
+        }
         return noErr
       }, 1, &spec, nil, nil)
-    var ref: EventHotKeyRef?
-    RegisterEventHotKey(
-      UInt32(kVK_ANSI_A), UInt32(cmdKey | optionKey),
-      EventHotKeyID(signature: OSType(0x544D504F), id: 1), GetApplicationEventTarget(), 0, &ref)
+    for (id, key) in [(1, kVK_ANSI_A), (2, kVK_ANSI_S)] {
+      var ref: EventHotKeyRef?
+      let status = RegisterEventHotKey(
+        UInt32(key), UInt32(cmdKey | optionKey),
+        EventHotKeyID(signature: OSType(0x544D504F), id: UInt32(id)), GetApplicationEventTarget(), 0, &ref)
+      if status != noErr { NSLog("Tempo shortcut \(id) not registered: \(status)") }
+    }
   }
 
   @objc func showWindow() {
@@ -131,6 +143,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
   @objc func statusCapture() {
     showWindow()
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { self.quickCapture() }
+  }
+
+  @objc func statusExpense() {
+    showWindow()
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { self.quickExpense() }
   }
 
   @objc func statusGo(_ sender: NSMenuItem) {
@@ -151,11 +168,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
 
   @objc func search() { key("f", meta: true, shift: false, code: "KeyF") }
   @objc func quickCapture() { key("Enter", meta: true, shift: true, code: "Enter") }
+  @objc func quickExpense() { key("s", meta: true, shift: false, code: "KeyS", alt: true) }
   @objc func reload() { web.load(URLRequest(url: tempoURL, cachePolicy: .reloadIgnoringLocalCacheData)) }
 
-  func key(_ key: String, meta: Bool, shift: Bool, code: String) {
+  func key(_ key: String, meta: Bool, shift: Bool, code: String, alt: Bool = false) {
     run(
-      "window.dispatchEvent(new KeyboardEvent('keydown',{key:'\(key)',code:'\(code)',metaKey:\(meta),shiftKey:\(shift),bubbles:true}))"
+      "window.dispatchEvent(new KeyboardEvent('keydown',{key:'\(key)',code:'\(code)',metaKey:\(meta),shiftKey:\(shift),altKey:\(alt),bubbles:true}))"
     )
   }
 

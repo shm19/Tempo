@@ -350,6 +350,27 @@ it("Alt+A is ignored while typing in a field", () => {
   fireEvent.change(other, { target: { value: "x" } });
   expect(altA(other)).toBe(true);
 });
+const expenseShortcut = (target: Element | Window = window) =>
+  fireEvent.keyDown(target, {
+    key: "ß",
+    code: "KeyS",
+    altKey: true,
+    metaKey: true,
+  });
+it("Cmd+Alt+S opens Expenses and focuses the add field, from a field too", async () => {
+  expect(expenseShortcut(screen.getByLabelText("Add task"))).toBe(false);
+  const field = await screen.findByLabelText("Add an expense");
+  await waitFor(() => expect(document.activeElement).toBe(field));
+  field.blur();
+  expenseShortcut();
+  expect(document.activeElement).toBe(field);
+});
+it("Cmd+Alt+S leaves an open quick capture alone", () => {
+  shortcut(true);
+  expenseShortcut();
+  expect(screen.getByRole("dialog")).toBeTruthy();
+  expect(screen.queryByLabelText("Add an expense")).toBeNull();
+});
 it("picks a list with ~ in quick capture without closing it", async () => {
   shortcut(true);
   const input = screen.getByLabelText<HTMLInputElement>("Quick task");

@@ -31,7 +31,7 @@ The sidebar is organised in three groups, and so is this list.
 | **Today** | The home page. Overdue and today's tasks with inline add, plus cards for today's habits, focus minutes, the journal and today's spending. Each card opens its full page. |
 | **Tasks** | Lists with emoji icons, priorities, checklists, descriptions, attachments, repeats (daily, chosen weekdays, monthly), deadlines and reminders. Drag to reorder or move between lists. A Completed group closes each list. |
 | **Smart lists** | Saved filters in the sidebar. Today, Tomorrow and Next 7 days come built in; save any filter (lists, priority, due, sort) as your own. |
-| **Fast capture** | Type `Plan QA tomorrow at 3pm for 45m due Friday remind me 10m before` and Tempo fills in the fields. Type `~` to pick a list and `!` to pick a priority. ⌥A jumps to the Add task field, ⌘⇧Enter opens Quick Capture, and the Mac app adds a global ⌥⌘A from any app. |
+| **Fast capture** | Type `Plan QA tomorrow at 3pm for 45m due Friday remind me 10m before` and Tempo fills in the fields. Type `~` to pick a list and `!` to pick a priority. ⌥A jumps to the Add task field, ⌘⇧Enter opens Quick Capture, and the Mac app adds global shortcuts from any app: ⌥⌘A for a task and ⌥⌘S for an expense. |
 | **Calendar** | Day, week and month views. Drag and resize timed tasks; saved focus sessions show on the grid. |
 | **Focus** | Pomodoro and stopwatch, linked to a task. Saved sessions build a focus record you can edit or delete. |
 | **Food** | Plan lunch and dinner for the week, log protein, keep recipes with steps and send ingredients to the Buying list. |
@@ -95,7 +95,7 @@ A short version of [docs/feature-map.md](docs/feature-map.md), which lists every
 
 | Area | What's there |
 |---|---|
-| **Capture** | Inline Add task on every list · Quick Capture (⌘⇧Enter) · global ⌥⌘A in the Mac app · English date, time, duration, deadline and reminder parsing (Shamsi month names too) · `~list` and `!priority` tokens · task defaults in Settings |
+| **Capture** | Inline Add task on every list · Quick Capture (⌘⇧Enter) · global ⌥⌘A (task) and ⌥⌘S (expense) in the Mac app · English date, time, duration, deadline and reminder parsing (Shamsi month names too) · `~list` and `!priority` tokens · task defaults in Settings |
 | **Tasks** | Lists with icons · priorities · checklists · descriptions and media · daily, weekly and monthly repeats · drag to reorder and move · right-click menu · Completed group · filters as chips · smart lists |
 | **Today** | Overdue and today's tasks · habit, focus, journal and spending cards |
 | **Calendar** | Day, week and month · drag and resize in 5-minute steps · focus sessions on the grid · `.ics` export |
@@ -165,7 +165,7 @@ The second command restarts the service; use it after replacing `bin/tempo`. A n
 mac/build.sh --install
 ```
 
-This builds a small native Swift/WebKit window (only the Xcode command line tools are needed) and copies it to `~/Applications/Tempo.app`. It opens the service on port 4300 and starts it through launchd if it is down. It adds native sidebar controls and menus, a menu bar item with New Task and page shortcuts, and the global **⌥⌘A** hotkey for Quick Capture from any app. The browser version keeps working on the same data.
+This builds a small native Swift/WebKit window (only the Xcode command line tools are needed) and copies it to `~/Applications/Tempo.app`. It opens the service on port 4300 and starts it through launchd if it is down. It adds native sidebar controls and menus, a menu bar item with New Task, New Expense and page shortcuts, and two global hotkeys that work from any app: **⌥⌘A** for Quick Capture and **⌥⌘S** for the Add an expense field. The browser version keeps working on the same data.
 
 ## CLI
 
