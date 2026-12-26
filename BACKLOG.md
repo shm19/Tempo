@@ -80,6 +80,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T188 BUILT · A running focus timer redraws only its clock, and the focus history shows the latest 100 records with Show more (Fable review).
 - T189 BUILT · The daily summary counts automatic habits as done (Fable review).
 - T190 BUILT · The Mac app reloads by itself when its web process dies or a load breaks off (Fable review).
+- T191 BUILT · Limits page layout (owner: "fix the layout issue"): the New category buttons no longer break their words, limit fields line up in every row, editable names sit on the same line as locked ones, icons are centred, hidden buttons take no space anywhere.
 
 ## Design pass
 

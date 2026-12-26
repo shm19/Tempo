@@ -251,7 +251,7 @@ function CategoryRow({
             <b dir="auto">{c.name}</b>
             <small>
               {c.name === otherCategory && !used
-                ? "Fallback category, cannot be renamed"
+                ? "Fallback, cannot be renamed"
                 : "In use, cannot be renamed"}
             </small>
           </>

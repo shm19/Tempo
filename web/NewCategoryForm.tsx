@@ -1,4 +1,5 @@
 import { Check, X } from "lucide-react";
+import "./NewCategoryForm.css";
 
 export function NewCategoryForm({
   value,
@@ -19,7 +20,7 @@ export function NewCategoryForm({
 }) {
   return (
     <form
-      className={className}
+      className={"newCategory " + (className ?? "")}
       onSubmit={(e) => {
         e.preventDefault();
         submit();

@@ -1,0 +1,11 @@
+.newCategory {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.newCategory input {
+  flex: 1;
+}
+.newCategory button {
+  flex: none;
+}

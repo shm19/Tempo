@@ -188,6 +188,9 @@ select {
   border: 0;
   min-width: 0;
 }
+[hidden] {
+  display: none !important;
+}
 button,
 .secondary,
 .primary {
