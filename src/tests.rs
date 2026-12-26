@@ -1832,6 +1832,44 @@ fn workout_groups_reject_overlapping_weekdays_on_create_and_update() -> Result<(
 }
 
 #[test]
+fn undo_refuses_a_workout_weekday_that_was_given_away() -> Result<()> {
+    let mut db = database();
+    let group = || {
+        record(
+            "workoutGroup",
+            json!({"moveIds":[1],"weekdays":[1],"repeatFrom":"2026-12-14"}),
+        )
+    };
+    let first = store::save(&db, None, group())?;
+    store::remove(&mut db, first.id, first.version)?;
+    let second = store::save(&db, None, group())?;
+    let error = store::restore(&mut db, first.id, first.version).unwrap_err();
+    assert!(error.to_string().contains("already assigned"), "{error}");
+    assert_eq!(store::items(&db, None)?.len(), 1);
+    store::remove(&mut db, second.id, second.version)?;
+    store::restore(&mut db, first.id, first.version)?;
+    assert_eq!(store::items(&db, None)?[0].id, first.id);
+    Ok(())
+}
+
+#[test]
+fn undo_explains_a_day_record_that_was_created_again() -> Result<()> {
+    let mut db = database();
+    let day = || {
+        record(
+            "workoutDay",
+            json!({"rest":true,"completed":false,"exercises":[]}),
+        )
+    };
+    let first = store::save(&db, None, day())?;
+    store::remove(&mut db, first.id, first.version)?;
+    store::save(&db, None, day())?;
+    let error = store::restore(&mut db, first.id, first.version).unwrap_err();
+    assert!(error.to_string().starts_with("Version conflict"), "{error}");
+    Ok(())
+}
+
+#[test]
 fn summary_counts_automatic_habits_from_the_day_activity() -> Result<()> {
     let db = database();
     store::seed_automatic_habits(&db, "2026-12-14")?;

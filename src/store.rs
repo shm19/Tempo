@@ -1163,8 +1163,32 @@ pub fn forget(db: &Connection, id: i64, version: i64) -> Result<()> {
     Ok(())
 }
 
+fn deleted(tx: &Connection, id: i64, version: i64) -> Result<Option<Item>> {
+    let Some((kind, date, title, data)) = tx
+        .query_row(
+            "SELECT kind,date,title,data FROM deleted WHERE id=? AND version=?",
+            [id, version],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get::<_, String>(3)?)),
+        )
+        .optional()?
+    else {
+        return Ok(None);
+    };
+    Ok(Some(Item {
+        id,
+        version,
+        kind,
+        date,
+        title,
+        data: serde_json::from_str(&data)?,
+    }))
+}
+
 pub fn restore(db: &mut Connection, id: i64, version: i64) -> Result<Value> {
     let tx = immediate(db)?;
+    if let Some(item) = deleted(&tx, id, version)? {
+        unoccupied(&tx, Some(id), &item)?;
+    }
     ensure!(tx.execute("INSERT INTO items(id,version,kind,date,title,data) SELECT id,version+1,kind,date,title,data FROM deleted WHERE id=? AND version=? AND expires>unixepoch()",[id,version])?==1,"Undo expired or item already restored");
     tx.execute("INSERT OR IGNORE INTO media(id,mime,content) SELECT id,mime,content FROM deleted_media WHERE owner=?",[id])?;
     forget(&tx, id, version)?;
@@ -1189,8 +1213,7 @@ fn shamsi_calendar(db: &Connection) -> Result<bool> {
         .is_some_and(|settings| settings["calendar"] == "shamsi"))
 }
 
-pub fn save_in(tx: &Connection, id: Option<i64>, mut item: Item) -> Result<Item> {
-    item.validate()?;
+fn unoccupied(tx: &Connection, id: Option<i64>, item: &Item) -> Result<()> {
     if item.kind == "workoutGroup" {
         ensure!(
             !tx.prepare("SELECT 1 FROM items i, json_each(i.data,'$.weekdays') old, json_each(?2) new WHERE i.kind='workoutGroup' AND i.id IS NOT ?1 AND old.value=new.value")?
@@ -1210,6 +1233,12 @@ pub fn save_in(tx: &Connection, id: Option<i64>, mut item: Item) -> Result<Item>
             }
         );
     }
+    Ok(())
+}
+
+pub fn save_in(tx: &Connection, id: Option<i64>, mut item: Item) -> Result<Item> {
+    item.validate()?;
+    unoccupied(tx, id, &item)?;
     for m in media_ids(&item.data) {
         let promoted=tx.execute("INSERT INTO media(id,mime,content) SELECT id,mime,content FROM staging WHERE id=? AND created>unixepoch()-3600",[m])?;
         if promoted > 0 {

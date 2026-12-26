@@ -85,6 +85,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T193 BUILT · Number of items on an expense (owner: "add an option to put number of items for expenses"). Optional, in the detail pane and inline as x3; the amount stays the total and rows show 3 × the price of one.
 - T194 BUILT · Spending by item (owner: "layout has some problems", "it should divide the total amount with number of items"). A Price per item tile, item counts with the price of each in the list, a sort control that stays on one line, and space under the unit-price hint.
 - T195 BUILT · Tests give the same result at any hour: the sidebar test no longer breaks after the 22:00 journal reminder.
+- T196 BUILT · Undo keeps workout rules (Codex review 03). Restoring a deleted group is refused when its weekday was given to another group; a day record created again gives a clear message.
 
 ## Design pass
 
