@@ -86,6 +86,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T194 BUILT · Spending by item (owner: "layout has some problems", "it should divide the total amount with number of items"). A Price per item tile, item counts with the price of each in the list, a sort control that stays on one line, and space under the unit-price hint.
 - T195 BUILT · Tests give the same result at any hour: the sidebar test no longer breaks after the 22:00 journal reminder.
 - T196 BUILT · Undo keeps workout rules (Codex review 03). Restoring a deleted group is refused when its weekday was given to another group; a day record created again gives a clear message.
+- T197 BUILT · Undo never doubles a repeating task (Codex review 04). A deleted next repeat stays deleted when completing the task again already made a new one.
 
 ## Design pass
 

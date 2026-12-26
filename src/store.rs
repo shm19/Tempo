@@ -986,7 +986,7 @@ pub fn open(path: &Path) -> Result<Connection> {
     }
     db.busy_timeout(Duration::from_secs(5))?;
     db.execute_batch("PRAGMA temp_store=MEMORY;
-    CREATE TEMP TABLE deleted(id INTEGER PRIMARY KEY, version INTEGER, kind TEXT, date TEXT, title TEXT, data TEXT, expires INTEGER);
+    CREATE TEMP TABLE deleted(id INTEGER PRIMARY KEY, version INTEGER, kind TEXT, date TEXT, title TEXT, data TEXT, expires INTEGER, parent INTEGER);
     CREATE TEMP TABLE deleted_media(owner INTEGER,id INTEGER,mime TEXT,content BLOB,PRIMARY KEY(owner,id));
     CREATE TEMP TABLE staging(id INTEGER PRIMARY KEY, mime TEXT NOT NULL, content BLOB NOT NULL, created INTEGER DEFAULT(unixepoch()));")?;
     migrate(&db)?;
@@ -1136,7 +1136,7 @@ fn previous(db: &Connection, id: i64) -> Result<Value> {
 pub fn remove(db: &mut Connection, id: i64, version: i64) -> Result<Value> {
     let tx = immediate(db)?;
     let data = previous(&tx, id)?;
-    tx.execute("INSERT INTO deleted SELECT id,version,kind,date,title,data,unixepoch()+15 FROM items WHERE id=? AND version=?",[id,version])?;
+    tx.execute("INSERT INTO deleted SELECT id,version,kind,date,title,data,unixepoch()+15,(SELECT task FROM successors WHERE child=items.id) FROM items WHERE id=? AND version=?",[id,version])?;
     for media in media_ids(&data) {
         tx.execute(
             "INSERT OR IGNORE INTO deleted_media SELECT ?,id,mime,content FROM media WHERE id=?",
@@ -1188,6 +1188,22 @@ pub fn restore(db: &mut Connection, id: i64, version: i64) -> Result<Value> {
     let tx = immediate(db)?;
     if let Some(item) = deleted(&tx, id, version)? {
         unoccupied(&tx, Some(id), &item)?;
+    }
+    let parent: Option<i64> = tx
+        .query_row(
+            "SELECT parent FROM deleted WHERE id=? AND version=?",
+            [id, version],
+            |r| r.get(0),
+        )
+        .optional()?
+        .flatten();
+    if let Some(parent) = parent {
+        ensure!(
+            !tx.prepare("SELECT 1 FROM successors s JOIN items i ON i.id=s.child WHERE s.task=?")?
+                .exists([parent])?,
+            "The next repeat of this task was already created again, so this copy stays deleted"
+        );
+        tx.execute("UPDATE successors SET child=? WHERE task=?", [id, parent])?;
     }
     ensure!(tx.execute("INSERT INTO items(id,version,kind,date,title,data) SELECT id,version+1,kind,date,title,data FROM deleted WHERE id=? AND version=? AND expires>unixepoch()",[id,version])?==1,"Undo expired or item already restored");
     tx.execute("INSERT OR IGNORE INTO media(id,mime,content) SELECT id,mime,content FROM deleted_media WHERE owner=?",[id])?;

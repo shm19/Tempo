@@ -498,6 +498,60 @@ fn completing_a_reopened_repeat_replaces_a_deleted_copy_only() -> Result<()> {
 }
 
 #[test]
+fn undo_never_doubles_the_next_repeat() -> Result<()> {
+    for repeat in ["daily", "weekly", "monthly"] {
+        let mut db = database();
+        let find = |db: &rusqlite::Connection, id: i64| {
+            store::items(db, None)
+                .unwrap()
+                .into_iter()
+                .find(|x| x.id == id)
+                .unwrap()
+        };
+        let next = |db: &rusqlite::Connection, parent: i64| {
+            store::items(db, None)
+                .unwrap()
+                .into_iter()
+                .find(|x| x.id != parent)
+                .unwrap()
+        };
+        let again = |db: &rusqlite::Connection, id: i64| -> Result<()> {
+            let mut task = find(db, id);
+            task.data["done"] = false.into();
+            store::save(db, Some(id), task)?;
+            store::done(db, id)?;
+            Ok(())
+        };
+        let mut task = store::Item::task("Water plants", "2026-12-14", "Home");
+        task.data["repeat"] = repeat.into();
+        if repeat == "weekly" {
+            task.data["weekdays"] = json!([1]);
+        }
+        let parent = store::save(&db, None, task)?.id;
+        store::done(&db, parent)?;
+        let first = next(&db, parent);
+        store::remove(&mut db, first.id, first.version)?;
+        again(&db, parent)?;
+        let second = next(&db, parent);
+        assert_ne!(second.id, first.id);
+        let error = store::restore(&mut db, first.id, first.version).unwrap_err();
+        assert!(
+            error.to_string().contains("already created again"),
+            "{error}"
+        );
+        assert_eq!(store::items(&db, None)?.len(), 2);
+
+        store::remove(&mut db, second.id, second.version)?;
+        store::restore(&mut db, first.id, first.version)?;
+        assert!(store::restore(&mut db, second.id, second.version).is_err());
+        again(&db, parent)?;
+        assert_eq!(next(&db, parent).id, first.id);
+        assert_eq!(store::items(&db, None)?.len(), 2);
+    }
+    Ok(())
+}
+
+#[test]
 fn only_unscheduled_tasks_allow_an_empty_date() {
     let db = database();
     let mut t = store::Item::task("Unscheduled", "", "Work");
