@@ -183,6 +183,8 @@ fn backup_snapshot_can_be_read_through_the_binary() {
             String::from_utf8(result.stdout).unwrap(),
         )
     };
+    assert!(!run(&source, &["backup", snapshot.to_str().unwrap()]).0);
+    assert!(!source.exists() && !snapshot.exists());
     assert!(run(&source, &["add", "Survives backup", "2026-12-14"]).0);
     assert!(run(&source, &["backup", snapshot.to_str().unwrap()]).0);
     assert!(!run(&source, &["backup", snapshot.to_str().unwrap()]).0);

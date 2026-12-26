@@ -100,6 +100,13 @@ async fn main() -> Result<()> {
     let path = env::var_os("TEMPO_DB")
         .map(PathBuf::from)
         .unwrap_or_else(|| "data/tempo.sqlite3".into());
+    if command == "backup" {
+        ensure!(
+            std::fs::metadata(&path).is_ok_and(|file| file.is_file() && file.len() > 0),
+            "No Tempo database at {}",
+            path.display()
+        );
+    }
     let db = store::open(&path)?;
     if command == "serve" {
         if let Err(error) = store::seed_automatic_habits(&db, &today()) {
