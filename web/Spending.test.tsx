@@ -312,6 +312,16 @@ it("shows the unit-price chart from the sixth purchase with a unit price and a h
   expect(screen.getByText("Unit price over time")).toBeTruthy();
 });
 
+it("divides an item's total by the number of items bought", () => {
+  const tuna = expense("tuna", "2026-12-03", 169600);
+  const plain = expense("tuna", "2026-12-04", 30400);
+  setup([{ ...tuna, data: { ...tuna.data, qty: 7 } }, plain]);
+  click("By item");
+  const text = document.querySelector(".itemCols")!.textContent;
+  expect(text).toContain("8 × 250");
+  expect(text).toContain("Price per item2508 items in 2 purchases");
+});
+
 it("searches items case-insensitively", () => {
   setup([expense("Coffee", "2026-12-03", 300, "Eating out"), milk(1)]);
   click("By item");
@@ -399,9 +409,9 @@ it("searches items by category and sorts them", () => {
   fireEvent.change(screen.getByLabelText("Search items"), {
     target: { value: "" },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Most spent" }));
+  fireEvent.click(screen.getByRole("button", { name: "Spent" }));
   expect(names()[0]).toBe("Shop");
-  fireEvent.click(screen.getByRole("button", { name: "Most recent" }));
+  fireEvent.click(screen.getByRole("button", { name: "Recent" }));
   expect(names()[0]).toBe("Shop");
 });
 

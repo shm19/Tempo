@@ -177,6 +177,8 @@ export function expenseRows(
   }
   return rows;
 }
+export const itemsIn = (rows: Row[]) =>
+  rows.reduce((n, r) => n + (r.qty ?? 1), 0);
 export const total = (rows: Row[]) => rows.reduce((n, r) => n + r.amount, 0);
 export const inMonth = (
   rows: Row[],

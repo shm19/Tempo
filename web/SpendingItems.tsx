@@ -15,6 +15,7 @@ import {
 } from "./SpendingParts";
 import {
   categoryIcon,
+  itemsIn,
   itemGroups,
   itemKey,
   total,
@@ -192,9 +193,9 @@ export function Weekly({
 }
 
 const sorts = [
-  { value: "often", label: "Most often" },
-  { value: "spent", label: "Most spent" },
-  { value: "recent", label: "Most recent" },
+  { value: "often", label: "Often" },
+  { value: "spent", label: "Spent" },
+  { value: "recent", label: "Recent" },
 ];
 
 export function ByItem({
@@ -259,7 +260,12 @@ export function ByItem({
             <span className="grow">
               <bdi>{g.title}</bdi>
               <small>
-                {g.category} · {g.rows.length}×
+                {g.category} ·{" "}
+                {itemsIn(g.rows) > g.rows.length
+                  ? itemsIn(g.rows) +
+                    " × " +
+                    money(Math.round(g.total / itemsIn(g.rows)))
+                  : g.rows.length + "×"}
               </small>
             </span>
             <b>{money(g.total)}</b>
@@ -282,11 +288,21 @@ export function ByItem({
           </div>
           <div className="buyCards">
             <div>
+              <small>Price per item</small>
+              <strong>
+                {money(Math.round(item.total / itemsIn(item.rows)))}
+              </strong>
+              <em>
+                {count(itemsIn(item.rows), "item")} in{" "}
+                {count(item.rows.length, "purchase")}
+              </em>
+            </div>
+            <div>
               <small>Last 6 months</small>
               <strong>
                 {money(data.series.reduce((n, s) => n + s.total, 0))}
               </strong>
-              <em>{count(item.rows.length, "purchase")} in all</em>
+              <em>Total spent</em>
             </div>
             <div>
               <small>Average a month</small>

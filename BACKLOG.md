@@ -83,6 +83,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T191 BUILT · Limits page layout (owner: "fix the layout issue"): the New category buttons no longer break their words, limit fields line up in every row, editable names sit on the same line as locked ones, icons are centred, hidden buttons take no space anywhere.
 - T192 BUILT · Global shortcut to add an expense (owner: "add command + option + s global to add expense similar to task"). ⌥⌘S opens Expenses with the add field focused; the Mac app registers it system-wide and adds New Expense to its menu bar menu.
 - T193 BUILT · Number of items on an expense (owner: "add an option to put number of items for expenses"). Optional, in the detail pane and inline as x3; the amount stays the total and rows show 3 × the price of one.
+- T194 BUILT · Spending by item (owner: "layout has some problems", "it should divide the total amount with number of items"). A Price per item tile, item counts with the price of each in the list, a sort control that stays on one line, and space under the unit-price hint.
 
 ## Design pass
 

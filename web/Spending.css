@@ -448,6 +448,33 @@ u.tick span {
   font-size: 30px;
   font-weight: 300;
 }
+.itemList .pl-tabs {
+  margin-top: var(--space-12);
+}
+.itemList .pl-tabs button {
+  flex: 1;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.itemDetail > .itemNote {
+  margin-bottom: var(--space-32);
+  font-size: 13px;
+}
+.itemDetail .buyCards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@container (max-width: 1080px) {
+  .itemDetail .buyCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .itemDetail .buyCards div:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .itemDetail .buyCards div:nth-child(n + 3) {
+    border-top: 1px solid var(--rule);
+  }
+}
 .itemDetail .spPlot {
   --spBar: 160px;
 }
