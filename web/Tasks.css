@@ -305,6 +305,11 @@
 .quickDialog:not(.workspaceSearch) .capture:focus-within {
   border-bottom-color: var(--ink-2);
 }
+.quickRead {
+  padding-top: var(--space-4);
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
 .quickFoot {
   display: flex;
   gap: var(--space-16);

@@ -383,13 +383,70 @@ const expenseShortcut = (target: Element | Window = window) =>
     altKey: true,
     metaKey: true,
   });
-it("Cmd+Alt+S opens Expenses and focuses the add field, from a field too", async () => {
+const expenseDialog = () =>
+  within(screen.getByRole("dialog", { name: "Quick expense" }));
+const typeExpense = (value: string) =>
+  fireEvent.change(expenseDialog().getByLabelText("Expense"), {
+    target: { value },
+  });
+const enterExpense = () =>
+  fireEvent.keyDown(expenseDialog().getByLabelText("Expense"), {
+    key: "Enter",
+  });
+it("Cmd+Alt+S opens quick expense over the current page, from a field too", () => {
   expect(expenseShortcut(screen.getByLabelText("Add task"))).toBe(false);
-  const field = await screen.findByLabelText("Add an expense");
-  await waitFor(() => expect(document.activeElement).toBe(field));
-  field.blur();
+  expect(document.activeElement).toBe(
+    expenseDialog().getByLabelText("Expense"),
+  );
+  expect(screen.queryByRole("heading", { name: "Expenses" })).toBeNull();
+});
+it("saves a quick expense with its count, day and category, then offers Undo", async () => {
   expenseShortcut();
-  expect(document.activeElement).toBe(field);
+  typeExpense("5 tuna 250 yesterday ~Transport ");
+  expect(expenseDialog().getByRole("status").textContent).toMatch(
+    /^tuna · 5 items · 250/,
+  );
+  expect(
+    expenseDialog().getByRole("button", { name: "Date: Yesterday" }),
+  ).toBeTruthy();
+  enterExpense();
+  await screen.findByText(/Added “tuna”/);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByRole("button", { name: "Undo" })).toBeTruthy();
+  expect(posted()[0]).toMatchObject({
+    kind: "expense",
+    title: "tuna",
+    date: shift(dayKey(new Date()), -1),
+    data: { amount: 25000, category: "Transport", qty: 5 },
+  });
+});
+it("lets the picked day and category win over the typed ones", async () => {
+  expenseShortcut();
+  typeExpense("taxi 90 yesterday ~Transport ");
+  fireEvent.click(expenseDialog().getByRole("button", { name: /^Date: / }));
+  fireEvent.click(expenseDialog().getByRole("button", { name: "Today" }));
+  fireEvent.click(expenseDialog().getByRole("combobox", { name: "Category" }));
+  fireEvent.click(expenseDialog().getByRole("option", { name: "Other" }));
+  enterExpense();
+  await waitFor(() => expect(posted().length).toBe(1));
+  expect(posted()[0]).toMatchObject({
+    title: "taxi",
+    date: dayKey(new Date()),
+    data: { amount: 9000, category: "Other" },
+  });
+});
+it("asks for a price and keeps the text after closing", () => {
+  expenseShortcut();
+  typeExpense("milk");
+  enterExpense();
+  expect(expenseDialog().getByRole("alert").textContent).toContain("price");
+  expect(posted().length).toBe(0);
+  fireEvent.click(screen.getByLabelText("Close quick expense"));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expenseShortcut();
+  expect(
+    expenseDialog().getByLabelText<HTMLInputElement>("Expense").value,
+  ).toBe("milk");
 });
 it("Cmd+Alt+S leaves an open quick capture alone", () => {
   shortcut(true);

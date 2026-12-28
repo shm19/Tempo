@@ -1,10 +1,4 @@
-import {
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { NoSpendLine } from "./NoSpendLine";
 import { dayKey, shift, type Draft, type Item } from "./model";
 import { preference } from "./preference";
@@ -58,7 +52,6 @@ type Props = {
   menuButton: ReactNode;
   openOrder: (id: number) => void;
   expenseId?: number;
-  quickInput: RefObject<HTMLInputElement | null>;
 };
 
 export function Expenses({
@@ -71,8 +64,8 @@ export function Expenses({
   menuButton,
   openOrder,
   expenseId,
-  quickInput,
 }: Props) {
+  const quickInput = useRef<HTMLInputElement>(null);
   const cal = useCalendar();
   const target = items.find((x) => x.id === expenseId && isExpense(x));
   const [month, setMonth] = useMonth(({ monthKey }) =>

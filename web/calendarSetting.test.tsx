@@ -57,7 +57,6 @@ function Host() {
       <textarea aria-label="Pending note" />
       <Confirmations>
         <Expenses
-          quickInput={{ current: null }}
           {...common}
           remove={async () => {}}
           menuButton={null}

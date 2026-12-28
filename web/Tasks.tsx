@@ -1,7 +1,7 @@
 import { Disclosure, stored } from "./Disclosure";
 import { SortedGroup } from "./SortedGroup";
 import { Counter } from "./Counter";
-import { useQuickDialog } from "./useQuickDialog";
+import { QuickShell } from "./QuickShell";
 import { ListIcon, listOptions, TaskTitle } from "./EmojiPicker";
 import { type useTaskDrag } from "./taskDrag";
 import "./Tasks.css";
@@ -90,43 +90,15 @@ export function QuickDialog({
   ...props
 }: TaskProps & { close: () => void }) {
   const [pending, wait] = useState(false);
-  const { dialog, input } = useQuickDialog();
-  const menuEscape = useRef(false);
-  function dismiss() {
-    if (!pending) close();
-  }
+  const input = useRef<HTMLInputElement>(null);
   return (
-    <dialog
-      className="quickDialog"
-      ref={dialog}
-      aria-label="Quick capture"
-      onKeyDownCapture={(e) => {
-        if (
-          e.key === "Escape" &&
-          dialog.current?.querySelector(
-            '[aria-expanded="true"]:is([role="combobox"], [aria-haspopup="dialog"])',
-          )
-        ) {
-          menuEscape.current = true;
-          setTimeout(() => (menuEscape.current = false));
-        }
-      }}
-      onCancel={(e) => {
-        e.preventDefault();
-        if (!menuEscape.current) dismiss();
-      }}
+    <QuickShell
+      title="Quick capture"
+      saving="Saving task…"
+      pending={pending}
+      input={input}
+      close={close}
     >
-      <div className="flex">
-        <h2 className="grow">Quick capture</h2>
-        <button
-          className="iconButton"
-          aria-label="Close quick capture"
-          disabled={pending}
-          onClick={dismiss}
-        >
-          <X />
-        </button>
-      </div>
       <Capture
         {...props}
         quickInput={input}
@@ -139,7 +111,7 @@ export function QuickDialog({
           }
         }}
         onSaved={() => {
-          if (dialog.current?.open) close();
+          if (input.current?.isConnected) close();
         }}
         edit={(draft, opened) =>
           props.edit(draft, () => {
@@ -148,21 +120,7 @@ export function QuickDialog({
           })
         }
       />
-      <small className="quickFoot">
-        {pending ? (
-          "Saving task…"
-        ) : (
-          <>
-            <span>
-              <kbd>Enter</kbd> save
-            </span>
-            <span>
-              <kbd>Esc</kbd> cancel
-            </span>
-          </>
-        )}
-      </small>
-    </dialog>
+    </QuickShell>
   );
 }
 export function Capture({

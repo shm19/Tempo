@@ -104,6 +104,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T212 BUILT · Task rows show priority as a filled flag with the word right after the name (owner: "its really hard to see the priority of a task without opening its detail"; picked option B of docs/design/mockups/task-priority.html).
 - T213 BUILT · Quick capture controls run priority, date, list (owner: "the order should be prioriy then date then list for quick capture").
 - T214 BUILT · Mac app remembers full screen (owner: "if it was closed at full screen then open at full screen again").
+- T215 BUILT · Quick expense dialog on ⌥⌘S, like quick capture for tasks (owner: "add a similar modal for adding expeses like adding tasks"). It replaces jumping to the Expenses page.
 
 ## Design pass
 

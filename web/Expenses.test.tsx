@@ -102,7 +102,6 @@ function setup(
         guard={{ current: null }}
         help={help}
         menuButton={null}
-        quickInput={{ current: null }}
         openOrder={openOrder}
       />
     );
@@ -905,7 +904,6 @@ it("opens the requested expense in its pane and month", () => {
         guard={{ current: null }}
         help={vi.fn()}
         menuButton={null}
-        quickInput={{ current: null }}
         openOrder={vi.fn()}
         expenseId={old.id}
       />

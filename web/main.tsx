@@ -3,6 +3,7 @@ import { Workout } from "./Workout";
 import { Food } from "./FoodPlanner";
 import { BuyingList } from "./BuyingList";
 import { Expenses } from "./Expenses";
+import { QuickExpense } from "./QuickExpense";
 import { calendarOf, makeCalendar } from "./calendar";
 import { CalendarProvider } from "./CalendarContext";
 import { clearNoSpend } from "./expenseData";
@@ -144,6 +145,7 @@ function Workspace() {
     [searching, setSearching] = useState(false),
     [habitTarget, setHabitTarget] = useState<{ id: number; key: number }>(),
     [quick, setQuick] = useState(false),
+    [quickExpense, setQuickExpense] = useState(false),
     [menu, open] = useState(false),
     [calendarId, setCalendarId] = useState(""),
     [telegram, configured] = useState(false),
@@ -183,7 +185,7 @@ function Workspace() {
   const version = useRef(0);
   const [draftCache] = useState(() => new Map<string, CaptureDraft>());
   const quickInput = useRef<HTMLInputElement>(null);
-  const expenseInput = useRef<HTMLInputElement>(null);
+  const expenseDraft = useRef("");
   const itemsNow = useRef(items);
   itemsNow.current = items;
   const addFocus = useRef(false);
@@ -193,7 +195,7 @@ function Workspace() {
     setQuick(true);
   }, []);
   useLayoutEffect(() => {
-    if (locked || !ready || quick || searching) return;
+    if (locked || !ready || quick || quickExpense || searching) return;
     function shortcut(event: KeyboardEvent) {
       const target = event.target as HTMLElement | null;
       if (
@@ -207,11 +209,8 @@ function Workspace() {
       ) {
         event.preventDefault();
         if (event.repeat) return;
-        if (page === "Expenses") expenseInput.current?.focus();
-        else {
-          addFocus.current = true;
-          go("Expenses");
-        }
+        open(false);
+        setQuickExpense(true);
         return;
       }
       if (
@@ -260,16 +259,21 @@ function Workspace() {
     }
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
-  }, [locked, ready, editor, quick, searching, capture, page, taskPage]);
+  }, [
+    locked,
+    ready,
+    editor,
+    quick,
+    quickExpense,
+    searching,
+    capture,
+    page,
+    taskPage,
+  ]);
   useEffect(() => {
-    const field = taskPage
-      ? quickInput
-      : page === "Expenses"
-        ? expenseInput
-        : undefined;
-    if (addFocus.current && field) {
+    if (addFocus.current && taskPage) {
       addFocus.current = false;
-      field.current?.focus();
+      quickInput.current?.focus();
     }
   }, [page, taskPage]);
   const refresh = useCallback(async () => {
@@ -299,6 +303,8 @@ function Workspace() {
       lock(true);
       setSearching(false);
       setQuick(false);
+      setQuickExpense(false);
+      expenseDraft.current = "";
       setItems([]);
       edit(undefined);
       loaded(false);
@@ -1101,7 +1107,6 @@ function Workspace() {
                 menuButton={menuButton}
                 openOrder={openOrder}
                 expenseId={expenseId}
-                quickInput={expenseInput}
               />
             )}
             {page === "Spending" && (
@@ -1265,6 +1270,15 @@ function Workspace() {
               page={page}
               list={selected}
               close={() => setQuick(false)}
+            />
+          )}
+          {quickExpense && (
+            <QuickExpense
+              items={items}
+              put={(x) => put(x, true)}
+              announce={announce}
+              draft={expenseDraft}
+              close={() => setQuickExpense(false)}
             />
           )}
           {!writing && editorView}
