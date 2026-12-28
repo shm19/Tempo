@@ -103,6 +103,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T211 BUILT · Quick capture has a date picker, and typed dates are always recognised (owner: "add a date picker here as well and also remove recognise date option it should always try to recegonise"). The wand button and its Settings row are gone; the last date typed or picked wins.
 - T212 BUILT · Task rows show priority as a filled flag with the word right after the name (owner: "its really hard to see the priority of a task without opening its detail"; picked option B of docs/design/mockups/task-priority.html).
 - T213 BUILT · Quick capture controls run priority, date, list (owner: "the order should be prioriy then date then list for quick capture").
+- T214 BUILT · Mac app remembers full screen (owner: "if it was closed at full screen then open at full screen again").
 
 ## Design pass
 

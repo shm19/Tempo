@@ -3,14 +3,17 @@ import Carbon.HIToolbox
 import WebKit
 
 let paper = NSColor(srgbRed: 0xF5 / 255, green: 0xF0 / 255, blue: 0xE6 / 255, alpha: 1)
+let fullScreenKey = "TempoFullScreen"
 let sidebarItem = NSToolbarItem.Identifier("toggleSidebar")
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
-  WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate
+  NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate
 {
   var window: NSWindow!
   var web: WKWebView!
   var retries = 0
+  var windowClosed = true
+  var fullScreenRetries = 0
   var statusItem: NSStatusItem!
 
   func applicationDidFinishLaunching(_ notification: Notification) {
@@ -39,7 +42,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
     window.contentView = web
     window.center()
     window.setFrameAutosaveName("TempoMain")
-    window.makeKeyAndOrderFront(nil)
+    window.collectionBehavior.insert(.fullScreenPrimary)
+    window.delegate = self
+    openWindow()
 
     buildMenu()
     buildStatusItem()
@@ -49,9 +54,40 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
   }
 
   func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
-    if !hasVisibleWindows { window.makeKeyAndOrderFront(nil) }
+    if !hasVisibleWindows { openWindow() }
     return true
   }
+
+  func openWindow() {
+    let reopening = windowClosed
+    windowClosed = false
+    window.makeKeyAndOrderFront(nil)
+    if reopening, UserDefaults.standard.bool(forKey: fullScreenKey),
+      !window.styleMask.contains(.fullScreen)
+    {
+      window.toggleFullScreen(nil)
+    }
+  }
+
+  func windowWillEnterFullScreen(_ notification: Notification) {
+    UserDefaults.standard.set(true, forKey: fullScreenKey)
+  }
+
+  func windowWillExitFullScreen(_ notification: Notification) {
+    if !windowClosed { UserDefaults.standard.set(false, forKey: fullScreenKey) }
+  }
+
+  func windowDidEnterFullScreen(_ notification: Notification) { fullScreenRetries = 0 }
+
+  func windowDidFailToEnterFullScreen(_ window: NSWindow) {
+    guard fullScreenRetries < 3 else { return }
+    fullScreenRetries += 1
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+      if !self.windowClosed, !window.styleMask.contains(.fullScreen) { window.toggleFullScreen(nil) }
+    }
+  }
+
+  func windowWillClose(_ notification: Notification) { windowClosed = true }
 
   func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
     [sidebarItem, .flexibleSpace]
@@ -136,7 +172,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
 
   @objc func showWindow() {
     NSApp.activate(ignoringOtherApps: true)
-    window.makeKeyAndOrderFront(nil)
+    openWindow()
   }
 
   @objc func statusCapture() {
