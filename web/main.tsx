@@ -4,6 +4,7 @@ import { Food } from "./FoodPlanner";
 import { BuyingList } from "./BuyingList";
 import { Expenses } from "./Expenses";
 import { QuickExpense } from "./QuickExpense";
+import { useMacNotifications } from "./macNotifications";
 import { calendarOf, makeCalendar } from "./calendar";
 import { CalendarProvider } from "./CalendarContext";
 import { clearNoSpend } from "./expenseData";
@@ -58,6 +59,7 @@ import "./Fonts.css";
 import "./style.css";
 import { Calendar, Focus, FocusClock, Insights } from "./Planner";
 import {
+  journalFor,
   onToday,
   dayKey,
   getLists,
@@ -647,6 +649,12 @@ function Workspace() {
     focusId,
   };
   const taskDrag = useTaskDrag({ items, put, activeId, help, leave });
+  useMacNotifications(items, today, ready && !locked, (id) => {
+    if (id === "journal") return inspect(journalFor(items, today));
+    const target = items.find((x) => x.kind + "-" + x.id === id);
+    if (target?.kind === "habit") go("Habits");
+    else if (target) inspect(target);
+  });
   const [listsOpen, setListsOpen] = useRemembered("tempo.nav.lists");
   const [reflectOpen, setReflectOpen] = useRemembered("tempo.nav.reflect");
   const [moneyOpen, setMoneyOpen] = useRemembered("tempo.nav.money");

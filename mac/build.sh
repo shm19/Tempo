@@ -4,7 +4,7 @@ cd "${0:A:h}"
 out=build/Tempo.app
 rm -rf build
 mkdir -p $out/Contents/MacOS $out/Contents/Resources build/Tempo.iconset
-swiftc -O TempoApp.swift Origin.swift -o $out/Contents/MacOS/Tempo -framework AppKit -framework WebKit
+swiftc -O TempoApp.swift Origin.swift Notifications.swift -o $out/Contents/MacOS/Tempo -framework AppKit -framework WebKit -framework UserNotifications
 swift MakeIcon.swift build/icon-1024.png
 for s in 16 32 128 256 512; do
   sips -z $s $s build/icon-1024.png --out build/Tempo.iconset/icon_${s}x${s}.png >/dev/null

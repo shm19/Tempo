@@ -19,10 +19,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
   var windowClosed = true
   var fullScreenRetries = 0
   var statusItem: NSStatusItem!
+  var notifications: Notifications!
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     let config = WKWebViewConfiguration()
     config.websiteDataStore = .default()
+    notifications = Notifications { [weak self] id in self?.openReminder(id) }
+    config.userContentController.add(notifications, name: "tempoNotify")
     web = TempoWebView(frame: .zero, configuration: config)
     web.navigationDelegate = self
     web.uiDelegate = self
@@ -221,6 +224,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
     run(
       "window.dispatchEvent(new KeyboardEvent('keydown',{key:'\(key)',code:'\(code)',metaKey:\(meta),shiftKey:\(shift),altKey:\(alt),bubbles:true}))"
     )
+  }
+
+  func openReminder(_ id: String) {
+    showWindow()
+    web.callAsyncJavaScript(
+      "window.dispatchEvent(new CustomEvent('tempo-open',{detail:id}))", arguments: ["id": id], in: nil,
+      in: .page, completionHandler: nil)
   }
 
   func run(_ script: String) {

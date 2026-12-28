@@ -6,6 +6,7 @@ import { useAutosave, type SaveGuard } from "./Autosave";
 import { useSettingsWrite } from "./useSettingsWrite";
 import { DateTimePicker } from "./DateTimePicker";
 import { Dropdown } from "./Dropdown";
+import { hasMacNotifications, testMacNotification } from "./macNotifications";
 import { priorityOptions } from "./Priority";
 import { chime } from "./Reminder";
 import { downloadCalendar } from "./calendarExport";
@@ -572,6 +573,20 @@ export function Settings({
           >
             <h2>Notifications</h2>
             <div className="setCard">
+              {hasMacNotifications() && (
+                <Row
+                  title="Mac notifications"
+                  help="Task, habit and journal reminders arrive from the Tempo app, even with its window closed."
+                >
+                  <button
+                    type="button"
+                    className="ghost"
+                    onClick={testMacNotification}
+                  >
+                    Send a test
+                  </button>
+                </Row>
+              )}
               <Row
                 title="Reminder sound"
                 browser

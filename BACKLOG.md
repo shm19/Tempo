@@ -108,6 +108,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T216 BUILT · Esc never leaves full screen in the Mac app (owner: "when I hit esc to close a modal it exists the full screen"). ⌃⌘F, the green button and the View menu still do.
 - T217 BUILT · Full screen has no toolbar strip (owner: "get rid of the black line at the top with a sidebar icon"). It slides in with the menu bar when the pointer reaches the top edge, in light colours.
 - T218 BUILT · ⌘B shows or hides the sidebar (owner: "add command + b for toggling the side bar").
+- T219 BUILT · macOS notifications for task, habit and journal reminders from the Mac app (owner: "Yes, add them"). Before this, reminders were only a banner inside an open window.
 
 ## Design pass
 
