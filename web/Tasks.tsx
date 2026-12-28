@@ -348,7 +348,6 @@ export function Capture({
           datePicker
         ) : (
           <>
-            {datePicker}
             <Priority
               small
               disabled={saving}
@@ -358,6 +357,7 @@ export function Capture({
                 type(dropToken(title, lists, "!"));
               }}
             />
+            {datePicker}
             <Dropdown
               compact
               label="Task list"

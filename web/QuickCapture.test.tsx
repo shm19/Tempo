@@ -522,3 +522,18 @@ it("closes only the date picker on Escape and keeps the pick with the draft", ()
   shortcut(true);
   expect(quick().getByRole("button", { name: movedDay })).toBeTruthy();
 });
+
+it("orders the quick capture controls priority, date, list", () => {
+  shortcut(true);
+  const names = [
+    quick().getByRole("combobox", { name: "Priority" }),
+    quick().getByRole("button", { name: /^Date: / }),
+    quick().getByRole("combobox", { name: "Task list" }),
+  ];
+  const order = [...document.querySelectorAll(".quickDialog button")];
+  expect(names.map((el) => order.indexOf(el as HTMLButtonElement))).toEqual(
+    names
+      .map((el) => order.indexOf(el as HTMLButtonElement))
+      .sort((a, b) => a - b),
+  );
+});

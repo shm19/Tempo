@@ -102,6 +102,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T210 BUILT · Notifications look like the rest of Tempo (owner: "better to change the colors of alerts because it does not match the other design"): a light paper card with a thin edge and a green tick; errors are light terracotta.
 - T211 BUILT · Quick capture has a date picker, and typed dates are always recognised (owner: "add a date picker here as well and also remove recognise date option it should always try to recegonise"). The wand button and its Settings row are gone; the last date typed or picked wins.
 - T212 BUILT · Task rows show priority as a filled flag with the word right after the name (owner: "its really hard to see the priority of a task without opening its detail"; picked option B of docs/design/mockups/task-priority.html).
+- T213 BUILT · Quick capture controls run priority, date, list (owner: "the order should be prioriy then date then list for quick capture").
 
 ## Design pass
 
