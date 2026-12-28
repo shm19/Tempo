@@ -98,11 +98,14 @@ main > .feedback[role="alert"] {
   overflow: auto;
   position: fixed;
   z-index: 60;
-  left: 50%;
+  right: 24px;
   bottom: 24px;
-  transform: translateX(-50%);
-  max-width: min(440px, calc(100vw - 32px));
+  justify-items: end;
+  max-width: min(440px, calc(100vw - 48px));
   width: max-content;
+}
+body:has(.taskPane) .alerts:not(:empty) {
+  bottom: 80px;
 }
 .alerts:not(:empty) > * {
   box-shadow: var(--shadow-floating);
