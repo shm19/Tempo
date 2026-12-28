@@ -77,11 +77,11 @@
   --cat6: #6e5a8a;
   --cat7: #1f1d1a;
   --cat8: #4f6f6a;
-  --toast: #1f1d1a;
-  --toast-text: #efe8da;
-  --toast-action: #e9a98f;
-  --toast-alert-bg: #5b2716;
-  --toast-alert-ink: #f5c9b6;
+  --toast: #fefdfa;
+  --toast-text: #1f1d1a;
+  --toast-action: #5f6b3a;
+  --toast-alert-bg: #f9ebe4;
+  --toast-alert-ink: #8e3f22;
   --serif: "Fraunces Variable", "Vazirmatn Variable", Georgia, serif;
   --sans:
     "Inter Variable", "Vazirmatn Variable", -apple-system, BlinkMacSystemFont,

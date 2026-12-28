@@ -38,8 +38,8 @@
   gap: var(--space-12);
   line-height: 1.4;
   padding: var(--space-12) var(--space-16);
-  border-radius: var(--r-pill);
-  border: 0;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--rule);
   background: var(--toast);
   color: var(--toast-text);
   font-size: var(--fs-small);
@@ -59,11 +59,12 @@
   color: var(--toast-action);
   font-weight: 500;
 }
-.feedback button:hover:not(:disabled) {
-  background: #efe8da1a;
+.feedback button svg {
+  color: var(--ink-3);
 }
 .feedback[role="alert"] {
   background: var(--toast-alert-bg);
+  border-color: #b4532f44;
 }
 .feedback[role="alert"] :is(svg, button) {
   color: var(--toast-alert-ink);
@@ -98,15 +99,18 @@ main > .feedback[role="alert"] {
   overflow: auto;
   position: fixed;
   z-index: 60;
-  right: 24px;
-  bottom: 24px;
+  right: 0;
+  bottom: 0;
+  padding: var(--space-24);
+  pointer-events: none;
   justify-items: end;
-  max-width: min(440px, calc(100vw - 48px));
+  max-width: min(488px, 100vw);
   width: max-content;
 }
 body:has(.taskPane) .alerts:not(:empty) {
-  bottom: 80px;
+  bottom: 56px;
 }
 .alerts:not(:empty) > * {
+  pointer-events: auto;
   box-shadow: var(--shadow-floating);
 }

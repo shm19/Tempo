@@ -228,7 +228,7 @@ const paint =
   /(?:^|[;{\s])(?:background|color|border|box-shadow|outline|text-decoration|font-weight)(?:-[\w-]+)?:/;
 const bareButton = /\bbutton(?::hover(?::not\(:disabled\))?)?$/;
 const buttonAllow = [
-  [".feedback", "toast actions sit on the dark toast surface"],
+  [".feedback", "toast actions sit on the toast surface"],
   [".buyGroup", "group heading disclosure, styled as a heading"],
   [".calOverflow", "corner radius only, matched to its container"],
   [".moveFlyout", "corner radius only, menu rows"],
