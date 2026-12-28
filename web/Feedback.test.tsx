@@ -36,6 +36,7 @@ it.each([
     fireEvent.click(screen.getByText("Ask"));
     const dialog = screen.getByRole("alertdialog", { hidden: true });
     expect(dialog.querySelector(".decisionIcon")).toBeNull();
+    expect(document.activeElement).toBe(dialog);
     const yes = screen.getByRole("button", { name: action });
     expect(yes.className).toBe(className);
     expect(!!yes.querySelector("svg")).toBe(icon);

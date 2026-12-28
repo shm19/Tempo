@@ -204,6 +204,9 @@ button,
   justify-content: center;
   overflow-wrap: anywhere;
 }
+dialog:focus {
+  outline: none;
+}
 button:hover:not(:disabled),
 .file:hover {
   background: #1f1d1a0c;

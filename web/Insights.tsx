@@ -1,6 +1,6 @@
 import { MoodByTag } from "./MoodByTag";
 import { Counter } from "./Counter";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { listOptions } from "./EmojiPicker";
 import { priorityOptions } from "./Priority";
@@ -22,8 +22,7 @@ function FocusDay({
   label: string;
   close: () => void;
 }) {
-  const closeButton = useRef<HTMLButtonElement>(null);
-  const dialog = useDialog(closeButton);
+  const dialog = useDialog();
   const groups = [...day.groups].sort(
     (a, b) => b[1].minutes - a[1].minutes || a[0].localeCompare(b[0]),
   );
@@ -46,7 +45,6 @@ function FocusDay({
           <small>{mins(day.focus)} focused</small>
         </div>
         <button
-          ref={closeButton}
           type="button"
           aria-label="Close focus breakdown"
           onClick={close}

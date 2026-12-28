@@ -7,8 +7,7 @@ import { request } from "./api";
 import "./Media.css";
 
 function PhotoViewer({ url, close }: { url: string; close: () => void }) {
-  const closeButton = useRef<HTMLButtonElement>(null);
-  const dialog = useDialog(closeButton);
+  const dialog = useDialog();
   return createPortal(
     <dialog
       ref={dialog}
@@ -24,12 +23,7 @@ function PhotoViewer({ url, close }: { url: string; close: () => void }) {
     >
       <div className="photoViewerHeader">
         <h2>Photo preview</h2>
-        <button
-          ref={closeButton}
-          type="button"
-          aria-label="Close photo preview"
-          onClick={close}
-        >
+        <button type="button" aria-label="Close photo preview" onClick={close}>
           <X />
         </button>
       </div>

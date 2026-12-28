@@ -1,11 +1,5 @@
 import { useDialog } from "./useDialog";
-import {
-  createContext,
-  useContext,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { CircleAlert, CircleCheck, Trash2, X } from "lucide-react";
 import "./Feedback.css";
@@ -38,8 +32,7 @@ function Confirmation({
   decision: Decision;
   close: () => void;
 }) {
-  const cancel = useRef<HTMLButtonElement>(null);
-  const ref = useDialog(cancel);
+  const ref = useDialog();
   return (
     <dialog
       ref={ref}
@@ -56,12 +49,7 @@ function Confirmation({
       <h2 id="decisionTitle">{decision.title}</h2>
       <p id="decisionBody">{decision.description}</p>
       <div className="decisionActions">
-        <button
-          ref={cancel}
-          type="button"
-          className="secondary"
-          onClick={close}
-        >
+        <button type="button" className="secondary" onClick={close}>
           Cancel
         </button>
         <button

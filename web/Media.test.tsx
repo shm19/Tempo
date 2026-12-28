@@ -48,9 +48,7 @@ it("opens a photo in an in-app dialog and restores focus when it closes", async 
   expect(within(viewer).getByRole("img").getAttribute("src")).toBe(
     "blob:tempo-photo",
   );
-  expect(document.activeElement).toBe(
-    within(viewer).getByRole("button", { name: "Close photo preview" }),
-  );
+  expect(document.activeElement).toBe(viewer);
   fireEvent(viewer, new Event("cancel", { cancelable: true }));
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(document.activeElement).toBe(thumbnail);

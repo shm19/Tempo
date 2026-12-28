@@ -218,8 +218,7 @@ function SessionDialog({
   savePlan: (group: string) => void;
   saveDuration: (value?: number) => void;
 }) {
-  const cancel = useRef<HTMLButtonElement>(null);
-  const dialog = useDialog(cancel);
+  const dialog = useDialog();
   const [group, chooseGroup] = useState(
     day?.rest ? "" : String(day?.groupId ?? groups[0]?.id ?? ""),
   );
@@ -238,7 +237,6 @@ function SessionDialog({
         <h2>{title}</h2>
         <button
           type="button"
-          ref={cancel}
           className="iconButton"
           disabled={busy}
           aria-label="Close workout dialog"

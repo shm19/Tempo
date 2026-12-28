@@ -98,6 +98,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T206 BUILT · Quick capture (⌥⌘A, ⌘⇧Enter) adds to the list that is open (owner: "when I'm in a list and add a task it should be on the same list not inbox"). Smart lists and other pages still use the default list.
 - T207 BUILT · Selected and hovered rows use the sidebar colours, without the red line (owner: "the red line is not needed and the color of select and hover its better to match the side bar colors"). One shared rule covers tasks, Buying list, Expenses, Spending items and Journal.
 - T208 BUILT · Notifications sit at the bottom right (owner: "move this notifications as alert to bottom right"), above the footer when a task is open so they never cover its buttons.
+- T209 BUILT · Modals open with no button preselected (owner: "auto select is not needed for modals"). Tab still reaches the buttons and Escape closes. Quick capture and search still put the cursor in their field.
 
 ## Design pass
 
