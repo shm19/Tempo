@@ -1,6 +1,13 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, it, expect, vi } from "vitest";
 import { App } from "./main";
+import { dayKey, shift } from "./model";
 
 const respond = async (url: string, init: RequestInit) => {
   if (init.method === "POST" || init.method === "PUT")
@@ -156,7 +163,7 @@ it("flushes an open pane's unsaved edit when the dialog opens a draft", async ()
   fireEvent.change(screen.getByLabelText("Title"), {
     target: { value: "Current draft" },
   });
-  fireEvent.click(screen.getByText("Edit"));
+  fireEvent.click(screen.getByText("Edit details"));
   expect(await screen.findByDisplayValue("Interview")).toBeTruthy();
   expect(screen.queryByRole("alertdialog")).toBeNull();
   expect(
@@ -462,4 +469,56 @@ it("native cancel right after Escape on the token menu keeps quick capture open"
     new Event("cancel", { cancelable: true }),
   );
   expect(screen.getByRole("dialog")).toBeTruthy();
+});
+
+const quick = () =>
+  within(screen.getByRole("dialog", { name: "Quick capture" }));
+const movedDay = /^Date: (?!Today|No date)/;
+const pickDay = (label: string) => {
+  fireEvent.click(quick().getByRole("button", { name: /^Date: / }));
+  fireEvent.click(quick().getByRole("button", { name: label }));
+};
+
+it("saves the picked date over a typed one and keeps the typed time", async () => {
+  shortcut(true);
+  const input = screen.getByLabelText<HTMLInputElement>("Quick task");
+  fireEvent.change(input, { target: { value: "Read today at 23:59" } });
+  pickDay("Tomorrow");
+  expect(quick().getByRole("button", { name: movedDay }).textContent).toContain(
+    "23:59",
+  );
+  fireEvent.submit(input.form!);
+  await waitFor(() => expect(posted().length).toBe(1));
+  expect(posted()[0]).toMatchObject({
+    title: "Read",
+    date: shift(dayKey(new Date()), 1),
+    data: { time: "23:59" },
+  });
+});
+
+it("lets a date typed after picking win", async () => {
+  shortcut(true);
+  const input = screen.getByLabelText<HTMLInputElement>("Quick task");
+  pickDay("Tomorrow");
+  fireEvent.change(input, { target: { value: "Read today" } });
+  fireEvent.submit(input.form!);
+  await waitFor(() => expect(posted().length).toBe(1));
+  expect(posted()[0].date).toBe(dayKey(new Date()));
+});
+
+it("closes only the date picker on Escape and keeps the pick with the draft", () => {
+  shortcut(true);
+  fireEvent.change(screen.getByLabelText("Quick task"), {
+    target: { value: "Idea" },
+  });
+  pickDay("Tomorrow");
+  fireEvent.click(quick().getByRole("button", { name: movedDay }));
+  const picker = screen.getByRole("dialog", { name: movedDay });
+  fireEvent.keyDown(picker, { key: "Escape" });
+  const capture = screen.getByRole("dialog", { name: "Quick capture" });
+  fireEvent(capture, new Event("cancel", { cancelable: true }));
+  expect(screen.getByRole("dialog", { name: "Quick capture" })).toBe(capture);
+  fireEvent.click(screen.getByLabelText("Close quick capture"));
+  shortcut(true);
+  expect(quick().getByRole("button", { name: movedDay })).toBeTruthy();
 });

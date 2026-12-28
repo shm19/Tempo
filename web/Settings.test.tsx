@@ -160,11 +160,8 @@ it("keeps saved values and autosaves a changed default", async () => {
 
 it("tags browser-only settings and stores them in this browser", () => {
   view();
-  expect(screen.getAllByText("This browser")).toHaveLength(4);
-  fireEvent.click(
-    screen.getByRole("switch", { name: "Recognize dates and times" }),
-  );
-  expect(localStorage.getItem("tempo-parse")).toBe("off");
+  expect(screen.getAllByText("This browser")).toHaveLength(3);
+  expect(screen.queryByText("Recognize dates and times")).toBeNull();
   fireEvent.change(screen.getByLabelText("Focus length in minutes"), {
     target: { value: "40" },
   });

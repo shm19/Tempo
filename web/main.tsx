@@ -78,7 +78,7 @@ import { Daily, Writing, Habits } from "./Personal";
 import { preference } from "./preference";
 import { Settings } from "./Settings";
 import { EmojiPicker, ListIcon, ListEmojis } from "./EmojiPicker";
-import { Tasks, QuickDialog } from "./Tasks";
+import { Tasks, QuickDialog, type CaptureDraft } from "./Tasks";
 import { Editor } from "./Editor";
 import { list, request, token, write } from "./api";
 import "./Corners.css";
@@ -181,9 +181,7 @@ function Workspace() {
       : "Self-hosted";
   const toggleLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
   const version = useRef(0);
-  const [draftCache] = useState(
-    () => new Map<string, { title: string; priority: number; list: string }>(),
-  );
+  const [draftCache] = useState(() => new Map<string, CaptureDraft>());
   const quickInput = useRef<HTMLInputElement>(null);
   const expenseInput = useRef<HTMLInputElement>(null);
   const itemsNow = useRef(items);

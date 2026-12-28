@@ -100,6 +100,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T208 BUILT · Notifications sit at the bottom right (owner: "move this notifications as alert to bottom right"), above the footer when a task is open so they never cover its buttons.
 - T209 BUILT · Modals open with no button preselected (owner: "auto select is not needed for modals"). Tab still reaches the buttons and Escape closes. Quick capture and search still put the cursor in their field.
 - T210 BUILT · Notifications look like the rest of Tempo (owner: "better to change the colors of alerts because it does not match the other design"): a light paper card with a thin edge and a green tick; errors are light terracotta.
+- T211 BUILT · Quick capture has a date picker, and typed dates are always recognised (owner: "add a date picker here as well and also remove recognise date option it should always try to recegonise"). The wand button and its Settings row are gone; the last date typed or picked wins.
 
 ## Design pass
 

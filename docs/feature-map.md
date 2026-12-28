@@ -7,10 +7,10 @@ See BACKLOG.md for features under development.
 - Telegram · Private chat commands for capture, lists and completion. Automated bot tests passed. Live delivery requires credentials.
 
 ## Text scheduling
-- Quick capture · Toggle the wand to detect dates, time, task estimate, due date and reminders. Bare month names and sun, sat or wed inside a title stay words; "at 1" to "at 5" mean the afternoon.
+- Quick capture · Dates, time, task estimate, due date and reminders are always recognised while typing. A date picker sits next to priority and list; the last date you typed or picked wins, and a picked date keeps the typed time. Bare month names and sun, sat or wed inside a title stay words; "at 1" to "at 5" mean the afternoon.
 - Inline add · Today, Tasks and each list start with one "Add task" field and a date chip (Today on Today, none elsewhere); typed dates are recognised. Enter adds in place and keeps focus, Shift+Enter adds a description line, Undo follows. ⌘/Ctrl+Shift+Enter opens the full Quick capture form. Option/Alt+A, outside a text field, focuses the field (opening Tasks first when the page has none).
 - Completed group · Each list ends with a "Completed N" group, open by default and remembered per list: ticked rows in a muted colour, newest first, completion date on the right. Unticking moves a task back.
-- Parsed schedule · Open the preview to edit the time fields or type a literal title with the wand disabled.
+- Parsed schedule · Open the preview to edit the time fields or the title.
 
 ## Personal workspace
 - Today · The home page. Tasks card is the main column: Overdue (red), Today (timed tasks first by time, then priority) and a collapsed Done today, with inline Add task dated today, tick in place, Filter (Any, Overdue, Today) and Open Tasks. Side cards, each with an Open link to its full page: Habits (habits due today, one tick or one step per tap for counted habits with n/goal), Focus (minutes focused today; Start opens Focus with a Pomodoro already running; while a session runs the card shows the live clock and Open timer), Journal (Write today's entry, or Written with mood, word count and the first lines) and Spending today (today's total and count, or the quiet "Nothing added for today · No spend today" line with Undo). Cards stack under the tasks below 1100px and while a task is open. Rows outside a list show the list name; counted habits show n/goal on the tap button. Open a list, pin, complete tasks and add checklist items on Tasks.
@@ -47,7 +47,7 @@ See BACKLOG.md for features under development.
 - Purchased · Completed orders grouped by day within a month, 20 per page. Search covers all months.
 
 ## Settings
-- Settings · One page with a left section list that follows scrolling and an autosave Saved indicator. Sections: Tasks (defaults, recognize dates and times, smart lists with the sidebar row menu, lists with icon change and New list), Calendar & dates, Focus, Reflect, Money (link to Limits), Notifications, Data. Every choice uses the shared Dropdown. Settings kept only in this browser carry a "This browser" tag.
+- Settings · One page with a left section list that follows scrolling and an autosave Saved indicator. Sections: Tasks (defaults, smart lists with the sidebar row menu, lists with icon change and New list), Calendar & dates, Focus, Reflect, Money (link to Limits), Notifications, Data. Every choice uses the shared Dropdown. Settings kept only in this browser carry a "This browser" tag.
 - Reminders · Open tasks or journal from the in-app banner on any page, Focus included, or dismiss for the session.
 
 ## Conflicts

@@ -128,9 +128,6 @@ export function Settings({
   const [sound, setSound] = useState(
     localStorage.getItem("tempo-chime") === "on",
   );
-  const [parse, setParse] = useState(
-    localStorage.getItem("tempo-parse") !== "off",
-  );
   const [lengths, setLengths] = useState(() => {
     const l = readLengths();
     return { focus: String(l.focus), rest: String(l.rest) };
@@ -295,21 +292,6 @@ export function Settings({
                       defaultPriority: Number(value),
                     })
                   }
-                />
-              </Row>
-              <Row
-                title="Recognize dates and times"
-                browser
-                help="Reads “call Maman tomorrow 19:00” as a date and time. Same as the wand next to Add task."
-              >
-                <Switch
-                  label="Recognize dates and times"
-                  on={parse}
-                  change={(on) => {
-                    setParse(on);
-                    localStorage.setItem("tempo-parse", on ? "on" : "off");
-                    note(true);
-                  }}
                 />
               </Row>
             </div>

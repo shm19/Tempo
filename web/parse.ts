@@ -105,6 +105,7 @@ export function recognize(
   now = new Date(),
   defaultDate = dayKey(now),
   system: CalendarSystem = "gregorian",
+  keepDate = false,
 ) {
   const task = taskDraft(raw.trim(), defaultDate || dayKey(now), list);
   let text = system === "shamsi" ? shamsiDates(raw, now) : raw,
@@ -157,11 +158,12 @@ export function recognize(
       if (scheduled || result.end) continue;
       scheduled = true;
       if (
-        defaultDate <= dayKey(now) ||
-        !timed ||
-        result.start.isCertain("day") ||
-        result.start.isCertain("weekday") ||
-        /\b(in|ago)\b/i.test(result.text)
+        !keepDate &&
+        (defaultDate <= dayKey(now) ||
+          !timed ||
+          result.start.isCertain("day") ||
+          result.start.isCertain("weekday") ||
+          /\b(in|ago)\b/i.test(result.text))
       )
         task.date = dayKey(date);
       if (timed) data.time = hm(date);
@@ -189,6 +191,14 @@ export function recognize(
       .replace(/\s+/g, " ")
       .trim()
       .replace(/[,;]+$/, "") || raw.trim();
-  if (!defaultDate && !scheduled && !data.reminder && !data.due) task.date = "";
+  if (keepDate && !defaultDate) {
+    task.date = "";
+    delete data.time;
+    if (data.lead !== undefined) {
+      delete data.lead;
+      delete data.reminder;
+    }
+  } else if (!defaultDate && !scheduled && !data.reminder && !data.due)
+    task.date = "";
   return task;
 }

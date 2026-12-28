@@ -179,3 +179,20 @@ it("reads a short weekday before punctuation or a time", () => {
   expect(read("Wed: dentist").date).toBe("2026-12-16");
   expect(read("Dentist wed - bring card").date).toBe("2026-12-16");
 });
+
+it("keeps a picked date but still reads the time and reminder", () => {
+  const now = new Date(2026, 11, 14, 10);
+  const pickedDay = (s: string, day: string) =>
+    recognize(s, "Work", now, day, "gregorian", true);
+  expect(
+    pickedDay("Call tomorrow at 3pm remind 30 min before", "2026-12-20"),
+  ).toMatchObject({
+    title: "Call",
+    date: "2026-12-20",
+    data: { time: "15:00", reminder: "2026-12-20T14:30" },
+  });
+  const cleared = pickedDay("Call tomorrow at 3pm remind 30 min before", "");
+  expect(cleared.date).toBe("");
+  expect(cleared.data.time).toBeUndefined();
+  expect(cleared.data.reminder).toBeUndefined();
+});

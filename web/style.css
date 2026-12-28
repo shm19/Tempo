@@ -1025,6 +1025,9 @@ main {
   .capture form > svg {
     display: none;
   }
+  .quickDialog .dtTrigger span {
+    display: none;
+  }
   .taskRow {
     padding-left: var(--space-4);
   }
@@ -1372,6 +1375,21 @@ nav form input.grow {
   background: var(--terra-soft);
   color: var(--danger);
   font-size: var(--fs-meta);
+}
+.quickDialog .dateChip {
+  display: inline-flex;
+  flex: none;
+}
+.quickDialog .dtTrigger {
+  gap: var(--space-8);
+  min-height: 0;
+  padding: var(--space-8);
+  font-size: 12px;
+  background: var(--control);
+  border: 0;
+}
+.quickDialog .dtTrigger:hover:not(:disabled) {
+  background: var(--control-hover);
 }
 .inlineAdd .dateChip svg {
   width: 13px;

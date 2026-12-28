@@ -23,7 +23,6 @@ import {
   FileText,
   ListChecks,
   Clock3,
-  WandSparkles,
   ArrowRight,
   ListFilter,
   ListFilterPlus,
@@ -32,7 +31,6 @@ import {
   onToday,
   getLists,
   minutes,
-  taskDraft,
   newTask,
   type Props,
   type Item,
@@ -61,9 +59,16 @@ import {
   sortTasks,
   type TaskFilter,
 } from "./taskFilter";
+type PickedDate = { date: string; typed: string };
+export type CaptureDraft = {
+  title: string;
+  priority: number;
+  list: string;
+  picked: PickedDate | null;
+};
 type TaskProps = Props &
   Controls & {
-    draftCache?: Map<string, { title: string; priority: number; list: string }>;
+    draftCache?: Map<string, CaptureDraft>;
     taskDrag?: ReturnType<typeof useTaskDrag>;
     quickInput?: Ref<HTMLInputElement>;
     announce?: (item: Item, detail?: string) => void;
@@ -99,7 +104,7 @@ export function QuickDialog({
         if (
           e.key === "Escape" &&
           dialog.current?.querySelector(
-            '[role="combobox"][aria-expanded="true"]',
+            '[aria-expanded="true"]:is([role="combobox"], [aria-haspopup="dialog"])',
           )
         ) {
           menuEscape.current = true;
@@ -189,25 +194,27 @@ export function Capture({
     inline ? (list ?? filter?.lists[0] ?? "Inbox") : list,
   );
   if (inline && filter?.prio) defaults.data.priority = Number(filter.prio);
-  const [picked, pick] = useState<string | null>(null);
-  const defaultDay = inline
-    ? (picked ?? addDateFor(filter, today) ?? (page === "Today" ? today : ""))
-    : defaults.date;
+  const draft = draftCache?.get(cacheKey);
+  const [picked, pick] = useState<PickedDate | null>(draft?.picked ?? null);
+  const defaultDay =
+    picked?.date ??
+    (inline
+      ? (addDateFor(filter, today) ?? (page === "Today" ? today : ""))
+      : defaults.date);
   const [note, describe] = useState<string | null>(null);
   const noteBox = useRef<HTMLTextAreaElement>(null);
   const field = useRef<HTMLInputElement | null>(null);
-  const draft = draftCache?.get(cacheKey);
   const [priority, setPriority] = useState(
       draft?.priority ?? defaults.data.priority ?? 0,
     ),
     [title, type] = useState(draft?.title ?? ""),
     [selected, choose] = useState(draft?.list || defaults.data.list || "Inbox"),
-    [smart, toggle] = useState(localStorage.getItem("tempo-parse") !== "off"),
     [saving, save] = useState(false);
   useEffect(() => {
-    if (title) draftCache?.set(cacheKey, { title, priority, list: selected });
+    if (title)
+      draftCache?.set(cacheKey, { title, priority, list: selected, picked });
     else draftCache?.delete(cacheKey);
-  }, [draftCache, cacheKey, title, priority, selected]);
+  }, [draftCache, cacheKey, title, priority, selected, picked]);
   const lists = useMemo(() => getLists(items), [items]);
   const tokens = useMemo(() => extractTokens(title, lists), [title, lists]);
   const chosenList = tokens.list ?? selected;
@@ -221,13 +228,11 @@ export function Capture({
     list: chosenList,
     priority: chosenPriority,
   });
-  const base = useMemo(
-    () =>
-      smart
-        ? recognize(clean, chosenList, new Date(), defaultDay, system)
-        : taskDraft(clean, defaultDay, chosenList),
-    [smart, clean, chosenList, defaultDay, today, system],
-  );
+  const read = (day: string, keepDate = false) =>
+    recognize(clean, chosenList, new Date(), day, system, keepDate);
+  const typed = read(defaultDay);
+  const base =
+    picked && typed.date === picked.typed ? read(defaultDay, true) : typed;
   const withPriority = chosenPriority
     ? { ...base, data: { ...base.data, priority: chosenPriority } }
     : base;
@@ -280,6 +285,19 @@ export function Capture({
       save(false);
     }
   };
+  const day = parsed.date ? taskDate(parsed.date, today) : "No date";
+  const datePicker = (
+    <span className="dateChip">
+      <DateTimePicker
+        kind="date"
+        clearable
+        label={"Date: " + day}
+        display={day + (d.time ? " " + d.time : "")}
+        value={parsed.date}
+        onChange={(date) => pick({ date, typed: read(date).date })}
+      />
+    </span>
+  );
   return (
     <CaptureField
       className={inline ? "inlineAdd" : undefined}
@@ -287,7 +305,7 @@ export function Capture({
       set={type}
       submit={submit}
       label={inline ? "Add task" : "Quick task"}
-      placeholder={inline ? "Add task" : smart ? "Add a task…" : "Add a task"}
+      placeholder={inline ? "Add task" : "Add a task…"}
       disabled={saving}
       details={
         inline
@@ -327,36 +345,10 @@ export function Capture({
       }}
       trailing={
         inline ? (
-          <span className="dateChip">
-            <DateTimePicker
-              kind="date"
-              clearable
-              label={
-                "Date: " +
-                (parsed.date ? taskDate(parsed.date, today) : "No date")
-              }
-              display={
-                (parsed.date ? taskDate(parsed.date, today) : "No date") +
-                (d.time ? " " + d.time : "")
-              }
-              value={parsed.date}
-              onChange={pick}
-            />
-          </span>
+          datePicker
         ) : (
           <>
-            <button
-              type="button"
-              aria-label="Recognize dates and times"
-              title="Recognize dates and times"
-              aria-pressed={smart}
-              onClick={() => {
-                toggle(!smart);
-                localStorage.setItem("tempo-parse", smart ? "off" : "on");
-              }}
-            >
-              <WandSparkles />
-            </button>
+            {datePicker}
             <Priority
               small
               disabled={saving}
@@ -416,14 +408,19 @@ export function Capture({
               setPriority(defaults.data.priority ?? 0);
               choose(defaults.data.list || "Inbox");
               type("");
+              pick(null);
             });
           }}
         >
           <CalendarClock />
-          {taskDate(parsed.date, today)} {d.time}{" "}
-          {d.minutes && "· " + minutes(d.minutes)}{" "}
-          {d.due && "· Due " + displayDate(d.due)}{" "}
-          {d.reminder && "· Remind " + d.reminder.replace("T", " ")} <b>Edit</b>
+          {[
+            d.minutes && minutes(d.minutes),
+            d.due && "Due " + displayDate(d.due),
+            d.reminder && "Remind " + d.reminder.replace("T", " "),
+          ]
+            .filter(Boolean)
+            .join(" · ")}{" "}
+          <b>Edit details</b>
         </button>
       )}
     </CaptureField>

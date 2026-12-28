@@ -126,16 +126,20 @@ it("saves checklist and dates with a task", async () => {
     ),
   );
 });
-it("can disable parsing and leave times in the original task title", async () => {
+it("always recognises typed dates, even when it was turned off before", async () => {
+  localStorage.setItem("tempo-parse", "off");
   render(<Capture {...base} page="Today" />);
-  fireEvent.click(screen.getByLabelText("Recognize dates and times"));
+  expect(screen.queryByLabelText("Recognize dates and times")).toBeNull();
   fireEvent.change(screen.getByLabelText("Quick task"), {
     target: { value: "Read tomorrow at 3pm" },
   });
   fireEvent.click(screen.getByLabelText("Add task"));
   await waitFor(() =>
     expect(put).toHaveBeenCalledWith(
-      taskDraft("Read tomorrow at 3pm", today, "Inbox"),
+      expect.objectContaining({
+        title: "Read",
+        data: expect.objectContaining({ time: "15:00" }),
+      }),
     ),
   );
 });
