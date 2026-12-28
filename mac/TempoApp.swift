@@ -37,6 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
     window.titleVisibility = .hidden
     window.titlebarAppearsTransparent = true
     window.backgroundColor = paper
+    window.appearance = NSAppearance(named: .aqua)
     window.minSize = NSSize(width: 720, height: 520)
     let toolbar = NSToolbar(identifier: "main")
     toolbar.delegate = self
@@ -71,6 +72,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
     {
       window.toggleFullScreen(nil)
     }
+  }
+
+  func window(
+    _ window: NSWindow, willUseFullScreenPresentationOptions proposed: NSApplication.PresentationOptions
+  ) -> NSApplication.PresentationOptions {
+    [.fullScreen, .autoHideMenuBar, .autoHideDock, .autoHideToolbar]
   }
 
   func windowWillEnterFullScreen(_ notification: Notification) {
