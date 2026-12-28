@@ -726,6 +726,36 @@ it("puts the task description before inline steps and never submits a blank row 
     "Third",
   ]);
 });
+function openTask(data: Item["data"]) {
+  render(
+    <Editor
+      {...base}
+      lists={["Work"]}
+      value={{ ...taskDraft("Read", today, "Work"), id: 28, data }}
+      close={vi.fn()}
+      remove={vi.fn()}
+      start={vi.fn()}
+    />,
+  );
+  return screen.getByPlaceholderText<HTMLTextAreaElement>("Description");
+}
+it("turns / on an empty description line into a checklist item", () => {
+  const description = openTask({ list: "Work", body: "Buy\n" });
+  description.setSelectionRange(4, 4);
+  expect(fireEvent.keyDown(description, { key: "/" })).toBe(false);
+  expect(description.value).toBe("Buy");
+  expect(document.activeElement).toBe(
+    screen.getByLabelText("Add checklist item"),
+  );
+});
+it("types / normally next to other text in a description", () => {
+  const description = openTask({ list: "Work", body: "1" });
+  for (const caret of [0, 1]) {
+    description.setSelectionRange(caret, caret);
+    expect(fireEvent.keyDown(description, { key: "/" })).toBe(true);
+  }
+  expect(screen.queryByLabelText("Add checklist item")).toBeNull();
+});
 it("shows a note indicator only on tasks with description text", () => {
   const tasks = ["Text", "   "].map((body, id) => ({
     ...taskDraft("Task " + id, today, "Work"),

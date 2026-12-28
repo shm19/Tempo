@@ -430,6 +430,18 @@ export function Editor({
             }
             value={d.body || ""}
             onChange={(e) => update({ body: e.target.value })}
+            onKeyDown={(e) => {
+              if (!task || e.key !== "/" || e.nativeEvent.isComposing) return;
+              const { value, selectionStart, selectionEnd } = e.currentTarget;
+              const before = value.slice(0, selectionStart),
+                after = value.slice(selectionEnd);
+              if (selectionStart !== selectionEnd) return;
+              if (!/(^|\n)$/.test(before) || !/^(\n|$)/.test(after)) return;
+              e.preventDefault();
+              update({ body: before.replace(/\n$/, "") + after });
+              show(true);
+              focusStep(steps.length);
+            }}
           />
         )}
         {task && showSteps && (
