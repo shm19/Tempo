@@ -105,6 +105,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T213 BUILT · Quick capture controls run priority, date, list (owner: "the order should be prioriy then date then list for quick capture").
 - T214 BUILT · Mac app remembers full screen (owner: "if it was closed at full screen then open at full screen again").
 - T215 BUILT · Quick expense dialog on ⌥⌘S, like quick capture for tasks (owner: "add a similar modal for adding expeses like adding tasks"). It replaces jumping to the Expenses page.
+- T216 BUILT · Esc never leaves full screen in the Mac app (owner: "when I hit esc to close a modal it exists the full screen"). ⌃⌘F, the green button and the View menu still do.
 
 ## Design pass
 

@@ -6,6 +6,10 @@ let paper = NSColor(srgbRed: 0xF5 / 255, green: 0xF0 / 255, blue: 0xE6 / 255, al
 let fullScreenKey = "TempoFullScreen"
 let sidebarItem = NSToolbarItem.Identifier("toggleSidebar")
 
+final class TempoWebView: WKWebView {
+  override func cancelOperation(_ sender: Any?) {}
+}
+
 final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
   NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate
 {
@@ -19,7 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
   func applicationDidFinishLaunching(_ notification: Notification) {
     let config = WKWebViewConfiguration()
     config.websiteDataStore = .default()
-    web = WKWebView(frame: .zero, configuration: config)
+    web = TempoWebView(frame: .zero, configuration: config)
     web.navigationDelegate = self
     web.uiDelegate = self
     web.setValue(false, forKey: "drawsBackground")
