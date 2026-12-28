@@ -186,6 +186,7 @@ function Workspace() {
   const [draftCache] = useState(() => new Map<string, CaptureDraft>());
   const quickInput = useRef<HTMLInputElement>(null);
   const expenseDraft = useRef("");
+  const sidebarToggle = useRef<HTMLButtonElement>(null);
   const itemsNow = useRef(items);
   itemsNow.current = items;
   const addFocus = useRef(false);
@@ -248,6 +249,9 @@ function Workspace() {
       ) {
         event.preventDefault();
         if (!event.repeat) setSearching(true);
+      } else if (!event.shiftKey && event.code === "KeyB") {
+        event.preventDefault();
+        if (!event.repeat) sidebarToggle.current?.click();
       } else if (
         (!editor || editor.kind === "journal" || editor.kind === "note") &&
         event.shiftKey &&
@@ -821,6 +825,7 @@ function Workspace() {
               <span className="grow" />
               <button
                 className="toggleSidebar"
+                ref={sidebarToggle}
                 title={toggleLabel}
                 aria-label={toggleLabel}
                 aria-expanded={!collapsed}

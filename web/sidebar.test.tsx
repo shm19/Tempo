@@ -47,6 +47,20 @@ it("starts expanded, remembers the compact rail and restores the full sidebar", 
   fireEvent.click(expand);
   expect(next.container.querySelector(".compactNav")).toBeNull();
 });
+it("Cmd+B toggles the sidebar, from a text field too, and holding it toggles once", async () => {
+  const { container } = render(<App />);
+  const field = await screen.findByLabelText("Add task");
+  field.focus();
+  const press = (repeat = false) =>
+    fireEvent.keyDown(field, { key: "b", code: "KeyB", metaKey: true, repeat });
+  expect(press()).toBe(false);
+  expect(container.querySelector(".compactNav")).toBeTruthy();
+  press(true);
+  expect(container.querySelector(".compactNav")).toBeTruthy();
+  expect(document.activeElement).toBe(field);
+  press();
+  expect(container.querySelector(".compactNav")).toBeNull();
+});
 it("has no Activity entry or check-in prompt", async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 11, 14, 12) });
   render(<App />);
