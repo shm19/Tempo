@@ -176,11 +176,6 @@
   width: 100%;
   justify-content: start;
 }
-.taskRow[data-selected="true"] {
-  background: var(--selected);
-  box-shadow: inset 2px 0 var(--terra);
-  border-radius: 0;
-}
 @media (max-width: 1020px) {
   .shell.withTask {
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr);

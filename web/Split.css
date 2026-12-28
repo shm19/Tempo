@@ -79,10 +79,6 @@ main:has(.library) {
   justify-items: start;
   border-radius: var(--r-sm);
 }
-.libraryRow[aria-current="true"] {
-  background: var(--accent-soft);
-  box-shadow: inset 3px 0 var(--mint);
-}
 .libraryRow h3,
 .libraryRow p {
   margin: 0;

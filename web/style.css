@@ -298,13 +298,18 @@ button:is(.danger, .red):not(.primary):hover:not(:disabled) {
     [data-selected="true"],
     .buySelected
   ):not(:disabled):is(:hover, :focus-within) {
-  background: linear-gradient(
-    90deg,
-    transparent,
-    #efe7d699 20%,
-    #efe7d699 80%,
-    transparent
-  );
+  background: var(--nav-hover-soft);
+}
+:is(.taskRow, .buySaved, .expenseRow, .itemRow, .libraryRow):is(
+    [aria-pressed="true"],
+    [aria-current="true"],
+    [data-selected="true"],
+    .buySelected
+  ):not(:disabled) {
+  background: var(--nav-hover);
+}
+.taskRow .taskName:hover:not(:disabled) {
+  background: transparent;
 }
 .red,
 [role="alert"],

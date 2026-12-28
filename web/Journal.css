@@ -71,10 +71,6 @@
   border-radius: 0;
   border-bottom: 1px solid var(--rule-soft);
 }
-.library .libraryRow[aria-current="true"] {
-  background: linear-gradient(90deg, #e9dfca, transparent);
-  box-shadow: none;
-}
 .library .libraryRow h3 {
   order: -1;
   font: 400 15px / 1.35 var(--serif);

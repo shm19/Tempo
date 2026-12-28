@@ -9,9 +9,7 @@ export function usePointer() {
         point &&
         document
           .elementFromPoint(point.x, point.y)
-          ?.closest<HTMLElement>(
-            ".taskRow,.hbRow,.libraryRow,.focusTotals>div,.hbStats>div",
-          );
+          ?.closest<HTMLElement>(".hbRow,.focusTotals>div,.hbStats>div");
       if (card !== target) {
         card?.style.removeProperty("--spot");
         card = target ?? null;
