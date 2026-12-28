@@ -10,7 +10,7 @@ import { Alert } from "./Feedback";
 import { TaskActions, type Target, type Controls } from "./TaskActions";
 
 import { Dropdown } from "./Dropdown";
-import { Priority, PriorityFlag } from "./Priority";
+import { Priority, PriorityFlag, priorityNames } from "./Priority";
 import { useMemo, useRef, useEffect, useState, type Ref } from "react";
 import {
   X,
@@ -594,6 +594,12 @@ function TaskGroup({
                 <span className={d.done ? "completed" : ""}>
                   <TaskTitle item={t} />
                 </span>
+                {!!d.priority && (
+                  <span className={"priorityChip level" + d.priority}>
+                    <PriorityFlag level={d.priority} />
+                    <span aria-hidden="true">{priorityNames[d.priority]}</span>
+                  </span>
+                )}
                 <span className="meta">
                   {d.body?.trim() && (
                     <FileText aria-label="Has note" role="img" />
@@ -638,7 +644,6 @@ function TaskGroup({
                       {d.list || "Inbox"}
                     </span>
                   )}
-                  {!!d.priority && <PriorityFlag level={d.priority} />}
                 </span>
               </button>
               {idx === -2 && d.completedOn && (

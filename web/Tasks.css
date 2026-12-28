@@ -171,8 +171,39 @@
 .taskSheet .taskRow .meta .red {
   color: var(--danger);
 }
-.taskSheet .taskRow .meta .priorityFlag {
-  fill: none;
+.priorityChip {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: var(--space-4);
+  padding: 0 var(--space-8);
+  border-radius: var(--r-xs);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  line-height: 1.7;
+}
+.priorityChip.level3 {
+  color: var(--priority-high);
+  background: var(--terra-soft);
+}
+.priorityChip.level2 {
+  color: var(--priority-medium);
+  background: var(--ochre-soft);
+}
+.priorityChip.level1 {
+  color: var(--priority-low);
+  background: var(--slate-soft);
+}
+.taskRow .priorityChip svg {
+  width: 12px;
+  height: 12px;
+}
+.taskRow[data-done] .priorityChip {
+  color: var(--done-meta);
+  background: none;
+}
+.taskRow[data-done] .priorityChip svg {
+  color: inherit;
 }
 .taskSheet .taskRow .listTag {
   color: var(--ink-3);

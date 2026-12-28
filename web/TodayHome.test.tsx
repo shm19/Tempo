@@ -408,13 +408,16 @@ it("Tomorrow has N opens Tasks filtered by Due tomorrow when the list was delete
   vi.unstubAllGlobals();
 });
 
-it("Today rows show their list name and the priority flag last", () => {
+it("Today rows show their list name and the priority word after the title", () => {
   tasks([task(1, "Ship it", today, { list: "Home", priority: 3 })]);
   const meta = document.querySelector(".taskRow .meta")!;
   expect(meta.querySelector(".listTag")?.textContent).toBe("Home");
-  expect(meta.lastElementChild?.getAttribute("aria-label")).toBe(
+  const chip = meta.previousElementSibling!;
+  expect(chip.textContent).toBe("High");
+  expect(chip.querySelector('[role="img"]')?.getAttribute("aria-label")).toBe(
     "High priority",
   );
+  expect(chip.previousElementSibling?.textContent).toBe("Ship it");
 });
 
 it("counted habits show their count inside the tap button", () => {
