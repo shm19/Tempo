@@ -88,6 +88,25 @@ it("stays open on save errors and returns to the calendar after successful submi
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(screen.getByRole("heading", { name: "Calendar" })).toBeTruthy();
 });
+it.each([
+  ["Work", "Work"],
+  ["Due today", "Inbox"],
+])("captures from %s into %s", async (open, list) => {
+  fireEvent.click(screen.getByRole("button", { name: open }));
+  shortcut(true);
+  const input = screen.getByLabelText<HTMLInputElement>("Quick task");
+  fireEvent.change(input, { target: { value: "Plan a walk" } });
+  fireEvent.submit(input.form!);
+  await waitFor(() =>
+    expect(
+      api.mock.calls.some(
+        ([, init]) =>
+          init.method === "POST" &&
+          JSON.parse(String(init.body)).data.list === list,
+      ),
+    ).toBe(true),
+  );
+});
 it("disables the shortcut when locked", () => {
   fireEvent(window, new Event("locked"));
   expect(shortcut()).toBe(true);

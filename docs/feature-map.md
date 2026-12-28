@@ -132,7 +132,7 @@ See BACKLOG.md for features under development.
 
 - Tasks · Description above the checklist. / on an empty description line adds a checklist item. Enter to add a row; one Backspace or Delete removes an empty row. A note icon identifies tasks with descriptions.
 
-- Workspace · Refresh beside the sidebar status. Use ⌘/Ctrl + Shift + Enter for quick capture.
+- Workspace · Refresh beside the sidebar status. Use ⌘/Ctrl + Shift + Enter for quick capture; it adds to the open list, or to the default list on other pages.
 - Workspace · The current page uses the sidebar hover fill and a heavier label.
 
 - Today · Choose a mood in Journal.

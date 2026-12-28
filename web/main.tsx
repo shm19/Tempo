@@ -1262,7 +1262,12 @@ function Workspace() {
             />
           )}
           {quick && (
-            <QuickDialog {...props} page={page} close={() => setQuick(false)} />
+            <QuickDialog
+              {...props}
+              page={page}
+              list={selected}
+              close={() => setQuick(false)}
+            />
           )}
           {!writing && editorView}
           <div className="alerts">
