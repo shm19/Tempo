@@ -158,7 +158,7 @@ it("labels the chip in the Shamsi calendar", () => {
       <Tasks {...base} page="Tasks" list="Work" help={vi.fn()} />
     </CalendarProvider>,
   );
-  type("Call on December 28 2026");
+  type("Call on December 28 2099");
   const chip = document.querySelector(".dateChip")!.textContent!;
   expect(chip).toMatch(/Dey/);
   expect(chip).not.toMatch(/Dec/);
