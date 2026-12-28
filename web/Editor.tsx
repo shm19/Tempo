@@ -76,6 +76,7 @@ export function Editor({
   }, []);
   const ask = useConfirm();
   const formRef = useRef<HTMLFormElement>(null);
+  const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const withUploads = useUploads();
   const revision = useMemo(() => ({ x, media }), [x, media]);
   const auto = useAutosave({
@@ -196,9 +197,14 @@ export function Editor({
   });
   useLayoutEffect(() => {
     if (stepFocus === null) return;
-    formRef.current
-      ?.querySelectorAll<HTMLInputElement>(".stepText")
-      [stepFocus]?.focus();
+    const field =
+      stepFocus < 0
+        ? descriptionRef.current
+        : formRef.current?.querySelectorAll<HTMLInputElement>(".stepText")[
+            stepFocus
+          ];
+    field?.focus();
+    field?.setSelectionRange(field.value.length, field.value.length);
     focusStep(null);
   }, [stepFocus]);
   const writing = journal || note;
@@ -419,6 +425,7 @@ export function Editor({
         )}
         {(task || journal || note) && (
           <textarea
+            ref={descriptionRef}
             aria-label={journal ? "Journal text" : "Notes"}
             rows={1}
             placeholder={
@@ -491,10 +498,15 @@ export function Editor({
                         }
                         focusStep(i + 1);
                       }
-                      if (e.key === "Backspace" && !s.title && !draft) {
+                      if (
+                        (e.key === "Backspace" || e.key === "Delete") &&
+                        !s.title
+                      ) {
                         e.preventDefault();
-                        removeStep();
-                        focusStep(Math.max(0, i - 1));
+                        if (!draft) removeStep();
+                        const left = steps.length - (draft ? 0 : 1);
+                        if (!left) show(false);
+                        focusStep(left ? Math.max(0, i - 1) : -1);
                       }
                     }}
                   />

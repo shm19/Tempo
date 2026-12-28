@@ -756,6 +756,30 @@ it("types / normally next to other text in a description", () => {
   }
   expect(screen.queryByLabelText("Add checklist item")).toBeNull();
 });
+it.each(["Backspace", "Delete"])(
+  "removes an empty checklist item with one %s",
+  (key) => {
+    const description = openTask({
+      list: "Work",
+      steps: [
+        { title: "First", done: false },
+        { title: "", done: false },
+      ],
+    });
+    fireEvent.keyDown(screen.getByLabelText("Step 1"), { key });
+    expect(screen.getByLabelText("Step 2")).toBeTruthy();
+    fireEvent.keyDown(screen.getByLabelText("Step 2"), { key });
+    expect(screen.queryByLabelText("Step 2")).toBeNull();
+    const first = screen.getByLabelText("Step 1");
+    expect(document.activeElement).toBe(first);
+    fireEvent.keyDown(screen.getByLabelText("Add checklist item"), { key });
+    expect(screen.getByLabelText("Step 1")).toBe(first);
+    fireEvent.change(first, { target: { value: "" } });
+    fireEvent.keyDown(first, { key });
+    expect(screen.queryByLabelText("Add checklist item")).toBeNull();
+    expect(document.activeElement).toBe(description);
+  },
+);
 it("shows a note indicator only on tasks with description text", () => {
   const tasks = ["Text", "   "].map((body, id) => ({
     ...taskDraft("Task " + id, today, "Work"),

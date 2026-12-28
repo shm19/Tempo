@@ -130,7 +130,7 @@ See BACKLOG.md for features under development.
 
 - Settings → Journal template · Prefill only new entries. Journal supports an optional title and mood, date picker, text and media. Earlier notes remain available without a separate Notes page.
 
-- Tasks · Description above the checklist. / on an empty description line adds a checklist item. Enter to add a row. A note icon identifies tasks with descriptions.
+- Tasks · Description above the checklist. / on an empty description line adds a checklist item. Enter to add a row; one Backspace or Delete removes an empty row. A note icon identifies tasks with descriptions.
 
 - Workspace · Refresh beside the sidebar status. Use ⌘/Ctrl + Shift + Enter for quick capture.
 - Workspace · The current page uses the sidebar hover fill and a heavier label.

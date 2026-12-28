@@ -94,6 +94,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T202 BUILT · `tempo backup` refuses a missing or empty database instead of saving an empty backup (Codex review 01).
 - T203 BUILT · / in a task description adds a checklist item (owner: "if I write / it should be a shortcut to create check item"). Only on an empty line, so 1/2, dates and links still type normally.
 - T204 BUILT · Tests give the same result on any day: the Shamsi chip test no longer breaks on 28 December 2026.
+- T205 BUILT · One Backspace or Delete removes an empty checklist item (owner: "a single delete should delete the check item"), including the new empty one. The cursor goes to the item above, or back to the description after the last one.
 
 ## Design pass
 
