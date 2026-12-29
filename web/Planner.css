@@ -293,6 +293,8 @@ main:has(.calendarGrid) {
   height: 100dvh;
   display: flex;
   flex-direction: column;
+  max-width: none;
+  padding-inline: var(--space-16);
   padding-block: var(--space-16);
 }
 main:has(.calendarGrid) .top {
