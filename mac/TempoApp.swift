@@ -66,6 +66,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
     return true
   }
 
+  func applicationDidBecomeActive(_ notification: Notification) {
+    notifications.schedule(notifications.latest)
+  }
+
   func openWindow() {
     let reopening = windowClosed
     windowClosed = false
