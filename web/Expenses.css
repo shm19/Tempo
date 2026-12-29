@@ -29,9 +29,9 @@
   font-size: var(--fs-meta);
 }
 .expenseChips button[aria-pressed="true"] {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--panel);
+  background: var(--pick);
+  border-color: var(--pick-line);
+  color: var(--pick-text);
 }
 .expenseChips small,
 .expenseCount {

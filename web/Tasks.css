@@ -71,9 +71,9 @@
   color: var(--text);
 }
 .taskSheet .fpill:has(input:checked) {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--panel);
+  background: var(--pick);
+  border-color: var(--pick-line);
+  color: var(--pick-text);
 }
 .taskSheet .smartLine {
   color: var(--ink-2);

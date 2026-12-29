@@ -137,7 +137,7 @@
 }
 .tsGrid button[aria-pressed="true"],
 .tsGrid button[aria-pressed="true"]:hover {
-  background: var(--text);
+  background: var(--olive);
   color: var(--panel);
   font-weight: 500;
 }
@@ -184,8 +184,8 @@
 }
 .tsWeekdays button[aria-pressed="true"],
 .tsQuick button[aria-pressed="true"] {
-  background: var(--selected);
-  color: var(--mint);
+  background: var(--pick);
+  color: var(--pick-text);
   opacity: 1;
 }
 .tsDuration label {

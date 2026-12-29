@@ -115,6 +115,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T223 BUILT · Right-click menu on lists and smart lists: rename, move, delete, edit filter (owner: "I should be able to right click for edit rename delete or change position of smart list or other lists").
 - T224 BUILT · Calendar shows the current time, puts tasks without an hour on top of their day, and drops the Task button (owner: "calendar does not need to have add task button on top right", "with a single look you can see what is ahead", "not having the exact hour does not mean its not scheduled").
 - T225 BUILT · Clicking outside the smart list filter editor closes it without saving; Cancel and Save filter sit bottom right with more space above (owner: "smart list modal does not get closed when you click outside it").
+- T226 BUILT · Main buttons and chosen pills are olive instead of black (owner picked option B: "it does not look good").
 
 ## Design pass
 

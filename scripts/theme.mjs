@@ -39,7 +39,8 @@ for (const surface of ["bg", "panel", "elevated", "overlay"]) {
 
 for (const [foreground, background] of [
   ["mint", "selected"],
-  ["on-accent", "mint"],
+  ["on-accent", "olive"],
+  ["pick-text", "pick"],
   ["warning", "elevated"],
   ["priority-high", "panel"],
   ["priority-medium", "panel"],
@@ -262,7 +263,20 @@ const inkFill =
 const paperText = /(?:^|[;{\s])color:\s*var\(--(?:panel|on-accent|bg|sheet)\)/;
 const rowHover = /^[^\s]*(?:Row|\.buySaved|\.spCat)\b[^\s]*:hover/;
 const buttons = [];
+const chosen = /aria-(?:pressed|selected|checked)="true"|:checked/;
 for (const r of rules) {
+  if (
+    chosen.test(r.selector) &&
+    !r.selector.includes(".spBars") &&
+    /background:\s*var\(--(?:text|mint)\)/.test(r.body)
+  )
+    buttons.push(
+      "web/" +
+        r.file +
+        " " +
+        r.selector +
+        " fills a chosen control with black; use --pick with --pick-text for pills or --olive for solid marks.",
+    );
   if (r.file === "style.css") continue;
   const where = "web/" + r.file + " " + r.selector;
   const kind = r.selector.match(shared)?.[1];

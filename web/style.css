@@ -59,7 +59,10 @@
   --accent-soft: #ece4d4;
   --accent-line: #b4532f;
   --on-accent: #fbf8f2;
-  --accent-hover: #3a362f;
+  --accent-hover: #4d572e;
+  --pick: #e4e5d2;
+  --pick-text: #444d28;
+  --pick-line: #a9b087;
   --nav-hover: #ece4d4;
   --nav-hover-soft: #f1eadd;
   --priority-high: #b4532f;
@@ -223,11 +226,11 @@ button[aria-pressed="true"] {
 }
 button.primary,
 .primary {
-  --fill: var(--mint);
+  --fill: var(--olive);
   --fill-hover: var(--accent-hover);
   background: var(--fill);
   color: var(--on-accent);
-  border: 1px solid var(--mint);
+  border: 1px solid var(--olive);
   border-radius: var(--r-pill);
   min-height: 32px;
   padding: var(--space-4) var(--space-16);
@@ -364,8 +367,8 @@ input[type="checkbox"] {
     border-color var(--t2) var(--ease-paper);
 }
 input[type="checkbox"]:checked {
-  background: var(--mint);
-  border-color: var(--mint);
+  background: var(--olive);
+  border-color: var(--olive);
 }
 input[type="checkbox"]:checked:after {
   content: "";
@@ -1154,8 +1157,9 @@ fieldset.fields {
   border: 1px solid var(--line);
 }
 .repeatDays button[aria-pressed="true"] {
-  background: var(--text);
-  color: var(--panel);
+  background: var(--pick);
+  border-color: var(--pick-line);
+  color: var(--pick-text);
   opacity: 1;
 }
 input:not([type="checkbox"], [type="number"], [type="file"]):focus,

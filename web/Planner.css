@@ -621,7 +621,7 @@ main:has(.calendarGrid) .top {
   flex: 1 0 auto;
 }
 .calendarGrid .dtPopup .tsGrid button[aria-pressed="true"] {
-  background: var(--mint);
+  background: var(--olive);
   color: var(--bg);
 }
 .calendarGrid .pl-schedule .pl-slot {

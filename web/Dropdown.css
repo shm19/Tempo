@@ -156,7 +156,7 @@
   clip-path: inset(50%);
 }
 .pickerGrid [aria-selected="true"]:not(:last-child) {
-  background: var(--text);
+  background: var(--olive);
 }
 .pickerGrid .pickerActive {
   outline: 2px solid var(--focus);
