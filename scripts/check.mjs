@@ -29,6 +29,45 @@ if (!/^out=\S+\.noindex\/Tempo\.app$/m.test(readFileSync("mac/build.sh", "utf8")
   throw Error(
     "mac/build.sh: build Tempo.app inside a .noindex folder, because Spotlight lists every other copy as a second Tempo.",
   );
+const openRows = readFileSync("BACKLOG.md", "utf8");
+const doneRows = readFileSync("docs/backlog-done.md", "utf8");
+const numbers = (text) => [...text.matchAll(/^- (T\d+) /gm)].map((m) => m[1]);
+const rowNumbers = [...numbers(openRows), ...numbers(doneRows)];
+const twice = rowNumbers.find((n, i) => rowNumbers.indexOf(n) !== i);
+if (twice)
+  throw Error(
+    `${twice} is listed twice: a row lives in BACKLOG.md while open and moves to docs/backlog-done.md when done.`,
+  );
+const closed = openRows.match(/^- (T\d+) (DONE|DROPPED|RETIRED|SUPERSEDED)/m);
+if (closed)
+  throw Error(
+    `BACKLOG.md: ${closed[1]} is ${closed[2]}; move it to the top of docs/backlog-done.md.`,
+  );
+const unfinished = doneRows.match(
+  /^- (T\d+) (QUEUED|IN PROGRESS|WAITING|BLOCKED|REOPENED)/m,
+);
+if (unfinished)
+  throw Error(
+    `docs/backlog-done.md: ${unfinished[1]} is ${unfinished[2]}; move it back to BACKLOG.md.`,
+  );
+const indexed = [
+  ...readFileSync("docs/decisions.md", "utf8").matchAll(
+    /^\| \[D(\d+)\]\(decisions\/([\w-]+\.md)#d(\d+)\)/gm,
+  ),
+].map(([, , file, anchor]) => `${file} D${anchor}`);
+const written = readdirSync("docs/decisions").flatMap((file) =>
+  [
+    ...readFileSync("docs/decisions/" + file, "utf8").matchAll(/^## D(\d+)$/gm),
+  ].map((m) => `${file} D${m[1]}`),
+);
+const unmatched = [
+  ...indexed.filter((d, i) => !written.includes(d) || indexed.indexOf(d) !== i),
+  ...written.filter((d, i) => !indexed.includes(d) || written.indexOf(d) !== i),
+];
+if (unmatched.length)
+  throw Error(
+    `docs/decisions: ${unmatched.join(", ")} needs exactly one heading in its area file and one line in docs/decisions.md.`,
+  );
 const imports = new Map();
 const files = ["web", "src", "tests", "scripts"]
   .filter(existsSync)

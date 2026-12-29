@@ -276,8 +276,9 @@ npm run ci
 
 Project docs:
 
-- [BACKLOG.md](BACKLOG.md): what is being built, one row at a time
-- [docs/decisions.md](docs/decisions.md): accepted product and technical decisions
+- [BACKLOG.md](BACKLOG.md): open work, one row at a time
+- [docs/backlog-done.md](docs/backlog-done.md): finished rows, newest first
+- [docs/decisions.md](docs/decisions.md): index of product and technical decisions, with the full text per area in docs/decisions/
 - [docs/feature-map.md](docs/feature-map.md): every user-facing behaviour
 - [docs/architecture/domain-model.md](docs/architecture/domain-model.md): record kinds and request formats
 - [CHANGELOG.md](CHANGELOG.md): release notes, upgrade and rollback
