@@ -207,6 +207,33 @@ it("blocks repeated microphone requests while permission is pending and stops a 
   allow({ getTracks: () => [{ stop }] });
   await waitFor(() => expect(stop).toHaveBeenCalledTimes(1));
 });
+it("clicking the empty part of a task starts writing at the end of its description", () => {
+  render(
+    <Editor
+      value={{
+        kind: "task",
+        title: "Call",
+        date: today,
+        data: { body: "Draft", list: "Inbox" },
+      }}
+      lists={["Inbox"]}
+      put={vi.fn()}
+      remove={vi.fn()}
+      close={vi.fn()}
+      start={vi.fn()}
+    />,
+  );
+  const box = screen.getByLabelText<HTMLTextAreaElement>("Notes");
+  const title = screen.getByDisplayValue("Call");
+  title.focus();
+  fireEvent.mouseDown(title);
+  expect(document.activeElement).toBe(title);
+  fireEvent.mouseDown(box.closest("fieldset")!, { button: 2 });
+  expect(document.activeElement).toBe(title);
+  fireEvent.mouseDown(box.closest("fieldset")!);
+  expect(document.activeElement).toBe(box);
+  expect(box.selectionStart).toBe(5);
+});
 it("allows typing during saves and retains text on error", async () => {
   let reject!: (e: Error) => void;
   const deferred = () =>

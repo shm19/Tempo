@@ -309,7 +309,19 @@ export function Editor({
           <X />
         </button>
       </header>
-      <fieldset disabled={saving} className="fields">
+      <fieldset
+        disabled={saving}
+        className="fields"
+        onMouseDown={(e) => {
+          const blank = e.target as HTMLElement;
+          const box = descriptionRef.current;
+          if (!task || !box || e.button !== 0) return;
+          if (blank !== e.currentTarget && !blank.matches(".media")) return;
+          e.preventDefault();
+          box.focus();
+          box.setSelectionRange(box.value.length, box.value.length);
+        }}
+      >
         {task && (
           <div className="taskHeading">
             <EmojiPicker

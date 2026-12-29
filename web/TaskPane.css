@@ -64,6 +64,7 @@
   padding: var(--space-20) var(--space-24);
   min-width: 0;
   border: none;
+  cursor: text;
 }
 .taskPane .taskHeading {
   display: flex;
