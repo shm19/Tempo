@@ -24,7 +24,7 @@ Index: one line per decision. Open only the areas you are changing. To add one, 
 | [D18](decisions/calendar.md#d18) | 2026-12-17 | calendar | Limits of the first Shamsi version for monthly repeats and typed month names. | superseded by T125, which built both |
 | [D19](decisions/money.md#d19) | 2026-12-17 | money | Expenses stays calm: one add field, month, search and filter; charts and limits live in Spending. | active, partly superseded by D32 |
 | [D20](decisions/money.md#d20) | 2026-12-17 | money | Spending holds all money insights, including Weekly and By item. | active, partly superseded by D32 |
-| [D21](decisions/platform.md#d21) | 2026-12-18 | platform | Tempo runs only on the owner's Mac; data/ never leaves it. | active, partly superseded by D29, D30 |
+| [D21](decisions/platform.md#d21) | 2026-12-18 | platform | Tempo runs only on the owner's Mac; data/ never leaves it. | active, partly superseded by D29, D30, D43 |
 | [D22](decisions/design.md#d22) | 2026-12-18 | design | Paper is the look for the whole app. | active |
 | [D23](decisions/money.md#d23) | 2026-12-18 | money | Spending treats every purchase as one stream, without naming its source. | active, partly superseded by D32 |
 | [D24](decisions/design.md#d24) | 2026-12-19 | design | The current page uses the soft sidebar fill and a heavier label, no stripe; hover is lighter. | active |
@@ -46,3 +46,4 @@ Index: one line per decision. Open only the areas you are changing. To add one, 
 | [D40](decisions/design.md#d40) | 2026-12-28 | design | Notices are light cards at the bottom right; dialogs open with no button preselected. | active |
 | [D41](decisions/calendar.md#d41) | 2026-12-29 | calendar | Time zone follows the Mac or a chosen IANA zone; stored wall times are never converted. | active |
 | [D42](decisions/tasks.md#d42) | 2026-12-29 | tasks | Unticking a repeating task removes its next copy only when that copy is untouched. | active |
+| [D43](decisions/platform.md#d43) | 2026-12-29 | platform | Tempo moves to a server only the owner controls, reached over a private network. | active |

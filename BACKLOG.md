@@ -13,6 +13,18 @@ Open rows only. When a row is done and checked in the real app, move it to the t
 - T245 WAITING ON OWNER · Code leftovers (found in review, not requested): unused CSS and old buy and order class names, outdated tests/release_mac.py, the unused prettier dependency, and no automatic check that the Swift files compile. Overlaps T96. Tier S · Done: `npm run ci` green.
 - T246 WAITING ON OWNER · The daily backups sit on the same Mac as the data (found in review, not requested). Owner decides whether and where a copy is kept elsewhere; the data must stay private (decision 21).
 
+## Always-on server
+
+Plan, costs and order: [cloud-server.md](docs/architecture/cloud-server.md), decision 43. The live data stays on the Mac until T253.
+
+- T247 WAITING ON OWNER · "Google free VM", and "check how to run it on my android phone also": try Tailscale on the phone and Mac for a day, then create the Google account, budget alert and VM and join it to Tailscale. Steps in the plan. Done: the phone and the Mac both reach the server through Tailscale.
+- T248 QUEUED · Stay signed in: the access token survives closing a tab, so each device asks once, and signing out still clears it. Tier M · Done: tests, browser check with a token set.
+- T249 QUEUED · Server image: build for `linux/amd64` on the Mac, copy it over SSH, run it behind Tailscale Serve with a token and time zone. Covers the rebuild check left in T92. Tier L · After T247. Done: healthy on the server with throwaway data, saving works through the private address, no public port open.
+- T250 QUEUED · Android: installable from Chrome with a manifest and icons, the five pages that are 13 px too wide on a phone fixed, and the add field given room. Tier M · Done: installed on the owner's phone; add, tick, edit and an expense checked by touch.
+- T251 QUEUED · The Mac app can open the private server address, keeps trusting only that address and the local one, and says so when the server is unreachable. Tier M · After T248. Done: Swift tests, reminders and quick add checked against a throwaway server.
+- T252 QUEUED · Daily backup from the server to the Mac, keeping 30, with a notice when it fails. Settles T246, since the data then exists in two places. Tier L · After T249. Done: a backup restored and compared.
+- T253 QUEUED · Move the live data to the server and stop the local service. Tier L · After T93, T97 and T248 to T252, and only on the owner's yes that day. Done: every record and attachment compared, opened on the phone and both Macs.
+
 ## Outside checks
 
 - T75 BLOCKED · Local simulation passed for capture, listing, completion and a single timed reminder. Live server reported Telegram unconfigured on 2026-12-16. No messages sent. Telegram commands and reminders have automated coverage. With a configured private bot and permission to send, verify capture, list, completion and one timed reminder end to end. Record the result without chat IDs or tokens.
@@ -29,7 +41,7 @@ Open rows only. When a row is done and checked in the real app, move it to the t
 
 ## Parked
 
-- T134 QUEUED · Android app: parked by decision 21 (no public server). Revisit with an own server or a private network such as Tailscale.
+- T134 QUEUED · Native Android app: parked. T250 puts the web app on the phone first; revisit only if that is not enough.
 
 ## Shared UI rule
 

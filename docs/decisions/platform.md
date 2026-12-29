@@ -25,3 +25,7 @@ Mac only, no shared server (2026-12-18). The owner's only server is shared, and 
 ## D30
 
 Public code repo (2026-12-19, supersedes "private repo" in decision 21). The owner chose to push Tempo's code to the public repo github.com/shm19/Tempo. Only code and docs go there; data/ stays git-ignored on the Mac.
+
+## D43
+
+Own cloud server (2026-12-29, supersedes "Mac only" in decision 21). The owner wants Tempo on his Android phone and both Macs while the main Mac sleeps. Decision 21 ruled out a server shared with other people; a server only he controls is fine. Tempo runs on a small Google Cloud VM, reached only through Tailscale, with the access token as a second lock. The server then holds the one live copy and the Mac keeps daily backups. Until he approves the move itself, data/ stays on the Mac. Plan in docs/architecture/cloud-server.md.
