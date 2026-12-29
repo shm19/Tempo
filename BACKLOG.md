@@ -123,6 +123,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T231 BUILT · Pushing and `npm run ci` build into target/web-check instead of web/dist, so they never change the running app (review). Lint checks it.
 - T232 BUILT · Expenses in the Mac app's Go menu and menu bar opens the page (review). Lint checks that every menu page has its sidebar button.
 - T233 BUILT · Allowing notifications after blocking them schedules the existing reminders when Tempo is next in front (review).
+- T234 BUILT · Deleting a list no longer overwrites a half-typed task in Inbox (review); the deleted list's own draft is dropped when both exist.
 
 ## Design pass
 

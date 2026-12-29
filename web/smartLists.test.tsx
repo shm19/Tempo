@@ -585,3 +585,26 @@ it("keeps the list of an overdue task reordered on Today", async () => {
   await waitFor(() => expect(writes).toHaveLength(1));
   expect(writes[0]).toMatchObject({ title: "Alpha", data: { list: "Work" } });
 });
+
+it("keeps the Inbox draft when a list with its own draft is deleted", async () => {
+  await start([settings([])]);
+  const type = (text: string) =>
+    fireEvent.change(screen.getByLabelText("Add task"), {
+      target: { value: text },
+    });
+  fireEvent.click(nav().getByLabelText("Inbox"));
+  type("inbox draft");
+  fireEvent.click(nav().getByLabelText("Work"));
+  type("work draft");
+  rightClick("Work", "Delete");
+  fireEvent.click(
+    within(screen.getByRole("alertdialog")).getByRole("button", {
+      name: "Delete",
+    }),
+  );
+  await waitFor(() => expect(nav().queryByLabelText("Work")).toBeNull());
+  fireEvent.click(nav().getByLabelText("Inbox"));
+  expect(screen.getByLabelText<HTMLInputElement>("Add task").value).toBe(
+    "inbox draft",
+  );
+});

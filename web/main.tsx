@@ -660,11 +660,13 @@ function Workspace() {
         });
         const drafts = [...draftCache];
         draftCache.clear();
+        const kept = drafts.some(([key]) => key === target);
         for (const [key, draft] of drafts)
-          draftCache.set(key === from ? target : key, {
-            ...draft,
-            list: draft.list === from ? target : draft.list,
-          });
+          if (key !== from || !kept)
+            draftCache.set(key === from ? target : key, {
+              ...draft,
+              list: draft.list === from ? target : draft.list,
+            });
         replaceInFilters(from, to);
         setSmartUndo(undefined);
         await refresh();
