@@ -283,7 +283,7 @@ async fn snapshots_include_media_and_cannot_overwrite() -> Result<()> {
     let path = env::temp_dir().join(format!(
         "tempo-test-{}-{}.sqlite3",
         std::process::id(),
-        Local::now().timestamp_micros()
+        std::time::UNIX_EPOCH.elapsed()?.as_micros()
     ));
     let dest = path.to_str().unwrap();
     backup(&db, dest)?;
@@ -649,16 +649,16 @@ fn completion_follows_the_server_day_and_clears_when_reopened() -> Result<()> {
     let mut task = store::save(&db, None, store::Item::task("Read", "", "Work"))?;
     task.data["done"] = true.into();
     task.data["completedOn"] = "2001-01-01".into();
-    let before = today();
+    let before = today(&db)?;
     let mut saved = store::save(&db, Some(task.id), task)?;
-    assert!([json!(before), json!(today())].contains(&saved.data["completedOn"]));
+    assert!([json!(before), json!(today(&db)?)].contains(&saved.data["completedOn"]));
     saved.data["done"] = false.into();
     let open = store::save(&db, Some(saved.id), saved)?;
     assert!(open.data.get("completedOn").is_none());
-    let before = today();
+    let before = today(&db)?;
     store::done(&db, open.id)?;
     let task = store::items(&db, Some("task"))?.remove(0);
-    assert!([json!(before), json!(today())].contains(&task.data["completedOn"]));
+    assert!([json!(before), json!(today(&db)?)].contains(&task.data["completedOn"]));
     Ok(())
 }
 
@@ -759,7 +759,7 @@ fn temp_database_path(name: &str) -> std::path::PathBuf {
     std::env::temp_dir().join(format!(
         "tempo-{name}-{}-{}.db",
         std::process::id(),
-        chrono::Local::now().timestamp_micros()
+        std::time::UNIX_EPOCH.elapsed().unwrap().as_micros()
     ))
 }
 
@@ -2294,5 +2294,31 @@ fn deleting_a_seeded_habit_allows_the_same_source_again() -> Result<()> {
     )?;
     assert_ne!(fresh.id, journal.id);
     assert!(store::restore(&mut db, journal.id, journal.version).is_err());
+    Ok(())
+}
+
+#[test]
+fn the_chosen_time_zone_sets_the_server_day_and_time() -> Result<()> {
+    let db = database();
+    let mut settings = store::save(
+        &db,
+        None,
+        record(
+            "settings",
+            json!({"reminder":"","timeZone":"Pacific/Kiritimati"}),
+        ),
+    )?;
+    let ahead = store::now(&db)?;
+    let task = store::save(&db, None, store::Item::task("Read", "", "Work"))?;
+    store::done(&db, task.id)?;
+    let done = store::items(&db, Some("task"))?.remove(0);
+    assert_eq!(done.data["completedOn"], json!(ahead[..10]));
+    settings.data["timeZone"] = "Pacific/Pago_Pago".into();
+    let mut settings = store::save(&db, Some(settings.id), settings)?;
+    assert!(store::now(&db)?[..10] < ahead[..10]);
+    settings.data["timeZone"] = "Mars/Base".into();
+    assert!(store::save(&db, Some(settings.id), settings.clone()).is_err());
+    settings.data["timeZone"] = "".into();
+    store::save(&db, Some(settings.id), settings)?;
     Ok(())
 }

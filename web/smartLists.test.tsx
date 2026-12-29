@@ -1,3 +1,4 @@
+import { wall } from "./clock";
 import {
   cleanup,
   fireEvent,
@@ -660,4 +661,19 @@ it("Insights and a half-typed description survive a list rename", async () => {
   expect(screen.getByLabelText<HTMLButtonElement>("Later week").disabled).toBe(
     false,
   );
+});
+
+it("today follows the chosen time zone as soon as the workspace loads", async () => {
+  for (const zone of ["Pacific/Kiritimati", "Pacific/Pago_Pago"]) {
+    const there = wall(undefined, zone).date;
+    const prefs = settings([]);
+    prefs.data.timeZone = zone;
+    await start([task(1, "Zoned", there), prefs]);
+    writes.length = 0;
+    expect(screen.queryByText("Overdue")).toBeNull();
+    add("Call home");
+    await waitFor(() => expect(writes.length).toBe(1));
+    expect(JSON.stringify(writes[0])).toContain(there);
+    cleanup();
+  }
 });

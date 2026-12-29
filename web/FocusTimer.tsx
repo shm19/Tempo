@@ -1,9 +1,10 @@
+import { wall } from "./clock";
 import { SegmentedControl } from "./SegmentedControl";
 import { useState, useEffect, useRef } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { Alert, useConfirm } from "./Feedback";
 import { Dropdown } from "./Dropdown";
-import { dayKey, type Props } from "./model";
+import { type Props } from "./model";
 import "./FocusTimer.css";
 const pad = (n: number) => String(n).padStart(2, "0");
 const fmtClock = (ms: number) =>
@@ -370,7 +371,7 @@ export function FocusTimer({
       discard(true);
       return;
     }
-    const start = new Date(session.start);
+    const start = wall(new Date(session.start));
     const finished = { ...session, since: null, remaining: actual };
     save(finished);
     setBusy(true);
@@ -379,10 +380,10 @@ export function FocusTimer({
       await put({
         kind: "focus",
         title: task?.title || "Focus session",
-        date: dayKey(start),
+        date: start.date,
         data: {
           minutes: amount,
-          time: pad(start.getHours()) + ":" + pad(start.getMinutes()),
+          time: start.time,
           ...(task ? { taskId: task.id, list: task.data.list } : {}),
         },
       });

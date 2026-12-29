@@ -1,3 +1,4 @@
+import { todayKey } from "./clock";
 import { useDialog } from "./useDialog";
 import { EmojiPicker, listOptions } from "./EmojiPicker";
 import { useAutosave, type SaveGuard } from "./Autosave";
@@ -14,7 +15,6 @@ import { Priority } from "./Priority";
 import { useLayoutEffect, useRef, useState, useMemo, useEffect } from "react";
 import { Trash2, X, Pin, Play } from "lucide-react";
 import {
-  dayKey,
   reschedule,
   normalizeGoal,
   faces,
@@ -102,8 +102,7 @@ export function Editor({
       if (copy) save(true);
       try {
         const data = { ...d };
-        if (task && !previous && data.done)
-          data.completedOn = dayKey(new Date());
+        if (task && !previous && data.done) data.completedOn = todayKey();
         if (task && data.steps)
           data.steps = steps.filter((s) => s.title.trim());
         const send = () => {
@@ -363,7 +362,7 @@ export function Editor({
               <DateTimePicker
                 kind="date"
                 label="Date"
-                max={journal ? dayKey(new Date()) : undefined}
+                max={journal ? todayKey() : undefined}
                 value={x.date}
                 onChange={(date) => set({ ...x, date })}
               />

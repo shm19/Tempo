@@ -1,3 +1,4 @@
+import { wallNow } from "./clock";
 import { parse, type ParsedResult } from "chrono-node";
 import { dayKey, shift, taskDraft } from "./model";
 import {
@@ -102,7 +103,7 @@ const hm = (x: Date) => x.toTimeString().slice(0, 5);
 export function recognize(
   raw: string,
   list: string,
-  now = new Date(),
+  now = wallNow(),
   defaultDate = dayKey(now),
   system: CalendarSystem = "gregorian",
   keepDate = false,

@@ -45,6 +45,19 @@ for (const f of files) {
     throw Error(
       f + " Remove code comments and express intent with names or tests.",
     );
+  if (
+    f.startsWith("web/") &&
+    !/\.test\.tsx?$|^web\/(?:clock|calendarExport)\.ts$/.test(f) &&
+    /\bnew Date\(\)/.test(clean)
+  )
+    throw Error(
+      f +
+        " Read the current day and time from web/clock.ts, which follows the time zone chosen in Settings.",
+    );
+  if (f.startsWith("src/") && f !== "src/store.rs" && /Local::now/.test(clean))
+    throw Error(
+      f + " Use store::now, which follows the time zone chosen in Settings.",
+    );
   if (f.endsWith(".css")) {
     for (const [, key, value] of source.matchAll(
       /(?:^|[;{])\s*(--surface-padding|(?:margin|padding)(?:-[\w-]+)?|(?:column-|row-)?gap)\s*:\s*([^;}]+)/gm,

@@ -1,3 +1,4 @@
+import { todayKey } from "./clock";
 import { usePicker } from "./usePicker";
 import { SegmentedControl } from "./SegmentedControl";
 import { Calendar, DateTimePicker } from "./DateTimePicker";
@@ -16,7 +17,6 @@ import {
 import { Dropdown } from "./Dropdown";
 import {
   clearTaskDate,
-  dayKey,
   minutes,
   reschedule,
   type Data,
@@ -56,7 +56,7 @@ function RepeatControl({
                   "Monthly on day " +
                   (data.monthCal === system && data.monthDay
                     ? data.monthDay
-                    : dayOfMonth(date || dayKey(new Date()))),
+                    : dayOfMonth(date || todayKey())),
               }
             : r,
         )}
@@ -65,9 +65,7 @@ function RepeatControl({
             patch({
               repeat: (v || undefined) as Data["repeat"],
               weekdays:
-                v === "weekly"
-                  ? [weekdayOf(date || dayKey(new Date()))]
-                  : undefined,
+                v === "weekly" ? [weekdayOf(date || todayKey())] : undefined,
               monthDay: undefined,
             });
         }}
@@ -181,7 +179,7 @@ export function TaskSchedule({
   live = false,
 }: Props) {
   const { displayDate, taskDate } = useCalendar();
-  const today = dayKey(new Date()),
+  const today = todayKey(),
     id = useId();
   const [draft, set] = useState<Task | null>(null);
   const [duration, showDuration] = useState(false);

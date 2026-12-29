@@ -85,6 +85,7 @@ export type Data = {
   monthDay?: number;
   monthCal?: "gregorian" | "shamsi";
   calendar?: "gregorian" | "shamsi";
+  timeZone?: string;
   lead?: number;
   due?: string;
   reminder?: string;
@@ -135,7 +136,6 @@ export const minutes = (n: number) =>
   n >= 60
     ? Math.floor(n / 60) + "h " + (n % 60 ? (n % 60) + "m" : "")
     : n + "m";
-export const timeNow = () => new Date().toTimeString().slice(0, 5);
 export const faces = ["😞", "🙁", "😐", "🙂", "😄"];
 export const moods = ["Rough", "Low", "Okay", "Good", "Great"];
 export const fallbackList = "Inbox";

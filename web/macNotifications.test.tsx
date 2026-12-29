@@ -1,3 +1,4 @@
+import { wall } from "./clock";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { App } from "./main";
@@ -130,3 +131,30 @@ it.each(["hidden", "editing"])(
     vi.useRealTimers();
   },
 );
+
+it("sends the chosen time zone with every reminder", async () => {
+  const zone = "Pacific/Kiritimati";
+  const there = wall(undefined, zone).date;
+  const items = [
+    item(7, "task", "Call the bank", { reminder: there + "T23:59" }),
+    item(9, "settings", "Preferences", { reminder: "", timeZone: zone }),
+  ];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) =>
+      Response.json(url.endsWith("items") ? items : { telegram: false }),
+    ),
+  );
+  render(<App />);
+  await screen.findByLabelText("Add task");
+  const last = post.mock.calls[post.mock.calls.length - 1][0];
+  expect(last.reminders).toEqual([
+    {
+      id: "task-7",
+      at: there + "T23:59",
+      title: "Call the bank",
+      body: "Task reminder",
+      zone,
+    },
+  ]);
+});

@@ -1,3 +1,4 @@
+import { wall } from "./clock";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   cleanup,
@@ -366,4 +367,22 @@ it("shows Saved after a browser-only change and has one Settings heading", () =>
   fireEvent.click(screen.getByRole("switch", { name: "Reminder sound" }));
   expect(screen.getByText("Saved")).toBeTruthy();
   expect(screen.queryByRole("heading", { name: "Settings" })).toBeNull();
+});
+
+it("chooses a time zone, saves it and shows the time there", async () => {
+  view();
+  const field = screen.getByLabelText("Time zone");
+  expect(field.textContent).toContain("Same as this Mac");
+  fireEvent.click(field);
+  fireEvent.click(screen.getByRole("option", { name: "Tehran · Asia" }));
+  expect(document.body.textContent).toContain(
+    "It is " + wall(undefined, "Asia/Tehran").time + " there now.",
+  );
+  await waitFor(() => expect(put).toHaveBeenCalled());
+  expect(put.mock.calls[0][0].data.timeZone).toBe("Asia/Tehran");
+});
+
+it("still opens when this browser does not know the saved time zone", () => {
+  view([settingsItem({ timeZone: "Mars/Base" })]);
+  expect(screen.getByLabelText("Time zone").textContent).toContain("Base");
 });

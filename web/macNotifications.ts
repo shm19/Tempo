@@ -1,7 +1,14 @@
+import { wall, zoneOf } from "./clock";
 import { useCallback, useEffect, useRef } from "react";
 import { habitCount, habitDue, shift, type Item } from "./model";
 
-export type Notice = { id: string; at: string; title: string; body: string };
+export type Notice = {
+  id: string;
+  at: string;
+  title: string;
+  body: string;
+  zone?: string;
+};
 type Message = { reminders: Notice[] } | { test: true };
 type Bridge = { postMessage: (message: Message) => void };
 
@@ -64,8 +71,11 @@ export const testMacNotification = () => bridge()?.postMessage({ test: true });
 export function useReminderPost() {
   const sent = useRef("");
   return useCallback((items: Item[], today: string) => {
-    const now = today + "T" + new Date().toTimeString().slice(0, 5);
-    const reminders = upcomingNotices(items, today, now);
+    const zone = zoneOf(items);
+    const now = today + "T" + wall(new Date(Date.now()), zone).time;
+    const reminders = upcomingNotices(items, today, now).map((n) =>
+      zone ? { ...n, zone } : n,
+    );
     const next = JSON.stringify(reminders);
     if (next === sent.current) return;
     sent.current = next;

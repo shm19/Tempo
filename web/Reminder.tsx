@@ -1,6 +1,7 @@
+import { timeNow } from "./clock";
 import { useEffect, useState } from "react";
 import { Bell, X } from "lucide-react";
-import { habitCount, habitDue, journalFor, timeNow, type Props } from "./model";
+import { habitCount, habitDue, journalFor, type Props } from "./model";
 const dismissedKey = "tempo-dismissed";
 function readDismissed(): string[] {
   try {
@@ -18,10 +19,11 @@ export function Reminder({
   edit,
   go,
 }: Props & { go?: (page: string) => void }) {
-  const [clock, update] = useState(timeNow);
+  const [, tick] = useState(0);
+  const clock = timeNow();
   const [dismissed, hide] = useState(readDismissed);
   useEffect(() => {
-    const t = setInterval(() => update(timeNow()), 15000);
+    const t = setInterval(() => tick((n) => n + 1), 15000);
     return () => clearInterval(t);
   }, []);
   const at = items.find((x) => x.kind === "settings")?.data.reminder ?? "22:00";

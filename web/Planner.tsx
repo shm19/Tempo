@@ -1,3 +1,4 @@
+import { todayKey, timeNow } from "./clock";
 import { useDirection } from "./direction";
 import { Counter } from "./Counter";
 import { useDialog } from "./useDialog";
@@ -23,7 +24,6 @@ import { useEffect, useState, useRef } from "react";
 import { ChevronLeft, ChevronRight, Clock3, Plus, Trash2 } from "lucide-react";
 import { useConfirm } from "./Feedback";
 import {
-  dayKey,
   getListSlots,
   newTask,
   shift,
@@ -45,8 +45,8 @@ const mins = (n: number) =>
 const pad = (n: number) => String(n).padStart(2, "0");
 const recorded = (item: Item) => item.kind === "focus";
 const minutesNow = () => {
-  const now = new Date();
-  return now.getHours() * 60 + now.getMinutes();
+  const [hours, rest] = timeNow().split(":").map(Number);
+  return hours * 60 + rest;
 };
 function useMinute() {
   const [minute, setMinute] = useState(minutesNow);
@@ -139,7 +139,7 @@ export function Calendar({
     if (time) task.data.time = time;
     edit(task);
   };
-  const live = dates.includes(today) && today === dayKey(new Date());
+  const live = dates.includes(today) && today === todayKey();
   const nowHour = Math.floor(minute / 60);
   const first = Math.min(
     live ? nowHour : 8,
@@ -693,7 +693,7 @@ export function Focus({
                 title: "Focus session",
                 date: today,
                 data: {
-                  time: new Date().toTimeString().slice(0, 5),
+                  time: timeNow(),
                   minutes: 25,
                   list: "Inbox",
                 },

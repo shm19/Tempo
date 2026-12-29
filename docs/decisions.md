@@ -39,3 +39,4 @@
 38. Lists are managed in the sidebar (2026-12-29). Right-click or the … button renames, moves and deletes lists and smart lists. Renaming carries tasks and saved filters along; deleting a list moves its tasks to Inbox. Inbox can only be moved.
 39. Calendar shows what is ahead (2026-12-29). Day and Week mark the current time and shade past hours. A task scheduled for a day without an hour is still scheduled, so it sits on top of that day. The calendar has no add button and no Unscheduled panel.
 40. Quiet notices and dialogs (2026-12-28). Notices are light paper cards at the bottom right, and dialogs open with no button preselected.
+41. Time zone (2026-12-29). Settings offers "Same as this Mac" (default) or any IANA zone. Dates and times stay stored as plain wall times and are never converted, so a 09:00 task stays 09:00 in the zone chosen now. The web app, server and Mac reminders all read the clock through one helper each, and lint rejects reading it directly.

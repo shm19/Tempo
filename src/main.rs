@@ -6,12 +6,11 @@ mod store;
 
 use anyhow::{anyhow, bail, ensure, Result};
 use bot::Bot;
-use chrono::Local;
 use rusqlite::{Connection, MAIN_DB};
 use std::{env, fs::OpenOptions, net::SocketAddr, path::PathBuf, thread};
 
-fn today() -> String {
-    Local::now().format("%Y-%m-%d").to_string()
+fn today(db: &Connection) -> Result<String> {
+    Ok(store::now(db)?[..10].to_string())
 }
 
 const USAGE:&str="tempo --version | serve | list [kind] | add TITLE [YYYY-MM-DD] [LIST] | done ID | summary [YYYY-MM-DD] | export | backup DEST | telegram | health";
@@ -109,7 +108,7 @@ async fn main() -> Result<()> {
     }
     let db = store::open(&path)?;
     if command == "serve" {
-        if let Err(error) = store::seed_automatic_habits(&db, &today()) {
+        if let Err(error) = store::seed_automatic_habits(&db, &today(&db)?) {
             eprintln!("Automatic habits were not seeded: {error:#}");
         }
     }
@@ -167,11 +166,11 @@ async fn main() -> Result<()> {
         "export" => println!("{}", serde_json::to_string(&store::items(&db, None)?)?),
         "backup" => backup(&db, arg(1)?)?,
         "add" => {
-            let item = store::new_task(&db, arg(1)?, &today(), arg(2).ok(), arg(3).ok())?;
+            let item = store::new_task(&db, arg(1)?, &today(&db)?, arg(2).ok(), arg(3).ok())?;
             println!("{}", serde_json::to_string(&store::save(&db, None, item)?)?);
         }
         "done" => println!("{}", store::done(&db, arg(1)?.parse()?)?),
-        "summary" => println!("{}", store::summary(&db, arg(1).unwrap_or(&today()))?),
+        "summary" => println!("{}", store::summary(&db, arg(1).unwrap_or(&today(&db)?))?),
         _ => bail!(USAGE),
     }
     Ok(())

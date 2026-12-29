@@ -1,3 +1,5 @@
+import Foundation
+
 @main
 enum OriginTests {
   static func main() {
@@ -10,6 +12,9 @@ enum OriginTests {
     let date = reminderDate("2026-12-30T09:05")!
     precondition(date.year == 2026 && date.month == 12 && date.day == 30)
     precondition(date.hour == 9 && date.minute == 5)
+    precondition(date.timeZone == nil)
+    let tehran = reminderDate("2026-12-30T09:05", zone: "Asia/Tehran")!
+    precondition(tehran.date == ISO8601DateFormatter().date(from: "2026-12-30T05:35:00Z"))
     precondition(reminderDate("2026-12-30") == nil && reminderDate("soon") == nil)
   }
 }

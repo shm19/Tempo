@@ -8,6 +8,7 @@
 - **Calendar** marks the current time and shows tasks without an hour on top of their day.
 - **Lists** and smart lists have a right-click menu to rename, move and delete.
 - **Mac app** sends reminders as macOS notifications and remembers full screen.
+- **Time zone** can be chosen in Settings instead of following the Mac.
 - **Look:** olive main buttons, priority flags with a word, and light notices at the bottom right.
 
 ## Upgrade from 2.0.0

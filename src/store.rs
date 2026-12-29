@@ -1,5 +1,6 @@
 use anyhow::{anyhow, bail, ensure, Result};
-use chrono::{NaiveDate, NaiveTime};
+use chrono::{Local, NaiveDate, NaiveTime, Utc};
+use chrono_tz::Tz;
 use rusqlite::{params, Connection, OptionalExtension, Transaction, TransactionBehavior};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -694,6 +695,13 @@ impl Item {
                         "Invalid calendar"
                     );
                 }
+                if let Some(zone) = d.get("timeZone") {
+                    ensure!(
+                        zone.as_str()
+                            .is_some_and(|z| z.is_empty() || z.parse::<Tz>().is_ok()),
+                        "Unknown time zone"
+                    );
+                }
                 if let Some(lists) = d.get("smartLists") {
                     smart_lists_ok(lists)?;
                 }
@@ -1303,14 +1311,28 @@ pub fn replace_list(db: &Connection, from: &str, to: &str, settings: Item) -> Re
     Ok(settings)
 }
 
-fn shamsi_calendar(db: &Connection) -> Result<bool> {
+fn setting(db: &Connection, key: &str) -> Result<Value> {
     Ok(db
         .query_row("SELECT data FROM items WHERE kind='settings'", [], |r| {
             r.get::<_, String>(0)
         })
         .optional()?
         .and_then(|text| serde_json::from_str::<Value>(&text).ok())
-        .is_some_and(|settings| settings["calendar"] == "shamsi"))
+        .map_or(Value::Null, |settings| settings[key].clone()))
+}
+
+fn shamsi_calendar(db: &Connection) -> Result<bool> {
+    Ok(setting(db, "calendar")? == "shamsi")
+}
+
+pub fn now(db: &Connection) -> Result<String> {
+    let zone = setting(db, "timeZone")?;
+    let zone = zone.as_str().and_then(|name| name.parse::<Tz>().ok());
+    let format = "%Y-%m-%dT%H:%M";
+    Ok(match zone {
+        Some(zone) => Utc::now().with_timezone(&zone).format(format).to_string(),
+        None => Local::now().format(format).to_string(),
+    })
 }
 
 fn unoccupied(tx: &Connection, id: Option<i64>, item: &Item) -> Result<()> {
@@ -1356,7 +1378,7 @@ pub fn save_in(tx: &Connection, id: Option<i64>, mut item: Item) -> Result<Item>
             None
         } else if let Some(before) = &old {
             if before["done"] == false {
-                Some(json!(crate::today()))
+                Some(json!(crate::today(tx)?))
             } else {
                 before.get("completedOn").cloned()
             }

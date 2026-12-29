@@ -1,3 +1,4 @@
+import { wallNow } from "./clock";
 import type { ListChange } from "./lists";
 import { Disclosure, stored } from "./Disclosure";
 import { SortedGroup } from "./SortedGroup";
@@ -191,7 +192,7 @@ export function Capture({
     priority: chosenPriority,
   });
   const read = (day: string, keepDate = false) =>
-    recognize(clean, chosenList, new Date(), day, system, keepDate);
+    recognize(clean, chosenList, wallNow(), day, system, keepDate);
   const typed = read(defaultDay);
   const base =
     picked && typed.date === picked.typed ? read(defaultDay, true) : typed;

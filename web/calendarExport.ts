@@ -1,3 +1,4 @@
+import { instantOf, zoneOf } from "./clock";
 import type { Item } from "./model";
 
 function fold(line: string) {
@@ -23,6 +24,9 @@ function escapeTitle(title: string) {
     .replace(/[\x00-\x1f\x7f]/g, " ");
 }
 
+const utc = (at: Date) =>
+  at.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+
 export function calendarFile(
   items: Item[],
   calendarId: string,
@@ -36,7 +40,8 @@ export function calendarFile(
     "PRODID:-//Tempo//Scheduled Tasks//EN",
     "CALSCALE:GREGORIAN",
   ];
-  const stamp = now.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const stamp = utc(now);
+  const zone = zoneOf(items);
   const seen = new Set<number>();
   for (const item of items) {
     if (
@@ -55,7 +60,10 @@ export function calendarFile(
       "SEQUENCE:" + (item.version ?? 1),
       "DTSTAMP:" + stamp,
       time
-        ? "DTSTART:" + date + "T" + time.replace(":", "") + "00"
+        ? "DTSTART:" +
+            (zone
+              ? utc(instantOf(item.date, time, zone))
+              : date + "T" + time.replace(":", "") + "00")
         : "DTSTART;VALUE=DATE:" + date,
     );
     if (time && minutes) lines.push("DURATION:PT" + minutes + "M");

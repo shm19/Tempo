@@ -50,7 +50,7 @@ final class Notifications: NSObject, WKScriptMessageHandler, UNUserNotificationC
 
   func request(_ reminder: [String: String]) -> UNNotificationRequest? {
     guard let id = reminder["id"], let at = reminder["at"], let title = reminder["title"],
-      let when = reminderDate(at)
+      let when = reminderDate(at, zone: reminder["zone"])
     else { return nil }
     return UNNotificationRequest(
       identifier: id + "@" + at, content: content(title, reminder["body"] ?? "", id),

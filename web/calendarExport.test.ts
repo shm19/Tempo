@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
 import { calendarFile } from "./calendarExport";
-import { taskDraft } from "./model";
+import { taskDraft, type Item } from "./model";
 const item = { ...taskDraft("One", "2026-03-29", "Work"), id: 12, version: 3 };
 it("keeps a floating wall time at daylight saving changes and excludes private extras", () => {
   const timed = {
@@ -38,4 +38,20 @@ it("folds UTF-8 titles, escapes injected lines and keeps all-day dates", () => {
     "🎸".repeat(35) + "\\,\\;\\\\\\nBEGIN:VEVENT",
   );
   expect(file.endsWith("END:VCALENDAR\r\n")).toBe(true);
+});
+
+it("writes the exact instant when a time zone is chosen", () => {
+  const items = [
+    { kind: "settings", data: { timeZone: "Asia/Tehran" } },
+    {
+      id: 1,
+      kind: "task",
+      date: "2026-12-30",
+      title: "Call",
+      data: { time: "09:00" },
+    },
+  ] as Item[];
+  expect(calendarFile(items, "a".repeat(32))).toContain(
+    "DTSTART:20261230T053000Z",
+  );
 });

@@ -1,6 +1,5 @@
 use crate::{store, today};
 use anyhow::{anyhow, ensure, Result};
-use chrono::Local;
 use rusqlite::{Connection, OptionalExtension};
 use serde_json::{json, Value};
 use std::{env, thread, time::Duration};
@@ -29,7 +28,8 @@ fn handle(db: &Connection, text: &str) -> Result<String> {
     let arg = arg.trim();
     match command {
         "/add" if !arg.is_empty() => {
-            let item = store::save_in(db, None, store::new_task(db, arg, &today(), None, None)?)?;
+            let item =
+                store::save_in(db, None, store::new_task(db, arg, &today(db)?, None, None)?)?;
             Ok(format!(
                 "Added #{} to {}",
                 item.id,
@@ -192,12 +192,12 @@ impl Bot {
                 self.send(&text)?;
             }
         }
-        let now = Local::now().format("%Y-%m-%dT%H:%M").to_string();
+        let now = store::now(db)?;
         for (key, when, msg) in due_tasks(db, &now)? {
             self.send(&msg)?;
             set(db, &key, &when)?;
         }
-        let day = today();
+        let day = now[..10].to_string();
         if get(db, "reminded")?.as_deref() != Some(&day) {
             let settings = store::items(db, Some("settings"))?;
             let time = settings
@@ -205,7 +205,7 @@ impl Bot {
                 .and_then(|i| i.data["reminder"].as_str())
                 .unwrap_or("22:00");
             if !time.is_empty()
-                && Local::now().format("%H:%M").to_string().as_str() >= time
+                && &now[11..] >= time
                 && !db
                     .prepare("SELECT 1 FROM items WHERE kind='journal' AND date=?")?
                     .exists([&day])?
@@ -291,7 +291,7 @@ mod tests {
     fn capture_uses_preferences() -> Result<()> {
         let db = store::open(":memory:".as_ref())?;
         let prefs = serde_json::from_value(
-            json!({"kind":"settings","date":today(),"title":"Preferences","data":{"reminder":"","defaultDate":"none","defaultList":"Career","defaultPriority":3}}),
+            json!({"kind":"settings","date":today(&db)?,"title":"Preferences","data":{"reminder":"","defaultDate":"none","defaultList":"Career","defaultPriority":3}}),
         )?;
         store::save(&db, None, prefs)?;
         assert!(handle(&db, "/add Read")?.ends_with("to Career"));

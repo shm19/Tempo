@@ -1,6 +1,7 @@
+import { todayKey } from "./clock";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { NoSpendLine } from "./NoSpendLine";
-import { dayKey, shift, type Draft, type Item } from "./model";
+import { shift, type Draft, type Item } from "./model";
 import { preference } from "./preference";
 import { useCalendar, useMonth } from "./CalendarContext";
 import { Alert } from "./Feedback";
@@ -164,7 +165,7 @@ export function Expenses({
     }
     adding.current = true;
     setSaving(true);
-    const now = dayKey(new Date());
+    const now = todayKey();
     const date = spokenDay(tokens.title, now).date ?? now;
     try {
       const saved = await put(

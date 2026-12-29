@@ -1,3 +1,4 @@
+import { wall, zoneOk, zoneOptions } from "./clock";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Check, Copy, Download, Plus, Volume2 } from "lucide-react";
 import { SegmentedControl } from "./SegmentedControl";
@@ -142,9 +143,11 @@ export function Settings({
     ? defaults.defaultList
     : taskDefaults(items).defaultList;
   const [calendar, chooseCalendar] = useState(() => calendarOf(items));
+  const [timeZone, chooseZone] = useState(base.data.timeZone ?? "");
+  const zones = useMemo(() => zoneOptions(timeZone), [timeZone]);
   const revision = useMemo(
-    () => ({ reminder, breaks, defaults, journalTemplate, calendar }),
-    [reminder, breaks, defaults, journalTemplate, calendar],
+    () => ({ reminder, breaks, defaults, journalTemplate, calendar, timeZone }),
+    [reminder, breaks, defaults, journalTemplate, calendar, timeZone],
   );
   const settings = useSettingsWrite(base, put, help);
   const auto = useAutosave({
@@ -161,6 +164,7 @@ export function Settings({
         defaultList,
         journalTemplate,
         calendar,
+        timeZone,
         reminder,
         breakMinutes: Number(breaks),
       }));
@@ -404,6 +408,26 @@ export function Settings({
                     { value: "shamsi", label: "Shamsi" },
                   ]}
                   onChange={chooseCalendar}
+                />
+              </Row>
+              <Row
+                title="Time zone"
+                help={
+                  <>
+                    Sets what Tempo calls today and now, and when reminders
+                    fire. Saved times keep their hour.
+                    {(!timeZone || zoneOk(timeZone)) &&
+                      " It is " +
+                        wall(undefined, timeZone).time +
+                        " there now."}
+                  </>
+                }
+              >
+                <Dropdown
+                  label="Time zone"
+                  value={timeZone}
+                  options={zones}
+                  onChange={chooseZone}
                 />
               </Row>
               <Row title="Week starts on" help="Follows the calendar system.">

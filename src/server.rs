@@ -241,10 +241,8 @@ struct Summary {
 
 async fn summary(State(app): State<App>, Query(q): Query<Summary>) -> Response {
     app.run(move |db| {
-        Ok(Json(store::summary(
-            db,
-            &q.date.unwrap_or_else(crate::today),
-        )?))
+        let date = q.date.map_or_else(|| crate::today(db), Ok)?;
+        Ok(Json(store::summary(db, &date)?))
     })
     .await
 }

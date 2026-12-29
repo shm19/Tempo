@@ -1,3 +1,4 @@
+import { setClockZone } from "./clock";
 import { render, fireEvent, waitFor } from "@testing-library/react";
 import { it, expect, vi } from "vitest";
 import { Reminder } from "./Reminder";
@@ -88,4 +89,32 @@ it("keeps a dismissed reminder dismissed after leaving and returning", () => {
   const next = render(<Reminder {...props} />);
   expect(next.queryByRole("status")).toBeNull();
   sessionStorage.clear();
+});
+
+it("reads the new time as soon as the time zone changes", () => {
+  const now = new Date("2026-12-29T22:00:00Z");
+  vi.useFakeTimers({ now });
+  try {
+    const items: Item[] = [
+      {
+        kind: "task",
+        id: 41,
+        date: "2026-12-30",
+        title: "Evening call",
+        data: { reminder: "2026-12-30T20:00" },
+      },
+    ];
+    const props = { items, put: vi.fn(), edit: vi.fn() };
+    setClockZone("Pacific/Pago_Pago");
+    const screen = render(<Reminder {...props} today="2026-12-29" />);
+    setClockZone("Pacific/Kiritimati");
+    screen.rerender(<Reminder {...props} today="2026-12-30" />);
+    expect(screen.queryByText("Evening call")).toBeNull();
+    vi.setSystemTime(new Date("2026-12-30T06:00:00Z"));
+    screen.rerender(<Reminder {...props} today="2026-12-30" />);
+    expect(screen.container.textContent).toContain("Evening call");
+  } finally {
+    setClockZone("");
+    vi.useRealTimers();
+  }
 });

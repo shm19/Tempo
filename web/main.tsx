@@ -1,3 +1,4 @@
+import { clockZone, setClockZone, todayKey, wall, zoneOf } from "./clock";
 import type { ListChange } from "./lists";
 import { withAutomaticHabits } from "./automaticHabits";
 import { Workout } from "./Workout";
@@ -63,7 +64,6 @@ import { Calendar, Focus, FocusClock, Insights } from "./Planner";
 import {
   journalFor,
   onToday,
-  dayKey,
   fallbackList,
   getListSlots,
   type ListSlot,
@@ -116,6 +116,7 @@ function ago(time: number) {
   return new Date(time).toLocaleTimeString([], {
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: clockZone() || undefined,
   });
 }
 export function App() {
@@ -137,7 +138,7 @@ function Workspace() {
   }
 
   const [rawItems, setItems] = useState<Item[]>([]),
-    [today, day] = useState(dayKey(new Date())),
+    [today, day] = useState(todayKey),
     [page, setPage] = useState("Today"),
     [selected, select] = useState<string>(),
     [smartId, setSmartId] = useState<string>(),
@@ -289,15 +290,22 @@ function Workspace() {
       quickInput.current?.focus();
     }
   }, [page, taskPage]);
+  const zone = zoneOf(rawItems);
+  const [seenZone, seeZone] = useState(clockZone);
+  if (ready && zone !== seenZone) {
+    seeZone(zone);
+    setClockZone(zone);
+    day(todayKey());
+  }
   const postReminders = useReminderPost();
   const remindMac = useCallback(async () => {
     if (!hasMacNotifications()) return;
-    const now = dayKey(new Date());
     const before = version.current;
     try {
       const data = await list();
-      if (before === version.current)
-        postReminders(withAutomaticHabits(data, now), now);
+      if (before !== version.current) return;
+      const now = wall(undefined, zoneOf(data)).date;
+      postReminders(withAutomaticHabits(data, now), now);
     } catch {
       return;
     }
@@ -342,7 +350,7 @@ function Workspace() {
       else void remindMac();
     }
     const t = setInterval(() => {
-      day(dayKey(new Date()));
+      day(todayKey());
       reload();
     }, 30000);
     window.addEventListener("locked", reset);

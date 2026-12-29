@@ -1,3 +1,4 @@
+import { todayKey } from "./clock";
 import { usePicker } from "./usePicker";
 import { useLayoutEffect, useState, useRef, useId } from "react";
 import {
@@ -9,7 +10,7 @@ import {
   Sun,
   Sunrise,
 } from "lucide-react";
-import { dayKey, shift } from "./model";
+import { shift } from "./model";
 import { Dropdown } from "./Dropdown";
 import { useCalendar } from "./CalendarContext";
 import "./TaskSchedule.css";
@@ -166,7 +167,7 @@ export function DateTimePicker({
   display,
 }: Props) {
   const id = useId(),
-    today = dayKey(new Date());
+    today = todayKey();
   const { displayDate } = useCalendar();
   const [draft, set] = useState<{ date: string; time: string } | null>(null);
   const trigger = useRef<HTMLButtonElement>(null),

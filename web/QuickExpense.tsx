@@ -1,3 +1,4 @@
+import { todayKey } from "./clock";
 import { useRef, useState, type RefObject } from "react";
 import { CaptureField } from "./CaptureField";
 import { useCalendar } from "./CalendarContext";
@@ -13,7 +14,7 @@ import {
   parseQuickAdd,
   spokenDay,
 } from "./expenseData";
-import { dayKey, type Draft, type Item } from "./model";
+import { type Draft, type Item } from "./model";
 import { preference } from "./preference";
 import { money } from "./money";
 import { count } from "./SpendingParts";
@@ -32,7 +33,7 @@ export function QuickExpense({
   draft: RefObject<string>;
 }) {
   const { taskDate } = useCalendar();
-  const today = dayKey(new Date());
+  const today = todayKey();
   const input = useRef<HTMLInputElement>(null);
   const [text, setText] = useState(draft.current),
     [chosen, choose] = useState<string>(),

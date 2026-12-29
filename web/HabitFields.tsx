@@ -1,9 +1,10 @@
+import { todayKey } from "./clock";
 import { EmojiPicker } from "./EmojiPicker";
 import { DateTimePicker } from "./DateTimePicker";
 import { Target } from "lucide-react";
 import { Dropdown } from "./Dropdown";
 import { Weekdays } from "./Weekdays";
-import { dayKey, type Data, type Draft } from "./model";
+import { type Data, type Draft } from "./model";
 import "./HabitFields.css";
 
 const frequencies = [
@@ -20,7 +21,7 @@ export function HabitFields({
 }) {
   const { data } = value;
   const frequency = data.frequency === "weekly" ? "weekly" : "daily";
-  const today = dayKey(new Date());
+  const today = todayKey();
   const latestStart = [
     today,
     ...(data.days ?? []),
