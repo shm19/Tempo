@@ -608,3 +608,56 @@ it("keeps the Inbox draft when a list with its own draft is deleted", async () =
     "inbox draft",
   );
 });
+
+it("an active filter on the open page follows a renamed list", async () => {
+  localStorage.setItem(
+    "tempo-task-filter:Tasks",
+    JSON.stringify({ lists: ["Work"], prio: "", due: "", sort: "manual" }),
+  );
+  await start([
+    task(1, "Ship it", today, "Work"),
+    task(2, "Read", today, "Hobbies"),
+    settings([]),
+  ]);
+  fireEvent.click(nav().getByLabelText("Tasks"));
+  expect(screen.queryByText("Read")).toBeNull();
+  rightClick("Work", "Rename");
+  fireEvent.change(screen.getByLabelText("List name"), {
+    target: { value: "Panto" },
+  });
+  fireEvent.click(screen.getByLabelText("Save name"));
+  await waitFor(() => expect(nav().getByLabelText("Panto")).toBeTruthy());
+  await waitFor(() => expect(screen.getByText("Ship it")).toBeTruthy());
+  expect(screen.queryByText("Read")).toBeNull();
+});
+
+it("Insights and a half-typed description survive a list rename", async () => {
+  await start([task(1, "Ship it", today, "Work"), settings([])]);
+  const rename = (from: string, to: string) => {
+    rightClick(from, "Rename");
+    fireEvent.change(screen.getByLabelText("List name"), {
+      target: { value: to },
+    });
+    fireEvent.click(screen.getByLabelText("Save name"));
+    return waitFor(() => expect(nav().getByLabelText(to)).toBeTruthy());
+  };
+  const field = screen.getByLabelText("Add task");
+  fireEvent.change(field, { target: { value: "Plan" } });
+  fireEvent.keyDown(field, { key: "Enter", shiftKey: true });
+  fireEvent.change(screen.getByLabelText("Task description"), {
+    target: { value: "half typed" },
+  });
+  await rename("Soul", "Mind");
+  expect(screen.getByDisplayValue("half typed")).toBeTruthy();
+  fireEvent.click(nav().getByLabelText("Insights"));
+  fireEvent.click(screen.getByLabelText("Earlier week"));
+  fireEvent.click(screen.getByLabelText("Insights list"));
+  fireEvent.click(screen.getByRole("option", { name: "Work" }));
+  await rename("Work", "Panto");
+  await waitFor(() =>
+    expect(screen.getByLabelText("Insights list").textContent).toBe("Panto"),
+  );
+  expect(screen.getByLabelText<HTMLButtonElement>("Later week").disabled).toBe(
+    false,
+  );
+});

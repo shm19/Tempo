@@ -38,3 +38,4 @@ export function replaceList(
       : {}),
   };
 }
+export type ListChange = { from: string; to: string };

@@ -1,3 +1,4 @@
+import type { ListChange } from "./lists";
 import { Disclosure, stored } from "./Disclosure";
 import { SortedGroup } from "./SortedGroup";
 import { Counter } from "./Counter";
@@ -69,6 +70,7 @@ export type CaptureDraft = {
 type TaskProps = Props &
   Controls & {
     draftCache?: Map<string, CaptureDraft>;
+    listChange?: ListChange;
     taskDrag?: ReturnType<typeof useTaskDrag>;
     quickInput?: Ref<HTMLInputElement>;
     announce?: (item: Item, detail?: string) => void;
@@ -666,6 +668,11 @@ function TasksView(props: TaskProps) {
   const [savingSmart, setSavingSmart] = useState(false);
   const base = defaultFilter(page ?? "");
   const [saved, setSaved] = useState(() => loadFilter(key, lists, base));
+  const [seenChange, seeChange] = useState(props.listChange);
+  if (seenChange !== props.listChange) {
+    seeChange(props.listChange);
+    setSaved(loadFilter(key, lists, base));
+  }
   const dueChoices = page === "Today" ? dueOptions.slice(0, 2) : dueOptions;
   const cleaned = cleanFilter(saved, lists, base);
   const filters = dueChoices.some((o) => o.value === cleaned.due)

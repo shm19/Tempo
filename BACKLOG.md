@@ -124,6 +124,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T232 BUILT · Expenses in the Mac app's Go menu and menu bar opens the page (review). Lint checks that every menu page has its sidebar button.
 - T233 BUILT · Allowing notifications after blocking them schedules the existing reminders when Tempo is next in front (review).
 - T234 BUILT · Deleting a list no longer overwrites a half-typed task in Inbox (review); the deleted list's own draft is dropped when both exist.
+- T235 BUILT · An active filter in Tasks and Insights follows a renamed list (review).
 
 ## Design pass
 

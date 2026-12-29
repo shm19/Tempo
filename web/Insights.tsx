@@ -1,3 +1,4 @@
+import type { ListChange } from "./lists";
 import { MoodByTag } from "./MoodByTag";
 import { Counter } from "./Counter";
 import { useState } from "react";
@@ -84,7 +85,11 @@ function FocusDay({
   );
 }
 
-export function Insights({ items, today }: Props) {
+export function Insights({
+  items,
+  today,
+  listChange,
+}: Props & { listChange?: ListChange }) {
   const { displayDate } = useCalendar();
   const pretty = (
     date: string,
@@ -93,6 +98,11 @@ export function Insights({ items, today }: Props) {
   const [offset, setOffset] = useState(0);
   const end = shift(today, offset);
   const [list, setList] = useState("");
+  const [seenChange, seeChange] = useState(listChange);
+  if (seenChange !== listChange) {
+    seeChange(listChange);
+    if (listChange && listChange.from === list) setList(listChange.to);
+  }
   const [priority, setPriority] = useState("");
   const [detailDate, setDetail] = useState<string>();
   const lists = getLists(items);

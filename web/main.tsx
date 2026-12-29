@@ -1,3 +1,4 @@
+import type { ListChange } from "./lists";
 import { withAutomaticHabits } from "./automaticHabits";
 import { Workout } from "./Workout";
 import { Food } from "./FoodPlanner";
@@ -168,6 +169,7 @@ function Workspace() {
     [added, setAdded] = useState<{ item: Item; detail?: string }>(),
     [listEmoji, chooseEmoji] = useState(""),
     [savingIcon, setSavingIcon] = useState(false),
+    [listChange, setListChange] = useState<ListChange>(),
     [listName, rename] = useState(""),
     [creating, create] = useState(false),
     [syncedAt, setSyncedAt] = useState(Date.now()),
@@ -670,6 +672,7 @@ function Workspace() {
         replaceInFilters(from, to);
         setSmartUndo(undefined);
         await refresh();
+        setListChange({ from, to: target });
         if (selected === from) navigate("Tasks", to);
         help(to ? "Renamed to “" + to + "”" : "Deleted list “" + from + "”");
       } catch (e) {
@@ -1212,6 +1215,7 @@ function Workspace() {
                 >
                   <Tasks
                     key={(smartId ?? selected) || page}
+                    listChange={listChange}
                     {...props}
                     openTomorrow={() => {
                       if (smartLists.some((l) => l.id === "tomorrow"))
@@ -1266,7 +1270,9 @@ function Workspace() {
             {page === "Focus" && <Focus {...props} remove={remove} />}
             {page === "Food" && <Food {...props} guard={guard} />}
             {page === "Workout" && <Workout {...props} guard={guard} />}
-            {page === "Insights" && <Insights {...props} />}
+            {page === "Insights" && (
+              <Insights {...props} listChange={listChange} />
+            )}
             {page === "Habits" && (
               <Habits
                 key={habitTarget?.key}
