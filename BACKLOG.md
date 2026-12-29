@@ -120,6 +120,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T228 BUILT · Docs brought up to date after rows 203–227 (owner: "update the docs and decissions"): decisions 33–40, README text and screenshots, domain model, changelog and CLAUDE.md.
 - T229 BUILT · Reordering an overdue task on Today keeps its list and pin (review). Overdue mixes lists, so the row it lands on no longer decides them.
 - T230 BUILT · Mac reminders stay current while the window is closed or a task is open (review). A task finished elsewhere drops its reminder within about 30 seconds.
+- T231 BUILT · Pushing and `npm run ci` build into target/web-check instead of web/dist, so they never change the running app (review). Lint checks it.
 
 ## Design pass
 

@@ -266,7 +266,7 @@ npm run dev
 npm run ci
 ```
 
-`dev:api` runs the Rust API on 127.0.0.1:3000 and `dev` runs the Vite client with hot reload. `npm run ci` runs `typecheck`, `lint` (`scripts/check.mjs`, rustfmt and Clippy), `test` (Vitest and cargo test) and `build`. The pre-commit hook runs typecheck, lint and tests; pre-push runs the build. With Node 26, set `NODE_OPTIONS=--no-experimental-webstorage` so jsdom provides browser storage. Linux builds also need a C compiler, make, CMake and Perl.
+`dev:api` runs the Rust API on 127.0.0.1:3000 and `dev` runs the Vite client with hot reload. `npm run ci` runs `typecheck`, `lint` (`scripts/check.mjs`, rustfmt and Clippy), `test` (Vitest and cargo test) and `check:build`, which builds into `target/` and never touches the `web/dist` a running server uses. The pre-commit hook runs typecheck, lint and tests; pre-push runs the build. With Node 26, set `NODE_OPTIONS=--no-experimental-webstorage` so jsdom provides browser storage. Linux builds also need a C compiler, make, CMake and Perl.
 
 | Part | Stack |
 |---|---|

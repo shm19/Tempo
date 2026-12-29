@@ -1,6 +1,16 @@
 import "./theme.mjs";
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import ts from "typescript";
+const scripts = JSON.parse(readFileSync("package.json", "utf8"));
+for (const command of [
+  scripts.scripts.ci,
+  scripts.scripts["check:build"],
+  ...Object.values(scripts["simple-git-hooks"]),
+])
+  if (/npm run build\b|vite build(?!.*--outDir)/.test(command))
+    throw Error(
+      "package.json: ci and git hooks must use check:build, because npm run build replaces the web files a running Tempo serves.",
+    );
 const imports = new Map();
 const files = ["web", "src", "tests", "scripts"]
   .filter(existsSync)

@@ -10,12 +10,13 @@
     "lint": "node scripts/check.mjs && cargo fmt --check && cargo clippy --all-targets -- -D warnings",
     "test": "vitest run && cargo test",
     "build": "vite build && cargo build --release",
-    "ci": "npm run typecheck && npm run lint && npm test && npm run build",
+    "check:build": "vite build --outDir ../target/web-check --emptyOutDir && cargo build --release",
+    "ci": "npm run typecheck && npm run lint && npm test && npm run check:build",
     "prepare": "simple-git-hooks"
   },
   "simple-git-hooks": {
     "pre-commit": "npm run typecheck && npm run lint && npm test",
-    "pre-push": "npm run build"
+    "pre-push": "npm run check:build"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.2",
