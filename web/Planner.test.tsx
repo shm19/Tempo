@@ -568,20 +568,51 @@ it("reserves space for dates, cell padding and gaps before adding a month row", 
   expect(monthRowCapacity(28 + 6 * 80)).toBe(1);
   expect(monthRowCapacity(28 + 6 * 81)).toBe(2);
 });
-it("lists every unscheduled task in the side tray, not in Month", () => {
+it("puts tasks without a time on top of their own day, in Day and Week", () => {
   render(
     <Calendar
       {...props()}
-      items={[task, { ...task, id: 12, title: "Stretch" }]}
+      items={[task, { ...task, id: 12, title: "Stretch", date: "2026-12-15" }]}
     />,
   );
-  const tray = screen.getByRole("complementary", { name: "Unscheduled" });
-  expect(within(tray).getByText("Rehearse")).toBeTruthy();
-  expect(within(tray).getByText("Stretch")).toBeTruthy();
-  click("Month");
-  expect(
-    screen.queryByRole("complementary", { name: "Unscheduled" }),
-  ).toBeNull();
+  const top = (date: string) =>
+    within(screen.getByRole("group", { name: "No time, " + longDate(date) }));
+  expect(top(today).getByText("Rehearse")).toBeTruthy();
+  expect(top(today).queryByText("Stretch")).toBeNull();
+  expect(top("2026-12-15").getByText("Stretch")).toBeTruthy();
+  click("Day");
+  expect(top(today).getByText("Rehearse")).toBeTruthy();
+  expect(screen.queryByText("Stretch")).toBeNull();
+  expect(screen.queryByRole("button", { name: "New task" })).toBeNull();
+});
+it("dropping a timed task on top of a day clears its time", () => {
+  const p = props();
+  const timed = { ...task, data: { ...task.data, time: "10:00" } };
+  render(<Calendar {...p} items={[timed]} />);
+  fireEvent.dragStart(screen.getByText("Rehearse"), {
+    dataTransfer: { setData: vi.fn() },
+  });
+  fireEvent.drop(screen.getByLabelText("New task 2026-12-15"));
+  expect(p.put).toHaveBeenCalledWith({
+    ...timed,
+    date: "2026-12-15",
+    data: { ...timed.data, time: undefined },
+  });
+});
+it("marks the current time on today only and moves it", () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(2026, 11, 14, 6, 30));
+  const { container } = render(<Calendar {...props()} />);
+  const line = () => container.querySelector<HTMLElement>(".calNow");
+  expect(container.querySelectorAll(".calNow")).toHaveLength(1);
+  expect(line()!.style.top).toBe("50%");
+  expect(container.querySelector(".calNowTime")?.textContent).toBe("06:30");
+  act(() => {
+    vi.advanceTimersByTime(15 * 60000);
+  });
+  expect(line()!.style.top).toBe("75%");
+  click("Next period");
+  expect(line()).toBeNull();
 });
 it("suggests a break in a card when rest is ready", () => {
   const now = Date.now();
@@ -639,10 +670,8 @@ it("shows the break card once focus passes the break setting", () => {
       .getAttribute("aria-valuenow"),
   ).toBe("8");
 });
-it("keeps unscheduled tasks out of the time grid and labels focus blocks", () => {
+it("keeps tasks without a time out of the hours and labels focus blocks", () => {
   const { container } = render(<Calendar {...props()} />);
-  const tray = screen.getByRole("complementary", { name: "Unscheduled" });
-  expect(within(tray).getByText("Rehearse")).toBeTruthy();
   for (const slot of container.querySelectorAll(".pl-slot"))
     expect(slot.textContent).not.toContain("Rehearse");
   expect(

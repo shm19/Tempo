@@ -24,6 +24,7 @@ See BACKLOG.md for features under development.
 - Journal tags · Add #tags to an entry (Enter, comma or Add tag; earlier tags are suggested); previews show them and search finds them with or without #.
 
 ## Planning and feedback
+- Calendar now and no time · In Day and Week a line and time label mark the current time on today, and hours already past are lightly shaded. Tasks scheduled for a day without an hour sit in a "No time" row on top of that day; drop a timed task there to clear its time, or click it to add one. The hours shown grow when the current time is before 08:00 or after 22:00.
 - Calendar · Day, week and month views with task dragging, direct editing and recorded sessions.
 - Focus · Choose a task and use Pomo or Stopwatch. Pause, continue and finish to save whole focus minutes.
 - Insights · View total recorded focus time for each day. Select a bar to see its focus sessions and their time grouped by list.

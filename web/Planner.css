@@ -128,7 +128,7 @@
 .pl .pl-slot {
   position: relative;
 }
-.pl .pl-slot > button:first-child {
+.pl :is(.pl-slot, .calUntimed) > button:first-child {
   position: absolute;
   inset: 0;
   border: 0;
@@ -139,7 +139,7 @@
   width: 100%;
   cursor: pointer;
 }
-.pl .pl-slot > button:first-child:is(:hover, :focus-visible) {
+.pl :is(.pl-slot, .calUntimed) > button:first-child:is(:hover, :focus-visible) {
   background: var(--terra-soft);
   color: var(--mint);
 }
@@ -557,11 +557,6 @@ main:has(.calendarGrid) .top {
   border-top-color: #1f1d1a0c;
   border-right-color: #1f1d1a13;
 }
-@container (max-width:1150px) {
-  .calendarGrid .calTools .primary span {
-    display: none;
-  }
-}
 @container (max-width:940px) {
   .calendarGrid .calTools button {
     padding: var(--space-8);
@@ -721,10 +716,6 @@ main:has(.calendarGrid) .top {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 240px;
-  gap: var(--space-24);
-}
-.calBody:not(:has(.pl-shelf)) {
   grid-template-columns: minmax(0, 1fr);
 }
 .calBody > * {
@@ -804,41 +795,7 @@ main:has(.calendarGrid) .top {
 .calendarGrid .calMore {
   color: var(--ink-3);
 }
-.calendarGrid .pl-shelf {
-  overflow: auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-.pl-shelf h3 {
-  padding-bottom: var(--space-8);
-  border-bottom: 1px solid var(--text);
-}
-.pl-shelf h3 small {
-  margin-left: var(--space-4);
-}
-.pl-shelf .calEntry {
-  flex: none;
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--rule-soft);
-  border-radius: 0;
-  padding: var(--space-8) 0;
-}
-.calendarGrid .pl-shelf .calEntry .pl-event {
-  height: auto;
-  font-size: 14px;
-}
 @container (max-width:900px) {
-  .calBody {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
-  }
-  .calendarGrid .pl-shelf {
-    max-height: 40dvh;
-    padding-bottom: var(--space-8);
-    border-bottom: 1px solid var(--rule);
-  }
   .calendarGrid .calHeading {
     font-size: 26px;
   }
@@ -890,4 +847,81 @@ main:has(.calendarGrid) .top {
   .calEntry[data-narrow="true"]
   :is(input, .pl-event small) {
   display: none;
+}
+.calUntimed,
+.calUntimedLabel {
+  min-height: 32px;
+  border-bottom: 1px solid var(--rule);
+}
+.calUntimed {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  max-height: 30dvh;
+  overflow: auto;
+  padding: var(--space-4);
+  box-shadow: inset -1px 0 var(--rule-soft);
+}
+.pl-day .calUntimed {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+}
+.calUntimedLabel {
+  padding: var(--space-8) 0;
+  text-align: center;
+  color: var(--ink-3);
+  font-size: 11px;
+}
+.calendarGrid .pl-day .calUntimed .calEntry .pl-event {
+  font-size: 13px;
+  height: 24px;
+}
+.calendarGrid .pl-hour > small {
+  position: relative;
+  overflow: visible;
+}
+.calendarGrid .pl-schedule .pl-slot {
+  background: linear-gradient(
+    #1f1d1a0a var(--past, 0%),
+    transparent var(--past, 0%)
+  );
+}
+.calNow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  border-top: 2px solid var(--terra);
+  translate: 0 -1px;
+  pointer-events: none;
+}
+.calNow::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--terra);
+}
+.calNowTime {
+  position: absolute;
+  left: 50%;
+  translate: -50% -50%;
+  z-index: 4;
+  padding: 0 var(--space-4);
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--terra);
+  font-weight: 600;
+}
+.calendarGrid .pl-schedule:not(.pl-day) .calUntimed .calEntry .pl-event {
+  height: auto;
+}
+.calendarGrid .pl-schedule:not(.pl-day) .calUntimed .calEntry .pl-event span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
 }

@@ -113,6 +113,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T221 BUILT · Clicking the empty middle of a task detail starts writing in the description (owner: "although description starts at top clicking on middle of the task detail page should enable us to write").
 - T222 BUILT · Due today smart list removed (owner: "due today is not needed you can remove it"). Tasks opens every open task; the Today page covers today.
 - T223 BUILT · Right-click menu on lists and smart lists: rename, move, delete, edit filter (owner: "I should be able to right click for edit rename delete or change position of smart list or other lists").
+- T224 BUILT · Calendar shows the current time, puts tasks without an hour on top of their day, and drops the Task button (owner: "calendar does not need to have add task button on top right", "with a single look you can see what is ahead", "not having the exact hour does not mean its not scheduled").
 
 ## Design pass
 

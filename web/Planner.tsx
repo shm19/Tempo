@@ -23,7 +23,8 @@ import { useEffect, useState, useRef } from "react";
 import { ChevronLeft, ChevronRight, Clock3, Plus, Trash2 } from "lucide-react";
 import { useConfirm } from "./Feedback";
 import {
-  getLists,
+  dayKey,
+  getListSlots,
   newTask,
   shift,
   reschedule,
@@ -43,6 +44,18 @@ const mins = (n: number) =>
     : Math.floor(n / 60) + "h" + (n % 60 ? " " + (n % 60) + "m" : "");
 const pad = (n: number) => String(n).padStart(2, "0");
 const recorded = (item: Item) => item.kind === "focus";
+const minutesNow = () => {
+  const now = new Date();
+  return now.getHours() * 60 + now.getMinutes();
+};
+function useMinute() {
+  const [minute, setMinute] = useState(minutesNow);
+  useEffect(() => {
+    const id = setInterval(() => setMinute(minutesNow()), 15000);
+    return () => clearInterval(id);
+  }, []);
+  return minute;
+}
 const byTime = (a: Item, b: Item) =>
   (a.data.time || "").localeCompare(b.data.time || "");
 export function Calendar({
@@ -71,10 +84,13 @@ export function Calendar({
   const [drag, setDrag] = useState<number>();
   const [error, setError] = useState("");
   const grid = useRef<HTMLDivElement>(null);
+  const untimed = useRef<HTMLElement>(null);
+  const [untimedHeight, measureUntimed] = useState(0);
+  const minute = useMinute();
   useDirection(cursor, grid);
   const [{ height, width }, measure] = useState({ height: 960, width: 1000 });
   const [more, expand] = useState<Item[]>([]);
-  const listNames = getLists(items);
+  const slotOf = new Map(getListSlots(items).map((l) => [l.name, l.slot]));
   useEffect(() => {
     if (!grid.current || !window.ResizeObserver) return;
     const observer = new ResizeObserver((entries) =>
@@ -86,6 +102,13 @@ export function Calendar({
     observer.observe(grid.current);
     return () => observer.disconnect();
   }, []);
+  useEffect(() => {
+    const row = untimed.current;
+    if (!row || !window.ResizeObserver) return;
+    const observer = new ResizeObserver(() => measureUntimed(row.offsetHeight));
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [view]);
   const monthRows = monthRowCapacity(height);
   const month = monthKey(cursor);
   const monthStart = firstOfMonth(month);
@@ -116,7 +139,10 @@ export function Calendar({
     if (time) task.data.time = time;
     edit(task);
   };
+  const live = dates.includes(today) && today === dayKey(new Date());
+  const nowHour = Math.floor(minute / 60);
   const first = Math.min(
+    live ? nowHour : 8,
     8,
     ...scheduled.map((x) => Math.floor(startOf(x) / 60)),
   );
@@ -124,11 +150,12 @@ export function Calendar({
     24,
     Math.max(
       22,
+      live ? nowHour + 1 : 0,
       ...scheduled.map((x) => Math.ceil((startOf(x) + spanOf(x)) / 60)),
     ),
   );
   const hours = Array.from({ length: last - first }, (_, i) => first + i);
-  const hourHeight = Math.max(1, (height - 28) / hours.length);
+  const hourHeight = Math.max(1, (height - 28 - untimedHeight) / hours.length);
   const minimum = (18 * 60) / hourHeight;
   const positions = new Map(
     dates.flatMap((d) => [
@@ -138,6 +165,11 @@ export function Calendar({
       ),
     ]),
   );
+  const past = (date: string, hour: number) => {
+    if (!live || date > today) return "0%";
+    if (date < today) return "100%";
+    return Math.max(0, Math.min(1, minute / 60 - hour)) * 100 + "%";
+  };
   const [preview, showPreview] = useState<Item>();
   const grabbedY = useRef<number | undefined>(undefined);
   const resizing = useRef<{ y: number; item: Item; edge: Edge } | undefined>(
@@ -157,7 +189,12 @@ export function Calendar({
       setError("Could not reschedule. Try again.");
     }
   }
-  function destination(e: React.DragEvent, date: string, time?: string) {
+  function destination(
+    e: React.DragEvent,
+    date: string,
+    time?: string,
+    untimed = false,
+  ) {
     const item = items.find((t) => t.id === drag && t.kind === "task");
     if (!item) return;
     if (time) {
@@ -181,14 +218,16 @@ export function Calendar({
         ...item.data,
         ...(date !== item.date ? { monthDay: undefined } : {}),
         ...(time ? { time } : {}),
+        ...(untimed ? { time: undefined } : {}),
       },
     });
   }
-  const dropZone = (date: string, time?: string) => ({
+  const dropZone = (date: string, time?: string, untimed = false) => ({
     onDragOver: (e: React.DragEvent) => {
-      const next = destination(e, date, time);
+      const next = destination(e, date, time, untimed);
       if (!next) return;
       e.preventDefault();
+      if (untimed) showPreview(undefined);
       if (
         time &&
         (preview?.date !== date || preview.data.time !== next.data.time)
@@ -197,7 +236,7 @@ export function Calendar({
     },
     onDrop: (e: React.DragEvent) => {
       e.preventDefault();
-      const next = destination(e, date, time);
+      const next = destination(e, date, time, untimed);
       if (next) void commit(next);
     },
   });
@@ -290,7 +329,7 @@ export function Calendar({
           "calEntry " +
           (done ? "calFinished " : "") +
           (t.kind === "task"
-            ? "tint" + (listNames.indexOf(list || "Inbox") % 5)
+            ? "tint" + ((slotOf.get(list || "Inbox") ?? 0) % 5)
             : "")
         }
       >
@@ -331,10 +370,10 @@ export function Calendar({
           }}
           onDragEnd={finishDrag}
         >
-          {(time || week) && (
+          {time && (
             <small>
-              {time || pretty(t.date, { weekday: "short" })}
-              {day && time && minutes
+              {time}
+              {day && minutes
                 ? "–" + clockAt(startOf(t) + minutes) + " · " + mins(minutes)
                 : ""}
             </small>
@@ -424,13 +463,6 @@ export function Calendar({
             label: value,
           }))}
         />
-        <button
-          className="primary"
-          aria-label="New task"
-          onClick={() => add(cursor)}
-        >
-          <Plus size={16} /> <span>Task</span>
-        </button>
       </div>
       {error && <Alert error>{error}</Alert>}
       <div className="calBody">
@@ -439,7 +471,7 @@ export function Calendar({
             <div
               style={{
                 gridTemplateRows:
-                  "28px repeat(" + hours.length + ",minmax(0,1fr))",
+                  "28px auto repeat(" + hours.length + ",minmax(0,1fr))",
               }}
               className={"pl-schedule " + (day ? "pl-day" : "")}
             >
@@ -455,13 +487,45 @@ export function Calendar({
                   {pretty(d, { weekday: "short" })} {dayOfMonth(d)}
                 </button>
               ))}
+              <small ref={untimed} className="calUntimedLabel">
+                No time
+              </small>
+              {dates.map((d) => (
+                <div
+                  key={d}
+                  className="calUntimed"
+                  role="group"
+                  aria-label={"No time, " + longDate(d)}
+                  {...dropZone(d, undefined, true)}
+                >
+                  <button aria-label={"New task " + d} onClick={() => add(d)}>
+                    <Plus size={14} />
+                  </button>
+                  {anytime.filter((t) => t.date === d).map((t) => block(t))}
+                </div>
+              ))}
               {hours.map((h) => (
                 <div key={h} className="pl-hour">
-                  <small>{pad(h)}:00</small>
+                  <small>
+                    {pad(h)}:00
+                    {live && h === nowHour && (
+                      <time
+                        className="calNowTime"
+                        style={{ top: ((minute % 60) / 60) * 100 + "%" }}
+                      >
+                        {clockAt(minute)}
+                      </time>
+                    )}
+                  </small>
                   {dates.map((d) => {
                     const time = pad(h) + ":00";
                     return (
-                      <div className="pl-slot" key={d} {...dropZone(d, time)}>
+                      <div
+                        className="pl-slot"
+                        key={d}
+                        style={{ "--past": past(d, h) } as React.CSSProperties}
+                        {...dropZone(d, time)}
+                      >
                         <button
                           aria-label={"New task " + d + " " + time}
                           onClick={() => add(d, time)}
@@ -474,6 +538,13 @@ export function Calendar({
                               t.date === d && Math.floor(startOf(t) / 60) === h,
                           )
                           .map((t) => block(t, { hour: h }))}
+                        {live && d === today && h === nowHour && (
+                          <span
+                            className="calNow"
+                            aria-hidden="true"
+                            style={{ top: ((minute % 60) / 60) * 100 + "%" }}
+                          />
+                        )}
                         {preview?.date === d &&
                           Math.floor(startOf(preview) / 60) === h && (
                             <div
@@ -538,18 +609,6 @@ export function Calendar({
             </div>
           )}
         </div>
-        {(day || week) && (
-          <aside className="pl-shelf" aria-label="Unscheduled">
-            <h3>
-              Unscheduled <small>{anytime.length}</small>
-            </h3>
-            {anytime.length ? (
-              anytime.map((t) => block(t))
-            ) : (
-              <small>Tasks without a start time appear here.</small>
-            )}
-          </aside>
-        )}
       </div>
     </div>
   );

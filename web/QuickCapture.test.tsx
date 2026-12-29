@@ -49,7 +49,7 @@ it("opens the full dialog from Today and leaves editor shortcuts alone", () => {
     new Event("cancel", { cancelable: true }),
   );
   fireEvent.click(screen.getByTitle("Calendar"));
-  fireEvent.click(screen.getByRole("button", { name: "New task" }));
+  fireEvent.click(screen.getAllByRole("button", { name: /^New task/ })[0]);
   expect(shortcut()).toBe(true);
   expect(screen.queryByRole("dialog")).toBeNull();
 });
@@ -159,7 +159,7 @@ it("flushes an open pane's unsaved edit when the dialog opens a draft", async ()
   fireEvent.change(screen.getByLabelText("Quick task"), {
     target: { value: "Interview tomorrow at 9am" },
   });
-  fireEvent.click(screen.getByRole("button", { name: "New task" }));
+  fireEvent.click(screen.getAllByRole("button", { name: /^New task/ })[0]);
   fireEvent.change(screen.getByLabelText("Title"), {
     target: { value: "Current draft" },
   });
