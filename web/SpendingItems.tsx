@@ -25,7 +25,7 @@ import {
   weeklySplit,
   type Row,
 } from "./expenseData";
-import { money } from "./purchases";
+import { money } from "./money";
 
 const colorOf = (names: string[], name: string) =>
   "var(--cat" + (Math.max(0, names.indexOf(name)) % 9) + ")";
@@ -204,21 +204,17 @@ export function ByItem({
   month,
   today,
   pick,
-  initialItem,
-  openOrder,
   openExpense,
 }: {
   rows: Row[];
   month: string;
   today: string;
   pick: (month: string) => void;
-  initialItem?: string;
-  openOrder?: (id: number) => void;
   openExpense?: (id: number) => void;
 }) {
   const cal = useCalendar();
   const [query, search] = useState(""),
-    [chosen, choose] = useState(initialItem ?? ""),
+    [chosen, choose] = useState(""),
     [sort, sortBy] = useState("often");
   const q = itemKey(query);
   const list = itemGroups(rows)
@@ -351,11 +347,7 @@ export function ByItem({
               <button
                 key={r.key}
                 className="itemRow itemPurchase"
-                onClick={() =>
-                  r.order
-                    ? openOrder?.(r.order.id)
-                    : r.expense && openExpense?.(r.expense.id)
-                }
+                onClick={() => r.expense && openExpense?.(r.expense.id)}
               >
                 <span className="grow">
                   {cal.displayDate(r.date, {

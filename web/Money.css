@@ -53,7 +53,6 @@
 .buyHeader > :is(button, .searchBox, .secondary) {
   margin-bottom: var(--space-4);
 }
-.buyTools,
 .buyCards small {
   display: flex;
   align-items: center;
@@ -105,75 +104,6 @@
   font-size: var(--fs-meta);
   color: var(--ink-2);
 }
-.buyTools {
-  justify-content: space-between;
-  flex-wrap: wrap;
-  margin: var(--space-12) 0 var(--space-8);
-}
-.buyTools .pickerTrigger {
-  background: transparent;
-  border-color: transparent;
-  font-size: 13px;
-  color: var(--muted);
-  padding: var(--space-4);
-}
-.buySaved {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  text-align: left;
-  gap: var(--space-12);
-  width: 100%;
-  padding: var(--space-12) var(--space-8) var(--space-12) 0;
-  border-bottom: 1px solid var(--rule-soft);
-  border-radius: 0;
-  color: var(--ink-3);
-}
-.buySaved small {
-  display: block;
-  font-size: 12px;
-}
-.buySaved b {
-  font-weight: 400;
-}
-.buySaved > svg {
-  width: 16px;
-  color: var(--ink-3);
-}
-.buyMain .taskRow {
-  position: relative;
-  margin-inline: calc(var(--space-8) * -1);
-  padding-inline: var(--space-8);
-}
-.buyMain .taskRow[data-level="3"] input[type="checkbox"] {
-  border-color: var(--priority-high);
-}
-.buyMain .taskRow[data-level="2"] input[type="checkbox"] {
-  border-color: var(--ochre);
-}
-.buyMain .taskRow[data-level="1"] input[type="checkbox"] {
-  border-color: var(--slate);
-}
-.buyMain .taskName {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0;
-}
-.buyMain .taskName > span:first-child {
-  font-size: var(--fs-body);
-}
-.buyEnd {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-  padding-right: var(--space-8);
-  font-size: 12px;
-  color: var(--ink-3);
-  white-space: nowrap;
-}
-.buySaved > span:nth-child(3) {
-  text-align: right;
-}
 .buyArt {
   display: grid;
   place-items: center;
@@ -190,64 +120,6 @@
   color: var(--ink-3);
   padding: var(--space-24) 0;
   font-size: 13px;
-}
-.buyDay {
-  display: flex;
-  align-items: baseline;
-  margin: var(--space-16) 0 0;
-  padding-bottom: var(--space-8);
-  border-bottom: 1px solid var(--text);
-  font: 400 15px var(--serif);
-  color: var(--text);
-}
-.buyGroup {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-  margin: var(--space-24) 0 var(--space-4);
-  font: 500 var(--fs-label) / 1 var(--sans);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-.buyGroup button {
-  padding: var(--space-4) 0;
-  gap: var(--space-8);
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-}
-.buyGroup button:hover:not(:disabled) {
-  background: transparent;
-  color: var(--text);
-}
-.buyGroup button svg {
-  width: 15px;
-  height: 15px;
-  transition: transform var(--t2) var(--ease-paper);
-}
-.buyGroup button[aria-expanded="false"] svg {
-  transform: rotate(-90deg);
-}
-.buyGroup > small {
-  margin-left: auto;
-  letter-spacing: 0;
-  text-transform: none;
-  font: 400 var(--fs-meta) var(--sans);
-}
-.buyChooser {
-  padding: var(--space-20);
-}
-.buyChooser .searchBox {
-  margin: var(--space-20) 0;
-  width: 100%;
-}
-.buyMatches {
-  max-height: 55vh;
-  overflow-y: auto;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: var(--space-12);
 }
 @media (max-width: 1130px) {
   .buyPane {
@@ -278,10 +150,4 @@
   .buyCards div + div {
     padding: var(--space-12) var(--space-8);
   }
-  .buyTools .searchBox {
-    max-width: 48%;
-  }
-}
-.buyEnd .dueToday {
-  color: var(--terra);
 }

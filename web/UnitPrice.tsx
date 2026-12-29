@@ -3,7 +3,7 @@ import { TrendingDown, TrendingUp } from "lucide-react";
 import { shift } from "./model";
 import { useCalendar } from "./CalendarContext";
 import { priceEach } from "./expenseData";
-import { money } from "./purchases";
+import { money } from "./money";
 import "./UnitPrice.css";
 
 export type Buy = { date: string; qty: number; unit: number; total: number };

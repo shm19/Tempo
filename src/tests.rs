@@ -764,7 +764,7 @@ fn temp_database_path(name: &str) -> std::path::PathBuf {
 }
 
 fn remove_database(path: &std::path::Path) {
-    for suffix in ["", "-wal", "-shm"] {
+    for suffix in ["", "-wal", "-shm", ".before-v3.sqlite3"] {
         let _ = std::fs::remove_file(format!("{}{suffix}", path.display()));
     }
 }
@@ -803,10 +803,10 @@ fn user_version(db: &Connection) -> i64 {
 fn fresh_database_starts_at_the_current_schema_version() {
     let path = temp_database_path("fresh");
     let db = store::open(&path).unwrap();
-    assert_eq!(user_version(&db), 2);
+    assert_eq!(user_version(&db), 3);
     store::save(&db, None, store::Item::task("New", "2026-12-14", "Work")).unwrap();
     drop(db);
-    assert_eq!(user_version(&store::open(&path).unwrap()), 2);
+    assert_eq!(user_version(&store::open(&path).unwrap()), 3);
     remove_database(&path);
 }
 
@@ -822,7 +822,7 @@ fn old_database_without_version_column_migrates_with_data_intact() {
     assert_eq!(user_version(&old), 0);
     drop(old);
     let db = store::open(&path).unwrap();
-    assert_eq!(user_version(&db), 2);
+    assert_eq!(user_version(&db), 3);
     let items = store::items(&db, None).unwrap();
     assert_eq!(
         (items.len(), items[0].title.as_str(), items[0].version),
@@ -844,7 +844,7 @@ fn legacy_database(name: &str, settings: Option<Value>, groups: &[&str]) -> std:
         .unwrap();
     }
     for (i, group) in groups.iter().enumerate() {
-        let data = json!({"productId":"4caefacd-74e1-4b46-8efa-b761019fe2bf","group":group,"quantity":1,"priority":0,"payments":[]});
+        let data = json!({"productId":"4caefacd-74e1-4b46-8efa-b761019fe2bf","group":group,"quantity":1,"priority":0,"payments":[{"date":"2026-12-17","qty":1,"unit":100}]});
         db.execute(
             "INSERT INTO items(kind,date,title,data) VALUES('purchase','2026-12-17',?1,?2)",
             rusqlite::params![format!("Item {i}"), data.to_string()],
@@ -856,14 +856,11 @@ fn legacy_database(name: &str, settings: Option<Value>, groups: &[&str]) -> std:
 
 fn order_categories(path: &std::path::Path) -> Vec<Value> {
     let db = store::open(path).unwrap();
-    let mut orders = store::items(&db, Some("purchase")).unwrap();
-    orders.sort_by(|a, b| a.title.cmp(&b.title));
-    orders
+    let mut bought = store::items(&db, Some("expense")).unwrap();
+    bought.sort_by(|a, b| a.title.cmp(&b.title));
+    bought
         .into_iter()
-        .map(|o| {
-            assert!(o.data.get("group").is_none());
-            o.data["category"].clone()
-        })
+        .map(|o| o.data["category"].clone())
         .collect()
 }
 
@@ -888,7 +885,7 @@ fn order_groups_migrate_to_categories_by_mapping_name_alias_then_other() {
     assert!(settings.data.get("buyingGroups").is_none());
     assert!(settings.data.get("groupCategories").is_none());
     assert_eq!(settings.data["expenseCategories"][0]["name"], "Food");
-    assert_eq!(user_version(&db), 2);
+    assert_eq!(user_version(&db), 3);
     drop(db);
     remove_database(&path);
 }
@@ -928,9 +925,9 @@ fn bad_groups_become_other_and_malformed_settings_do_not_fail_open() {
     let path = legacy_database("bad", None, &["x", "x", "x", "x"]);
     let db = Connection::open(&path).unwrap();
     for (i, data) in [
-        json!({"productId":"4caefacd-74e1-4b46-8efa-b761019fe2bf","quantity":1,"priority":0,"payments":[]}),
-        json!({"productId":"4caefacd-74e1-4b46-8efa-b761019fe2bf","group":"  ","quantity":1,"priority":0,"payments":[]}),
-        json!({"productId":"4caefacd-74e1-4b46-8efa-b761019fe2bf","group":5,"quantity":1,"priority":0,"payments":[]}),
+        json!({"productId":"4caefacd-74e1-4b46-8efa-b761019fe2bf","quantity":1,"priority":0,"payments":[{"date":"2026-12-17","qty":1,"unit":100}]}),
+        json!({"productId":"4caefacd-74e1-4b46-8efa-b761019fe2bf","group":"  ","quantity":1,"priority":0,"payments":[{"date":"2026-12-17","qty":1,"unit":100}]}),
+        json!({"productId":"4caefacd-74e1-4b46-8efa-b761019fe2bf","group":5,"quantity":1,"priority":0,"payments":[{"date":"2026-12-17","qty":1,"unit":100}]}),
     ]
     .iter()
     .enumerate()
@@ -962,7 +959,7 @@ fn bad_groups_become_other_and_malformed_settings_do_not_fail_open() {
 #[test]
 fn migration_keeps_a_file_backup_that_still_has_groups() {
     let path = legacy_database("backup", None, &["Everyday"]);
-    let copy = format!("{}.before-v2.sqlite3", path.display());
+    let copy = format!("{}.before-v3.sqlite3", path.display());
     assert!(!std::path::Path::new(&copy).exists());
     drop(store::open(&path).unwrap());
     let backup = Connection::open(&copy).unwrap();
@@ -993,18 +990,114 @@ fn removed_group_settings_are_rejected() {
 }
 
 #[test]
-fn order_category_migration_runs_once() {
-    let path = legacy_database("once", None, &["Everyday"]);
-    let db = store::open(&path).unwrap();
-    let first = store::items(&db, Some("purchase")).unwrap();
+fn purchases_become_expenses_and_buying_list_tasks_once() -> Result<()> {
+    let path = temp_database_path("purchases");
+    let db = store::open(&path)?;
+    db.pragma_update(None, "user_version", 2)?;
+    let order = |title: &str, data: Value| {
+        db.execute(
+            "INSERT INTO items(kind,date,title,data) VALUES('purchase','2026-12-10',?1,?2)",
+            [title.to_string(), data.to_string()],
+        )
+        .unwrap();
+    };
+    order(
+        "Tea",
+        json!({"category":"Groceries","quantity":6,"estimate":14950,"icon":"🍵","priority":3,"due":"2026-12-21","body":"Green","payments":[
+            {"date":"2026-12-14","qty":2,"unit":15000},{"date":"2026-12-15","qty":1,"unit":0}]}),
+    );
+    order(
+        "Lamp",
+        json!({"category":"Home","quantity":1,"priority":0,"payments":[{"date":"2026-12-16","qty":1,"unit":4000}]}),
+    );
+    order(
+        &"Nail".repeat(40),
+        json!({"category":"Home","quantity":2000,"priority":0,"payments":[{"date":"2026-12-16","qty":2000,"unit":90_000_000_000u64}]}),
+    );
+    store::save(
+        &db,
+        None,
+        record(
+            "settings",
+            json!({"reminder":"","listOrder":[{"name":"Inbox","slot":0},{"name":"Garden","slot":5}]}),
+        ),
+    )?;
     drop(db);
-    let db = store::open(&path).unwrap();
-    let second = store::items(&db, Some("purchase")).unwrap();
-    assert_eq!(first[0].version, 2);
-    assert_eq!(first[0].data, second[0].data);
-    assert_eq!(second[0].version, 2);
+    let db = store::open(&path)?;
+    let rows = store::items(&db, None)?;
+    assert!(rows.iter().all(|row| row.kind != "purchase"));
+    for row in &rows {
+        store::save(&db, Some(row.id), row.clone())?;
+    }
+    let tasks: Vec<_> = rows.iter().filter(|row| row.kind == "task").collect();
+    assert_eq!(tasks.len(), 1);
+    assert_eq!(
+        (tasks[0].title.as_str(), tasks[0].date.as_str()),
+        ("Tea × 3", "2026-12-21")
+    );
+    assert_eq!(
+        tasks[0].data,
+        json!({"list":"Buying list","done":false,"priority":3,"icon":"🍵","body":"Green\nEstimated price: 149.5"})
+    );
+    let bought: Vec<_> = rows.iter().rev().filter(|r| r.kind == "expense").collect();
+    assert_eq!(bought.len(), 3);
+    assert_eq!(bought[0].date, "2026-12-14");
+    assert_eq!(
+        bought[0].data,
+        json!({"amount":30000,"category":"Groceries","qty":2,"note":"Green"})
+    );
+    assert_eq!(
+        bought[1].data,
+        json!({"amount":4000,"category":"Home","qty":1})
+    );
+    let settings = rows.iter().find(|row| row.kind == "settings").unwrap();
+    assert_eq!(
+        settings.data["listOrder"],
+        json!([{"name":"Inbox","slot":0},{"name":"Garden","slot":6},{"name":"Buying list","slot":5}])
+    );
     drop(db);
+    assert_eq!(store::items(&store::open(&path)?, None)?.len(), rows.len());
     remove_database(&path);
+    Ok(())
+}
+
+#[test]
+fn purchase_migration_survives_odd_settings_and_a_partial_backup() -> Result<()> {
+    for settings in [
+        "[]",
+        r#"{"reminder":""}"#,
+        r#"{"listOrder":[{"name":"Buying list","slot":9}]}"#,
+    ] {
+        let path = temp_database_path("odd");
+        let db = store::open(&path)?;
+        db.pragma_update(None, "user_version", 2)?;
+        db.execute(
+            "INSERT INTO items(kind,date,title,data) VALUES('settings','2026-12-10','',?1)",
+            [settings],
+        )?;
+        db.execute(
+            "INSERT INTO items(kind,date,title,data) VALUES('purchase','2026-12-10','Pan',?1)",
+            [r#"{"category":"Home","quantity":1,"priority":0,"payments":[]}"#],
+        )?;
+        drop(db);
+        let copy = format!("{}.before-v3.sqlite3", path.display());
+        std::fs::write(format!("{copy}.tmp"), "half written")?;
+        let db = store::open(&path)?;
+        let task = store::items(&db, Some("task"))?.remove(0);
+        assert_eq!((task.title.as_str(), task.date.as_str()), ("Pan", ""));
+        store::save(&db, Some(task.id), task.clone())?;
+        let kept: String =
+            db.query_row("SELECT data FROM items WHERE kind='settings'", [], |r| {
+                r.get(0)
+            })?;
+        assert_eq!(kept, settings);
+        assert!(!std::path::Path::new(&format!("{copy}.tmp")).exists());
+        let backup = Connection::open(&copy)?;
+        assert_eq!(store::items(&backup, Some("purchase"))?.len(), 1);
+        drop((db, backup));
+        remove_database(&path);
+    }
+    Ok(())
 }
 
 #[test]
@@ -1013,7 +1106,7 @@ fn current_schema_without_user_version_is_stamped_not_altered() {
     let db = store::open(&path).unwrap();
     db.pragma_update(None, "user_version", 0).unwrap();
     drop(db);
-    assert_eq!(user_version(&store::open(&path).unwrap()), 2);
+    assert_eq!(user_version(&store::open(&path).unwrap()), 3);
     remove_database(&path);
 }
 
@@ -1048,141 +1141,6 @@ async fn poisoned_database_lock_does_not_break_later_requests() -> Result<()> {
     assert!(app.db.is_poisoned());
     let response = app.run(|db| Ok(axum::Json(store::items(db, None)?))).await;
     assert_eq!(response.status(), 200);
-    Ok(())
-}
-
-fn purchase_order() -> store::Item {
-    record(
-        "purchase",
-        json!({
-            "productId":"4caefacd-74e1-4b46-8efa-b761019fe2bf",
-            "category":"Groceries", "quantity":6, "estimate":14995, "icon":"🐟",
-            "priority":3, "due":"2026-12-21", "body":"In olive oil", "payments":[]
-        }),
-    )
-}
-
-#[tokio::test]
-async fn purchases_keep_separate_versioned_orders_for_one_product() -> Result<()> {
-    let db = database();
-    let summary = store::summary(&db, "2026-12-14")?;
-    let order = store::save(&db, None, purchase_order())?;
-    assert_eq!(summary, store::summary(&db, "2026-12-14")?);
-    assert!(store::done(&db, order.id).is_err());
-    let app = server::router(db, true, None);
-    let path = format!("/api/items/{}", order.id);
-    let mut partial = order.clone();
-    partial.data["payments"] = json!([{"date":"2026-12-14","qty":2,"unit":15499}]);
-    let update = serde_json::to_string(&partial)?;
-    let (status, response) = request(&app, "PUT", &path, "application/json", update.clone()).await;
-    assert_eq!(status, StatusCode::OK);
-    let saved: store::Item = serde_json::from_slice(&response)?;
-    assert_eq!(saved.version, order.version + 1);
-    assert_eq!(
-        request(&app, "PUT", &path, "application/json", update)
-            .await
-            .0,
-        StatusCode::CONFLICT
-    );
-    let mut changed = saved.clone();
-    changed.data["productId"] = json!("865ade0b-d2b8-4cd6-a831-35dfcb041848");
-    assert_eq!(
-        request(
-            &app,
-            "PUT",
-            &path,
-            "application/json",
-            serde_json::to_string(&changed)?
-        )
-        .await
-        .0,
-        StatusCode::BAD_REQUEST
-    );
-    assert_eq!(
-        request(
-            &app,
-            "POST",
-            "/api/items",
-            "application/json",
-            serde_json::to_string(&order)?
-        )
-        .await
-        .0,
-        StatusCode::OK
-    );
-    let mut rows: Vec<store::Item> =
-        serde_json::from_slice(&request(&app, "GET", "/api/items", "", "").await.1)?;
-    rows.retain(|item| item.kind == "purchase");
-    assert_eq!(rows.len(), 2);
-    assert_ne!(rows[0].id, rows[1].id);
-    assert_eq!(rows[0].data, order.data);
-    assert_eq!(rows[1].data, partial.data);
-    Ok(())
-}
-
-#[test]
-fn purchase_constraints_protect_quantities_and_exact_prices() -> Result<()> {
-    let db = database();
-    let mut order = purchase_order();
-    order.data["payments"] =
-        json!([{"date":"2026-12-14","qty":2,"unit":0},{"date":"2026-12-14","qty":4,"unit":15000}]);
-    for (key, value) in [
-        ("category", json!(" ")),
-        ("category", json!("a".repeat(81))),
-        ("group", json!("Groceries")),
-        ("productId", json!("Milk")),
-        ("productId", json!("4CAEFACD-74E1-4B46-8EFA-B761019FE2BF")),
-        ("body", json!(5)),
-        ("priority", json!(4)),
-        ("due", json!("2026-02-29")),
-        ("quantity", json!(5)),
-        ("quantity", json!(6.5)),
-        ("quantity", json!(100000)),
-        ("estimate", json!(null)),
-        ("estimate", json!(-1)),
-        ("estimate", json!(90000000001u64)),
-        ("done", json!(true)),
-        ("payments", json!({})),
-    ] {
-        let mut invalid = order.clone();
-        invalid.data[key] = value;
-        assert!(store::save(&db, None, invalid).is_err(), "{key}");
-    }
-    for (key, value) in [
-        ("date", json!("2026-12-32")),
-        ("qty", json!(0)),
-        ("qty", json!(-1)),
-        ("qty", json!(u64::MAX)),
-        ("qty", json!(1.5)),
-        ("unit", json!(-1)),
-        ("unit", json!(1.5)),
-        ("unit", json!(90000000001u64)),
-        ("extra", json!("field")),
-    ] {
-        let mut invalid = order.clone();
-        invalid.data["payments"][1][key] = value;
-        assert!(store::save(&db, None, invalid).is_err(), "{key}");
-    }
-    assert!(store::items(&db, Some("purchase"))?.is_empty());
-    order.data.as_object_mut().unwrap().remove("estimate");
-    store::save(&db, None, order)?;
-    Ok(())
-}
-
-#[test]
-fn purchases_survive_undo_and_cannot_shrink_below_bought_units() -> Result<()> {
-    let mut db = database();
-    let mut order = purchase_order();
-    order.data["payments"] = json!([{"date":"2026-12-14","qty":4,"unit":15000}]);
-    let saved = store::save(&db, None, order)?;
-    let mut shrunk = saved.clone();
-    shrunk.data["quantity"] = json!(3);
-    assert!(store::save(&db, Some(saved.id), shrunk).is_err());
-    store::remove(&mut db, saved.id, saved.version)?;
-    assert!(store::items(&db, Some("purchase"))?.is_empty());
-    store::restore(&mut db, saved.id, saved.version)?;
-    let back = store::items(&db, Some("purchase"))?.remove(0);
-    assert_eq!((back.id, back.data), (saved.id, saved.data));
     Ok(())
 }
 
@@ -2271,7 +2229,7 @@ fn food_day_index_is_created_on_a_database_already_at_the_current_version() {
     let path = temp_database_path("foodindex");
     let db = store::open(&path).unwrap();
     db.execute("DROP INDEX food_day_date", []).unwrap();
-    assert_eq!(user_version(&db), 2);
+    assert_eq!(user_version(&db), 3);
     drop(db);
     let db = store::open(&path).unwrap();
     let day = || store::Item {

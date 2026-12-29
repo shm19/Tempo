@@ -1,7 +1,6 @@
 import { withAutomaticHabits } from "./automaticHabits";
 import { Workout } from "./Workout";
 import { Food } from "./FoodPlanner";
-import { BuyingList } from "./BuyingList";
 import { Expenses } from "./Expenses";
 import { QuickExpense } from "./QuickExpense";
 import { useMacNotifications } from "./macNotifications";
@@ -9,7 +8,6 @@ import { calendarOf, makeCalendar } from "./calendar";
 import { CalendarProvider } from "./CalendarContext";
 import { clearNoSpend } from "./expenseData";
 import { Spending } from "./Spending";
-import { isOrder, remaining } from "./purchases";
 import { deletionMotion, restoreItem } from "./deletion";
 import { usePointer } from "./pointer";
 import { Counter } from "./Counter";
@@ -32,7 +30,6 @@ import {
 import { Reminder } from "./Reminder";
 import { createRoot } from "react-dom/client";
 import {
-  ShoppingBag,
   ChartColumn,
   Wallet,
   AudioLines,
@@ -146,9 +143,7 @@ function Workspace() {
       row: SmartList;
       index: number;
     }>(),
-    [orderId, setOrderId] = useState<number>(),
     [expenseId, setExpenseId] = useState<number>(),
-    [spendingItem, setSpendingItem] = useState<string>(),
     [editor, edit] = useState<Draft | Item>(),
     [searching, setSearching] = useState(false),
     [habitTarget, setHabitTarget] = useState<{ id: number; key: number }>(),
@@ -415,15 +410,12 @@ function Workspace() {
     setPage(target);
     if (target === "Tasks" && filter) setListsOpen(true);
     if (reflectViews.some(([v]) => v === target)) setReflectOpen(true);
-    if (["Expenses", "Buying list", "Spending"].includes(target))
-      setMoneyOpen(true);
+    if (["Expenses", "Spending"].includes(target)) setMoneyOpen(true);
     select(filter);
     setSmartId(undefined);
     setEditSmart(false);
     setLimitsFirst(false);
-    setOrderId(undefined);
     setExpenseId(undefined);
-    setSpendingItem(undefined);
     open(false);
     choose(undefined);
     window.scrollTo(0, 0);
@@ -487,18 +479,6 @@ function Workspace() {
       help(String(e), true);
     }
   }
-  function openOrder(id: number) {
-    leave(() => {
-      navigate("Buying list");
-      setOrderId(id);
-    });
-  }
-  function openSpending(item: string) {
-    leave(() => {
-      navigate("Spending");
-      setSpendingItem(item);
-    });
-  }
   function openExpense(id: number) {
     leave(() => {
       navigate("Expenses");
@@ -534,7 +514,6 @@ function Workspace() {
     if (saved.kind === "task" && saved.data.done && saved.data.repeat)
       await refresh();
     const noun = {
-      purchase: "Purchase",
       workoutMove: "Move",
       workoutGroup: "Workout group",
       workoutDay: "Workout",
@@ -740,7 +719,6 @@ function Workspace() {
       ...smartLists.map((l) => "smart:" + l.id),
       ...[...restViews, ...reflectViews].map(([v]) => v),
       "Expenses",
-      "Buying list",
       "Spending",
       "Settings",
     ],
@@ -1106,21 +1084,6 @@ function Workspace() {
                   <span className="grow ellipsis">Expenses</span>
                 </button>
                 <button
-                  title="Buying list"
-                  aria-label="Buying list"
-                  aria-current={page === "Buying list" ? "page" : undefined}
-                  className={page === "Buying list" ? "current" : ""}
-                  onClick={() => go("Buying list")}
-                >
-                  <ShoppingBag />
-                  <span className="grow ellipsis">Buying list</span>
-                  <small>
-                    <Counter
-                      value={items.filter(isOrder).filter(remaining).length}
-                    />
-                  </small>
-                </button>
-                <button
                   title="Spending"
                   aria-label="Spending"
                   aria-current={page === "Spending" ? "page" : undefined}
@@ -1176,7 +1139,6 @@ function Workspace() {
               </div>
             )}
             {page !== "Calendar" &&
-              page !== "Buying list" &&
               page !== "Expenses" &&
               page !== "Spending" &&
               page !== "Habits" && (
@@ -1204,7 +1166,6 @@ function Workspace() {
                 remove={remove}
                 guard={guard}
                 menuButton={menuButton}
-                openOrder={openOrder}
                 expenseId={expenseId}
               />
             )}
@@ -1212,20 +1173,8 @@ function Workspace() {
               <Spending
                 {...props}
                 menuButton={menuButton}
-                initialItem={spendingItem}
                 startAtLimits={limitsFirst}
-                openOrder={openOrder}
                 openExpense={openExpense}
-              />
-            )}
-            {page === "Buying list" && (
-              <BuyingList
-                {...props}
-                orderId={orderId}
-                openSpending={openSpending}
-                remove={remove}
-                guard={guard}
-                menuButton={menuButton}
               />
             )}
             {taskPage && (

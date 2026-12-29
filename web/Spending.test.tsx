@@ -12,7 +12,6 @@ import { CalendarProvider } from "./CalendarContext";
 import { shamsiCalendar } from "./calendar";
 import { Confirmations } from "./Feedback";
 import type { Item } from "./model";
-import type { Order } from "./purchases";
 
 afterEach(cleanup);
 const today = "2026-12-17";
@@ -227,20 +226,13 @@ it("calls a month within five percent of the average about the average", () => {
   expect(text()).toContain("On pace for 31 this month, about your average.");
 });
 
-const purchase = (payments: Order["data"]["payments"]): Order => ({
-  id: ++id,
-  version: 1,
-  kind: "purchase",
-  title: "Milk",
-  date: today,
-  data: {
-    productId: "milk",
-    category: "Groceries",
-    quantity: 20,
-    priority: 0,
-    payments,
-  },
-});
+const purchase = (
+  payments: { date: string; qty: number; unit: number }[],
+): Item[] =>
+  payments.map(({ date, qty, unit }) => {
+    const item = expense("Milk", date, qty * unit);
+    return { ...item, data: { ...item.data, qty } };
+  });
 const milk = (count: number) =>
   purchase(
     Array.from({ length: count }, (_, i) => ({
@@ -250,10 +242,10 @@ const milk = (count: number) =>
     })),
   );
 
-it("shows the Weekly split by category over expenses and Buying list purchases", () => {
+it("shows the Weekly split by category of expenses", () => {
   setup([
     expense("Cab", "2026-12-15", 1200, "Transport"),
-    purchase([{ date: "2026-12-16", qty: 2, unit: 250 }]),
+    ...purchase([{ date: "2026-12-16", qty: 2, unit: 250 }]),
   ]);
   click("Weekly");
   expect(
@@ -271,22 +263,21 @@ it("shows the Weekly split by category over expenses and Buying list purchases",
   expect(screen.getByText("Nothing spent this week.")).toBeTruthy();
 });
 
-it("merges an item across expenses and the Buying list with six monthly bars", () => {
+it("merges expenses of one item with six monthly bars", () => {
   setup([
     expense("milk", "2026-12-03", 300),
     expense(" MILK ", "2026-11-05", 200),
-    milk(1),
+    ...milk(1),
   ]);
   click("By item");
   const row = [...document.querySelectorAll(".itemRow")].find((r) =>
-    r.textContent?.includes("Milk"),
+    /milk/i.test(r.textContent ?? ""),
   ) as HTMLElement;
   expect(row.textContent).toContain("3×");
   fireEvent.click(row);
-  expect(screen.getByRole("heading", { name: "Milk" })).toBeTruthy();
-  expect(text()).not.toContain("On the Buying list");
+  expect(screen.getByRole("heading", { name: "MILK" })).toBeTruthy();
   const bars = screen.getAllByRole("button", {
-    name: /Milk spending|, spent /,
+    name: /MILK spending|, spent /,
   });
   const labels = bars.map((b) => b.getAttribute("aria-label"));
   expect(labels.some((l) => /^November 2026, spent 2$/.test(l ?? ""))).toBe(
@@ -298,7 +289,7 @@ it("merges an item across expenses and the Buying list with six monthly bars", (
 });
 
 it("shows the unit-price chart from the sixth purchase with a unit price and a hint before", () => {
-  setup([milk(5)]);
+  setup(milk(5));
   click("By item");
   expect(
     screen.getByText(
@@ -307,7 +298,7 @@ it("shows the unit-price chart from the sixth purchase with a unit price and a h
   ).toBeTruthy();
   expect(screen.queryByText("Unit price over time")).toBeNull();
   cleanup();
-  setup([milk(6)]);
+  setup(milk(6));
   click("By item");
   expect(screen.getByText("Unit price over time")).toBeTruthy();
 });
@@ -340,7 +331,7 @@ it("keeps the amount paid when it does not divide evenly", () => {
 });
 
 it("searches items case-insensitively", () => {
-  setup([expense("Coffee", "2026-12-03", 300, "Eating out"), milk(1)]);
+  setup([expense("Coffee", "2026-12-03", 300, "Eating out"), ...milk(1)]);
   click("By item");
   fireEvent.change(screen.getByLabelText("Search items"), {
     target: { value: " COF" },
@@ -415,7 +406,7 @@ it("shows a week that crosses the new year with both months' rows", () => {
 });
 
 it("searches items by category and sorts them", () => {
-  setup([expense("Coffee", "2026-12-03", 300, "Eating out"), milk(1)]);
+  setup([expense("Coffee", "2026-12-03", 300, "Eating out"), ...milk(1)]);
   click("By item");
   fireEvent.change(screen.getByLabelText("Search items"), {
     target: { value: "eating" },
@@ -432,10 +423,9 @@ it("searches items by category and sorts them", () => {
   expect(names()[0]).toBe("Shop");
 });
 
-it("lists an item's purchases and opens the order or expense", () => {
-  const openOrder = vi.fn(),
-    openExpense = vi.fn();
-  const bought = milk(1);
+it("lists an item's purchases and opens the expense", () => {
+  const openExpense = vi.fn();
+  const [bought] = milk(1);
   const tea = expense("milk", "2026-12-03", 300);
   render(
     <Confirmations>
@@ -445,18 +435,17 @@ it("lists an item's purchases and opens the order or expense", () => {
         put={vi.fn()}
         help={vi.fn()}
         menuButton={null}
-        initialItem="p:milk"
-        openOrder={openOrder}
         openExpense={openExpense}
       />
     </Confirmations>,
   );
-  expect(screen.getByRole("heading", { name: "Milk" })).toBeTruthy();
+  click("By item");
+  expect(screen.getByRole("heading", { name: "milk" })).toBeTruthy();
   const list = within(
     screen.getByRole("heading", { name: "Purchases" }).closest("section")!,
   );
   fireEvent.click(list.getAllByRole("button")[0]!);
-  expect(openOrder).toHaveBeenCalledWith(bought.id);
+  expect(openExpense).toHaveBeenCalledWith(bought.id);
   fireEvent.click(list.getAllByRole("button")[1]!);
   expect(openExpense).toHaveBeenCalledWith(tea.id);
 });
@@ -470,9 +459,9 @@ it("shows at most four unit-price labels and the year only when it changes", () 
     "2026-04-04",
     "2026-06-06",
   ];
-  setup([
+  setup(
     purchase(dates.map((date, i) => ({ date, qty: 1, unit: 100 + i * 10 }))),
-  ]);
+  );
   click("By item");
   const labels = [...document.querySelectorAll(".pi-label")].map(
     (n) => n.textContent ?? "",

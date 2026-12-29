@@ -1,11 +1,10 @@
 import { habitDue, type HabitAutomation, type Item } from "./model";
 import { isHomeMeal, mealSlots } from "./food";
-import { isOrder } from "./purchases";
 
 export const automationLabels: Record<HabitAutomation, string> = {
   journal: "Checks in when you save a journal entry.",
   workout: "Checks in when you finish a workout.",
-  expenses: "Checks in when you log an expense or purchase.",
+  expenses: "Checks in when you add an expense.",
   homeFood: "Checks in when you mark a home meal eaten.",
 };
 
@@ -21,8 +20,6 @@ export function withAutomaticHabits(items: Item[], today: string): Item[] {
     if (item.kind === "workoutDay" && item.data.completed && !item.data.rest)
       dates.workout.add(item.date);
     if (item.kind === "expense") dates.expenses.add(item.date);
-    if (isOrder(item))
-      item.data.payments.forEach((payment) => dates.expenses.add(payment.date));
     if (
       item.kind === "foodDay" &&
       mealSlots.some((slot) => {

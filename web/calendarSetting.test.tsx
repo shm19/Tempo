@@ -10,7 +10,6 @@ import {
 import { Expenses } from "./Expenses";
 import { Settings } from "./Settings";
 import { Habits } from "./Habits";
-import { BuyingList } from "./BuyingList";
 import { Spending } from "./Spending";
 import { DateTimePicker } from "./DateTimePicker";
 import { Weekdays } from "./Weekdays";
@@ -18,7 +17,6 @@ import { Confirmations } from "./Feedback";
 import { CalendarProvider } from "./CalendarContext";
 import { calendarOf } from "./calendar";
 import type { Item } from "./model";
-import type { Order, Payment } from "./purchases";
 
 afterEach(cleanup);
 HTMLDialogElement.prototype.showModal = function () {
@@ -56,12 +54,7 @@ function Host() {
       <Settings {...common} telegram={false} go={() => {}} />
       <textarea aria-label="Pending note" />
       <Confirmations>
-        <Expenses
-          {...common}
-          remove={async () => {}}
-          menuButton={null}
-          openOrder={() => {}}
-        />
+        <Expenses {...common} remove={async () => {}} menuButton={null} />
       </Confirmations>
     </CalendarProvider>
   );
@@ -164,69 +157,6 @@ it("starts the Habits month grid on Saturday under Shamsi", () => {
   );
   expect(heads[0]).toBe("Sa");
   expect(screen.getByText("Dey 1405")).toBeTruthy();
-});
-const order = (title: string, date: string, unit: number): Order => ({
-  id: unit,
-  version: 1,
-  kind: "purchase",
-  title,
-  date: today,
-  data: {
-    productId: "p-" + title,
-    category: "Groceries",
-    quantity: 1,
-    priority: 0,
-    estimate: 100,
-    payments: [{ date, qty: 1, unit } as Payment],
-  },
-});
-it("ends This week on Friday in the Buying list filter under Shamsi", () => {
-  localStorage.clear();
-  const open = (title: string, due: string): Item =>
-    ({
-      ...order(title, "2026-12-01", 100),
-      data: { ...order(title, "2026-12-01", 100).data, payments: [], due },
-    }) as Item;
-  shamsi(
-    <BuyingList
-      items={[open("Friday", "2026-12-18"), open("Saturday", "2026-12-19")]}
-      today={today}
-      put={vi.fn()}
-      remove={vi.fn()}
-      guard={{ current: null }}
-      help={vi.fn()}
-      menuButton={null}
-    />,
-  );
-  fireEvent.click(screen.getByRole("button", { name: /^Filter/ }));
-  fireEvent.click(screen.getByRole("radio", { name: "This week" }));
-  expect(screen.getByText("Friday")).toBeTruthy();
-  expect(screen.queryByText("Saturday")).toBeNull();
-  localStorage.clear();
-});
-it("groups Purchased by the Shamsi month", () => {
-  shamsi(
-    <BuyingList
-      items={[
-        order("Early", "2026-11-21", 300),
-        order("First", "2026-11-22", 500),
-        order("Last", "2026-12-21", 100),
-        order("Next", "2026-12-22", 700),
-      ]}
-      today={today}
-      put={vi.fn()}
-      remove={vi.fn()}
-      guard={{ current: null }}
-      help={vi.fn()}
-      menuButton={null}
-    />,
-  );
-  fireEvent.click(screen.getByRole("button", { name: /^Purchased/ }));
-  expect(screen.getByText("First")).toBeTruthy();
-  expect(screen.getByText("Last")).toBeTruthy();
-  expect(screen.queryByText("Early")).toBeNull();
-  expect(screen.queryByText("Next")).toBeNull();
-  expect(screen.getByText("2 completed")).toBeTruthy();
 });
 it("uses the Shamsi month on the Limits screen", () => {
   const expense = (date: string, amount: number, id: number): Item => ({

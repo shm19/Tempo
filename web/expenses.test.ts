@@ -28,7 +28,6 @@ import {
 } from "./expenseData";
 import { gregorianCalendar, shamsiCalendar } from "./calendar";
 import type { ExpenseCategory, Item } from "./model";
-import type { Order } from "./purchases";
 
 const today = "2026-12-17";
 let id = 0;
@@ -46,24 +45,14 @@ const expense = (
   date,
   data: { amount, category, note },
 });
-const order = (
+const buys = (
   category: string,
   payments: { date: string; qty: number; unit: number }[],
-): Order => ({
-  id: ++id,
-  version: 1,
-  kind: "purchase",
-  title: "Milk",
-  date: today,
-  data: {
-    productId: "milk",
-    category,
-    quantity: 10,
-    priority: 0,
-    icon: "🥛",
-    payments,
-  },
-});
+): Item[] =>
+  payments.map(({ date, qty, unit }) => {
+    const item = expense("Milk", date, qty * unit, category);
+    return { ...item, data: { ...item.data, qty } };
+  });
 const ledger = (...items: Item[]) => expenseRows(items, defaultCategories);
 
 it("totals a month and groups its categories", () => {
@@ -212,30 +201,11 @@ it("takes the price rather than the quantity from a quick add", () => {
   expect(read("20 تومن شیر")).toEqual([2000, "شیر"]);
 });
 
-it("turns each Buying list payment into one ledger row and never an expense", () => {
-  const milk = order("Groceries", [
-    { date: "2026-12-16", qty: 2, unit: 250 },
-    { date: "2026-12-17", qty: 1, unit: 300 },
-  ]);
-  const rows = ledger(milk);
-  expect(rows).toHaveLength(2);
-  expect(rows.map((r) => [r.date, r.amount, r.category, r.icon])).toEqual([
-    ["2026-12-16", 500, "Groceries", "🥛"],
-    ["2026-12-17", 300, "Groceries", "🥛"],
-  ]);
-  expect(rows.every((r) => r.order === milk && !r.expense)).toBe(true);
-  expect(rows[0]).toMatchObject({ qty: 2, unit: 250, description: "Milk" });
-});
-
-it("takes an order's payment category directly from the order", () => {
+it("reads the number of items and the unit price from an expense", () => {
   const rows = ledger(
-    order("Toys", [{ date: "2026-12-16", qty: 1, unit: 100 }]),
-    order("Health", [{ date: "2026-12-16", qty: 1, unit: 100 }]),
+    ...buys("Groceries", [{ date: "2026-12-16", qty: 2, unit: 250 }]),
   );
-  expect(rows.map((r) => r.category)).toEqual(["Toys", "Health"]);
-  expect(defaultCategories.find((c) => c.name === "Big purchases")?.icon).toBe(
-    "🛍️",
-  );
+  expect(rows[0]).toMatchObject({ qty: 2, unit: 250, description: "Milk" });
 });
 
 it("matches description, category, note, amount and date across terms", () => {
@@ -300,7 +270,7 @@ it("guesses from saved keywords and falls back to defaults when none are saved",
   expect(keywordsOf({ name: "Fun" })).toEqual([]);
 });
 
-it("derives limit state from expenses and Buying list payments inside the month", () => {
+it("derives limit state from expenses inside the month", () => {
   const food = { name: "Groceries", limit: 10000 };
   const state = (
     amount: number,
@@ -320,7 +290,7 @@ it("derives limit state from expenses and Buying list payments inside the month"
     expense("b", "2026-11-30", 90000),
     expense("c", "2027-01-01", 90000),
     expense("d", "2026-12-31", 2000, "Bills"),
-    order("Groceries", [
+    ...buys("Groceries", [
       { date: "2026-12-10", qty: 2, unit: 2500 },
       { date: "2026-11-10", qty: 1, unit: 99999 },
     ]),
@@ -357,7 +327,7 @@ it("builds monthly totals, an average and an on-pace projection per category", (
     expense("c", "2026-11-10", 6000, "Eating out"),
     expense("d", "2026-11-10", 9999, "Bills"),
     expense("e", "2026-12-03", 3000, "Eating out"),
-    order("Eating out", [{ date: "2026-12-10", qty: 1, unit: 500 }]),
+    ...buys("Eating out", [{ date: "2026-12-10", qty: 1, unit: 500 }]),
   );
   const now = trend(rows, "2026-12", today, "Eating out");
   expect(now.series.map((s) => [s.month, s.total])).toEqual([
@@ -451,7 +421,7 @@ it("ranks repeated descriptions by total", () => {
   ]);
 });
 
-it("counts today as done with an expense, a Buying list payment today or a no-spend mark", () => {
+it("counts today as done with an expense today or a no-spend mark", () => {
   const settings = (noSpendDays: string[]): Item => ({
     id: ++id,
     kind: "settings",
@@ -462,15 +432,6 @@ it("counts today as done with an expense, a Buying list payment today or a no-sp
   expect(todayDone([], today)).toBe(false);
   expect(todayDone([expense("Old", "2026-12-16", 100)], today)).toBe(false);
   expect(todayDone([expense("Tea", today, 100)], today)).toBe(true);
-  expect(
-    todayDone([order("Groceries", [{ date: today, qty: 1, unit: 5 }])], today),
-  ).toBe(true);
-  expect(
-    todayDone(
-      [order("Groceries", [{ date: "2026-12-16", qty: 1, unit: 5 }])],
-      today,
-    ),
-  ).toBe(false);
   expect(todayDone([settings([today])], today)).toBe(true);
   expect(todayDone([settings(["2026-12-16"])], today)).toBe(false);
 });
@@ -497,7 +458,7 @@ it("toggles a no-spend day without duplicates and caps the list", () => {
   expect(next).not.toContain(full[0]);
 });
 
-it("clears the no-spend mark for the day of a saved expense or payment only", () => {
+it("clears the no-spend mark for the day of a saved expense only", () => {
   const prefs: Item = {
     id: 500,
     kind: "settings",
@@ -507,10 +468,6 @@ it("clears the no-spend mark for the day of a saved expense or payment only", ()
   };
   expect(
     clearNoSpend(prefs, expense("Tea", today, 100))?.data.noSpendDays,
-  ).toEqual(["2026-12-01"]);
-  expect(
-    clearNoSpend(prefs, order("Groceries", [{ date: today, qty: 1, unit: 5 }]))
-      ?.data.noSpendDays,
   ).toEqual(["2026-12-01"]);
   expect(
     clearNoSpend(prefs, expense("Old", "2026-12-16", 100)),
@@ -523,15 +480,15 @@ it("normalizes item names by case and spacing", () => {
   expect(itemKey("MILK")).toBe(itemKey(" milk "));
 });
 
-it("merges expenses and Buying list purchases of the same name into one item", () => {
+it("merges expenses of the same name into one item", () => {
   const rows = ledger(
     expense("milk", "2026-12-03", 300),
     expense("  MILK ", "2026-11-05", 200),
-    order("Groceries", [{ date: "2026-12-16", qty: 2, unit: 250 }]),
+    ...buys("Groceries", [{ date: "2026-12-16", qty: 2, unit: 250 }]),
     expense("Milkshake", "2026-12-04", 900, "Eating out"),
   );
   const groups = itemGroups(rows);
-  expect(groups.map((g) => g.title)).toEqual(["Milk", "Milkshake"]);
+  expect(groups.map((g) => g.title)).toEqual(["  MILK ", "Milkshake"]);
   expect(groups[0]).toMatchObject({
     total: 1000,
     category: "Groceries",
@@ -561,11 +518,11 @@ it("starts the week on Monday, or Saturday under Shamsi", () => {
   expect([shamsi[0], shamsi[6]]).toEqual(["2026-12-12", "2026-12-18"]);
 });
 
-it("splits each weekday by category over expenses and purchases once", () => {
+it("splits each weekday by category once", () => {
   const rows = ledger(
     expense("Cab", "2026-12-15", 1200, "Transport"),
     expense("Bread", "2026-12-15", 300),
-    order("Groceries", [{ date: "2026-12-16", qty: 2, unit: 250 }]),
+    ...buys("Groceries", [{ date: "2026-12-16", qty: 2, unit: 250 }]),
     expense("Outside", "2026-12-21", 999),
   );
   const week = weeklySplit(rows, weekDays(today));
@@ -575,39 +532,6 @@ it("splits each weekday by category over expenses and purchases once", () => {
     { name: "Groceries", total: 300 },
   ]);
   expect(week[2].categories).toEqual([{ name: "Groceries", total: 500 }]);
-});
-
-it("keeps a renamed order as one item and joins expenses by any of its titles", () => {
-  const first = order("Groceries", [{ date: "2026-11-01", qty: 1, unit: 200 }]);
-  const renamed = {
-    ...order("Groceries", [{ date: "2026-12-01", qty: 1, unit: 250 }]),
-    title: "Milk 2%",
-  };
-  const groups = itemGroups(
-    ledger(first, renamed, expense("milk 2%", "2026-12-05", 300)),
-  );
-  expect(groups).toHaveLength(1);
-  expect(groups[0].rows).toHaveLength(3);
-  expect(groups[0].title).toBe("Milk 2%");
-});
-
-it("keeps two products with the same title apart and groups loose expenses by title", () => {
-  const other = order("Groceries", [{ date: "2026-12-02", qty: 1, unit: 900 }]);
-  other.data.productId = "other-milk";
-  const groups = itemGroups(
-    ledger(
-      order("Groceries", [{ date: "2026-12-01", qty: 1, unit: 200 }]),
-      other,
-      expense("Bread", "2026-12-03", 100),
-      expense("bread", "2026-12-04", 100),
-    ),
-  );
-  expect(groups.map((g) => g.key).sort()).toEqual([
-    "p:milk",
-    "p:other-milk",
-    "t:bread",
-  ]);
-  expect(groups.find((g) => g.key === "t:bread")?.rows).toHaveLength(2);
 });
 
 it("folds Persian letter variants and Eastern digits in item names", () => {

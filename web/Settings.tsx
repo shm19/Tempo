@@ -545,8 +545,8 @@ export function Settings({
                 title="Categories and limits"
                 help={
                   <>
-                    One category list for Expenses and the Buying list. Add,
-                    rename and set monthly limits on Limits.
+                    The categories for Expenses. Add, rename and set monthly
+                    limits on Limits.
                     <span className="cats">
                       {categories.map((c) => (
                         <span key={c.name}>

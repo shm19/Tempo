@@ -17,15 +17,13 @@
 }
 .orderLine,
 .orderActions,
-.orderEvent,
 .orderQty,
 .orderFields .orderLine > span:first-child {
   display: flex;
   align-items: center;
   gap: var(--space-8);
 }
-.orderLine,
-.orderEvent {
+.orderLine {
   justify-content: space-between;
 }
 .orderHead {
@@ -42,9 +40,6 @@
   width: 15px;
   height: 15px;
   color: var(--ink-3);
-}
-.orderProgress strong:first-of-type {
-  color: var(--text);
 }
 .orderTitle {
   position: relative;
@@ -68,62 +63,6 @@
   border: 0;
   border-radius: 50%;
 }
-.orderCustom {
-  position: absolute;
-  left: 32px;
-  bottom: 0;
-  border-radius: 50%;
-  background: var(--overlay);
-  padding: var(--space-4);
-}
-.orderCustom svg {
-  height: 12px;
-  width: 12px;
-}
-.orderProgress {
-  border-top: 1px solid var(--text);
-  padding: var(--space-12) 0 0;
-}
-.orderMeter,
-.orderPair {
-  display: flex;
-  gap: var(--space-12);
-}
-.orderMeter {
-  gap: var(--space-4);
-  margin: var(--space-12) 0 var(--space-16);
-}
-.orderMeter i {
-  flex: 1;
-  border-radius: 2px;
-  background: var(--rule-soft);
-  height: 4px;
-}
-.orderMeter .filled {
-  background: var(--ink-2);
-}
-.orderMeter progress {
-  accent-color: var(--ink-2);
-  width: 100%;
-  height: 4px;
-}
-.orderPair > * {
-  flex: 1;
-  min-width: 0;
-}
-.orderPair strong {
-  display: block;
-  font: 400 20px var(--serif);
-  font-weight: 400;
-  overflow-wrap: anywhere;
-}
-.orderProgress .orderPair > div + div strong {
-  color: inherit;
-}
-.orderProgress .orderPair > div + div {
-  border-left: 1px solid var(--rule);
-  padding-left: var(--space-16);
-}
 .orderFields .orderLine {
   border-bottom: 1px solid var(--rule-soft);
   min-height: 44px;
@@ -141,15 +80,13 @@
   max-width: 56%;
 }
 .orderFields .picker .pickerTrigger,
-.orderFields .dtTrigger,
-.orderPayment .dtTrigger {
+.orderFields .dtTrigger {
   background: transparent;
   border-color: transparent;
   padding: var(--space-8);
 }
 .orderFields .picker .pickerTrigger:hover,
-.orderFields .dtTrigger:hover,
-.orderPayment .dtTrigger:hover {
+.orderFields .dtTrigger:hover {
   background: var(--paper-deep);
 }
 .orderFields .orderLine > input:not([type="checkbox"]) {
@@ -167,31 +104,6 @@
   border-radius: 50%;
   padding: var(--space-4);
 }
-.orderNote {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  min-height: 40px;
-  cursor: text;
-}
-.orderNote a {
-  color: var(--slate);
-}
-.orderEvent {
-  width: 100%;
-  text-align: left;
-  border-bottom: 1px dashed var(--rule);
-  border-radius: 0;
-  font-size: 13.5px;
-  padding: var(--space-8) 0;
-}
-.orderEvent small {
-  margin-left: auto;
-}
-.orderEvent svg {
-  color: var(--muted);
-  width: 14px;
-}
-.orderPayment,
 .orderPane fieldset > .orderActions {
   position: sticky;
   bottom: 0;
@@ -202,21 +114,6 @@
 .orderActions > .primary {
   flex: 1;
 }
-.orderPayment > .orderLine {
-  margin-bottom: var(--space-8);
-}
-.orderPayment .orderPair {
-  margin-bottom: var(--space-12);
-}
-.orderPayment label {
-  color: var(--muted);
-  font-size: 12px;
-}
-.orderPayment input {
-  font-size: 14px;
-  color: var(--text);
-  margin-top: var(--space-4);
-}
 .orderPane > .feedback,
 .orderPane > .autoState {
   margin-bottom: var(--space-12);
@@ -224,8 +121,5 @@
 @media (max-width: 480px) {
   .orderPane {
     padding: var(--space-16);
-  }
-  .orderPair strong {
-    font-size: 16px;
   }
 }

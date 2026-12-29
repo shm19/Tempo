@@ -37,9 +37,9 @@ import {
 } from "./FilterMenu";
 import { useSettingsWrite } from "./useSettingsWrite";
 import { MonthPicker, count } from "./SpendingParts";
-import { money } from "./purchases";
+import { money } from "./money";
 import { clearPaneGhosts, closePane } from "./paneClose";
-import "./BuyingList.css";
+import "./Money.css";
 import "./Expenses.css";
 
 type Props = {
@@ -50,7 +50,6 @@ type Props = {
   guard: SaveGuard;
   help: (text: string, error?: boolean) => void;
   menuButton: ReactNode;
-  openOrder: (id: number) => void;
   expenseId?: number;
 };
 
@@ -62,7 +61,6 @@ export function Expenses({
   guard,
   help,
   menuButton,
-  openOrder,
   expenseId,
 }: Props) {
   const quickInput = useRef<HTMLInputElement>(null);
@@ -202,8 +200,7 @@ export function Expenses({
   function open(row: Row) {
     leave(() => {
       clearPaneGhosts();
-      if (row.order) openOrder(row.order.id);
-      else if (row.expense) setPane(row.expense);
+      if (row.expense) setPane(row.expense);
     });
   }
   function announce(text: string, undo?: () => void) {

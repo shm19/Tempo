@@ -1,6 +1,6 @@
-import { AlignLeft, Paperclip, ShoppingBag } from "lucide-react";
+import { AlignLeft, Paperclip } from "lucide-react";
 import { priceEach, type Row } from "./expenseData";
-import { money } from "./purchases";
+import { money } from "./money";
 
 export function ExpenseRow({
   row: r,
@@ -16,7 +16,7 @@ export function ExpenseRow({
       className="expenseRow"
       data-record={r.expense?.id}
       aria-pressed={r.expense ? pressed : undefined}
-      title={r.order ? "Open this Buying list order" : "Edit expense"}
+      title="Edit expense"
       onClick={() => open(r)}
     >
       <span className="buyArt">{r.icon}</span>
@@ -24,12 +24,6 @@ export function ExpenseRow({
         <bdi>{r.description}</bdi>
         <small>
           <span className="expenseCategory">{r.category}</span>
-          {r.order && (
-            <span className="expenseTag">
-              <ShoppingBag />
-              Buying list
-            </span>
-          )}
           {r.qty !== undefined && r.qty > 1 && (
             <span>
               {r.qty} × {priceEach(r.amount, r.qty)}

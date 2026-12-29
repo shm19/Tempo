@@ -1,12 +1,6 @@
 import { gregorianCalendar, type Calendar } from "./calendar";
 import { shift, type ExpenseCategory, type Item } from "./model";
-import {
-  latinDigits,
-  money,
-  parsePrice,
-  productIcon,
-  type Order,
-} from "./purchases";
+import { latinDigits, money, parsePrice } from "./money";
 
 export type Expense = Item & {
   kind: "expense";
@@ -30,7 +24,6 @@ export type Row = {
   note?: string;
   receipt?: boolean;
   expense?: Expense;
-  order?: Order;
   qty?: number;
   unit?: number;
 };
@@ -157,23 +150,6 @@ export function expenseRows(
         receipt: !!x.data.media?.length,
         expense: x,
       });
-    else if (x.kind === "purchase") {
-      const order = x as Order;
-      order.data.payments.forEach((p, i) =>
-        rows.push({
-          key: "p" + order.id + "-" + i,
-          seq: order.id * 1000 + i,
-          date: p.date,
-          description: order.title,
-          icon: productIcon(order),
-          category: order.data.category,
-          amount: p.qty * p.unit,
-          order,
-          qty: p.qty,
-          unit: p.unit,
-        }),
-      );
-    }
   }
   return rows;
 }
@@ -543,10 +519,7 @@ export function markNoSpend(days: string[] = [], day: string, on: boolean) {
   const rest = days.filter((d) => d !== day);
   return on ? [...rest, day].sort().slice(-maxNoSpendDays) : rest;
 }
-const spentOn = (x: Item, day: string) =>
-  (isExpense(x) && x.date === day) ||
-  (x.kind === "purchase" &&
-    (x as Order).data.payments.some((p) => p.date === day));
+const spentOn = (x: Item, day: string) => isExpense(x) && x.date === day;
 export const todayDone = (items: Item[], today: string) =>
   items.some(
     (x) =>
@@ -562,7 +535,6 @@ export function clearNoSpend(settings: Item | undefined, saved: Item) {
 
 export const itemKey = (text: string) =>
   persian(latinDigits(text)).trim().replace(/\s+/g, " ").toLocaleLowerCase();
-export const productKey = (productId: string) => "p:" + productId;
 type ItemGroup = {
   key: string;
   title: string;
@@ -576,8 +548,8 @@ export function itemGroups(rows: Row[]) {
     (a, b) => a.date.localeCompare(b.date) || a.seq - b.seq,
   );
   const groups = new Map<string, ItemGroup>();
-  const titles = new Map<string, Set<string>>();
-  const add = (key: string, row: Row) => {
+  for (const row of sorted) {
+    const key = "t:" + itemKey(row.description);
     const group = groups.get(key) ?? {
       key,
       title: row.description,
@@ -588,34 +560,7 @@ export function itemGroups(rows: Row[]) {
     };
     group.rows.push(row);
     group.total += row.amount;
-    group.category = row.category;
-    group.icon = row.icon;
     groups.set(key, group);
-    return group;
-  };
-  for (const row of sorted) {
-    if (!row.order) continue;
-    const key = productKey(row.order.data.productId);
-    add(key, row);
-    if (!titles.has(key)) titles.set(key, new Set());
-    titles.get(key)!.add(itemKey(row.description));
-  }
-  const latest = (group: ItemGroup) => group.rows[group.rows.length - 1].date;
-  for (const row of sorted) {
-    if (row.order) continue;
-    const name = itemKey(row.description);
-    const product = [...groups.values()]
-      .filter((g) => titles.get(g.key)?.has(name))
-      .sort((a, b) => latest(b).localeCompare(latest(a)))[0];
-    add(product?.key ?? "t:" + name, row);
-  }
-  for (const group of groups.values()) {
-    group.rows.sort((a, b) => a.date.localeCompare(b.date) || a.seq - b.seq);
-    const last =
-      [...group.rows].reverse().find((r) => r.order) ?? group.rows[0];
-    group.title = last.description;
-    group.category = last.category;
-    group.icon = last.icon;
   }
   return [...groups.values()].sort(
     (a, b) => b.rows.length - a.rows.length || b.total - a.total,

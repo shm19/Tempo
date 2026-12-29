@@ -5,7 +5,6 @@ import { Alert, useConfirm } from "./Feedback";
 import { FoodRecipes } from "./FoodRecipes";
 import { Dropdown } from "./Dropdown";
 import { SegmentedControl } from "./SegmentedControl";
-import { isOrder } from "./purchases";
 import {
   shift,
   type Draft,
@@ -18,14 +17,12 @@ import {
   isEatingOut,
   isHomeMeal,
   isRecipe,
-  planGroceries,
   mealNames,
   mealSlots,
   proteinLabel,
   weekStart,
   type DayData,
   type FoodRecipe,
-  type Ingredient,
   type MealSlot,
 } from "./food";
 import type { SaveGuard } from "./Autosave";
@@ -632,16 +629,6 @@ export function Food({
   const [view, setView] = useState<"week" | "recipes">("week");
   const [plan, setPlan] = useState<number>();
   const recipes = items.filter(isRecipe);
-  async function addGroceries(ingredients: Ingredient[], recipeTitle: string) {
-    const { create } = planGroceries(
-      ingredients,
-      items.filter(isOrder),
-      recipeTitle,
-      today,
-    );
-    for (const draft of create) await put(draft, true);
-    return create.length;
-  }
   return (
     <div className="foodPage">
       <SegmentedControl
@@ -670,7 +657,6 @@ export function Food({
           today={today}
           put={put}
           guard={guard}
-          addGroceries={addGroceries}
           plan={(recipe) => {
             setPlan(recipe.id);
             setView("week");

@@ -445,12 +445,27 @@ it("moves a list and keeps every list's own icon", async () => {
   const icon = (name: string) =>
     nav().getByLabelText(name).querySelector("svg")!.getAttribute("class");
   const career = icon("Career");
-  expect(listNames()).toEqual(["Inbox", "Hobbies", "Soul", "Career", "Work"]);
+  expect(listNames()).toEqual([
+    "Inbox",
+    "Hobbies",
+    "Soul",
+    "Career",
+    "Work",
+    "Buying list",
+  ]);
   rightClick("Career", "Move up");
   await waitFor(() =>
-    expect(listNames()).toEqual(["Inbox", "Hobbies", "Career", "Soul", "Work"]),
+    expect(listNames()).toEqual([
+      "Inbox",
+      "Hobbies",
+      "Career",
+      "Soul",
+      "Work",
+      "Buying list",
+    ]),
   );
   expect(icon("Career")).toBe(career);
+  expect(icon("Buying list")).toContain("shopping-bag");
 });
 
 it("renames the open list with its tasks, icon and smart filters", async () => {

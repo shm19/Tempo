@@ -175,7 +175,14 @@ it("opens the list picker on ~, filters, and Enter picks instead of submitting",
   type("Call ~");
   expect(field().getAttribute("role")).toBe("combobox");
   expect(field().getAttribute("aria-expanded")).toBe("true");
-  expect(choices()).toEqual(["Inbox", "Hobbies", "Soul", "Career", "Work"]);
+  expect(choices()).toEqual([
+    "Inbox",
+    "Hobbies",
+    "Soul",
+    "Career",
+    "Work",
+    "Buying list",
+  ]);
   type("Call ~wo");
   expect(choices()).toEqual(["Work"]);
   expect(field().getAttribute("aria-activedescendant")).toBe(

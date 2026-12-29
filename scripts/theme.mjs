@@ -230,7 +230,6 @@ const paint =
 const bareButton = /\bbutton(?::hover(?::not\(:disabled\))?)?$/;
 const buttonAllow = [
   [".feedback", "toast actions sit on the toast surface"],
-  [".buyGroup", "group heading disclosure, styled as a heading"],
   [".calOverflow", "corner radius only, matched to its container"],
   [".moveFlyout", "corner radius only, menu rows"],
   [".expenseChips", "category filter chips toggle with aria-pressed"],
@@ -261,8 +260,20 @@ const toggle =
 const inkFill =
   /background:\s*var\(--(?:text|mint|danger|terra|olive|accent-hover)\)/;
 const paperText = /(?:^|[;{\s])color:\s*var\(--(?:panel|on-accent|bg|sheet)\)/;
-const rowHover = /^[^\s]*(?:Row|\.buySaved|\.spCat)\b[^\s]*:hover/;
+const rowHover = /^[^\s]*(?:Row|\.spCat)\b[^\s]*:hover/;
 const buttons = [];
+for (const file of readdirSync("web").filter((f) => f.endsWith(".css")))
+  for (const [, selector] of readFileSync("web/" + file, "utf8").matchAll(
+    /([^{};]+)\{/g,
+  ))
+    if (/,\s*(?:\)|,|$)|\(\s*,|^\s*,/.test(selector))
+      buttons.push(
+        "web/" +
+          file +
+          " " +
+          selector.trim() +
+          " has an empty selector in a list, so browsers drop the whole rule; remove the extra comma.",
+      );
 const chosen = /aria-(?:pressed|selected|checked)="true"|:checked/;
 for (const r of rules) {
   if (

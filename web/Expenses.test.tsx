@@ -13,7 +13,6 @@ import { Spending } from "./Spending";
 import { CalendarProvider } from "./CalendarContext";
 import { Confirmations } from "./Feedback";
 import type { Item } from "./model";
-import type { Order } from "./purchases";
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -45,21 +44,6 @@ const expense = (
   date,
   data: { amount, category, note },
 });
-const order = (title: string, category: string, date: string): Order => ({
-  id: ++id,
-  version: 1,
-  kind: "purchase",
-  title,
-  date: today,
-  data: {
-    productId: "p-" + title,
-    category,
-    quantity: 5,
-    priority: 0,
-    icon: "🥛",
-    payments: [{ date, qty: 2, unit: 250 }],
-  },
-});
 function setup(
   items: Item[],
   gate?: () => Promise<void>,
@@ -80,8 +64,7 @@ function setup(
   }) as unknown as ReturnType<typeof vi.fn> &
     Parameters<typeof Expenses>[0]["put"];
   const help = vi.fn(),
-    remove = vi.fn(async (_: Item) => {}),
-    openOrder = vi.fn();
+    remove = vi.fn(async (_: Item) => {});
   function Host() {
     const [all, setAll] = useState(items);
     store = setAll;
@@ -102,7 +85,6 @@ function setup(
         guard={{ current: null }}
         help={help}
         menuButton={null}
-        openOrder={openOrder}
       />
     );
   }
@@ -113,7 +95,7 @@ function setup(
       </Confirmations>
     </CalendarProvider>,
   );
-  return { put, help, remove, openOrder };
+  return { put, help, remove };
 }
 const click = (name: string | RegExp) =>
   fireEvent.click(screen.getByRole("button", { name }));
@@ -343,27 +325,6 @@ it("keeps the amount error linked to the field and saves a new expense on Enter"
   fireEvent.submit(amount.closest("form")!);
   await waitFor(() => expect(put).toHaveBeenCalled());
   expect(put.mock.calls[0][0]).toMatchObject({ data: { amount: 800 } });
-});
-
-it("shows Buying list payments as tagged rows that open their order", () => {
-  const milk = order("Milk", "Groceries", "2026-12-16");
-  const { put, openOrder } = setup([
-    expense("Rent", "2026-12-01", 90000, "Rent"),
-    milk,
-  ]);
-  const row = screen.getByTitle("Open this Buying list order");
-  const scoped = within(row);
-  expect(scoped.getByText("Buying list")).toBeTruthy();
-  expect(scoped.getByText("2 × 2.50")).toBeTruthy();
-  expect(scoped.getByText("Milk")).toBeTruthy();
-  expect(scoped.getByText(/Groceries/)).toBeTruthy();
-  expect(scoped.getByText("5")).toBeTruthy();
-  expect(screen.getAllByText(/Yesterday/)).toHaveLength(1);
-  expect(row.hasAttribute("aria-pressed")).toBe(false);
-  expect(row.hasAttribute("data-record")).toBe(false);
-  fireEvent.click(row);
-  expect(openOrder).toHaveBeenCalledWith(milk.id);
-  expect(put).not.toHaveBeenCalled();
 });
 
 it("searches every month and goes back to the picked month when cleared", () => {
@@ -611,7 +572,7 @@ it("changes warn-at, rejects an invalid limit and blocks renaming used categorie
   ).toBeTruthy();
 });
 
-it("counts a Buying list order as use of its category and has no group mapping", () => {
+it("counts an expense as use of its category", () => {
   limitsSetup([
     prefs({
       expenseCategories: [
@@ -620,10 +581,9 @@ it("counts a Buying list order as use of its category and has no group mapping",
         { name: "Other" },
       ],
     }),
-    order("Milk", "Home", "2026-12-16"),
+    expense("Milk", "2026-12-16", 500, "Home"),
   ]);
   click("Limits");
-  expect(screen.queryByText("Buying list groups")).toBeNull();
   expect(
     within(screen.getByRole("region", { name: "Home" })).getByText(
       "In use, cannot be renamed",
@@ -904,7 +864,6 @@ it("opens the requested expense in its pane and month", () => {
         guard={{ current: null }}
         help={vi.fn()}
         menuButton={null}
-        openOrder={vi.fn()}
         expenseId={old.id}
       />
     </Confirmations>,

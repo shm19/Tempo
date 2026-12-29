@@ -4,7 +4,6 @@ export type Kind =
   | "workoutDay"
   | "foodRecipe"
   | "foodDay"
-  | "purchase"
   | "expense"
   | "task"
   | "journal"
@@ -146,6 +145,7 @@ const defaultOrder: ListSlot[] = [
   "Soul",
   "Career",
   "Work",
+  "Buying list",
 ].map((name, slot) => ({ name, slot }));
 
 export function getListSlots(items: Item[]): ListSlot[] {

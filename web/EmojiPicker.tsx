@@ -5,6 +5,7 @@ import {
   Guitar,
   Heart,
   Laptop,
+  ShoppingBag,
   BriefcaseBusiness,
   Hash,
   SmilePlus,
@@ -137,7 +138,14 @@ export function EmojiPicker({
   );
 }
 export const ListEmojis = createContext<{ emoji: string; slot: number }[]>([]);
-const listIcons = [Inbox, Guitar, Heart, Laptop, BriefcaseBusiness];
+const listIcons = [
+  Inbox,
+  Guitar,
+  Heart,
+  Laptop,
+  BriefcaseBusiness,
+  ShoppingBag,
+];
 export function ListIcon({
   index,
   automatic = false,

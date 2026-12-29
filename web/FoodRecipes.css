@@ -61,17 +61,11 @@
 .foodRecipeFields textarea {
   resize: vertical;
 }
-.foodStep,
-.foodRecipeFields .foodGroceryRow {
+.foodStep {
   display: flex;
   align-items: flex-start;
   gap: var(--space-8);
   margin-bottom: var(--space-8);
-}
-.foodRecipeFields .foodGroceryRow {
-  align-items: center;
-  border-bottom: 1px solid var(--rule);
-  padding: var(--space-12) 0;
 }
 .foodStep > button {
   margin-top: var(--space-16);

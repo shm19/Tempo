@@ -17,9 +17,9 @@ import { Alert, useConfirm } from "./Feedback";
 import { Media, type AttachmentValue } from "./Media";
 import type { ExpenseCategory, Item } from "./model";
 import { categoryIcon, maxItems, priceEach, type Expense } from "./expenseData";
-import { latinDigits, money, parsePrice } from "./purchases";
+import { latinDigits, money, parsePrice } from "./money";
 import { useUploads } from "./uploads";
-import "./OrderPane.css";
+import "./ExpensePane.css";
 import "./Expenses.css";
 
 export type ExpenseDraft = Omit<Expense, "id" | "version"> &

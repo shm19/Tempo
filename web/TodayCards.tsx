@@ -13,7 +13,7 @@ import { NoSpendLine } from "./NoSpendLine";
 import { startFocus, useFocusClock } from "./FocusTimer";
 import { useSettingsWrite } from "./useSettingsWrite";
 import { expenseRows, markNoSpend, total } from "./expenseData";
-import { money } from "./purchases";
+import { money } from "./money";
 import {
   changeDay,
   faces,

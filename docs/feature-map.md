@@ -30,7 +30,7 @@ See BACKLOG.md for features under development.
 - Insights · View total recorded focus time for each day. Select a bar to see its focus sessions and their time grouped by list.
 - Mood by tag · Below Focus time per day in Insights: for each journal tag, the count of each mood and the number of entries, over all time, 30 or 90 days.
 
-## Buying list
+## Expenses and Spending
 - Expenses · Money spent, grouped by day within a month. Header has the title, month picker and search across months; no tiles. A Filter button opens a popover of categories with icons and counts as checkboxes (All, Clear; default all; the button reads Filter · N categories when filtered; Esc closes; the selection is remembered on this device). A muted line says Nothing added for today with No spend today (and Undo) until today has spending or a no-spend mark.
 - Add field · One field at the top, styled like the task add field: type an amount and description anywhere in one line, e.g. "lunch 9.80", and press Enter. The category is guessed from words, the expense is dated today and Undo follows. No amount opens the editor. A small Add expense button opens the editor dated today. Type ~ to pick the category from a list (it overrides the guess). Start with a count, as in 5 tuna 400, or type x5 anywhere for the number of items; the price stays the total, and the row shows 5 × the price of one. Words like yesterday, 3 days ago, last Friday or دیروز set the date, shown in the field while typing.
 - Expense details · Amount (the total paid), number of items (1 to 999, shows the price of each, with ≈ when it does not divide evenly), description, date, category, note and receipt media. Delete asks first and offers Undo.
@@ -39,14 +39,8 @@ See BACKLOG.md for features under development.
 - Limits · Spending → Limits. Per category: icon, name (editable while unused), optional monthly limit and warn-at percent, this month's spend with Near/Over limit text, and keywords used to guess categories. New category, delete unused ones, add missing categories in use. Limits only inform.
 - Spending · Money → Spending. Tabs Overview (tiles, last 6 months, top descriptions), By category (month totals, change vs previous month, limit status), Trends (one category or all across 6 months with average, limit, on-pace projection and a verdict), Weekly and By item, all counting every purchase once. Month picker and Limits link shared by all tabs.
 - Weekly · Spending → Weekly. Spend per weekday for one week (Monday start, Saturday under Shamsi) stacked by category, with the week total, change vs last week and a by-category list; Previous/Next week; picking a month jumps to the last week starting in it; the week arrows move the month picker along.
-- By item · Spending → By item (also reached from the order pane's See in Spending). Items are Buying list products (a renamed order stays one item) joined with expenses whose description matches any of its names, plus loose expenses grouped by name (case, spacing, Persian letter and digit variants ignored). Search covers name and category; sort by often (purchases), spent or recent. Pick one for its price per item (total divided by the number of items; an expense without a count is one item), its total and average over 6 calendar months (Shamsi months under Shamsi), monthly bars, the unit-price chart from the sixth purchase with a unit price, and a purchase list where each row opens its order or expense.
-- Buying list in Expenses · Each Buying list purchase shows as an expense row and opens its order; it is never entered twice.
-- Buying list · Sidebar page with a count of orders still to buy. Rows look like task rows; no tiles, category headers or sort menu.
-- To buy · Rows sorted by due date then priority. Each has a task-style check (coloured by priority) that buys one unit at the estimated price with an Undo toast (no estimate opens the order to log a price), the title, "Category · 2 of 4 left", the due date (red when overdue) and a priority flag. Clicking a row opens its order.
-- Add item · One field at the top ("Add an item"): Enter creates an order of quantity 1 in Other (an exact title match of a saved item reuses its product and last paid price), keeps focus and opens no pane.
-- Buying list filter · Filter button with Categories (tick, All, Clear), Priority and Due (Any, Overdue, This week, No date) sections; remembered on this device; applies to To buy and Purchased.
-- Purchase details · Quantity, estimated unit price, due date, priority, category (shared with Expenses), description and this order's purchases. Log partial purchases. Remove asks for confirmation and offers Undo.
-- Purchased · Completed orders grouped by day within a month, 20 per page. Search covers all months.
+- By item · Spending → By item. Expenses grouped by name (case, spacing, Persian letter and digit variants ignored). Search covers name and category; sort by often (purchases), spent or recent. Pick one for its price per item (total divided by the number of items; an expense without a count is one item), its total and average over 6 calendar months (Shamsi months under Shamsi), monthly bars, the unit-price chart from the sixth purchase with a unit price, and a purchase list where each row opens its expense.
+- Buying list · A normal task list with the shopping bag icon, in Tasks after Work. Things to buy are tasks there; what was bought is added as an expense, with its number of items.
 
 ## Settings
 - Settings · One page with a left section list that follows scrolling and an autosave Saved indicator. Sections: Tasks (defaults, smart lists with the sidebar row menu, lists with icon change and New list), Calendar & dates, Focus, Reflect, Money (link to Limits), Notifications, Data. Every choice uses the shared Dropdown. Settings kept only in this browser carry a "This browser" tag.
@@ -60,7 +54,7 @@ See BACKLOG.md for features under development.
 - Compose · Self-host the single-user app with a persistent data volume. Verified authentication, CLI writes and persistence across container replacement on Docker Desktop.
 
 - Sidebar toggle · The icon next to the logo or ⌘/Ctrl+B switches between the full sidebar and the icon rail, and it is remembered.
-- Sidebar sections · Today, Tasks (opens every open task) with the task lists and smart lists nested beneath it (+ New list), Calendar, Focus, Food, Workout, Insights, then Reflect (Journal, Habits) and Money (Expenses, Buying list, Spending), then Settings. Lists, Reflect and Money collapse and remember it; opening a page inside a collapsed section expands it, and dragging a task shows the lists.
+- Sidebar sections · Today, Tasks (opens every open task) with the task lists and smart lists nested beneath it (+ New list), Calendar, Focus, Food, Workout, Insights, then Reflect (Journal, Habits) and Money (Expenses, Spending), then Settings. Lists, Reflect and Money collapse and remember it; opening a page inside a collapsed section expands it, and dragging a task shows the lists.
 - Desktop sidebar · Toggle icon-only navigation at the wordmark. The browser remembers the preference. Phones keep a full-width drawer.
 
 - Dropdown · Quick capture, editor list selection and focus use the same keyboard and touch picker.
@@ -193,14 +187,14 @@ See BACKLOG.md for features under development.
 - Settings → Data · Download open scheduled tasks as a private .ics snapshot. Local times, durations and all-day dates are preserved. No personal logs or attachments are exported.
 
 - Today and Tasks · The Filter button stays in the list header. Use the quick-add date preview or open a task to edit its schedule.
-- Tasks, Buying List and Expenses · Press Enter to add from text or use the Add button to open the detail editor.
+- Tasks and Expenses · Press Enter to add from text or use the Add button to open the detail editor.
 
 - Release · Run ./bin/tempo --version to check the binary. See CHANGELOG.md for release notes, verification, upgrade and rollback.
 - Calendar system · Settings → Calendar & dates: Gregorian or Shamsi. Shamsi shows every date, picker, Calendar view, Insights period and Money month in the Solar Hijri calendar with English letters (e.g. Azar 26, 1405) and Saturday-first weeks; stored dates stay Gregorian. Under Shamsi, Monthly task repeats keep the Shamsi day of month (day 31 clamps to the month's last day and returns after short months, Esfand follows leap years, the anchor is stored with its calendar and recomputed if the setting changes; the picker reads "Monthly on day 26", and the server reads the calendar setting), and quick capture and inline add read Shamsi month names with a day and optional year, e.g. "pay rent 1 Dey" or "Azar 30 1405" (only 13xx/14xx years; a month name followed by am, pm, a colon or h is left as text).
 - Settings → Focus · Focus and break length (this browser, same storage as the Focus picker) and the break suggestion threshold.
 - Settings → Notifications and Data · Telegram status and commands for this Mac (no token fields), backup and CLI agent commands with copy buttons.
 
-- Food · Plan lunch and dinner, select any date to edit meals or log protein, and count only eaten meals and logged sources. Save recipes with numbered steps. Review ingredients before sending groceries to Buying List.
+- Food · Plan lunch and dinner, select any date to edit meals or log protein, and count only eaten meals and logged sources. Save recipes with numbered steps.
 - Habits · Choose an icon from the expanded emoji picker. Emoji colors are softened to match the Paper theme.
 - Journal · Photo attachments appear as thumbnails. Open the full photo in a modal and close it with Escape or the close button.
 - Habits · Weekly rows use a compact label. Selected weekdays are shown in habit details. Streaks skip scheduled rest days.

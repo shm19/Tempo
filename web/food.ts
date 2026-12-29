@@ -1,7 +1,5 @@
-import { catalog, newOrder, remaining, type Order } from "./purchases";
 import {
   shift,
-  type Draft,
   type FoodMeal,
   type Ingredient,
   type Item,
@@ -27,31 +25,6 @@ export const isHomeMeal = (meal: FoodMeal) =>
   meal.atHome ?? meal.name.trim().toLowerCase() !== "eating out";
 export const isEatingOut = (meal: FoodMeal) =>
   !meal.recipeId && !isHomeMeal(meal);
-const normalize = (value: string) => value.trim().toLocaleLowerCase();
-export function planGroceries(
-  ingredients: Ingredient[],
-  orders: Order[],
-  recipeTitle: string,
-  today: string,
-) {
-  const open = new Set(orders.filter(remaining).map((o) => normalize(o.title)));
-  const saved = catalog(orders);
-  const create: Draft[] = [];
-  for (const { name, amount } of ingredients) {
-    const key = normalize(name);
-    if (open.has(key)) {
-      continue;
-    }
-    open.add(key);
-    const match = saved.find((r) => normalize(r.order.title) === key);
-    const { id: _, ...draft } = newOrder(today, name, "Groceries", match);
-    create.push({
-      ...draft,
-      data: { ...draft.data, body: recipeTitle + " · " + amount },
-    });
-  }
-  return { create };
-}
 export function eatenProtein(day: DayData) {
   const eaten = mealSlots
     .map((slot) => day[slot])

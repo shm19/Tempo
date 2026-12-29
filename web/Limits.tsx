@@ -13,8 +13,8 @@ import {
   type Row,
 } from "./expenseData";
 import type { SettingsWrite } from "./useSettingsWrite";
-import { money, parsePrice } from "./purchases";
-import "./BuyingList.css";
+import { money, parsePrice } from "./money";
+import "./Money.css";
 import "./Expenses.css";
 
 type Props = {
@@ -52,11 +52,7 @@ export function Limits({
   const cal = useCalendar();
   const month = cal.monthKey(today);
   const uses = (c: string) =>
-    items.filter(
-      (x) =>
-        (x.kind === "expense" || x.kind === "purchase") &&
-        x.data.category === c,
-    ).length;
+    items.filter((x) => x.kind === "expense" && x.data.category === c).length;
   const orphans = [
     ...new Set(
       rows

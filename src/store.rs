@@ -260,80 +260,6 @@ fn validate_workout_day(data: &Value) -> Result<()> {
     Ok(())
 }
 
-fn product_id(id: &str) -> bool {
-    id.len() == 36
-        && id.bytes().enumerate().all(|(i, c)| match i {
-            8 | 13 | 18 | 23 => c == b'-',
-            _ => matches!(c, b'0'..=b'9' | b'a'..=b'f'),
-        })
-}
-
-fn valid_price(v: &Value) -> bool {
-    v.as_u64().is_some_and(|n| n <= 90_000_000_000)
-}
-
-fn validate_purchase(d: &Value) -> Result<()> {
-    ensure!(
-        d.as_object()
-            .is_some_and(|fields| fields.keys().all(|key| matches!(
-                key.as_str(),
-                "productId"
-                    | "category"
-                    | "quantity"
-                    | "estimate"
-                    | "priority"
-                    | "icon"
-                    | "body"
-                    | "due"
-                    | "payments"
-            ))),
-        "Unknown purchase field"
-    );
-    ensure!(
-        d["productId"].as_str().is_some_and(product_id),
-        "Provide a product UUID"
-    );
-    ensure!(
-        d.get("body").is_none_or(Value::is_string),
-        "Description must be text"
-    );
-    ensure!(
-        category_name(&d["category"]),
-        "Enter a category of at most 80 characters"
-    );
-    ensure!(
-        d["priority"].as_u64().is_some_and(|p| p <= 3),
-        "Use priority 0 to 3"
-    );
-    ensure!(
-        d.get("estimate").is_none_or(valid_price),
-        "Enter an estimated unit price in whole cents"
-    );
-    let mut remaining = d["quantity"]
-        .as_u64()
-        .filter(|q| (1..=99_999).contains(q))
-        .ok_or_else(|| anyhow!("Enter a quantity from 1 to 99999"))?;
-    let payments = d["payments"]
-        .as_array()
-        .ok_or_else(|| anyhow!("Provide a payments array"))?;
-    for payment in payments {
-        ensure!(
-            payment.as_object().is_some_and(|fields| fields.len() == 3)
-                && payment["date"].as_str().is_some_and(date_ok)
-                && valid_price(&payment["unit"]),
-            "Provide purchase date, quantity and unit price in whole cents"
-        );
-        let qty = payment["qty"]
-            .as_u64()
-            .filter(|q| (1..=remaining).contains(q))
-            .ok_or_else(|| {
-                anyhow!("Purchase quantity must be positive and fit the remaining order")
-            })?;
-        remaining -= qty;
-    }
-    Ok(())
-}
-
 fn validate_expense(title: &str, d: &Value) -> Result<()> {
     ensure!(
         d.as_object()
@@ -417,7 +343,10 @@ pub fn new_task(
     } else if preferred == "Inbox"
         || match settings["listOrder"].as_array() {
             Some(order) => order.iter().any(|list| list["name"] == preferred),
-            None => matches!(preferred, "Work" | "Soul" | "Career" | "Hobbies"),
+            None => matches!(
+                preferred,
+                "Work" | "Soul" | "Career" | "Hobbies" | BUYING_LIST
+            ),
         }
         || settings["lists"]
             .as_array()
@@ -518,7 +447,7 @@ impl Item {
                 "Use up to 12 unique tags of 1 to 32 characters with no surrounding spaces or control characters"
             );
         }
-        if matches!(self.kind.as_str(), "task" | "habit" | "purchase") {
+        if matches!(self.kind.as_str(), "task" | "habit") {
             if let Some(v) = d.get("icon") {
                 ensure!(
                     v.as_str().is_some_and(|s| s.chars().count() <= 16),
@@ -537,7 +466,7 @@ impl Item {
                 "Invalid attachment IDs or more than 32 attachments"
             );
         }
-        if matches!(self.kind.as_str(), "task" | "purchase") {
+        if self.kind == "task" {
             if let Some(t) = d.get("due") {
                 ensure!(
                     t.as_str().is_some_and(|s| s.is_empty() || date_ok(s)),
@@ -562,7 +491,6 @@ impl Item {
                     _ => validate_workout_day(d)?,
                 }
             }
-            "purchase" => validate_purchase(d)?,
             "expense" => validate_expense(&self.title, d)?,
             "task" => {
                 ensure!(
@@ -847,7 +775,8 @@ pub fn immediate(db: &Connection) -> Result<Transaction<'_>> {
     )?)
 }
 
-const SCHEMA_VERSION: i64 = 2;
+const SCHEMA_VERSION: i64 = 3;
+const BUYING_LIST: &str = "Buying list";
 const DEFAULT_CATEGORIES: [&str; 9] = [
     "Groceries",
     "Eating out",
@@ -935,16 +864,135 @@ fn migrate_order_categories(tx: &Transaction) -> Result<()> {
     Ok(())
 }
 
-fn backup_before_v2(db: &Connection, version: i64) -> Result<()> {
+fn buying_list_task(title: &str, order: &Value, left: u64) -> (String, Value) {
+    let mut data = json!({"list":BUYING_LIST,"done":false});
+    for key in ["priority", "icon"] {
+        if let Some(value) = order.get(key) {
+            data[key] = value.clone();
+        }
+    }
+    let estimate = order["estimate"]
+        .as_u64()
+        .map(|cents| format!("Estimated price: {}", cents as f64 / 100.0));
+    let body: Vec<String> = [order["body"].as_str().map(str::to_string), estimate]
+        .into_iter()
+        .flatten()
+        .filter(|line| !line.is_empty())
+        .collect();
+    if !body.is_empty() {
+        data["body"] = body.join("\n").into();
+    }
+    let title = if left > 1 {
+        let short: String = title.chars().take(1000).collect();
+        format!("{short} × {left}")
+    } else {
+        title.to_string()
+    };
+    (title, data)
+}
+
+fn payment_expense(order: &Value, payment: &Value) -> Option<Value> {
+    let qty = payment["qty"].as_u64().unwrap_or(1);
+    let amount = qty
+        .saturating_mul(payment["unit"].as_u64()?)
+        .min(90_000_000_000);
+    if amount == 0 {
+        return None;
+    }
+    let mut data = json!({
+        "amount": amount,
+        "category": order["category"].as_str().unwrap_or("Other"),
+    });
+    if (1..=999).contains(&qty) {
+        data["qty"] = qty.into();
+    }
+    if let Some(note) = order["body"].as_str().filter(|note| !note.is_empty()) {
+        data["note"] = note.into();
+    }
+    Some(data)
+}
+
+fn migrate_purchases(tx: &Transaction) -> Result<()> {
+    let orders = tx
+        .prepare("SELECT id,title,data FROM items WHERE kind='purchase' ORDER BY id")?
+        .query_map([], |r| {
+            Ok((
+                r.get::<_, i64>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+            ))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    let mut insert = tx.prepare("INSERT INTO items(kind,date,title,data) VALUES(?,?,?,?)")?;
+    for (id, title, text) in orders {
+        let order: Value = serde_json::from_str(&text).unwrap_or_else(|_| json!({}));
+        let mut left = order["quantity"].as_u64().unwrap_or(1);
+        for payment in order["payments"].as_array().into_iter().flatten() {
+            left = left.saturating_sub(payment["qty"].as_u64().unwrap_or(1));
+            if let (Some(day), Some(data)) =
+                (payment["date"].as_str(), payment_expense(&order, payment))
+            {
+                let short: String = title.chars().take(120).collect();
+                insert.execute(params!["expense", day, short, data.to_string()])?;
+            }
+        }
+        if left > 0 {
+            let (name, data) = buying_list_task(&title, &order, left);
+            let day = order["due"].as_str().filter(|d| date_ok(d)).unwrap_or("");
+            insert.execute(params!["task", day, name, data.to_string()])?;
+        }
+        tx.execute("DELETE FROM items WHERE id=?", [id])?;
+    }
+    add_buying_list(tx)
+}
+
+fn add_buying_list(tx: &Transaction) -> Result<()> {
+    let saved: Option<(i64, String)> = tx
+        .query_row("SELECT id,data FROM items WHERE kind='settings'", [], |r| {
+            Ok((r.get(0)?, r.get(1)?))
+        })
+        .optional()?;
+    let Some((id, text)) = saved else {
+        return Ok(());
+    };
+    let mut settings: Value = serde_json::from_str(&text).unwrap_or_else(|_| json!({}));
+    let Some(order) = settings.get_mut("listOrder").and_then(Value::as_array_mut) else {
+        return Ok(());
+    };
+    if order.iter().any(|list| list["name"] == BUYING_LIST) {
+        return Ok(());
+    }
+    let next = order
+        .iter()
+        .filter_map(|list| list["slot"].as_u64())
+        .fold(5, u64::max)
+        + 1;
+    for list in order.iter_mut().filter(|list| list["slot"] == 5) {
+        list["slot"] = next.into();
+    }
+    order.push(json!({"name":BUYING_LIST,"slot":5}));
+    tx.execute(
+        "UPDATE items SET data=?1, version=version+1 WHERE id=?2",
+        params![settings.to_string(), id],
+    )?;
+    Ok(())
+}
+
+fn backup_before_migration(db: &Connection, version: i64) -> Result<()> {
     let Some(path) = db.path().filter(|p| !p.is_empty()) else {
         return Ok(());
     };
     let has_items = db
         .prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='items'")?
         .exists([])?;
-    let copy = format!("{path}.before-v2.sqlite3");
-    if version < 2 && has_items && !Path::new(&copy).exists() {
-        db.execute("VACUUM INTO ?1", [copy])?;
+    let copy = format!("{path}.before-v{SCHEMA_VERSION}.sqlite3");
+    if version < SCHEMA_VERSION && has_items && !Path::new(&copy).exists() {
+        let partial = format!("{copy}.tmp");
+        if Path::new(&partial).exists() {
+            std::fs::remove_file(&partial)?;
+        }
+        db.execute("VACUUM INTO ?1", [&partial])?;
+        std::fs::rename(partial, copy)?;
     }
     Ok(())
 }
@@ -959,7 +1007,7 @@ fn migrate(db: &Connection) -> Result<()> {
     if version == SCHEMA_VERSION {
         return Ok(());
     }
-    backup_before_v2(db, version)?;
+    backup_before_migration(db, version)?;
     let tx = immediate(db)?;
     tx.execute_batch(
         "CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTOINCREMENT, version INTEGER NOT NULL DEFAULT 1, kind TEXT NOT NULL, date TEXT NOT NULL, title TEXT NOT NULL, data TEXT NOT NULL);
@@ -984,6 +1032,9 @@ fn migrate(db: &Connection) -> Result<()> {
     }
     if version < 2 {
         migrate_order_categories(&tx)?;
+    }
+    if version < 3 {
+        migrate_purchases(&tx)?;
     }
     tx.pragma_update(None, "user_version", SCHEMA_VERSION)?;
     Ok(tx.commit()?)
@@ -1085,11 +1136,7 @@ pub fn seed_automatic_habits(db: &Connection, today: &str) -> Result<()> {
             "expenses",
             "Log spending",
             "💰",
-            "SELECT min(day) FROM (
-                SELECT date AS day FROM items WHERE kind='expense'
-                UNION ALL
-                SELECT json_extract(p.value, '$.date') FROM items i, json_each(i.data,'$.payments') p WHERE i.kind='purchase'
-            )",
+            "SELECT min(date) FROM items WHERE kind='expense'",
         ),
         (
             "homeFood",
@@ -1334,12 +1381,6 @@ pub fn save_in(tx: &Connection, id: Option<i64>, mut item: Item) -> Result<Item>
                 "The source of an automatic habit cannot change"
             );
         }
-        if item.kind == "purchase" {
-            ensure!(
-                old["productId"] == item.data["productId"],
-                "The product of a saved order cannot change"
-            );
-        }
         ensure!(tx.execute("UPDATE items SET date=?,title=?,data=?,version=version+1 WHERE id=? AND kind=? AND version=?",params![item.date,item.title,data,id,item.kind,item.version])?==1,"Version conflict. Refresh and reapply your changes.");
         item.version += 1;
         item.id = id;
@@ -1420,8 +1461,6 @@ pub fn summary(db: &Connection, date: &str) -> Result<Value> {
           WHEN 'workout' THEN EXISTS(SELECT 1 FROM items i WHERE i.kind='workoutDay' AND i.date=?1
             AND json_extract(i.data,'$.completed')=1 AND coalesce(json_extract(i.data,'$.rest'),0)=0)
           WHEN 'expenses' THEN EXISTS(SELECT 1 FROM items i WHERE i.kind='expense' AND i.date=?1)
-            OR EXISTS(SELECT 1 FROM items i, json_each(i.data,'$.payments') p
-              WHERE i.kind='purchase' AND json_extract(p.value,'$.date')=?1)
           WHEN 'homeFood' THEN EXISTS(SELECT 1 FROM items i, json_each(i.data) meal
             WHERE i.kind='foodDay' AND i.date=?1 AND meal.key IN ('lunch','dinner')
             AND json_extract(meal.value,'$.eaten')=1

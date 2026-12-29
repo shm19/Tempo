@@ -19,7 +19,7 @@ import {
   type Row,
 } from "./expenseData";
 import type { ExpenseCategory } from "./model";
-import { money } from "./purchases";
+import { money } from "./money";
 
 export const count = (n: number, word: string) =>
   n + " " + word + (n === 1 ? "" : "s");

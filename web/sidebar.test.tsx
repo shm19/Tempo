@@ -101,7 +101,6 @@ it("orders the nav with lists under Tasks, then Reflect and Money, then Settings
     "Journal",
     "Habits",
     "Expenses",
-    "Buying list",
     "Spending",
     "Settings",
   ];

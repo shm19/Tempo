@@ -98,28 +98,6 @@ it("ignores activity before the habit start and on future dates", () => {
   );
   expect(auto.data.automaticDates).toEqual([today]);
 });
-it("counts purchase payment dates as spending", () => {
-  const [auto] = withAutomaticHabits(
-    [
-      habit("expenses"),
-      activity(
-        "purchase",
-        {
-          payments: [
-            { date: yesterday, qty: 1, unit: 100 },
-            { date: today, qty: 1, unit: 100 },
-          ],
-        } as unknown as Data,
-        "2026-12-01",
-      ),
-    ],
-    today,
-  );
-  expect([...(auto.data.automaticDates ?? [])].sort()).toEqual([
-    yesterday,
-    today,
-  ]);
-});
 it("completes a habit with several check-ins a day from one activity", () => {
   const counted = {
     ...habit("journal"),

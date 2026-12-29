@@ -15,7 +15,7 @@ import {
 } from "./expenseData";
 import { dayKey, type Draft, type Item } from "./model";
 import { preference } from "./preference";
-import { money } from "./purchases";
+import { money } from "./money";
 import { count } from "./SpendingParts";
 
 export function QuickExpense({

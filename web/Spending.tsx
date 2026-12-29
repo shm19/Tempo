@@ -30,8 +30,8 @@ import {
   trend,
   verdict,
 } from "./expenseData";
-import { money } from "./purchases";
-import "./BuyingList.css";
+import { money } from "./money";
+import "./Money.css";
 import "./Expenses.css";
 import "./Spending.css";
 
@@ -41,9 +41,7 @@ type Props = {
   put: (x: Item | Draft, quiet?: boolean) => Promise<Item>;
   help: (text: string, error?: boolean) => void;
   menuButton: ReactNode;
-  initialItem?: string;
   startAtLimits?: boolean;
-  openOrder?: (id: number) => void;
   openExpense?: (id: number) => void;
 };
 const tabs = [
@@ -63,15 +61,13 @@ export function Spending({
   put,
   help,
   menuButton,
-  initialItem,
   startAtLimits,
-  openOrder,
   openExpense,
 }: Props) {
   const cal = useCalendar();
   const now = cal.monthKey(today);
   const [month, setMonth] = useMonth(() => now);
-  const [tab, setTab] = useState<Tab>(initialItem ? "By item" : "Overview"),
+  const [tab, setTab] = useState<Tab>("Overview"),
     [chosen, choose] = useState("Eating out"),
     [limits, showLimits] = useState(!!startAtLimits);
   const prefs = preference(items, today);
@@ -289,8 +285,6 @@ export function Spending({
             month={month}
             today={today}
             pick={setMonth}
-            initialItem={initialItem}
-            openOrder={openOrder}
             openExpense={openExpense}
           />
         )}

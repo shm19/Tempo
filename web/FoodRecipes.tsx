@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { ChevronRight, Plus, ShoppingBag, X } from "lucide-react";
+import { ChevronRight, Plus, X } from "lucide-react";
 import { useAutosave, type Proceed, type SaveGuard } from "./Autosave";
 import { Alert, useConfirm } from "./Feedback";
 import type { FoodRecipe, Ingredient, RecipeData } from "./food";
@@ -11,10 +11,6 @@ type Props = {
   today: string;
   put: (item: Draft | Item) => Promise<Item>;
   guard: SaveGuard;
-  addGroceries: (
-    ingredients: Ingredient[],
-    recipeTitle: string,
-  ) => Promise<number>;
   plan?: (recipe: FoodRecipe) => void;
 };
 type Form = {
@@ -89,7 +85,6 @@ function RecipeEditor({
   today,
   guard,
   put,
-  addGroceries,
   plan,
   done,
   close,
@@ -106,10 +101,8 @@ function RecipeEditor({
     steps: recipe?.data.recipeSteps ?? [],
   }));
   const first = useRef(form);
-  const [review, setReview] = useState<number[] | null>(null);
   const [sending, send] = useState(false);
   const busy = useRef(false);
-  const [message, notify] = useState("");
   const [failure, fail] = useState("");
   const ask = useConfirm();
   const change = <K extends keyof Form>(key: K, value: Form[K]) =>
@@ -186,279 +179,182 @@ function RecipeEditor({
       send(false);
     }
   }
-  function reviewGroceries() {
-    fail("");
-    notify("");
-    void autosave.flush(() => setReview(data.ingredients.map((_, i) => i)));
-  }
-  async function sendGroceries() {
-    if (!review?.length || busy.current) return;
-    busy.current = true;
-    send(true);
-    fail("");
-    try {
-      const added = await addGroceries(
-        review.map((index) => data.ingredients[index]),
-        draft.title,
-      );
-      setReview(null);
-      notify(
-        added
-          ? added +
-              " ingredient" +
-              (added === 1 ? "" : "s") +
-              " added to Buying List."
-          : "Ingredients are already on the Buying List.",
-      );
-    } catch (error) {
-      fail(
-        error instanceof Error ? error.message : "Could not add ingredients.",
-      );
-    } finally {
-      busy.current = false;
-      send(false);
-    }
-  }
   return (
     <section className="foodRecipeEditor" aria-label="Recipe details">
       <div className="flex foodRecipeHeading">
-        <h2 className="grow">
-          {review ? "Review groceries" : recipe ? "Edit recipe" : "New recipe"}
-        </h2>
-        {!review && (
-          <button
-            type="button"
-            className="iconButton"
-            aria-label="Close recipe"
-            onClick={() => leave(close)}
-          >
-            <X />
-          </button>
-        )}
-      </div>
-      {review ? (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            void sendGroceries();
-          }}
+        <h2 className="grow">{recipe ? "Edit recipe" : "New recipe"}</h2>
+        <button
+          type="button"
+          className="iconButton"
+          aria-label="Close recipe"
+          onClick={() => leave(close)}
         >
-          <p>Uncheck ingredients you already have.</p>
-          <fieldset disabled={sending} className="foodRecipeFields">
-            {data.ingredients.map((ingredient, i) => (
-              <label className="foodGroceryRow" key={i}>
+          <X />
+        </button>
+      </div>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!recipe) void saveNew();
+        }}
+      >
+        <fieldset className="foodRecipeFields" disabled={sending}>
+          <label>
+            Recipe name
+            <input
+              value={form.title}
+              maxLength={120}
+              required
+              onChange={(e) => change("title", e.target.value)}
+            />
+          </label>
+          <div className="foodRecipeNumbers">
+            <label>
+              Servings
+              <input
+                type="number"
+                min="1"
+                max="99"
+                required
+                value={form.servings}
+                onChange={(e) => change("servings", e.target.value)}
+              />
+            </label>
+            <label>
+              Protein per serving (g)
+              <input
+                type="number"
+                min="0"
+                max="999"
+                step="any"
+                value={form.protein}
+                onChange={(e) => change("protein", e.target.value)}
+              />
+            </label>
+          </div>
+          <section aria-label="Ingredients">
+            <h3>Ingredients</h3>
+            {form.ingredients.map((ingredient, i) => (
+              <div className="foodIngredientRow" key={i}>
                 <input
-                  type="checkbox"
-                  checked={review.includes(i)}
+                  aria-label={"Ingredient " + (i + 1)}
+                  placeholder="Ingredient"
+                  maxLength={120}
+                  value={ingredient.name}
                   onChange={(e) =>
-                    setReview(
-                      e.target.checked
-                        ? [...review, i]
-                        : review.filter((index) => index !== i),
+                    change(
+                      "ingredients",
+                      form.ingredients.map((r, n) =>
+                        n === i ? { ...r, name: e.target.value } : r,
+                      ),
                     )
                   }
                 />
-                <strong className="grow">{ingredient.name}</strong>
-                <small>{ingredient.amount}</small>
-              </label>
+                <input
+                  aria-label={"Amount for ingredient " + (i + 1)}
+                  placeholder="e.g. 300 g"
+                  maxLength={80}
+                  value={ingredient.amount}
+                  onChange={(e) =>
+                    change(
+                      "ingredients",
+                      form.ingredients.map((r, n) =>
+                        n === i ? { ...r, amount: e.target.value } : r,
+                      ),
+                    )
+                  }
+                />
+                <button
+                  type="button"
+                  className="iconButton"
+                  aria-label={"Remove ingredient " + (i + 1)}
+                  onClick={() =>
+                    change(
+                      "ingredients",
+                      form.ingredients.filter((_, n) => n !== i),
+                    )
+                  }
+                >
+                  <X />
+                </button>
+              </div>
             ))}
-            <div className="flex foodRecipeActions">
-              <button
-                type="submit"
-                className="primary"
-                disabled={!review.length}
-              >
-                <ShoppingBag /> Add selected to Buying List
-              </button>
-              <button
-                type="button"
-                className="secondary"
-                onClick={() => {
-                  setReview(null);
-                  fail("");
-                }}
-              >
-                Back to recipe
-              </button>
-            </div>
-          </fieldset>
-        </form>
-      ) : (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!recipe) void saveNew();
-          }}
-        >
-          <fieldset className="foodRecipeFields" disabled={sending}>
-            <label>
-              Recipe name
-              <input
-                value={form.title}
-                maxLength={120}
-                required
-                onChange={(e) => change("title", e.target.value)}
-              />
-            </label>
-            <div className="foodRecipeNumbers">
-              <label>
-                Servings
-                <input
-                  type="number"
-                  min="1"
-                  max="99"
-                  required
-                  value={form.servings}
-                  onChange={(e) => change("servings", e.target.value)}
-                />
-              </label>
-              <label>
-                Protein per serving (g)
-                <input
-                  type="number"
-                  min="0"
-                  max="999"
-                  step="any"
-                  value={form.protein}
-                  onChange={(e) => change("protein", e.target.value)}
-                />
-              </label>
-            </div>
-            <section aria-label="Ingredients">
-              <h3>Ingredients</h3>
-              {form.ingredients.map((ingredient, i) => (
-                <div className="foodIngredientRow" key={i}>
-                  <input
-                    aria-label={"Ingredient " + (i + 1)}
-                    placeholder="Ingredient"
-                    maxLength={120}
-                    value={ingredient.name}
+            <button
+              type="button"
+              className="secondary"
+              disabled={form.ingredients.length >= maxRecipeRows}
+              onClick={() =>
+                change("ingredients", [...form.ingredients, emptyIngredient])
+              }
+            >
+              <Plus /> Ingredient
+            </button>
+          </section>
+          <section aria-label="Preparation steps">
+            <h3>Preparation steps</h3>
+            {form.steps.map((step, i) => (
+              <div className="foodStep" key={i}>
+                <label className="grow">
+                  Step {i + 1}
+                  <textarea
+                    rows={3}
+                    maxLength={4000}
+                    value={step}
                     onChange={(e) =>
-                      change(
-                        "ingredients",
-                        form.ingredients.map((r, n) =>
-                          n === i ? { ...r, name: e.target.value } : r,
-                        ),
-                      )
-                    }
-                  />
-                  <input
-                    aria-label={"Amount for ingredient " + (i + 1)}
-                    placeholder="e.g. 300 g"
-                    maxLength={80}
-                    value={ingredient.amount}
-                    onChange={(e) =>
-                      change(
-                        "ingredients",
-                        form.ingredients.map((r, n) =>
-                          n === i ? { ...r, amount: e.target.value } : r,
-                        ),
-                      )
-                    }
-                  />
-                  <button
-                    type="button"
-                    className="iconButton"
-                    aria-label={"Remove ingredient " + (i + 1)}
-                    onClick={() =>
-                      change(
-                        "ingredients",
-                        form.ingredients.filter((_, n) => n !== i),
-                      )
-                    }
-                  >
-                    <X />
-                  </button>
-                </div>
-              ))}
-              <button
-                type="button"
-                className="secondary"
-                disabled={form.ingredients.length >= maxRecipeRows}
-                onClick={() =>
-                  change("ingredients", [...form.ingredients, emptyIngredient])
-                }
-              >
-                <Plus /> Ingredient
-              </button>
-            </section>
-            <section aria-label="Preparation steps">
-              <h3>Preparation steps</h3>
-              {form.steps.map((step, i) => (
-                <div className="foodStep" key={i}>
-                  <label className="grow">
-                    Step {i + 1}
-                    <textarea
-                      rows={3}
-                      maxLength={4000}
-                      value={step}
-                      onChange={(e) =>
-                        change(
-                          "steps",
-                          form.steps.map((s, n) =>
-                            n === i ? e.target.value : s,
-                          ),
-                        )
-                      }
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    className="iconButton"
-                    aria-label={"Remove step " + (i + 1)}
-                    onClick={() =>
                       change(
                         "steps",
-                        form.steps.filter((_, n) => n !== i),
+                        form.steps.map((s, n) =>
+                          n === i ? e.target.value : s,
+                        ),
                       )
                     }
-                  >
-                    <X />
-                  </button>
-                </div>
-              ))}
-              <button
-                type="button"
-                className="secondary"
-                disabled={form.steps.length >= maxRecipeRows}
-                onClick={() => change("steps", [...form.steps, ""])}
-              >
-                <Plus /> Add step
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="iconButton"
+                  aria-label={"Remove step " + (i + 1)}
+                  onClick={() =>
+                    change(
+                      "steps",
+                      form.steps.filter((_, n) => n !== i),
+                    )
+                  }
+                >
+                  <X />
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              className="secondary"
+              disabled={form.steps.length >= maxRecipeRows}
+              onClick={() => change("steps", [...form.steps, ""])}
+            >
+              <Plus /> Add step
+            </button>
+          </section>
+          <div className="flex foodRecipeActions">
+            {!recipe && (
+              <button type="submit" className="primary" disabled={!!issue}>
+                Save recipe
               </button>
-            </section>
-            <div className="flex foodRecipeActions">
-              {!recipe && (
-                <button type="submit" className="primary" disabled={!!issue}>
-                  Save recipe
-                </button>
-              )}
-              {recipe && plan && (
-                <button
-                  className="secondary"
-                  type="button"
-                  onClick={() => leave(() => plan(recipe))}
-                >
-                  Plan a serving
-                </button>
-              )}
-              {recipe && (
-                <button
-                  type="button"
-                  className="primary"
-                  disabled={!!issue || !data.ingredients.length}
-                  onClick={reviewGroceries}
-                >
-                  <ShoppingBag /> Review ingredients for Buying List
-                </button>
-              )}
-            </div>
-          </fieldset>
-        </form>
-      )}
+            )}
+            {recipe && plan && (
+              <button
+                className="secondary"
+                type="button"
+                onClick={() => leave(() => plan(recipe))}
+              >
+                Plan a serving
+              </button>
+            )}
+          </div>
+        </fieldset>
+      </form>
       {issue && form.title.trim() && <small>{issue}</small>}
       {recipe && autosave.indicator(close)}
       {failure && <Alert error>{failure}</Alert>}
-      {message && <Alert>{message}</Alert>}
     </section>
   );
 }

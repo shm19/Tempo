@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { money, parsePrice } from "./purchases";
+import { money, parsePrice } from "./money";
 
 it("shows two decimals for fractional amounts and none for whole amounts", () => {
   expect([4460, 1450, 1498, 5].map(money)).toEqual([

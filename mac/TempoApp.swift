@@ -302,11 +302,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate,
           return i
         }(),
         {
-          let i = item("Buying list", #selector(goTo(_:)), "")
-          i.representedObject = "Buying list"
-          return i
-        }(),
-        {
           let i = item("Spending", #selector(goTo(_:)), "")
           i.representedObject = "Spending"
           return i

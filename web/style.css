@@ -298,19 +298,17 @@ button:is(.danger, .red):not(.primary):hover:not(:disabled) {
   background: var(--paper-deep);
   color: var(--text);
 }
-:is(.taskRow, .buySaved, .expenseRow, .itemRow, .spCat, .libraryRow):not(
+:is(.taskRow, .expenseRow, .itemRow, .spCat, .libraryRow):not(
     [aria-pressed="true"],
     [aria-current="true"],
-    [data-selected="true"],
-    .buySelected
+    [data-selected="true"]
   ):not(:disabled):is(:hover, :focus-within) {
   background: var(--nav-hover-soft);
 }
-:is(.taskRow, .buySaved, .expenseRow, .itemRow, .libraryRow):is(
+:is(.taskRow, .expenseRow, .itemRow, .libraryRow):is(
     [aria-pressed="true"],
     [aria-current="true"],
-    [data-selected="true"],
-    .buySelected
+    [data-selected="true"]
   ):not(:disabled) {
   background: var(--nav-hover);
 }

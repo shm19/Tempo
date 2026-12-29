@@ -265,17 +265,6 @@ it("Today page has no Add today label, spending page, banner or habit strip", as
   vi.unstubAllGlobals();
 });
 
-it("Spending total includes Buying list payments made today", () => {
-  const order = item(7, "purchase", "Soap", today, {
-    category: "Home",
-    payments: [{ date: today, qty: 2, unit: 500 }],
-  } as unknown as Item["data"]);
-  view([order]);
-  const card = within(screen.getByRole("region", { name: "Spending today" }));
-  expect(card.getAllByText("10").length).toBeGreaterThan(0);
-  expect(card.getByText("Soap")).toBeTruthy();
-});
-
 it("Start is hidden while a session is paused", () => {
   localStorage.setItem(
     "tempo.timer.v1",

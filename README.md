@@ -34,7 +34,7 @@ The sidebar is organised in three groups, and so is this list.
 | **Fast capture** | Type `Plan QA tomorrow at 3pm for 45m due Friday remind me 10m before` and Tempo fills in the fields. Type `~` to pick a list and `!` to pick a priority. ⌥A jumps to the Add task field, ⌘⇧Enter opens Quick Capture, and the Mac app adds global shortcuts from any app: ⌥⌘A for a task and ⌥⌘S for an expense. |
 | **Calendar** | Day, week and month views. Drag and resize timed tasks; saved focus sessions show on the grid. |
 | **Focus** | Pomodoro and stopwatch, linked to a task. Saved sessions build a focus record you can edit or delete. |
-| **Food** | Plan lunch and dinner for the week, log protein, keep recipes with steps and send ingredients to the Buying list. |
+| **Food** | Plan lunch and dinner for the week, log protein and keep recipes with steps. |
 | **Workout** | A move library, groups that repeat on chosen weekdays, set logging (weight, band or bodyweight) and monthly progress per exercise. |
 | **Insights** | Focus time per day by week, filtered by list or priority, with a per-day breakdown. Below it, mood by journal tag. |
 
@@ -50,7 +50,6 @@ The sidebar is organised in three groups, and so is this list.
 | | |
 |---|---|
 | **Expenses** | A quiet ledger. Type `lunch 9.80` and press Enter; the category is guessed from keywords. Month picker, search and a category filter. |
-| **Buying list** | Things to buy, as task-like rows with quantity, estimated price, due date and priority. Buying an item records the purchase once, as spending. |
 | **Spending** | Overview, By category, Trends, Weekly and By item tabs, including unit-price history for repeat purchases. |
 | **Limits** | Optional monthly limits per category. They show on Spending and Limits only and never block or nag. |
 
@@ -100,9 +99,9 @@ A short version of [docs/feature-map.md](docs/feature-map.md), which lists every
 | **Today** | Overdue and today's tasks · habit, focus, journal and spending cards |
 | **Calendar** | Day, week and month · drag and resize in 5-minute steps · focus sessions on the grid · `.ics` export |
 | **Focus and Insights** | Pomodoro and stopwatch · linked tasks · editable session record · focus per day with list and priority filters · per-day breakdown · mood by tag |
-| **Food and Workout** | Weekly meal plan · protein log · recipes to Buying list · move library · weekday groups · set logging · monthly progress |
+| **Food and Workout** | Weekly meal plan · protein log · recipes · move library · weekday groups · set logging · monthly progress |
 | **Reflect** | Journal with template, mood, `#tags`, photos and voice · earlier notes · habits with goals, streaks and history · automatic habits |
-| **Money** | Expenses with quick add and keyword categories · Buying list with partial purchases · Spending tabs · per-category limits |
+| **Money** | Expenses with quick add and keyword categories · Spending tabs · per-category limits |
 | **Workspace** | Paper theme · collapsible sidebar sections · ⌘F search · autosave · 10-second Undo · conflict copies · reduced motion support |
 | **Automation** | CLI · daily JSON summary · backups · optional weekly report · Telegram bot |
 
