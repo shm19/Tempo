@@ -1,3 +1,19 @@
+# Unreleased
+
+## Changed
+
+- **Buying list** is now a normal task list. Its page, orders and "Add to Buying list" in recipes are gone. Saved orders are converted once: what is still to buy becomes tasks, what was bought becomes expenses.
+- **Expenses** take a number of items and words such as yesterday in one line, and ⌥⌘S opens a quick expense dialog.
+- **Today** groups tasks by list, **Tasks** opens every open task, and the Due today smart list is gone.
+- **Calendar** marks the current time and shows tasks without an hour on top of their day.
+- **Lists** and smart lists have a right-click menu to rename, move and delete.
+- **Mac app** sends reminders as macOS notifications and remembers full screen.
+- **Look:** olive main buttons, priority flags with a word, and light notices at the bottom right.
+
+## Upgrade from 2.0.0
+
+The first start converts the database to version 3 and first writes a copy next to it, ending in `.before-v3.sqlite3`. The 2.0.0 server cannot open the converted database, so going back needs the old binary together with that copy.
+
 # Tempo 2.0.0
 
 Released December 20, 2026 · Apple Silicon Mac · [README](README.md) · [feature map](docs/feature-map.md)

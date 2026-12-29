@@ -30,9 +30,9 @@ The sidebar is organised in three groups, and so is this list.
 |---|---|
 | **Today** | The home page. Overdue and today's tasks with inline add, plus cards for today's habits, focus minutes, the journal and today's spending. Each card opens its full page. |
 | **Tasks** | Lists with emoji icons, priorities, checklists, descriptions, attachments, repeats (daily, chosen weekdays, monthly), deadlines and reminders. Drag to reorder or move between lists. A Completed group closes each list. |
-| **Smart lists** | Saved filters in the sidebar. Due today, Tomorrow and Next 7 days come built in; save any filter (lists, priority, due, sort) as your own. |
+| **Smart lists** | Saved filters in the sidebar. Tomorrow and Next 7 days come built in; save any filter (lists, priority, due, sort) as your own. Right-click a list or smart list to rename, move or delete it. |
 | **Fast capture** | Type `Plan QA tomorrow at 3pm for 45m due Friday remind me 10m before` and Tempo fills in the fields. Type `~` to pick a list and `!` to pick a priority. ⌥A jumps to the Add task field, ⌘⇧Enter opens Quick Capture, and the Mac app adds global shortcuts from any app: ⌥⌘A for a task and ⌥⌘S for an expense. |
-| **Calendar** | Day, week and month views. Drag and resize timed tasks; saved focus sessions show on the grid. |
+| **Calendar** | Day, week and month views. A line marks the current time, tasks without an hour sit on top of their day, and timed tasks drag and resize. Saved focus sessions show on the grid. |
 | **Focus** | Pomodoro and stopwatch, linked to a task. Saved sessions build a focus record you can edit or delete. |
 | **Food** | Plan lunch and dinner for the week, log protein and keep recipes with steps. |
 | **Workout** | A move library, groups that repeat on chosen weekdays, set logging (weight, band or bodyweight) and monthly progress per exercise. |
@@ -49,7 +49,7 @@ The sidebar is organised in three groups, and so is this list.
 
 | | |
 |---|---|
-| **Expenses** | A quiet ledger. Type `lunch 9.80` and press Enter; the category is guessed from keywords. Month picker, search and a category filter. |
+| **Expenses** | A quiet ledger. Type `lunch 9.80` and press Enter; the category is guessed from keywords. `5 tuna 250 yesterday` also sets the number of items and the day. Month picker, search and a category filter. |
 | **Spending** | Overview, By category, Trends, Weekly and By item tabs, including unit-price history for repeat purchases. |
 | **Limits** | Optional monthly limits per category. They show on Spending and Limits only and never block or nag. |
 
@@ -67,12 +67,12 @@ All screenshots use invented demo data.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/tasks.png" alt="Due today smart list with the ~ list picker open"><br><sub><b>Tasks</b>: the Due today smart list with the <code>~</code> list picker open</sub></td>
-    <td width="50%"><img src="docs/screenshots/calendar.png" alt="Calendar week view"><br><sub><b>Calendar</b>: week view with tasks and focus sessions</sub></td>
+    <td width="50%"><img src="docs/screenshots/tasks.png" alt="Tasks grouped by list with the ~ list picker open"><br><sub><b>Tasks</b>: grouped by list, with the <code>~</code> list picker open</sub></td>
+    <td width="50%"><img src="docs/screenshots/calendar.png" alt="Calendar week view"><br><sub><b>Calendar</b>: week view with the current time, tasks and focus sessions</sub></td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/focus.png" alt="Focus timer and focus record"><br><sub><b>Focus</b>: Pomodoro timer and session record</sub></td>
-    <td><img src="docs/screenshots/insights.png" alt="Insights focus time per day chart"><br><sub><b>Insights</b>: focus time per day</sub></td>
+    <td><img src="docs/screenshots/insights.png" alt="Insights focus time per day chart"><br><sub><b>Insights</b>: focus time per day and mood by tag</sub></td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/journal.png" alt="Journal entry with mood and tags"><br><sub><b>Journal</b>: mood, <code>#tags</code> and entry previews</sub></td>
@@ -83,7 +83,7 @@ All screenshots use invented demo data.
     <td><img src="docs/screenshots/workout.png" alt="Workout week with a completed session"><br><sub><b>Workout</b>: weekly plan and set log</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/spending.png" alt="Spending weekly tab stacked by category"><br><sub><b>Spending</b>: this week by category</sub></td>
+    <td><img src="docs/screenshots/spending.png" alt="Spending weekly tab stacked by category"><br><sub><b>Spending</b>: one week by category</sub></td>
     <td></td>
   </tr>
 </table>
@@ -96,13 +96,13 @@ A short version of [docs/feature-map.md](docs/feature-map.md), which lists every
 |---|---|
 | **Capture** | Inline Add task on every list · Quick Capture (⌘⇧Enter) · global ⌥⌘A (task) and ⌥⌘S (expense) in the Mac app · English date, time, duration, deadline and reminder parsing (Shamsi month names too) · `~list` and `!priority` tokens · task defaults in Settings |
 | **Tasks** | Lists with icons · priorities · checklists · descriptions and media · daily, weekly and monthly repeats · drag to reorder and move · right-click menu · Completed group · filters as chips · smart lists |
-| **Today** | Overdue and today's tasks · habit, focus, journal and spending cards |
-| **Calendar** | Day, week and month · drag and resize in 5-minute steps · focus sessions on the grid · `.ics` export |
+| **Today** | Overdue and today's tasks grouped by list · habit, focus, journal and spending cards |
+| **Calendar** | Day, week and month · current-time line · tasks without an hour on top · drag and resize in 5-minute steps · focus sessions on the grid · `.ics` export |
 | **Focus and Insights** | Pomodoro and stopwatch · linked tasks · editable session record · focus per day with list and priority filters · per-day breakdown · mood by tag |
 | **Food and Workout** | Weekly meal plan · protein log · recipes · move library · weekday groups · set logging · monthly progress |
 | **Reflect** | Journal with template, mood, `#tags`, photos and voice · earlier notes · habits with goals, streaks and history · automatic habits |
-| **Money** | Expenses with quick add and keyword categories · Spending tabs · per-category limits |
-| **Workspace** | Paper theme · collapsible sidebar sections · ⌘F search · autosave · 10-second Undo · conflict copies · reduced motion support |
+| **Money** | Expenses with quick add, number of items and keyword categories · Spending tabs · per-category limits |
+| **Workspace** | Paper theme · collapsible sidebar sections · ⌘F search · autosave · 10-second Undo · conflict copies · reduced motion support · macOS notifications from the Mac app |
 | **Automation** | CLI · daily JSON summary · backups · optional weekly report · Telegram bot |
 
 ## Getting started
@@ -164,7 +164,7 @@ The second command restarts the service; use it after replacing `bin/tempo`. A n
 mac/build.sh --install
 ```
 
-This builds a small native Swift/WebKit window (only the Xcode command line tools are needed) and copies it to `~/Applications/Tempo.app`. It opens the service on port 4300 and starts it through launchd if it is down. It adds native sidebar controls and menus, a menu bar item with New Task, New Expense and page shortcuts, and two global hotkeys that work from any app: **⌥⌘A** for Quick Capture and **⌥⌘S** for the Add an expense field. The browser version keeps working on the same data.
+This builds a small native Swift/WebKit window (only the Xcode command line tools are needed) and copies it to `~/Applications/Tempo.app`. It opens the service on port 4300 and starts it through launchd if it is down. It adds native sidebar controls and menus, a menu bar item with New Task, New Expense and page shortcuts, and two global hotkeys that work from any app: **⌥⌘A** for Quick Capture and **⌥⌘S** for a quick expense. It also sends task, habit and journal reminders as macOS notifications, even with the window closed. The browser version keeps working on the same data.
 
 ## CLI
 

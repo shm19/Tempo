@@ -1,3 +1,3 @@
-Follow the shayan-workflow skill and docs/decisions.md. Start with BACKLOG.md, docs/feature-map.md, docs/journeys/daily.md and docs/architecture/domain-model.md. Commit each verified row locally under rule 9. Ask before pushing. No remote has been chosen.
+Follow the shayan-workflow skill and docs/decisions.md. Start with BACKLOG.md, docs/feature-map.md, docs/journeys/daily.md and docs/architecture/domain-model.md. Commit each verified row locally under rule 9. Ask before pushing: the remote is the public repo github.com/shm19/Tempo (decision 30), so never commit personal data, and data/ stays git-ignored. Ask before switching the live app on port 4300 or reinstalling the Mac app, and back up data/ first.
 
 Use npm run dev, npm run dev:api, npm run typecheck, npm run lint, npm test, npm run build and npm run ci. Rust stable with rustfmt and clippy is required.

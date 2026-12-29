@@ -5,8 +5,9 @@ Kinds and data fields
 - journal {mood?:number from 1 to 5,body:string,media?:number[]} one per date
 - note {body:string,media?:number[]}
 - Habit days contains unique completed dates. Optional progress maps dates to partial counts below goal (1–99 per scheduled day). Frequency defaults to daily. Weekly uses weekdays (0–6 starting Sunday). Interval uses a day count (1–365) anchored to the start date. Optional icon and habitReminder (local HH:mm) control display and in-app alerts. Changing the schedule recalculates eligible days while retaining completed dates.
+- expense {amount:number whole cents,category:string,qty?:number from 1 to 999,note?:string,media?:number[]} dated on the day it was paid; amount is the total for all items
 - focus or activity {time:string HH:mm,minutes:number,list?:string,taskId?:number}
-- settings {journalTemplate?:string,reminder:string HH:mm or empty,breakMinutes?:number,lists?:string[],listIcons?:Record<string,string>,defaultDate?:string,defaultPriority?:number,defaultList?:string} singleton with date of last edit
+- settings {journalTemplate?:string,reminder:string HH:mm or empty,breakMinutes?:number,lists?:string[],listOrder?:{name:string,slot:number}[],listIcons?:Record<string,string>,smartLists?:SmartList[],expenseCategories?:{name,icon?,limit?,warnAt?,keywords?}[],defaultDate?:string,defaultPriority?:number,defaultList?:string} singleton with date of last edit
 Task due is an optional YYYY-MM-DD deadline. Task reminder is optional YYYY-MM-DDTHH:mm in the server's local time. Minutes doubles as the estimate. Web quick capture parses English locally.
 
 The client echoes version on each PUT. A stale edit returns 409. New uploads stay in the connection's in-memory staging table for up to one hour of eligibility. A successful save promotes the bytes in the same transaction as the item. The aggregate staging limit is 160 MiB. Each attachment is capped at 20 MiB.
@@ -21,6 +22,10 @@ An empty date on a task means unscheduled. Clearing the date removes scheduling 
 Manual order uses a decimal position string on the moved task. Unmoved tasks use priority, date, time and ID. A move into another list updates list and position together in the existing versioned write.
 
 Completing an open task records the server’s local day in completedOn. Reopening clears it. A new task already checked in the editor supplies the device’s local day on its first save. Completed imports can supply a valid date or leave it unknown. Historical completions without a date remain unchanged.
+
+Things to buy are ordinary tasks in the list named Buying list. Schema version 3 removed the older purchase kind (decision 32). Opening an older database converts it once, after writing <db>.before-v3.sqlite3 beside it. An older server refuses a newer database, so going back needs the old binary together with that copy.
+
+POST `/api/lists/replace` renames or deletes a list in one transaction and moves its tasks and smart filters.
 
 ## Recovery and calendar identity in 1.0.0
 
