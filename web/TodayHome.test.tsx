@@ -190,25 +190,32 @@ const tasks = (items: Item[]) =>
     />,
   );
 
-it("Tasks card groups Overdue, Today and a collapsed Done today", () => {
+it("Tasks card groups Overdue, pinned, each list and a collapsed Done today", () => {
   tasks([
-    task(1, "Late one", "2026-12-12"),
+    task(1, "Late one", "2026-12-12", { pinned: true }),
     task(2, "Plain", today),
     task(3, "Morning", today, { time: "08:00" }),
     task(4, "Finished", today, { done: true, completedOn: today }),
     task(5, "Tomorrow task", "2026-12-15"),
+    task(6, "No list", today, { list: undefined }),
+    task(7, "Kept on top", today, { pinned: true }),
   ]);
   expect(screen.getByRole("heading", { name: "Tasks" })).toBeTruthy();
-  const labels = screen
-    .getAllByRole("button", { expanded: true })
-    .map((b) => b.textContent);
-  expect(labels.some((t) => t?.startsWith("Overdue"))).toBe(true);
-  expect(labels.some((t) => t?.startsWith("Today"))).toBe(true);
-  expect(screen.getByText("Late one")).toBeTruthy();
-  const order = screen
-    .getAllByText(/^(Plain|Morning)$/)
-    .map((n) => n.textContent);
-  expect(order).toEqual(["Morning", "Plain"]);
+  const groups = [...document.querySelectorAll(".taskGroup")].map((g) => [
+    g.querySelector(".groupLabel")?.textContent,
+    ...[
+      ...g.querySelectorAll(
+        ".taskName .completed, .taskName > span:first-child",
+      ),
+    ].map((n) => n.textContent),
+  ]);
+  expect(groups).toEqual([
+    ["Overdue1", "Late one"],
+    ["Pinned1", "Kept on top"],
+    ["Inbox1", "No list"],
+    ["Work2", "Morning", "Plain"],
+    ["Done today1"],
+  ]);
   expect(screen.queryByText("Tomorrow task")).toBeNull();
   expect(screen.queryByText("Finished")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: /^Done today/ }));
@@ -408,8 +415,8 @@ it("Tomorrow has N opens Tasks filtered by Due tomorrow when the list was delete
   vi.unstubAllGlobals();
 });
 
-it("Today rows show their list name and the priority word after the title", () => {
-  tasks([task(1, "Ship it", today, { list: "Home", priority: 3 })]);
+it("overdue rows show their list name and the priority word after the title", () => {
+  tasks([task(1, "Ship it", "2026-12-12", { list: "Home", priority: 3 })]);
   const meta = document.querySelector(".taskRow .meta")!;
   expect(meta.querySelector(".listTag")?.textContent).toBe("Home");
   const chip = meta.previousElementSibling!;

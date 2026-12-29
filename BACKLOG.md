@@ -109,6 +109,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T217 BUILT · Full screen has no toolbar strip (owner: "get rid of the black line at the top with a sidebar icon"). It slides in with the menu bar when the pointer reaches the top edge, in light colours.
 - T218 BUILT · ⌘B shows or hides the sidebar (owner: "add command + b for toggling the side bar").
 - T219 BUILT · macOS notifications for task, habit and journal reminders from the Mac app (owner: "Yes, add them"). Before this, reminders were only a banner inside an open window.
+- T220 BUILT · Today groups its tasks by list like the Tasks page (owner: "I want to see the same grouping for tasks list that we had on tasks page on Today page (home) as well"). Overdue stays on top and Done today stays collapsed.
 
 ## Design pass
 

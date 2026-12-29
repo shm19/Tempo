@@ -753,32 +753,35 @@ function TasksView(props: TaskProps) {
       !x.data.done &&
       matchesFilter(x, { ...blankFilter, due: "tomorrow" }, today),
   ).length;
-  const todayGroups =
-    page === "Today" && !list
-      ? [
-          {
-            title: "Overdue",
-            idx: -3,
-            tone: "late",
-            rows: tasks.filter((x) => !x.data.done && overdue(x)),
-          },
-          {
-            title: "Today",
-            idx: -3,
-            rows: tasks
-              .filter((x) => !x.data.done && !overdue(x))
-              .sort((a, b) =>
-                filters.sort === "due" && !props.filter ? byTime(a, b) : 0,
-              ),
-          },
-          {
-            title: "Done today",
-            idx: -2,
-            startClosed: true,
-            rows: done,
-          },
-        ]
-      : undefined;
+  const home = page === "Today" && !list;
+  const open = tasks.filter((x) => !x.data.done);
+  const late = home ? open.filter(overdue) : [];
+  const current = home ? open.filter((x) => !overdue(x)) : open;
+  if (home && filters.sort === "due" && !props.filter) current.sort(byTime);
+  const groups = [
+    { key: "overdue", title: "Overdue", idx: -3, tone: "late", rows: late },
+    {
+      key: "pinned",
+      title: "Pinned",
+      idx: -1,
+      rows: current.filter((x) => x.data.pinned),
+    },
+    ...lists.map((name, idx) => ({
+      key: "list-" + name,
+      title: name,
+      idx,
+      rows: current.filter(
+        (x) => !x.data.pinned && (x.data.list || "Inbox") === name,
+      ),
+    })),
+    {
+      key: "completed" + Boolean(query),
+      title: home ? "Done today" : "Completed",
+      idx: -2,
+      startClosed: home,
+      rows: done,
+    },
+  ];
   return (
     <>
       <Capture {...props} inline visible={visible} />
@@ -970,69 +973,36 @@ function TasksView(props: TaskProps) {
                       })}
         />
       )}
-      {todayGroups &&
-        !todayGroups[0].rows.length &&
-        !todayGroups[1].rows.length &&
-        done.length > 0 && (
-          <div className="allDone">
-            <svg viewBox="0 0 64 52" aria-hidden="true">
-              <path className="draw" d="M6 30l14 13L58 8" />
-              <path d="M4 48h56" strokeDasharray="2 5" />
-            </svg>
-            <div>
-              <h3>All done for today</h3>
-              <span className="quiet">
-                {done.length} {done.length === 1 ? "task" : "tasks"} finished.
-              </span>
-              {tomorrowCount > 0 && (
-                <button className="ghost" onClick={props.openTomorrow}>
-                  Tomorrow has {tomorrowCount}{" "}
-                  {tomorrowCount === 1 ? "task" : "tasks"}
-                </button>
-              )}
-            </div>
+      {home && !open.length && done.length > 0 && (
+        <div className="allDone">
+          <svg viewBox="0 0 64 52" aria-hidden="true">
+            <path className="draw" d="M6 30l14 13L58 8" />
+            <path d="M4 48h56" strokeDasharray="2 5" />
+          </svg>
+          <div>
+            <h3>All done for today</h3>
+            <span className="quiet">
+              {done.length} {done.length === 1 ? "task" : "tasks"} finished.
+            </span>
+            {tomorrowCount > 0 && (
+              <button className="ghost" onClick={props.openTomorrow}>
+                Tomorrow has {tomorrowCount}{" "}
+                {tomorrowCount === 1 ? "task" : "tasks"}
+              </button>
+            )}
           </div>
-        )}
-      {todayGroups?.map((g) => (
+        </div>
+      )}
+      {groups.map(({ key, ...group }) => (
         <TaskGroup
-          key={g.title}
-          title={g.title}
-          idx={g.idx}
-          tone={g.tone}
-          startClosed={g.startClosed}
+          key={key}
+          {...group}
           options={props}
           manual={() => setFilters({ ...filters, sort: "manual" })}
           openActions={openActions}
           expandDone={!!query}
-          rows={g.rows}
         />
       ))}
-      {!todayGroups &&
-        ["Pinned", ...lists, "Completed"].map((l, j) => {
-          const idx = j === 0 ? -1 : j === lists.length + 1 ? -2 : j - 1;
-          return (
-            <TaskGroup
-              key={idx === -2 ? "completed" + Boolean(query) : idx}
-              title={l}
-              idx={idx}
-              options={props}
-              manual={() => setFilters({ ...filters, sort: "manual" })}
-              openActions={openActions}
-              expandDone={!!query}
-              rows={
-                idx === -2
-                  ? done
-                  : tasks.filter(
-                      (t) =>
-                        !t.data.done &&
-                        (idx === -1
-                          ? t.data.pinned
-                          : !t.data.pinned && t.data.list === l),
-                    )
-              }
-            />
-          );
-        })}
     </>
   );
 }
