@@ -33,3 +33,7 @@ Today and Tasks split (2026-12-29, extends decisions 13, 14 and 15). The Due tod
 ## D38
 
 Lists are managed in the sidebar (2026-12-29). Right-click or the … button renames, moves and deletes lists and smart lists. Renaming carries tasks and saved filters along; deleting a list moves its tasks to Inbox. Inbox can only be moved.
+
+## D42
+
+Unticking a repeating task (2026-12-29). The next copy it made is removed when it is untouched: never edited, moved, completed or used in a focus session. A changed copy stays, and so does the copy when the repeat was turned off in the same edit. Ticking the task again makes a new copy.

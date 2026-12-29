@@ -474,12 +474,14 @@ fn completing_a_reopened_repeat_replaces_a_deleted_copy_only() -> Result<()> {
     store::save(&db, None, task)?;
     toggle(true)?;
     db.execute(
-        "UPDATE items SET title='Renamed', date='2026-12-01' WHERE id<>1",
+        "UPDATE items SET title='Renamed', date='2026-12-01', version=version+1 WHERE id<>1",
         [],
     )?;
     toggle(false)?;
     toggle(true)?;
-    assert_eq!(store::items(&db, None)?.len(), 2);
+    let all = store::items(&db, None)?;
+    assert_eq!(all.len(), 2);
+    assert!(all.iter().any(|x| x.title == "Renamed"));
     toggle(false)?;
     db.execute("DELETE FROM items WHERE id<>1", [])?;
     toggle(true)?;
@@ -494,6 +496,62 @@ fn completing_a_reopened_repeat_replaces_a_deleted_copy_only() -> Result<()> {
     db.execute("DELETE FROM successors", [])?;
     toggle(true)?;
     assert_eq!(store::items(&db, None)?.len(), 1);
+    Ok(())
+}
+
+#[test]
+fn unticking_a_repeat_removes_only_an_untouched_copy() -> Result<()> {
+    let ids = |db: &rusqlite::Connection| -> Result<Vec<i64>> {
+        Ok(store::items(db, None)?
+            .into_iter()
+            .filter(|x| x.kind == "task")
+            .map(|x| x.id)
+            .collect())
+    };
+    let find = |db: &rusqlite::Connection, id: i64| -> Result<store::Item> {
+        Ok(store::items(db, None)?
+            .into_iter()
+            .find(|x| x.id == id)
+            .unwrap())
+    };
+    for case in ["untouched", "edited", "completed", "focused", "repeat off"] {
+        let db = database();
+        let mut task = store::Item::task("Water plants", "2026-12-14", "Home");
+        task.data["repeat"] = "daily".into();
+        let parent = store::save(&db, None, task)?.id;
+        store::done(&db, parent)?;
+        let copy = *ids(&db)?.iter().find(|id| **id != parent).unwrap();
+        let mut reopened = find(&db, parent)?;
+        reopened.data["done"] = false.into();
+        match case {
+            "edited" => {
+                let mut edited = find(&db, copy)?;
+                edited.title = "Water the balcony".into();
+                store::save(&db, Some(copy), edited)?;
+            }
+            "completed" => {
+                store::done(&db, copy)?;
+            }
+            "focused" => {
+                store::save(
+                    &db,
+                    None,
+                    record("focus", json!({"minutes":25,"time":"15:00","taskId":copy})),
+                )?;
+            }
+            "repeat off" => {
+                reopened.data.as_object_mut().unwrap().remove("repeat");
+            }
+            _ => {}
+        }
+        store::save(&db, Some(parent), reopened)?;
+        assert_eq!(ids(&db)?.contains(&copy), case != "untouched", "{case}");
+        if case == "untouched" {
+            assert_eq!(ids(&db)?, [parent]);
+            store::done(&db, parent)?;
+            assert_eq!(ids(&db)?.len(), 2);
+        }
+    }
     Ok(())
 }
 

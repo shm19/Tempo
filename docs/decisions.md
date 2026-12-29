@@ -45,3 +45,4 @@ Index: one line per decision. Open only the areas you are changing. To add one, 
 | [D39](decisions/calendar.md#d39) | 2026-12-29 | calendar | Calendar marks the current time and puts tasks without an hour on top of their day. | active |
 | [D40](decisions/design.md#d40) | 2026-12-28 | design | Notices are light cards at the bottom right; dialogs open with no button preselected. | active |
 | [D41](decisions/calendar.md#d41) | 2026-12-29 | calendar | Time zone follows the Mac or a chosen IANA zone; stored wall times are never converted. | active |
+| [D42](decisions/tasks.md#d42) | 2026-12-29 | tasks | Unticking a repeating task removes its next copy only when that copy is untouched. | active |

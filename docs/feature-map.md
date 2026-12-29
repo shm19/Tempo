@@ -9,7 +9,7 @@ See BACKLOG.md for features under development.
 ## Text scheduling
 - Quick capture · Dates, time, task estimate, due date and reminders are always recognised while typing. Controls run priority, date picker, list; the last date you typed or picked wins, and a picked date keeps the typed time. Bare month names and sun, sat or wed inside a title stay words; "at 1" to "at 5" mean the afternoon.
 - Inline add · Today, Tasks and each list start with one "Add task" field and a date chip (Today on Today, none elsewhere); typed dates are recognised. Enter adds in place and keeps focus, Shift+Enter adds a description line, Undo follows. ⌘/Ctrl+Shift+Enter opens the full Quick capture form. Option/Alt+A, outside a text field, focuses the field (opening Tasks first when the page has none).
-- Completed group · Each list ends with a "Completed N" group, open by default and remembered per list: ticked rows in a muted colour, newest first, completion date on the right. Unticking moves a task back.
+- Completed group · Each list ends with a "Completed N" group, open by default and remembered per list: ticked rows in a muted colour, newest first, completion date on the right. Unticking moves a task back; a repeating task also takes back its next copy if that copy is untouched.
 - Parsed schedule · Open the preview to edit the time fields or the title.
 
 ## Personal workspace

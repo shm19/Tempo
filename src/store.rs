@@ -1421,6 +1421,13 @@ pub fn save_in(tx: &Connection, id: Option<i64>, mut item: Item) -> Result<Item>
                 )?;
             }
         }
+        if item.kind == "task"
+            && old["done"] == true
+            && item.data["done"] == false
+            && item.data.get("repeat").is_some()
+        {
+            remove_untouched_successor(tx, id)?;
+        }
         prune(tx, &old)?
     } else {
         tx.execute(
@@ -1465,6 +1472,23 @@ pub fn done(db: &Connection, id: i64) -> Result<Value> {
         tx.commit()?
     }
     Ok(json!({"id":id,"done":true}))
+}
+
+fn remove_untouched_successor(tx: &Connection, id: i64) -> Result<()> {
+    let child: Option<i64> = tx
+        .query_row(
+            "SELECT i.id FROM successors s JOIN items i ON i.id=s.child WHERE s.task=? AND i.version=1
+             AND NOT EXISTS(SELECT 1 FROM items f WHERE f.kind='focus' AND json_extract(f.data,'$.taskId')=i.id)",
+            [id],
+            |r| r.get(0),
+        )
+        .optional()?;
+    if let Some(child) = child {
+        let data = previous(tx, child)?;
+        tx.execute("DELETE FROM items WHERE id=?", [child])?;
+        prune(tx, &data)?;
+    }
+    Ok(())
 }
 
 fn successor_deleted(tx: &Connection, id: i64) -> Result<bool> {

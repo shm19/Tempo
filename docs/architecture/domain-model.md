@@ -15,7 +15,7 @@ The client echoes version on each PUT. A stale edit returns 409. New uploads sta
 A parsed relative reminder retains its lead in minutes. Moving a scheduled task recomputes the reminder. A reminder set by hand stays fixed. Clearing the start time also clears any relative reminder.
 DELETE /api/items/{id}?version={version} requires the current version. A stale delete returns 409 before media cleanup.
 Task priority is optional. Values 0 through 3 represent None, Low, Medium and High. Missing means None.
-A task may repeat daily, weekly with weekdays 0–6 starting Sunday, or monthly with a monthDay anchor. A transactional marker keyed by the completed item prevents duplicate successors across the API, CLI and bot. Dates advance from the scheduled occurrence. Completion resets checklist items on the successor.
+A task may repeat daily, weekly with weekdays 0–6 starting Sunday, or monthly with a monthDay anchor. A transactional marker keyed by the completed item prevents duplicate successors across the API, CLI and bot. Dates advance from the scheduled occurrence. Completion resets checklist items on the successor. Reopening the task deletes a successor still at version 1 with no focus session; completing it again creates a new one.
 
 An empty date on a task means unscheduled. Clearing the date removes scheduling fields including due date, reminders and recurrence, while retaining any estimate.
 

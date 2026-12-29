@@ -6,7 +6,6 @@ Open rows only. When a row is done and checked in the real app, move it to the t
 
 ## Found in reviews, waiting on the owner
 
-- T130 QUEUED · Unticking a completed recurring task leaves the next copy it already spawned, so the task can appear twice (found in the T115 review, existed before). Decide with the owner: remove the spawned copy when it is untouched, or keep both. Tier S · Waiting on owner.
 - T241 WAITING ON OWNER · Lists (found in review, not requested): New list accepts "work" beside "Work", and keyboard focus is lost after renaming a list. Tier S · Done: names compared ignoring case, focus returns to the renamed row, tests.
 - T242 WAITING ON OWNER · Tasks draws every completed task at once, which slows down as history grows (found in review, not requested). Tier M · Done: only recent completed tasks are drawn until more are asked for, tests.
 - T243 WAITING ON OWNER · Editing an expense of one item drops it from the price per item chart (found in review, not requested). Tier S · Done: the count survives an edit, test.

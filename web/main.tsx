@@ -539,7 +539,7 @@ function Workspace() {
         help(e instanceof Error ? e.message : String(e), true);
       }
     }
-    if (saved.kind === "task" && saved.data.done && saved.data.repeat)
+    if (saved.kind === "task" && saved.data.repeat)
       await refresh();
     const noun = {
       workoutMove: "Move",
