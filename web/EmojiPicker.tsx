@@ -136,7 +136,7 @@ export function EmojiPicker({
     />
   );
 }
-export const ListEmojis = createContext<string[]>([]);
+export const ListEmojis = createContext<{ emoji: string; slot: number }[]>([]);
 const listIcons = [Inbox, Guitar, Heart, Laptop, BriefcaseBusiness];
 export function ListIcon({
   index,
@@ -145,14 +145,17 @@ export function ListIcon({
   index: number;
   automatic?: boolean;
 }) {
-  const emoji = useContext(ListEmojis)[index];
-  const Icon = listIcons[index] || Hash;
+  const { emoji, slot } = useContext(ListEmojis)[index] ?? {
+    emoji: "",
+    slot: index,
+  };
+  const Icon = listIcons[slot] || Hash;
   return emoji && !automatic ? (
     <span className="listEmoji" aria-hidden="true">
       {emoji}
     </span>
   ) : (
-    <Icon className={"listColor c" + (index % 5)} />
+    <Icon className={"listColor c" + (slot % 5)} />
   );
 }
 export const listOptions = (names: string[]) =>

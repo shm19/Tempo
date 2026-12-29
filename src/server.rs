@@ -181,6 +181,21 @@ async fn write(app: App, id: Option<i64>, bytes: Bytes) -> Response {
     .await
 }
 
+#[derive(Deserialize)]
+struct Replacement {
+    from: String,
+    to: String,
+    settings: Item,
+}
+async fn replace_list(State(app): State<App>, bytes: Bytes) -> Response {
+    app.run(move |db| {
+        let change: Replacement = serde_json::from_slice(&bytes)?;
+        let settings = store::replace_list(db, &change.from, &change.to, change.settings)?;
+        Ok(Json(settings))
+    })
+    .await
+}
+
 async fn create(State(app): State<App>, bytes: Bytes) -> Response {
     write(app, None, bytes).await
 }
@@ -305,6 +320,7 @@ pub fn router(db: Connection, telegram: bool, token: Option<String>) -> Router {
     let api = Router::new()
         .route("/items", get(list).post(create))
         .route("/items/{id}/restore", post(restore))
+        .route("/lists/replace", post(replace_list))
         .route("/items/{id}", axum::routing::put(update).delete(remove))
         .route(
             "/media",

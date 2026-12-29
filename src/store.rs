@@ -414,7 +414,11 @@ pub fn new_task(
     let preferred = settings["defaultList"].as_str().unwrap_or("Inbox");
     let target = if let Some(name) = list {
         name
-    } else if matches!(preferred, "Inbox" | "Work" | "Soul" | "Career" | "Hobbies")
+    } else if preferred == "Inbox"
+        || match settings["listOrder"].as_array() {
+            Some(order) => order.iter().any(|list| list["name"] == preferred),
+            None => matches!(preferred, "Work" | "Soul" | "Career" | "Hobbies"),
+        }
         || settings["lists"]
             .as_array()
             .is_some_and(|names| names.iter().any(|name| name == preferred))
@@ -744,6 +748,17 @@ impl Item {
                         l.as_array().is_some_and(|a| a.iter().all(nonempty)),
                         "Invalid lists"
                     )
+                }
+                if let Some(order) = d.get("listOrder") {
+                    let mut names = std::collections::HashSet::new();
+                    ensure!(
+                        order.as_array().is_some_and(|rows| rows.iter().all(|l| {
+                            nonempty(&l["name"])
+                                && l["slot"].is_u64()
+                                && names.insert(l["name"].as_str())
+                        })),
+                        "Invalid list order"
+                    );
                 }
                 if let Some(c) = d.get("calendar") {
                     ensure!(
@@ -1217,6 +1232,28 @@ pub fn save(db: &Connection, id: Option<i64>, item: Item) -> Result<Item> {
     let item = save_in(&tx, id, item)?;
     tx.commit()?;
     Ok(item)
+}
+
+pub fn replace_list(db: &Connection, from: &str, to: &str, settings: Item) -> Result<Item> {
+    ensure!(from != "Inbox", "Inbox cannot be renamed or deleted");
+    ensure!(
+        from != to && to.trim() == to && (1..=60).contains(&to.chars().count()),
+        "List names are 1 to 60 characters"
+    );
+    ensure!(settings.kind == "settings", "Provide the settings");
+    let tx = immediate(db)?;
+    let id = (settings.id > 0).then_some(settings.id);
+    let settings = save_in(&tx, id, settings)?;
+    tx.execute(
+        "UPDATE items SET data=json_set(data,'$.list',?2),version=version+1 WHERE kind<>'settings' AND json_extract(data,'$.list')=?1",
+        [from, to],
+    )?;
+    tx.execute(
+        "UPDATE deleted SET data=json_set(data,'$.list',?2) WHERE json_extract(data,'$.list')=?1",
+        [from, to],
+    )?;
+    tx.commit()?;
+    Ok(settings)
 }
 
 fn shamsi_calendar(db: &Connection) -> Result<bool> {

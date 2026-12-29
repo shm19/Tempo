@@ -19,7 +19,7 @@ import { WorkspaceSearch } from "./WorkspaceSearch";
 import type { Proceed, SaveGuard } from "./Autosave";
 import { useTaskDrag } from "./taskDrag";
 import { Disclosure, stored, useRemembered } from "./Disclosure";
-import { Confirmations } from "./Feedback";
+import { useConfirm, Confirmations } from "./Feedback";
 import { Alert } from "./Feedback";
 import {
   useCallback,
@@ -62,18 +62,23 @@ import {
   journalFor,
   onToday,
   dayKey,
-  getLists,
+  fallbackList,
+  getListSlots,
+  type ListSlot,
   type Draft,
   type Item,
   type SmartList,
   afterEdit,
 } from "./model";
 import { SmartListNav } from "./SmartListNav";
+import { NavListRow } from "./NavListRow";
+import { moved, replaceList } from "./lists";
 import { SmartIcon } from "./SmartIcon";
 import { getSmartLists, uniqueName } from "./smartLists";
 import {
   blankFilter,
   filterKey,
+  replaceInFilters,
   saveFilter,
   type TaskFilter,
 } from "./taskFilter";
@@ -120,6 +125,7 @@ export function App() {
 }
 function Workspace() {
   usePointer();
+  const ask = useConfirm();
   const [compact, setCompact] = useState(
     () => stored.get(sidebarKey) === "yes",
   );
@@ -608,7 +614,8 @@ function Workspace() {
       help(String(e), true);
     }
   }
-  const lists = getLists(items);
+  const slots = getListSlots(items);
+  const lists = slots.map((l) => l.name);
   const knownTags = useMemo(() => {
     const seen = new Map<string, string>();
     for (const x of items)
@@ -621,9 +628,74 @@ function Workspace() {
   }, [items]);
   const prefs = preference(items, today);
   const icons = prefs.data.listIcons || {};
-  const emojis = lists.map((name) =>
-    Object.hasOwn(icons, name) ? icons[name] : "",
-  );
+  const emojis = slots.map(({ name, slot }) => ({
+    slot,
+    emoji: Object.hasOwn(icons, name) ? icons[name] : "",
+  }));
+  async function moveList(name: string, listOrder: ListSlot[]) {
+    const latest = preference(itemsNow.current, today);
+    try {
+      await put({ ...latest, data: { ...latest.data, listOrder } }, true);
+      help("Moved “" + name + "”");
+    } catch (e) {
+      help(String(e), true);
+    }
+  }
+  function changeList(from: string, to?: string) {
+    leave(async () => {
+      const latest = preference(itemsNow.current, today);
+      const data = replaceList(
+        latest.data,
+        getListSlots(itemsNow.current),
+        from,
+        to,
+      );
+      const target = to ?? fallbackList;
+      try {
+        await request("lists/replace", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            from,
+            to: target,
+            settings: { ...latest, data },
+          }),
+        });
+        const drafts = [...draftCache];
+        draftCache.clear();
+        for (const [key, draft] of drafts)
+          draftCache.set(key === from ? target : key, {
+            ...draft,
+            list: draft.list === from ? target : draft.list,
+          });
+        replaceInFilters(from, to);
+        setSmartUndo(undefined);
+        await refresh();
+        if (selected === from) navigate("Tasks", to);
+        help(to ? "Renamed to “" + to + "”" : "Deleted list “" + from + "”");
+      } catch (e) {
+        help(String(e), true);
+      }
+    });
+  }
+  function deleteList(name: string) {
+    const count = items.filter(
+      (x) => x.kind === "task" && x.data.list === name,
+    ).length;
+    ask({
+      title: "Delete this list?",
+      description:
+        "“" +
+        name +
+        "” will be deleted. " +
+        (count
+          ? (count === 1 ? "Its task moves" : "Its " + count + " tasks move") +
+            " to Inbox."
+          : "It has no tasks."),
+      action: "Delete",
+      accept: () => changeList(name),
+    });
+  }
   async function changeIcon(name: string, icon: string) {
     const listIcons = { ...icons, [name]: icon };
     if (!icon) delete listIcons[name];
@@ -880,31 +952,45 @@ function Workspace() {
             >
               <div className="navBlock navNested">
                 {lists.map((l, i) => (
-                  <button
+                  <NavListRow
                     key={l}
-                    {...taskDrag.listTarget(l)}
-                    title={l}
-                    aria-label={l}
-                    aria-current={selected === l ? "page" : undefined}
-                    aria-describedby={"nav-list-" + i}
-                    className={selected === l ? "current" : ""}
-                    onClick={() => go("Tasks", l)}
-                  >
-                    <ListIcon index={i} />
-                    <span className="grow ellipsis">{l}</span>
-                    <small id={"nav-list-" + i}>
-                      <Counter
-                        value={
-                          items.filter(
-                            (x) =>
-                              x.kind === "task" &&
-                              !x.data.done &&
-                              x.data.list === l,
-                          ).length
-                        }
-                      />
-                    </small>
-                  </button>
+                    name={l}
+                    icon={<ListIcon index={i} />}
+                    count={
+                      items.filter(
+                        (x) =>
+                          x.kind === "task" &&
+                          !x.data.done &&
+                          x.data.list === l,
+                      ).length
+                    }
+                    current={selected === l}
+                    open={() => go("Tasks", l)}
+                    target={taskDrag.listTarget(l)}
+                    actions={{
+                      nameLabel: "List name",
+                      nameOk: (name) =>
+                        !!name.trim() &&
+                        !lists.some(
+                          (x) =>
+                            x !== l &&
+                            x.toLowerCase() === name.trim().toLowerCase(),
+                        ),
+                      rename:
+                        l === fallbackList
+                          ? undefined
+                          : (name) => changeList(l, name),
+                      up: i
+                        ? () => void moveList(l, moved(slots, i, -1))
+                        : undefined,
+                      down:
+                        i < lists.length - 1
+                          ? () => void moveList(l, moved(slots, i, 1))
+                          : undefined,
+                      remove:
+                        l === fallbackList ? undefined : () => deleteList(l),
+                    }}
+                  />
                 ))}
                 <SmartListNav
                   items={items}
@@ -1099,7 +1185,7 @@ function Workspace() {
                   {selected && (
                     <EmojiPicker
                       label="List icon"
-                      value={emojis[lists.indexOf(selected)]}
+                      value={emojis[lists.indexOf(selected)]?.emoji ?? ""}
                       fallback={
                         <ListIcon index={lists.indexOf(selected)} automatic />
                       }

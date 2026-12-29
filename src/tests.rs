@@ -1571,6 +1571,101 @@ fn smart(id: &str, name: &str) -> Value {
 }
 
 #[test]
+fn list_order_in_settings_is_validated() -> Result<()> {
+    let db = database();
+    for order in [
+        json!("Work"),
+        json!([{"name":"","slot":1}]),
+        json!([{"name":"Work"}]),
+        json!([{"name":"Work","slot":-1}]),
+        json!([{"name":"Work","slot":1},{"name":"Work","slot":2}]),
+    ] {
+        let bad = record("settings", json!({"reminder":"","listOrder":order}));
+        assert!(store::save(&db, None, bad).is_err());
+    }
+    let good = json!({"reminder":"","listOrder":[{"name":"Inbox","slot":0}]});
+    store::save(&db, None, record("settings", good))?;
+    Ok(())
+}
+
+#[test]
+fn a_renamed_list_stays_the_default_and_survives_undo() -> Result<()> {
+    let mut db = database();
+    let task = store::save(&db, None, store::Item::task("Ship", "2026-12-14", "Work"))?;
+    let settings = store::save(&db, None, record("settings", json!({"reminder":""})))?;
+    store::remove(&mut db, task.id, task.version)?;
+    let mut next = settings;
+    next.data["listOrder"] = json!([{"name":"Inbox","slot":0},{"name":"Panto","slot":4}]);
+    next.data["defaultList"] = "Panto".into();
+    let mut next = store::replace_list(&db, "Work", "Panto", next)?;
+    let list = |db: &Connection| store::new_task(db, "New", "2026-12-14", None, None);
+    assert_eq!(list(&db)?.data["list"], "Panto");
+    store::restore(&mut db, task.id, task.version)?;
+    let back = store::items(&db, Some("task"))?;
+    assert_eq!(back[0].data["list"], "Panto");
+    next.data["defaultList"] = "Work".into();
+    store::save(&db, Some(next.id), next)?;
+    assert_eq!(list(&db)?.data["list"], "Inbox");
+    Ok(())
+}
+
+#[tokio::test]
+async fn replacing_a_list_moves_every_task_or_changes_nothing() -> Result<()> {
+    let db = database();
+    let settings = store::save(&db, None, record("settings", json!({"reminder":""})))?;
+    let mut done = store::Item::task("Old", "2026-12-14", "Work");
+    done.data["done"] = true.into();
+    let open = store::save(&db, None, store::Item::task("New", "2026-12-14", "Work"))?;
+    let done = store::save(&db, None, done)?;
+    let other = store::save(
+        &db,
+        None,
+        store::Item::task("Song", "2026-12-14", "Hobbies"),
+    )?;
+    let app = server::router(db, false, None);
+    let body = |from: &str, to: &str, version: i64| {
+        json!({"from":from,"to":to,"settings":{
+            "id":settings.id,"version":version,"kind":"settings","date":"2026-12-14","title":"Preferences",
+            "data":{"reminder":"","listOrder":[{"name":"Panto","slot":4}]}}})
+        .to_string()
+    };
+    let path = "/api/lists/replace";
+    let json = "application/json";
+    for (from, to, version, expected) in [
+        ("Inbox", "Panto", settings.version, StatusCode::BAD_REQUEST),
+        ("Work", " ", settings.version, StatusCode::BAD_REQUEST),
+        ("Work", "Panto", settings.version + 5, StatusCode::CONFLICT),
+    ] {
+        let (status, _) = request(&app, "POST", path, json, body(from, to, version)).await;
+        assert_eq!(status, expected);
+    }
+    let all = || async {
+        let (_, bytes) = request(&app, "GET", "/api/items", json, "").await;
+        serde_json::from_slice::<Vec<store::Item>>(&bytes).unwrap()
+    };
+    let list_of = |items: &[store::Item], id: i64| {
+        let item = items.iter().find(|x| x.id == id).unwrap();
+        (item.data["list"].as_str().unwrap().to_owned(), item.version)
+    };
+    let before = all().await;
+    assert_eq!(list_of(&before, open.id), ("Work".into(), open.version));
+    let (status, _) = request(
+        &app,
+        "POST",
+        path,
+        json,
+        body("Work", "Panto", settings.version),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let after = all().await;
+    assert_eq!(list_of(&after, open.id), ("Panto".into(), open.version + 1));
+    assert_eq!(list_of(&after, done.id).0, "Panto");
+    assert_eq!(list_of(&after, other.id), ("Hobbies".into(), other.version));
+    Ok(())
+}
+
+#[test]
 fn smart_lists_in_settings_are_validated() -> Result<()> {
     let db = database();
     let mut bad_filter = smart("c", "C");

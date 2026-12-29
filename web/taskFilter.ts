@@ -70,6 +70,24 @@ export function loadFilter(key: string, lists: string[], base = blankFilter) {
 }
 export const saveFilter = (key: string, f: TaskFilter) =>
   stored.set(key, JSON.stringify(f));
+export function replaceInFilters(from: string, to?: string) {
+  const own = filterKey("", from);
+  const kept = stored.get(own);
+  for (const key of Object.keys(localStorage)) {
+    if (!key.startsWith("tempo-task-filter:")) continue;
+    try {
+      const filter = JSON.parse(stored.get(key) ?? "null") as TaskFilter;
+      if (!filter?.lists?.includes(from)) continue;
+      const lists = filter.lists.map((l) => (l === from ? (to ?? "Inbox") : l));
+      saveFilter(key, { ...filter, lists: [...new Set(lists)] });
+    } catch {
+      continue;
+    }
+  }
+  if (kept === null) return;
+  if (to) stored.set(filterKey("", to), kept);
+  localStorage.removeItem(own);
+}
 export const effectiveDate = (x: Item) => x.date || x.data.due || "";
 export function matchesFilter(x: Item, f: TaskFilter, today: string) {
   if (f.lists.length && !f.lists.includes(x.data.list ?? "")) return false;

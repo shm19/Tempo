@@ -20,6 +20,7 @@ export type ExpenseCategory = {
   warnAt?: number;
   keywords?: string[];
 };
+export type ListSlot = { name: string; slot: number };
 export type SmartList = {
   id: string;
   name: string;
@@ -109,6 +110,7 @@ export type Data = {
   breakMinutes?: number;
   lists?: string[];
   listIcons?: Record<string, string>;
+  listOrder?: ListSlot[];
   smartLists?: SmartList[];
 };
 export type Draft = { kind: Kind; date: string; title: string; data: Data };
@@ -137,15 +139,35 @@ export const minutes = (n: number) =>
 export const timeNow = () => new Date().toTimeString().slice(0, 5);
 export const faces = ["😞", "🙁", "😐", "🙂", "😄"];
 export const moods = ["Rough", "Low", "Okay", "Good", "Great"];
-export const defaultLists = ["Inbox", "Hobbies", "Soul", "Career", "Work"];
+export const fallbackList = "Inbox";
+const defaultOrder: ListSlot[] = [
+  fallbackList,
+  "Hobbies",
+  "Soul",
+  "Career",
+  "Work",
+].map((name, slot) => ({ name, slot }));
+
+export function getListSlots(items: Item[]): ListSlot[] {
+  const prefs = items.find((x) => x.kind === "settings")?.data;
+  const order = [...(prefs?.listOrder ?? defaultOrder)];
+  if (!order.some((l) => l.name === fallbackList))
+    order.unshift(defaultOrder[0]);
+  const known = new Set(order.map((l) => l.name));
+  let slot = Math.max(defaultOrder.length - 1, ...order.map((l) => l.slot));
+  for (const name of [
+    ...(prefs?.lists ?? []),
+    ...items.flatMap((x) => (x.data.list ? [x.data.list] : [])),
+  ]) {
+    if (known.has(name)) continue;
+    known.add(name);
+    order.push({ name, slot: ++slot });
+  }
+  return order;
+}
 export const getLists = (items: Item[]) =>
-  Array.from(
-    new Set([
-      ...defaultLists,
-      ...(items.find((x) => x.kind === "settings")?.data.lists ?? []),
-      ...items.flatMap((x) => (x.data.list ? [x.data.list] : [])),
-    ]),
-  );
+  getListSlots(items).map((l) => l.name);
+
 export function habitDue(h: Item, date: string) {
   if (h.data.days?.includes(date)) return true;
   if (date < h.date) return false;

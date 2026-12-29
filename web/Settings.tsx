@@ -137,6 +137,10 @@ export function Settings({
     [breaks, interval] = useState(String(base.data.breakMinutes ?? 90));
   const [journalTemplate, template] = useState(base.data.journalTemplate ?? "");
   const [defaults, changeDefaults] = useState(() => taskDefaults(items));
+  const lists = getLists(items);
+  const defaultList = lists.includes(defaults.defaultList)
+    ? defaults.defaultList
+    : taskDefaults(items).defaultList;
   const [calendar, chooseCalendar] = useState(() => calendarOf(items));
   const revision = useMemo(
     () => ({ reminder, breaks, defaults, journalTemplate, calendar }),
@@ -154,6 +158,7 @@ export function Settings({
     write: async () => {
       const ok = await settings.write(() => ({
         ...defaults,
+        defaultList,
         journalTemplate,
         calendar,
         reminder,
@@ -186,7 +191,6 @@ export function Settings({
     window.addEventListener("scroll", spy, { passive: true });
     return () => window.removeEventListener("scroll", spy);
   }, []);
-  const lists = getLists(items);
   const icons = base.data.listIcons || {};
   const shamsi = calendar === "shamsi";
   const categories = categoriesOf(base.data.expenseCategories);
@@ -254,7 +258,7 @@ export function Settings({
               >
                 <Dropdown
                   label="Default list"
-                  value={defaults.defaultList}
+                  value={defaultList}
                   options={listOptions(lists)}
                   onChange={(defaultList) =>
                     changeDefaults({ ...defaults, defaultList })

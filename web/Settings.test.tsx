@@ -158,6 +158,33 @@ it("keeps saved values and autosaves a changed default", async () => {
   expect(await screen.findByText("Saved")).toBeTruthy();
 });
 
+it("an open Settings page never saves a default list that was renamed", async () => {
+  const page = (data: Item["data"]) => (
+    <Confirmations>
+      <Settings
+        items={[settingsItem({ lists: [], ...data })]}
+        today={today}
+        put={put}
+        edit={() => {}}
+        help={help}
+        go={() => {}}
+        telegram={false}
+      />
+    </Confirmations>
+  );
+  const { rerender } = render(page({ defaultList: "Work" }));
+  const listOrder = [
+    { name: "Inbox", slot: 0 },
+    { name: "Panto", slot: 4 },
+  ];
+  rerender(page({ defaultList: "Panto", listOrder }));
+  fireEvent.change(screen.getByLabelText("Journal template"), {
+    target: { value: "Gratitude" },
+  });
+  await waitFor(() => expect(put).toHaveBeenCalled());
+  expect(put.mock.calls[0][0].data.defaultList).toBe("Panto");
+});
+
 it("tags browser-only settings and stores them in this browser", () => {
   view();
   expect(screen.getAllByText("This browser")).toHaveLength(3);

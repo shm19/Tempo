@@ -40,14 +40,27 @@ const settings = (smartLists?: SmartList[]): Item => ({
 });
 let db: Item[] = [];
 let writes: Item[] = [];
+let replaced: { from: string; to: string }[] = [];
 function serve(initial: Item[]) {
   db = initial;
   writes = [];
+  replaced = [];
   vi.stubGlobal(
     "fetch",
     vi.fn(async (path: string, init?: RequestInit) => {
       if (init?.method === "POST" || init?.method === "PUT") {
         const body = JSON.parse(String(init.body));
+        if (path.endsWith("lists/replace")) {
+          replaced.push({ from: body.from, to: body.to });
+          db = db.map((x) =>
+            x.kind === "settings"
+              ? { ...body.settings, version: x.version! + 1 }
+              : x.data.list === body.from
+                ? { ...x, data: { ...x.data, list: body.to } }
+                : x,
+          );
+          return new Response(JSON.stringify(body.settings));
+        }
         const saved = {
           ...body,
           id: body.id ?? 500 + writes.length,
@@ -66,6 +79,12 @@ function serve(initial: Item[]) {
 beforeEach(() => {
   localStorage.clear();
   vi.stubGlobal("scrollTo", vi.fn());
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
 });
 afterEach(() => {
   cleanup();
@@ -373,4 +392,145 @@ it("Tasks opens every open task and the sidebar has no Due today", async () => {
   expect(screen.getByText("A")).toBeTruthy();
   expect(screen.getByText("B")).toBeTruthy();
   expect(nav().queryByLabelText("Due today")).toBeNull();
+});
+
+const listNames = () =>
+  nav()
+    .getAllByLabelText(/^Options for /)
+    .map((b) => b.getAttribute("aria-label")!.replace("Options for ", ""));
+const rightClick = (name: string, item: string) => {
+  fireEvent.contextMenu(nav().getByLabelText(name));
+  fireEvent.click(screen.getByRole("menuitem", { name: item }));
+};
+
+it("right-clicking a smart list opens the same menu", async () => {
+  await start([settings(saved3)]);
+  fireEvent.contextMenu(nav().getByLabelText("B"));
+  expect(screen.getAllByRole("menuitem").map((b) => b.textContent)).toEqual([
+    "Rename",
+    "Edit filter",
+    "Move up",
+    "Move down",
+    "Delete",
+  ]);
+  fireEvent.click(screen.getByRole("menuitem", { name: "Move up" }));
+  await waitFor(() =>
+    expect(smartSaved().map((l) => l.name)).toEqual(["B", "A", "C"]),
+  );
+});
+
+it("moves a list and keeps every list's own icon", async () => {
+  await start([settings([])]);
+  const icon = (name: string) =>
+    nav().getByLabelText(name).querySelector("svg")!.getAttribute("class");
+  const career = icon("Career");
+  expect(listNames()).toEqual(["Inbox", "Hobbies", "Soul", "Career", "Work"]);
+  rightClick("Career", "Move up");
+  await waitFor(() =>
+    expect(listNames()).toEqual(["Inbox", "Hobbies", "Career", "Soul", "Work"]),
+  );
+  expect(icon("Career")).toBe(career);
+});
+
+it("renames the open list with its tasks, icon and smart filters", async () => {
+  await start([
+    task(1, "Ship it", today, "Work"),
+    settings([
+      {
+        id: "w",
+        name: "Work week",
+        icon: "flame",
+        filter: { lists: ["Work"], prio: "", due: "week", sort: "manual" },
+      },
+    ]),
+  ]);
+  fireEvent.click(nav().getByLabelText("Work"));
+  const icon = nav().getByLabelText("Work").querySelector("svg")!.outerHTML;
+  rightClick("Work", "Rename");
+  const field = screen.getByLabelText("List name");
+  fireEvent.change(field, { target: { value: "inbox" } });
+  expect(screen.getByLabelText<HTMLButtonElement>("Save name").disabled).toBe(
+    true,
+  );
+  fireEvent.change(field, { target: { value: "Panto" } });
+  fireEvent.click(screen.getByLabelText("Save name"));
+  await waitFor(() => expect(nav().getByLabelText("Panto")).toBeTruthy());
+  expect(replaced).toEqual([{ from: "Work", to: "Panto" }]);
+  expect(nav().queryByLabelText("Work")).toBeNull();
+  const row = nav().getByLabelText("Panto");
+  expect(row.querySelector("svg")!.outerHTML).toBe(icon);
+  expect(row.textContent).toContain("1");
+  await waitFor(() =>
+    expect(screen.getByRole("heading", { name: "Panto" })).toBeTruthy(),
+  );
+  expect(
+    db.find((x) => x.kind === "settings")!.data.smartLists![0].filter.lists,
+  ).toEqual(["Panto"]);
+});
+
+it("deletes a list after asking and moves its tasks to Inbox", async () => {
+  await start([
+    task(1, "Song", today, "Hobbies"),
+    task(2, "Scale", today, "Hobbies"),
+    settings([]),
+  ]);
+  rightClick("Hobbies", "Delete");
+  expect(replaced).toEqual([]);
+  const dialog = within(screen.getByRole("alertdialog"));
+  expect(dialog.getByText(/Its 2 tasks move to Inbox/)).toBeTruthy();
+  fireEvent.click(dialog.getByRole("button", { name: "Delete" }));
+  await waitFor(() => expect(nav().queryByLabelText("Hobbies")).toBeNull());
+  expect(nav().getByLabelText("Inbox").textContent).toContain("2");
+});
+
+it("Inbox can move but not be renamed or deleted", async () => {
+  await start([settings([])]);
+  fireEvent.contextMenu(nav().getByLabelText("Inbox"));
+  const enabled = screen
+    .getAllByRole<HTMLButtonElement>("menuitem")
+    .filter((b) => !b.disabled)
+    .map((b) => b.textContent);
+  expect(enabled).toEqual(["Move down"]);
+});
+
+it("an open add field, saved filters and focus follow a renamed list", async () => {
+  localStorage.setItem(
+    "tempo-task-filter:Tasks",
+    JSON.stringify({ lists: ["Work"], prio: "", due: "", sort: "manual" }),
+  );
+  localStorage.setItem(
+    "tempo-task-filter:list:Work",
+    JSON.stringify({ lists: [], prio: "3", due: "", sort: "manual" }),
+  );
+  await start([
+    settings([
+      {
+        id: "w",
+        name: "Work week",
+        icon: "flame",
+        filter: { lists: ["Work"], prio: "", due: "", sort: "manual" },
+      },
+    ]),
+  ]);
+  fireEvent.click(nav().getByLabelText("Work week"));
+  rightClick("Work", "Rename");
+  fireEvent.change(screen.getByLabelText("List name"), {
+    target: { value: "Panto" },
+  });
+  fireEvent.click(screen.getByLabelText("Save name"));
+  await waitFor(() => expect(nav().getByLabelText("Panto")).toBeTruthy());
+  add("After rename");
+  await waitFor(() =>
+    expect(writes.find((w) => w.kind === "task")?.data.list).toBe("Panto"),
+  );
+  expect(nav().queryByLabelText("Work")).toBeNull();
+  const saved = (key: string) =>
+    JSON.parse(localStorage.getItem("tempo-task-filter:" + key) ?? "null");
+  expect(saved("Tasks").lists).toEqual(["Panto"]);
+  expect(saved("list:Panto").prio).toBe("3");
+  expect(saved("list:Work")).toBeNull();
+  rightClick("Panto", "Move up");
+  expect(document.activeElement).toBe(
+    nav().getByLabelText("Options for Panto"),
+  );
 });

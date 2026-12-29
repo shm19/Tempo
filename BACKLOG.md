@@ -112,6 +112,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T220 BUILT · Today groups its tasks by list like the Tasks page (owner: "I want to see the same grouping for tasks list that we had on tasks page on Today page (home) as well"). Overdue stays on top and Done today stays collapsed.
 - T221 BUILT · Clicking the empty middle of a task detail starts writing in the description (owner: "although description starts at top clicking on middle of the task detail page should enable us to write").
 - T222 BUILT · Due today smart list removed (owner: "due today is not needed you can remove it"). Tasks opens every open task; the Today page covers today.
+- T223 BUILT · Right-click menu on lists and smart lists: rename, move, delete, edit filter (owner: "I should be able to right click for edit rename delete or change position of smart list or other lists").
 
 ## Design pass
 

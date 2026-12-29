@@ -175,7 +175,9 @@ export function Capture({
   }, [draftCache, cacheKey, title, priority, selected, picked]);
   const lists = useMemo(() => getLists(items), [items]);
   const tokens = useMemo(() => extractTokens(title, lists), [title, lists]);
-  const chosenList = tokens.list ?? selected;
+  const chosenList =
+    tokens.list ??
+    (lists.includes(selected) ? selected : (defaults.data.list ?? "Inbox"));
   const chosenPriority = tokens.priority ?? priority;
   const clean = tokens.title;
   const menu = useTokenMenu({
