@@ -149,3 +149,9 @@
   border-radius: 12px;
   padding: var(--space-4);
 }
+.smartEditActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-8);
+  padding: var(--space-16) var(--space-8) var(--space-8);
+}

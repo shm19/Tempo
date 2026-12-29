@@ -282,6 +282,27 @@ it("edits the saved filter of a smart list", async () => {
   expect(smartSaved()[0].filter.due).toBe("tomorrow");
 });
 
+it("a click outside the filter editor closes it without saving", async () => {
+  await start([settings()]);
+  const editor = () =>
+    screen.queryByRole("group", { name: "Edit smart list filter" });
+  menu("Tomorrow", "Edit filter");
+  fireEvent.click(within(editor()!).getByRole("radio", { name: "High" }));
+  fireEvent.pointerDown(within(editor()!).getByText("Inbox"));
+  expect(editor()).toBeTruthy();
+  fireEvent.pointerDown(document.body);
+  expect(editor()).toBeNull();
+  expect(writes).toHaveLength(0);
+  const toggle = screen.getByRole("button", { name: "Edit filter" });
+  fireEvent.pointerDown(toggle);
+  fireEvent.click(toggle);
+  const high = within(editor()!).getByRole("radio", { name: "High" });
+  expect((high as HTMLInputElement).checked).toBe(false);
+  fireEvent.pointerDown(toggle);
+  fireEvent.click(toggle);
+  expect(editor()).toBeNull();
+});
+
 it("has no Save as smart list inside a smart list", async () => {
   await start([settings(defaultSmartLists)]);
   fireEvent.click(nav().getByLabelText("Tomorrow"));

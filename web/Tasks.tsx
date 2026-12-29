@@ -656,9 +656,6 @@ function TasksView(props: TaskProps) {
     lists = getLists(items);
   const key = filterKey(page ?? "", list, smart?.id);
   const [savingSmart, setSavingSmart] = useState(false);
-  const [draftFilter, setDraftFilter] = useState<TaskFilter>(
-    props.smart?.filter ?? blankFilter,
-  );
   const base = defaultFilter(page ?? "");
   const [saved, setSaved] = useState(() => loadFilter(key, lists, base));
   const dueChoices = page === "Today" ? dueOptions.slice(0, 2) : dueOptions;
@@ -794,43 +791,19 @@ function TasksView(props: TaskProps) {
             <span>Smart list · {describeFilter(smart.filter)}</span>
             <button
               className="ghost"
-              onClick={() => {
-                setDraftFilter(smart.filter);
-                props.setEditingSmart?.(!props.editingSmart);
-              }}
+              onClick={() => props.setEditingSmart?.(!props.editingSmart)}
             >
               Edit filter
             </button>
           </p>
           {props.editingSmart && (
-            <div
-              className="smartEdit"
-              role="group"
-              aria-label="Edit smart list filter"
-            >
-              <TaskFilterControls
-                filters={draftFilter}
-                lists={lists}
-                change={setDraftFilter}
-              />
-              <div className="flex">
-                <button
-                  className="secondary"
-                  onClick={() => props.setEditingSmart?.(false)}
-                >
-                  Cancel
-                </button>
-                <button
-                  className="primary"
-                  onClick={() => {
-                    props.changeSmart?.(smart.id, draftFilter);
-                    props.setEditingSmart?.(false);
-                  }}
-                >
-                  Save filter
-                </button>
-              </div>
-            </div>
+            <SmartFilterEditor
+              key={smart.id}
+              saved={smart.filter}
+              lists={lists}
+              save={(filter) => props.changeSmart?.(smart.id, filter)}
+              close={() => props.setEditingSmart?.(false)}
+            />
           )}
         </>
       )}
@@ -1006,5 +979,53 @@ function TasksView(props: TaskProps) {
         />
       ))}
     </>
+  );
+}
+
+function SmartFilterEditor({
+  saved,
+  lists,
+  save,
+  close,
+}: {
+  saved: TaskFilter;
+  lists: string[];
+  save: (filter: TaskFilter) => void;
+  close: () => void;
+}) {
+  const [draft, change] = useState(saved);
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const outside = (e: PointerEvent) => {
+      const at = e.target as Element;
+      if (!panel.current?.contains(at) && !at.closest?.(".smartLine button"))
+        close();
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  });
+  return (
+    <div
+      className="smartEdit"
+      role="group"
+      aria-label="Edit smart list filter"
+      ref={panel}
+    >
+      <TaskFilterControls filters={draft} lists={lists} change={change} />
+      <div className="smartEditActions">
+        <button className="secondary" onClick={close}>
+          Cancel
+        </button>
+        <button
+          className="primary"
+          onClick={() => {
+            save(draft);
+            close();
+          }}
+        >
+          Save filter
+        </button>
+      </div>
+    </div>
   );
 }
