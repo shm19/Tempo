@@ -718,10 +718,12 @@ function TasksView(props: TaskProps) {
           {
             key: "sort",
             label:
-              "Sorted by " +
-              sortOptions
-                .find((o) => o.value === filters.sort)
-                ?.label.toLowerCase(),
+              filters.sort === "manual"
+                ? "Your own order"
+                : "Sorted by " +
+                  sortOptions
+                    .find((o) => o.value === filters.sort)
+                    ?.label.toLowerCase(),
           },
         ]
       : []),

@@ -271,3 +271,14 @@ it("applies a fixed filter prop on top of the stored one", () => {
   fireEvent.click(screen.getByRole("radio", { name: "Overdue" }));
   expect(names()).toEqual(["Late"]);
 });
+
+it("names the hand-made order on Today", () => {
+  localStorage.setItem(
+    "tempo-task-filter:Today",
+    JSON.stringify({ sort: "manual" }),
+  );
+  view("Today");
+  expect(screen.getByLabelText("Active filters").textContent).toContain(
+    "Your own order",
+  );
+});
