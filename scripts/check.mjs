@@ -11,6 +11,20 @@ for (const command of [
     throw Error(
       "package.json: ci and git hooks must use check:build, because npm run build replaces the web files a running Tempo serves.",
     );
+const swift = readFileSync("mac/TempoApp.swift", "utf8");
+const shell = readFileSync("web/main.tsx", "utf8");
+const menuPages = [
+  ...swift.matchAll(/item\("(\w+)", #selector\(goTo/g),
+  ...swift.match(/let pages = \[([^\]]+)\]/)[1].matchAll(/["](\w+)["]/g),
+].map(([, name]) => name);
+for (const name of menuPages)
+  if (
+    !shell.includes(`aria-label="${name}"`) &&
+    !new RegExp(`\\["${name}", [A-Z]\\w+\\]`).test(shell)
+  )
+    throw Error(
+      `web/main.tsx: the Mac app's Go menu finds "${name}" by its aria-label; give that sidebar button aria-label="${name}".`,
+    );
 const imports = new Map();
 const files = ["web", "src", "tests", "scripts"]
   .filter(existsSync)

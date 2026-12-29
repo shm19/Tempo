@@ -1094,6 +1094,7 @@ function Workspace() {
               <div className="navBlock">
                 <button
                   title="Expenses"
+                  aria-label="Expenses"
                   aria-current={page === "Expenses" ? "page" : undefined}
                   className={page === "Expenses" ? "current" : ""}
                   onClick={() => go("Expenses")}

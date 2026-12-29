@@ -104,9 +104,7 @@ it("orders the nav with lists under Tasks, then Reflect and Money, then Settings
     "Spending",
     "Settings",
   ];
-  const nodes = names.map((n) =>
-    n === "Expenses" ? nav.getByTitle(n) : nav.getAllByLabelText(n)[0],
-  );
+  const nodes = names.map((n) => nav.getAllByLabelText(n)[0]);
   nodes.slice(1).forEach((node, i) => {
     expect(
       Boolean(

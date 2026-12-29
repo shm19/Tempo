@@ -121,6 +121,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T229 BUILT · Reordering an overdue task on Today keeps its list and pin (review). Overdue mixes lists, so the row it lands on no longer decides them.
 - T230 BUILT · Mac reminders stay current while the window is closed or a task is open (review). A task finished elsewhere drops its reminder within about 30 seconds.
 - T231 BUILT · Pushing and `npm run ci` build into target/web-check instead of web/dist, so they never change the running app (review). Lint checks it.
+- T232 BUILT · Expenses in the Mac app's Go menu and menu bar opens the page (review). Lint checks that every menu page has its sidebar button.
 
 ## Design pass
 
