@@ -413,6 +413,7 @@ function TaskGroup({
     () => listOptions(getLists(options.items)),
     [options.items],
   );
+  const mixedGroup = idx === -3 ? given : undefined;
   const press = useRef<number | undefined>(undefined);
   const held = useRef(false);
   const cancelPress = () => {
@@ -475,7 +476,7 @@ function TaskGroup({
               className="taskRow"
               data-done={idx === -2 || undefined}
               data-record={t.id}
-              {...options.taskDrag?.row(t, manual)}
+              {...options.taskDrag?.row(t, manual, mixedGroup)}
               onContextMenu={(e) => {
                 e.preventDefault();
                 cancelPress();
@@ -526,7 +527,14 @@ function TaskGroup({
                   e.preventDefault();
                   const down = e.key === "ArrowDown";
                   const target = rows[index + (down ? 1 : -1)];
-                  if (target) options.taskDrag?.place(t, target, down, manual);
+                  if (target)
+                    options.taskDrag?.place(
+                      t,
+                      target,
+                      down,
+                      manual,
+                      mixedGroup,
+                    );
                 }}
                 onPointerDown={(e) => {
                   held.current = false;

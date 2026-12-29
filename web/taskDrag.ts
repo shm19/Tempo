@@ -38,18 +38,27 @@ export function insertTask(
   source: Item,
   target: Item,
   after: boolean,
+  mixedGroup?: Item[],
 ): Item {
-  const pinned = !!target.data.pinned && !target.data.done;
-  const list = pinned || target.data.done ? source.data.list : target.data.list;
-  const peers = items
+  const pinned = mixedGroup
+    ? source.data.pinned
+    : !!target.data.pinned && !target.data.done;
+  const list =
+    mixedGroup || pinned || target.data.done
+      ? source.data.list
+      : target.data.list;
+  const peers = (mixedGroup ?? items)
     .filter(
       (t) =>
         t.kind === "task" &&
         t.id !== source.id &&
-        (target.data.done
-          ? t.data.done
-          : !t.data.done &&
-            (pinned ? t.data.pinned : !t.data.pinned && t.data.list === list)),
+        (mixedGroup ||
+          (target.data.done
+            ? t.data.done
+            : !t.data.done &&
+              (pinned
+                ? t.data.pinned
+                : !t.data.pinned && t.data.list === list))),
     )
     .sort(manualOrder);
   const i = peers.findIndex((t) => t.id === target.id) + (after ? 1 : 0);
@@ -110,9 +119,12 @@ export function useTaskDrag({ items, put, activeId, help, leave }: Options) {
       },
     };
   }
-  function row(t: Item, manual: () => void) {
+  function row(t: Item, manual: () => void, mixedGroup?: Item[]) {
     const canDrop =
-      drag && drag.id !== t.id && !!drag.data.done === !!t.data.done;
+      drag &&
+      drag.id !== t.id &&
+      !!drag.data.done === !!t.data.done &&
+      (!mixedGroup || mixedGroup.some((x) => x.id === drag.id));
     const suffix = (e: DragEvent) => {
       const rect = e.currentTarget.getBoundingClientRect();
       return e.clientY > rect.top + rect.height / 2 ? "after" : "before";
@@ -141,7 +153,7 @@ export function useTaskDrag({ items, put, activeId, help, leave }: Options) {
       onDrop: (e: DragEvent) => {
         if (!canDrop) return;
         e.preventDefault();
-        place(drag, t, suffix(e) === "after", manual);
+        place(drag, t, suffix(e) === "after", manual, mixedGroup);
       },
     };
   }
@@ -150,8 +162,9 @@ export function useTaskDrag({ items, put, activeId, help, leave }: Options) {
     target: Item,
     after: boolean,
     manual: () => void,
+    mixedGroup?: Item[],
   ) {
-    const next = insertTask(items, source, target, after);
+    const next = insertTask(items, source, target, after, mixedGroup);
     save(
       next,
       next.data.list !== source.data.list

@@ -570,3 +570,18 @@ it("an open add field, saved filters and focus follow a renamed list", async () 
     nav().getByLabelText("Options for Panto"),
   );
 });
+
+it("keeps the list of an overdue task reordered on Today", async () => {
+  const past = shift(today, -2);
+  await start([
+    task(1, "Alpha", past, "Work"),
+    task(2, "Beta", past, "Hobbies"),
+    settings([]),
+  ]);
+  fireEvent.keyDown(screen.getByText("Alpha").closest("button")!, {
+    key: "ArrowDown",
+    altKey: true,
+  });
+  await waitFor(() => expect(writes).toHaveLength(1));
+  expect(writes[0]).toMatchObject({ title: "Alpha", data: { list: "Work" } });
+});

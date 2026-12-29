@@ -41,3 +41,21 @@ it("keeps dense moves between the same neighbors ordered", () => {
   }
   expect(b.data.position!.length).toBeLessThan(100);
 });
+it("reorders a group of mixed lists without changing list or pin", () => {
+  const work = make(1),
+    hobby = make(2, "Hobbies"),
+    pinned = make(3, "Career");
+  pinned.data = { ...pinned.data, pinned: true };
+  const all = [work, hobby, pinned];
+  const moved = insertTask(all, work, hobby, true, all);
+  expect(moved.data).toMatchObject({ list: "Work" });
+  expect(moved.data.pinned).toBeFalsy();
+  expect([moved, hobby, pinned].sort(manualOrder).map((x) => x.id)).toEqual([
+    2, 1, 3,
+  ]);
+  expect(insertTask(all, work, pinned, true, all).data.pinned).toBeFalsy();
+  expect(insertTask(all, pinned, work, false, all).data).toMatchObject({
+    list: "Career",
+    pinned: true,
+  });
+});
