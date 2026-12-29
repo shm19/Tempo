@@ -25,6 +25,10 @@ for (const name of menuPages)
     throw Error(
       `web/main.tsx: the Mac app's Go menu finds "${name}" by its aria-label; give that sidebar button aria-label="${name}".`,
     );
+if (!/^out=\S+\.noindex\/Tempo\.app$/m.test(readFileSync("mac/build.sh", "utf8")))
+  throw Error(
+    "mac/build.sh: build Tempo.app inside a .noindex folder, because Spotlight lists every other copy as a second Tempo.",
+  );
 const imports = new Map();
 const files = ["web", "src", "tests", "scripts"]
   .filter(existsSync)

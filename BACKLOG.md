@@ -127,6 +127,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T235 BUILT · An active filter in Tasks and Insights follows a renamed list (review).
 - T236 BUILT · "can I have the option to choose my timezone instead of reading it from my mac": Settings → Calendar & dates → Time zone, used by the web app, server, reminders and calendar file.
 - T237 BUILT · After reordering tasks on Today, the filter chip reads "Your own order" instead of "Sorted by undefined" (found while checking T236).
+- T238 BUILT · "why does spotlight opens 3 tempo, when there is only one app": the Mac app is built in `mac/build.noindex`, which Spotlight skips, so only the installed app is listed.
 
 ## Design pass
 
