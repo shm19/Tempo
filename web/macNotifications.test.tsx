@@ -94,3 +94,39 @@ it("sends the list to the Mac app once and opens the clicked task", async () => 
   });
   expect(await screen.findByLabelText("Journal text")).toBeTruthy();
 });
+
+it.each(["hidden", "editing"])(
+  "drops the reminder of a task finished elsewhere while the page is %s",
+  async (state) => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const tomorrow = shift(dayKey(new Date()), 1);
+    const call = item(7, "task", "Call the bank", {
+      reminder: tomorrow + "T09:00",
+    });
+    let items = [call];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        Response.json(url.endsWith("items") ? items : { telegram: false }),
+      ),
+    );
+    render(<App />);
+    await screen.findByLabelText("Add task");
+    const visibility = vi.spyOn(document, "visibilityState", "get");
+    if (state === "hidden") visibility.mockReturnValue("hidden");
+    else
+      act(() => {
+        window.dispatchEvent(
+          new CustomEvent("tempo-open", { detail: "task-7" }),
+        );
+      });
+    items = [{ ...call, version: 2, data: { ...call.data, done: true } }];
+    await act(() => vi.advanceTimersByTimeAsync(31000));
+    const last = post.mock.calls.at(-1)![0].reminders;
+    expect(last.some((n) => n.id === "task-7")).toBe(false);
+    if (state === "editing")
+      expect(screen.getByDisplayValue("Call the bank")).toBeTruthy();
+    visibility.mockRestore();
+    vi.useRealTimers();
+  },
+);

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { habitCount, habitDue, shift, type Item } from "./model";
 
 export type Notice = { id: string; at: string; title: string; body: string };
@@ -61,25 +61,30 @@ export function upcomingNotices(
 export const hasMacNotifications = () => !!bridge();
 export const testMacNotification = () => bridge()?.postMessage({ test: true });
 
-export function useMacNotifications(
-  items: Item[],
-  today: string,
-  ready: boolean,
-  open: (id: string) => void,
-) {
-  const latest = useRef(open);
-  latest.current = open;
+export function useReminderPost() {
   const sent = useRef("");
-  useEffect(() => {
-    const target = bridge();
-    if (!target || !ready) return;
+  return useCallback((items: Item[], today: string) => {
     const now = today + "T" + new Date().toTimeString().slice(0, 5);
     const reminders = upcomingNotices(items, today, now);
     const next = JSON.stringify(reminders);
     if (next === sent.current) return;
     sent.current = next;
-    target.postMessage({ reminders });
-  }, [items, today, ready]);
+    bridge()?.postMessage({ reminders });
+  }, []);
+}
+
+export function useMacNotifications(
+  items: Item[],
+  today: string,
+  ready: boolean,
+  post: (items: Item[], today: string) => void,
+  open: (id: string) => void,
+) {
+  const latest = useRef(open);
+  latest.current = open;
+  useEffect(() => {
+    if (hasMacNotifications() && ready) post(items, today);
+  }, [items, today, ready, post]);
   useEffect(() => {
     const listen = (e: Event) =>
       latest.current(String((e as CustomEvent<unknown>).detail));

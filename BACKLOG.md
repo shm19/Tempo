@@ -119,6 +119,7 @@ Work through the design pass in order, one row at a time. External checks and la
 - T227 BUILT · Buying list page removed; "Buying list" is now a normal task list with the same icon, and recipes no longer send groceries (owner: "I'm never using it I only add expenses and I can use tasks to write the items I need to buy"). Saved orders are converted once.
 - T228 BUILT · Docs brought up to date after rows 203–227 (owner: "update the docs and decissions"): decisions 33–40, README text and screenshots, domain model, changelog and CLAUDE.md.
 - T229 BUILT · Reordering an overdue task on Today keeps its list and pin (review). Overdue mixes lists, so the row it lands on no longer decides them.
+- T230 BUILT · Mac reminders stay current while the window is closed or a task is open (review). A task finished elsewhere drops its reminder within about 30 seconds.
 
 ## Design pass
 

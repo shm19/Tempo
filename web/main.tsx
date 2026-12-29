@@ -3,7 +3,11 @@ import { Workout } from "./Workout";
 import { Food } from "./FoodPlanner";
 import { Expenses } from "./Expenses";
 import { QuickExpense } from "./QuickExpense";
-import { useMacNotifications } from "./macNotifications";
+import {
+  hasMacNotifications,
+  useMacNotifications,
+  useReminderPost,
+} from "./macNotifications";
 import { calendarOf, makeCalendar } from "./calendar";
 import { CalendarProvider } from "./CalendarContext";
 import { clearNoSpend } from "./expenseData";
@@ -283,6 +287,19 @@ function Workspace() {
       quickInput.current?.focus();
     }
   }, [page, taskPage]);
+  const postReminders = useReminderPost();
+  const remindMac = useCallback(async () => {
+    if (!hasMacNotifications()) return;
+    const now = dayKey(new Date());
+    const before = version.current;
+    try {
+      const data = await list();
+      if (before === version.current)
+        postReminders(withAutomaticHabits(data, now), now);
+    } catch {
+      return;
+    }
+  }, [postReminders]);
   const refresh = useCallback(async () => {
     const id = ++version.current;
     try {
@@ -318,8 +335,9 @@ function Workspace() {
       sessionStorage.removeItem("tempo-access");
     }
     function reload() {
-      if (document.visibilityState === "visible" && !editor && !locked)
-        void refresh();
+      if (locked) return;
+      if (document.visibilityState === "visible" && !editor) void refresh();
+      else void remindMac();
     }
     const t = setInterval(() => {
       day(dayKey(new Date()));
@@ -333,7 +351,7 @@ function Workspace() {
       window.removeEventListener("focus", reload);
       clearInterval(t);
     };
-  }, [refresh, ready, editor, locked]);
+  }, [refresh, remindMac, ready, editor, locked]);
   const smartLists = getSmartLists(items);
   const smart = smartLists.find((l) => l.id === smartId);
   useEffect(() => {
@@ -700,7 +718,7 @@ function Workspace() {
     focusId,
   };
   const taskDrag = useTaskDrag({ items, put, activeId, help, leave });
-  useMacNotifications(items, today, ready && !locked, (id) => {
+  useMacNotifications(items, today, ready && !locked, postReminders, (id) => {
     if (id === "journal") return inspect(journalFor(items, today));
     const target = items.find((x) => x.kind + "-" + x.id === id);
     if (target?.kind === "habit") go("Habits");
