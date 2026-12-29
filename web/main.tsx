@@ -70,7 +70,7 @@ import {
 } from "./model";
 import { SmartListNav } from "./SmartListNav";
 import { SmartIcon } from "./SmartIcon";
-import { getSmartLists, storedSmartLists, uniqueName } from "./smartLists";
+import { getSmartLists, uniqueName } from "./smartLists";
 import {
   blankFilter,
   filterKey,
@@ -435,7 +435,7 @@ function Workspace() {
     await put(
       {
         ...latest,
-        data: { ...latest.data, smartLists: storedSmartLists(next) },
+        data: { ...latest.data, smartLists: next },
       },
       true,
     );
@@ -690,7 +690,7 @@ function Workspace() {
           ? "current"
           : ""
       }
-      onClick={() => (v === "Tasks" ? openSmart("today") : go(v))}
+      onClick={() => go(v)}
     >
       <Icon />
       <span>{v}</span>

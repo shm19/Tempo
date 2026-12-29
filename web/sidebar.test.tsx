@@ -276,7 +276,7 @@ it("turns the page on navigation but not on first load, backwards when going up 
   fireEvent.click(nav.getByLabelText("Career"));
   expect(main.getAttribute("data-dir")).toBe("forward");
   fireEvent.click(nav.getByLabelText("Tasks"));
-  expect(main.getAttribute("data-dir")).toBe("forward");
+  expect(main.getAttribute("data-dir")).toBe("back");
   const flip = main.getAttribute("data-turn");
   fireEvent.click(nav.getByLabelText("Tasks"));
   expect(main.getAttribute("data-turn")).toBe(flip);
@@ -319,17 +319,4 @@ it("shows the Tempo wordmark and the date folio line on Today only", async () =>
   );
   fireEvent.click(nav.getByLabelText("Focus"));
   expect(document.querySelector("main .folio")).toBeNull();
-});
-
-it("opens the Due today smart list when Tasks is clicked", async () => {
-  render(<App />);
-  const nav = await openNav();
-  fireEvent.click(nav.getByLabelText("Tasks"));
-  expect(nav.getByLabelText("Due today").getAttribute("aria-current")).toBe(
-    "page",
-  );
-  expect(nav.getByLabelText("Today").getAttribute("aria-current")).toBeNull();
-  expect(
-    screen.getAllByRole("heading", { name: "Due today" }).length,
-  ).toBeGreaterThan(0);
 });

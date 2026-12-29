@@ -97,7 +97,7 @@ it("stays open on save errors and returns to the calendar after successful submi
 });
 it.each([
   ["Work", "Work"],
-  ["Due today", "Inbox"],
+  ["Tomorrow", "Inbox"],
 ])("captures from %s into %s", async (open, list) => {
   fireEvent.click(screen.getByRole("button", { name: open }));
   shortcut(true);

@@ -10,12 +10,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { App } from "./main";
 import { dayKey, shift, type Item, type SmartList } from "./model";
 import { makeCalendar } from "./calendar";
-import {
-  addDateFor,
-  defaultSmartLists,
-  getSmartLists,
-  todaySmartList,
-} from "./smartLists";
+import { addDateFor, defaultSmartLists } from "./smartLists";
 
 const today = dayKey(new Date());
 const task = (
@@ -365,38 +360,17 @@ it("adds with the filter's priority and flags a task outside the view", async ()
   expect(await screen.findByText(/Scheduled for/)).toBeTruthy();
 });
 
-it("injects Today first once, even when saved lists lack or include it", () => {
-  const ids = (items: Item[]) => getSmartLists(items).map((l) => l.id);
-  expect(ids([settings()])).toEqual(["today", "tomorrow", "week"]);
-  expect(ids([settings([defaultSmartLists[0]])])).toEqual([
-    "today",
-    "tomorrow",
-  ]);
-  expect(ids([settings([defaultSmartLists[0], todaySmartList])])).toEqual([
-    "today",
-    "tomorrow",
-  ]);
-});
-
-it("opens Due today with its tasks when Tasks is clicked, and never stores or edits it", async () => {
+it("Tasks opens every open task and the sidebar has no Due today", async () => {
   await start([
     task(1, "A", today),
     task(2, "B", shift(today, 1)),
     settings([defaultSmartLists[0]]),
   ]);
   fireEvent.click(nav().getByLabelText("Tasks"));
-  expect(nav().getByLabelText("Due today").getAttribute("aria-current")).toBe(
+  expect(nav().getByLabelText("Tasks").getAttribute("aria-current")).toBe(
     "page",
   );
   expect(screen.getByText("A")).toBeTruthy();
-  expect(screen.queryByText("B")).toBeNull();
-  expect(nav().queryByLabelText("Options for Due today")).toBeNull();
-  menu("Tomorrow", "Rename");
-  fireEvent.change(screen.getByLabelText("Smart list name"), {
-    target: { value: "Later" },
-  });
-  fireEvent.click(screen.getByLabelText("Save name"));
-  await waitFor(() =>
-    expect(smartSaved().map((l) => l.id)).toEqual(["tomorrow"]),
-  );
+  expect(screen.getByText("B")).toBeTruthy();
+  expect(nav().queryByLabelText("Due today")).toBeNull();
 });

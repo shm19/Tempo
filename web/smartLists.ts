@@ -21,21 +21,9 @@ export const defaultSmartLists: SmartList[] = [
     filter: { ...blankFilter, due: "week" },
   },
 ];
-export const todaySmartList: SmartList = {
-  id: "today",
-  name: "Due today",
-  icon: "calendar-check",
-  filter: { ...blankFilter, due: "today" },
-};
-export const storedSmartLists = (lists: SmartList[]) =>
-  lists.filter((l) => l.id !== todaySmartList.id);
-export const getSmartLists = (items: Item[]): SmartList[] => [
-  todaySmartList,
-  ...storedSmartLists(
-    items.find((x) => x.kind === "settings")?.data.smartLists ??
-      defaultSmartLists,
-  ),
-];
+export const getSmartLists = (items: Item[]): SmartList[] =>
+  items.find((x) => x.kind === "settings")?.data.smartLists ??
+  defaultSmartLists;
 export const smartCount = (items: Item[], filter: TaskFilter, today: string) =>
   items.filter(
     (x) => x.kind === "task" && !x.data.done && matchesFilter(x, filter, today),
