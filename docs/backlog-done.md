@@ -2,6 +2,7 @@
 
 Built, dropped and retired rows, newest number first. Open rows are in [BACKLOG.md](../BACKLOG.md).
 
+- T254 BUILT · "The title for new task add should be auto selected when you open it in calendar": a new task opens with the cursor in its title. Checked in the browser on throwaway data; not yet in the live app.
 - T130 BUILT · Unticking a completed repeating task removes the next copy it made when that copy is untouched, so the task no longer appears twice (owner 2026-12-29: "Remove if untouched"). An edited, completed or focused copy stays, decision 42. Checked in the browser on throwaway data; live since 2026-12-29.
 - T240 BUILT · "I updated the shayan workflow skill read that as well and apply the changes mostly to backlog and documentations and index": BACKLOG.md keeps open rows only, finished rows moved to docs/backlog-done.md, decisions became an index with full text per area, and lint checks that they stay in step.
 - T239 BUILT · "increase the width for calendar and use all the space you can": Calendar fills the whole area beside the sidebar.

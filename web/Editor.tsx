@@ -72,7 +72,11 @@ export function Editor({
   const update = (v: Data) => set(reschedule({ ...x, data: { ...d, ...v } }));
   const busy = saving || recording;
   useEffect(() => {
-    paneRef.current?.focus({ preventScroll: true });
+    const fresh = value.kind === "task" && !("id" in value);
+    (
+      (fresh && formRef.current?.querySelector<HTMLElement>(".taskTitle")) ||
+      paneRef.current
+    )?.focus({ preventScroll: true });
   }, []);
   const ask = useConfirm();
   const formRef = useRef<HTMLFormElement>(null);

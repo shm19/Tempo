@@ -100,7 +100,7 @@ it("saves checklist and dates with a task", async () => {
     />,
   );
   expect(screen.queryByRole("dialog")).toBeNull();
-  expect(document.activeElement).not.toBe(screen.getByLabelText("Title"));
+  expect(document.activeElement).toBe(screen.getByLabelText("Title"));
   fireEvent.click(screen.getByLabelText("Schedule task"));
   fireEvent.click(screen.getByRole("button", { name: "Due date" }));
   fireEvent.click(screen.getByLabelText("Choose deadline"));
@@ -863,4 +863,22 @@ it("retries an open draft after reconnect and preserves both task versions on co
   } finally {
     connectivity.mockRestore();
   }
+});
+it("puts the cursor in the title of a new task only", () => {
+  const editor = (value: Item | Draft) =>
+    render(
+      <Editor
+        lists={["Work"]}
+        put={vi.fn()}
+        value={value}
+        close={vi.fn()}
+        remove={vi.fn()}
+        start={vi.fn()}
+      />,
+    );
+  const fresh = editor(taskDraft("", today, "Work"));
+  expect(document.activeElement).toBe(screen.getByLabelText("Title"));
+  fresh.unmount();
+  editor({ ...taskDraft("Read", today, "Work"), id: 28 });
+  expect(document.activeElement).toBe(screen.getByLabelText("Task details"));
 });
