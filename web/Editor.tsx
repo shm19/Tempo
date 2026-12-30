@@ -155,7 +155,7 @@ export function Editor({
       description:
         "“" +
         (journal ? x.date : x.title.trim() || auto.saved.title) +
-        "” will be deleted. You can undo this for 10 seconds.",
+        "” will be deleted. You can undo this for an hour, until Tempo is reloaded.",
       action: "Delete",
       accept: () =>
         void auto.flush(async (current) => {

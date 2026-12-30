@@ -202,6 +202,13 @@ async fn create(State(app): State<App>, bytes: Bytes) -> Response {
 async fn update(State(app): State<App>, Path(id): Path<i64>, bytes: Bytes) -> Response {
     write(app, Some(id), bytes).await
 }
+async fn put_back(State(app): State<App>, Path(id): Path<i64>, bytes: Bytes) -> Response {
+    app.run(move |db| {
+        let item: Item = serde_json::from_slice(&bytes)?;
+        Ok(Json(store::put_back(db, id, item)?))
+    })
+    .await
+}
 
 #[derive(Deserialize)]
 struct Expected {
@@ -218,7 +225,10 @@ async fn remove(
         .await;
     if response.status().is_success() {
         tokio::spawn(async move {
-            tokio::time::sleep(std::time::Duration::from_secs(16)).await;
+            tokio::time::sleep(std::time::Duration::from_secs(
+                store::UNDO_SECONDS as u64 + 1,
+            ))
+            .await;
             app.run(move |db| store::forget(db, id, version)).await;
         });
     }
@@ -318,6 +328,7 @@ pub fn router(db: Connection, telegram: bool, token: Option<String>) -> Router {
     let api = Router::new()
         .route("/items", get(list).post(create))
         .route("/items/{id}/restore", post(restore))
+        .route("/items/{id}/put-back", axum::routing::put(put_back))
         .route("/lists/replace", post(replace_list))
         .route("/items/{id}", axum::routing::put(update).delete(remove))
         .route(

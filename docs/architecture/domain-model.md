@@ -29,7 +29,7 @@ POST `/api/lists/replace` renames or deletes a list in one transaction and moves
 
 ## Recovery and calendar identity in 1.0.0
 
-A successful deletion copies the item and associated media to temporary in-memory SQLite tables. The web client offers Undo for 10 seconds. POST `/api/items/{id}/restore?version={version}` takes the deleted version. The API allows a short transport buffer until the 15-second expiry. It restores the same ID, advances its version and respects uniqueness constraints. Restarting the process clears pending recoveries. Backups exclude this temporary state.
+A successful deletion copies the item and associated media to temporary in-memory SQLite tables. The notice offers Undo for 10 seconds and ⌘Z for as long as the server keeps the item. POST `/api/items/{id}/restore?version={version}` takes the deleted version. The API allows it for one hour. It restores the same ID, advances its version and respects uniqueness constraints. Restarting the process clears pending recoveries. Backups exclude this temporary state. An attachment removed by a save goes back to the staging table for an hour, outside its size limit, so undo can bring it back. PUT `/api/items/{id}/put-back` saves like a normal PUT but keeps the completion date it is given, so undoing an untick restores the original date.
 
 GET `/api/status` returns the Telegram configuration flag and a stable calendar namespace generated once per database. Calendar exports combine this namespace with the item ID. Restoring a backup preserves the namespace. Calendar generation runs in the browser without publishing a feed.
 

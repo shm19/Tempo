@@ -300,7 +300,7 @@ export function ExpensePane({
                         (draft.title.trim() || draft.category) +
                         "” (" +
                         money(cents ?? expense.data.amount) +
-                        ") will be deleted. You can undo this for 10 seconds.",
+                        ") will be deleted. You can undo this for an hour, until Tempo is reloaded.",
                       accept: () =>
                         void auto.flush(
                           (saved) =>

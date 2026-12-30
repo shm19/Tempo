@@ -603,7 +603,7 @@ fn undo_never_doubles_the_next_repeat() -> Result<()> {
         store::restore(&mut db, first.id, first.version)?;
         assert!(store::restore(&mut db, second.id, second.version).is_err());
         again(&db, parent)?;
-        assert_eq!(next(&db, parent).id, first.id);
+        assert_eq!(next(&db, parent).date, first.date);
         assert_eq!(store::items(&db, None)?.len(), 2);
     }
     Ok(())
@@ -717,6 +717,97 @@ fn completion_follows_the_server_day_and_clears_when_reopened() -> Result<()> {
     store::done(&db, open.id)?;
     let task = store::items(&db, Some("task"))?.remove(0);
     assert!([json!(before), json!(today(&db)?)].contains(&task.data["completedOn"]));
+    Ok(())
+}
+
+#[test]
+fn putting_a_change_back_keeps_its_completion_date() -> Result<()> {
+    let db = database();
+    let mut task = record(
+        "task",
+        json!({"done":true,"list":"Work","completedOn":"2024-02-29"}),
+    );
+    task = store::save(&db, None, task)?;
+    task.data["done"] = false.into();
+    let mut open = store::save(&db, Some(task.id), task)?;
+    open.data["done"] = true.into();
+    open.data["completedOn"] = "yesterday".into();
+    assert!(store::put_back(&db, open.id, open.clone()).is_err());
+    open.data["completedOn"] = "2024-02-29".into();
+    let back = store::put_back(&db, open.id, open)?;
+    assert_eq!(back.data["completedOn"], "2024-02-29");
+    let saved = store::items(&db, Some("task"))?.remove(0);
+    assert_eq!((saved.version, saved.data), (back.version, back.data));
+    Ok(())
+}
+
+#[test]
+fn putting_back_a_task_with_an_unknown_completion_date_invents_none() -> Result<()> {
+    let db = database();
+    let task = store::save(
+        &db,
+        None,
+        record("task", json!({"done":true,"list":"Work"})),
+    )?;
+    let mut open = task.clone();
+    open.data["done"] = false.into();
+    open = store::save(&db, Some(task.id), open)?;
+    open.data = task.data;
+    let back = store::put_back(&db, open.id, open)?;
+    assert!(back.data.get("completedOn").is_none());
+    assert_eq!(store::items(&db, Some("task"))?[0].data, back.data);
+    Ok(())
+}
+
+#[test]
+fn an_attachment_survives_undo_and_redo() -> Result<()> {
+    let db = database();
+    let plain = store::save(&db, None, record("note", json!({"body":"text"})))?;
+    let media = store::stage(&db, "audio/webm", b"sample")?;
+    let mut with = plain.clone();
+    with.data["media"] = json!([media]);
+    let with = store::save(&db, Some(plain.id), with)?;
+    let mut undone = with.clone();
+    undone.data = plain.data;
+    let undone = store::put_back(&db, plain.id, undone)?;
+    assert!(!db.prepare("SELECT 1 FROM media")?.exists([])?);
+    let mut redone = undone;
+    redone.data = with.data;
+    store::put_back(&db, plain.id, redone)?;
+    let content: Vec<u8> = db.query_row("SELECT content FROM media WHERE id=?", [media], |r| {
+        r.get(0)
+    })?;
+    assert_eq!(content, b"sample");
+    Ok(())
+}
+
+#[test]
+fn unticking_removes_a_copy_that_was_moved_and_put_back() -> Result<()> {
+    let db = database();
+    let mut task = store::Item::task("Water", "2026-12-14", "Work");
+    task.data["repeat"] = "daily".into();
+    let task = store::save(&db, None, task)?;
+    store::done(&db, task.id)?;
+    let find = |id: i64| -> Result<store::Item> {
+        Ok(store::items(&db, None)?
+            .into_iter()
+            .find(|x| x.id == id)
+            .unwrap())
+    };
+    let made = store::items(&db, None)?
+        .into_iter()
+        .find(|x| x.id != task.id)
+        .unwrap();
+    let mut moved = made.clone();
+    moved.date = "2027-01-01".into();
+    let mut moved = store::save(&db, Some(made.id), moved)?;
+    moved.date = made.date;
+    store::put_back(&db, made.id, moved)?;
+    let mut open = find(task.id)?;
+    open.data["done"] = false.into();
+    open.data.as_object_mut().unwrap().remove("completedOn");
+    store::put_back(&db, task.id, open)?;
+    assert_eq!(store::items(&db, None)?.len(), 1);
     Ok(())
 }
 

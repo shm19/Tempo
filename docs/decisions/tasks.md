@@ -37,3 +37,7 @@ Lists are managed in the sidebar (2026-12-29). Right-click or the … button ren
 ## D42
 
 Unticking a repeating task (2026-12-29). The next copy it made is removed when it is untouched: never edited, moved, completed or used in a focus session. A changed copy stays, and so does the copy when the repeat was turned off in the same edit. Ticking the task again makes a new copy.
+
+## D44
+
+Undo and redo (2026-12-30). ⌘Z and ⇧⌘Z, or the two buttons beside the Tempo name, step through the last 100 changes, additions and deletions of tasks, journal entries, habits, expenses, food, workouts and focus records made in this window. Only the fields that changed go back, and an item edited somewhere else since then is left alone with a message. Typing within three seconds counts as one step. Text fields keep their own ⌘Z while they hold text. Settings, lists and smart lists are left out, and renaming or deleting a list clears the history except deletions. The server keeps deleted items in memory for an hour, so a restart or a reload ends that. A next copy of a repeating task that was changed and put back counts as untouched (D42).

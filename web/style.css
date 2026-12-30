@@ -892,6 +892,17 @@ main {
   opacity: 0;
   cursor: pointer;
 }
+.historyButton {
+  color: var(--muted);
+  padding: var(--space-4);
+}
+.historyButton:disabled {
+  opacity: 0.35;
+}
+.historyButton svg {
+  width: 17px;
+  height: 17px;
+}
 .toggleSidebar {
   color: var(--muted);
   margin-right: calc(-1 * var(--space-8));
@@ -907,7 +918,7 @@ main {
     padding-inline: var(--space-8) 0;
     scrollbar-width: thin;
   }
-  .compactNav .brand > :not(.toggleSidebar),
+  .compactNav .brand > :not(.toggleSidebar, .historyButton),
   .compactNav
     :is(nav, .navBlock, .navRow, .smartRow)
     > button
@@ -929,6 +940,9 @@ main {
   .compactNav .connection {
     margin-inline: 0;
     justify-content: center;
+  }
+  .compactNav .brand {
+    flex-direction: column;
   }
   .compactNav .toggleSidebar {
     margin: 0;

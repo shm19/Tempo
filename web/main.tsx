@@ -16,6 +16,7 @@ import { clearNoSpend } from "./expenseData";
 import { Spending } from "./Spending";
 import { deletionMotion, restoreItem } from "./deletion";
 import { usePointer } from "./pointer";
+import { useHistory, type Change } from "./history";
 import { Counter } from "./Counter";
 import { usePageTurn } from "./pageTurn";
 import { clearPaneGhosts, closePane } from "./paneClose";
@@ -54,6 +55,8 @@ import {
   Plus,
   X,
   RefreshCw,
+  Redo2,
+  Undo2,
   Search,
   LockKeyhole,
   Check,
@@ -197,6 +200,8 @@ function Workspace() {
   const quickInput = useRef<HTMLInputElement>(null);
   const expenseDraft = useRef("");
   const sidebarToggle = useRef<HTMLButtonElement>(null);
+  const [pageTurns, turnPages] = useState<Record<string, number>>({});
+  const rawNow = useRef(rawItems);
   const itemsNow = useRef(items);
   itemsNow.current = items;
   const addFocus = useRef(false);
@@ -259,6 +264,13 @@ function Workspace() {
       ) {
         event.preventDefault();
         if (!event.repeat) setSearching(true);
+      } else if (event.key.toLowerCase() === "z") {
+        const field = target?.closest?.<HTMLInputElement>(
+          'input:not([type="checkbox"]), textarea, [contenteditable]',
+        );
+        if (field && !(field.closest(".capture") && field.value === "")) return;
+        event.preventDefault();
+        if (!event.repeat) historyKey.current(!event.shiftKey);
       } else if (!event.shiftKey && event.code === "KeyB") {
         event.preventDefault();
         if (!event.repeat) sidebarToggle.current?.click();
@@ -310,6 +322,10 @@ function Workspace() {
       return;
     }
   }, [postReminders]);
+  const hold = useCallback((next: Item[]) => {
+    rawNow.current = next;
+    setItems(next);
+  }, []);
   const refresh = useCallback(async () => {
     const id = ++version.current;
     try {
@@ -318,17 +334,20 @@ function Workspace() {
         request("status").then((r) => r.json()),
       ]);
       if (id !== version.current) return;
-      setItems(data);
+      hold(data);
       configured(status.telegram);
       setCalendarId(status.calendar || "");
       lock(false);
       loaded(true);
       setSyncedAt(Date.now());
       fail("");
+      return data;
     } catch (e) {
       if (id === version.current) fail(String(e));
     }
-  }, []);
+  }, [hold]);
+  const history = useHistory(() => rawNow.current);
+  const forgetHistory = history.clear;
   useEffect(() => {
     function reset() {
       draftCache.clear();
@@ -339,7 +358,8 @@ function Workspace() {
       setQuick(false);
       setQuickExpense(false);
       expenseDraft.current = "";
-      setItems([]);
+      hold([]);
+      forgetHistory();
       edit(undefined);
       loaded(false);
       sessionStorage.removeItem("tempo-access");
@@ -361,7 +381,16 @@ function Workspace() {
       window.removeEventListener("focus", reload);
       clearInterval(t);
     };
-  }, [refresh, remindMac, ready, editor, locked]);
+  }, [
+    refresh,
+    remindMac,
+    ready,
+    editor,
+    locked,
+    hold,
+    forgetHistory,
+    draftCache,
+  ]);
   const smartLists = getSmartLists(items);
   const smart = smartLists.find((l) => l.id === smartId);
   useEffect(() => {
@@ -513,15 +542,25 @@ function Workspace() {
       setExpenseId(id);
     });
   }
-  async function put(x: Draft | Item, quiet = false) {
-    const { automaticDates: _, ...data } = x.data;
-    const saved = await write({ ...x, data });
-    version.current++;
-    setItems((prev) =>
-      [saved, ...prev.filter((t) => t.id !== saved.id)].sort(
+  const keep = (saved: Item) =>
+    hold(
+      [saved, ...rawNow.current.filter((t) => t.id !== saved.id)].sort(
         (a, b) => b.id - a.id,
       ),
     );
+  async function store(x: Draft | Item): Promise<Change & { after: Item }> {
+    const before =
+      "id" in x ? rawNow.current.find((t) => t.id === x.id) : undefined;
+    const { automaticDates: _, ...data } = x.data;
+    const after = await write({ ...x, data });
+    version.current++;
+    keep(after);
+    return { before, after };
+  }
+  async function put(x: Draft | Item, quiet = false) {
+    const change = await store(x);
+    const saved = change.after;
+    if (change.before || !("id" in x)) history.record([change]);
     const cleared = clearNoSpend(
       items.find((t) => t.kind === "settings"),
       saved,
@@ -530,17 +569,12 @@ function Workspace() {
       try {
         const next = await write(cleared);
         version.current++;
-        setItems((prev) =>
-          [next, ...prev.filter((t) => t.id !== next.id)].sort(
-            (a, b) => b.id - a.id,
-          ),
-        );
+        keep(next);
       } catch (e) {
         help(e instanceof Error ? e.message : String(e), true);
       }
     }
-    if (saved.kind === "task" && saved.data.repeat)
-      await refresh();
+    if (saved.kind === "task" && saved.data.repeat) await refresh();
     const noun = {
       workoutMove: "Move",
       workoutGroup: "Workout group",
@@ -559,6 +593,56 @@ function Workspace() {
     if (!quiet) help(noun + ("id" in x ? " updated" : " saved"));
     return saved;
   }
+  const stepping = useRef(false);
+  function stepHistory(back: boolean) {
+    const open = editor && "id" in editor ? editor.id : undefined;
+    leave(async () => {
+      if (stepping.current) return;
+      stepping.current = true;
+      try {
+        await takeStep(back, open);
+      } finally {
+        stepping.current = false;
+      }
+    });
+  }
+  async function takeStep(back: boolean, open?: number) {
+    if (!(await refresh()))
+      return help("Could not load the latest data. Try again.", true);
+    const result = await (back ? history.undo() : history.redo());
+    if (!result) return;
+    setDeleted([]);
+    setAdded(undefined);
+    const data = await refresh();
+    turnPages((turns) => ({
+      ...turns,
+      ...Object.fromEntries(
+        result.kinds.map((kind) => [kind, (turns[kind] ?? 0) + 1]),
+      ),
+    }));
+    const again = data?.find((x) => x.id === open);
+    if (again) {
+      markChanged(false);
+      nextEditor((i) => i + 1);
+      edit(again);
+    }
+    if (result.error) help(result.error, true);
+    else
+      help(
+        (back ? "Undid " : "Redid ") +
+          (result.count > 1
+            ? result.count + " changes"
+            : "the change to “" + (result.title || "Untitled") + "”"),
+      );
+  }
+  const turns = (prefix: string) =>
+    Object.entries(pageTurns)
+      .filter(([kind]) => kind.startsWith(prefix))
+      .reduce((n, [, count]) => n + count, 0);
+  const historyKey = useRef(stepHistory);
+  useLayoutEffect(() => {
+    historyKey.current = stepHistory;
+  });
   function putOutsidePane(x: Draft | Item) {
     if (!("id" in x) || x.id !== activeId) return put(x);
     const before = items.find((t) => t.id === x.id) ?? x;
@@ -574,7 +658,8 @@ function Workspace() {
     });
     await deletionMotion(x.id);
     version.current++;
-    setItems((prev) => prev.filter((t) => t.id !== x.id));
+    hold(rawNow.current.filter((t) => t.id !== x.id));
+    history.record([{ before: x }]);
     if (quiet) return;
     setDeleted((prev) => [x, ...prev]);
     window.setTimeout(() => dismissUndo(x), 10000);
@@ -600,7 +685,8 @@ function Workspace() {
       });
       await deletionMotion(x.id);
       version.current++;
-      setItems((prev) => prev.filter((t) => t.id !== x.id));
+      hold(rawNow.current.filter((t) => t.id !== x.id));
+      history.forget(x.id, true);
       setAdded(undefined);
       help("Removed “" + x.title + "”");
     } catch (e) {
@@ -612,6 +698,7 @@ function Workspace() {
     button.disabled = true;
     try {
       await restoreItem(x);
+      history.forget(x.id);
       dismissUndo(x);
       await refresh();
       requestAnimationFrame(() => void deletionMotion(x.id, true));
@@ -679,6 +766,7 @@ function Workspace() {
             });
         replaceInFilters(from, to);
         setSmartUndo(undefined);
+        history.keepDeletions();
         await refresh();
         setListChange({ from, to: target });
         if (selected === from) navigate("Tasks", to);
@@ -912,6 +1000,22 @@ function Workspace() {
                 <i />
               </span>
               <span className="grow" />
+              {(["Undo", "Redo"] as const).map((name) => {
+                const back = name === "Undo";
+                const label = name + " last change";
+                return (
+                  <button
+                    key={name}
+                    className="historyButton"
+                    title={label + (back ? " · ⌘Z" : " · ⇧⌘Z")}
+                    aria-label={label}
+                    disabled={!(back ? history.canUndo : history.canRedo)}
+                    onClick={() => stepHistory(back)}
+                  >
+                    {back ? <Undo2 /> : <Redo2 />}
+                  </button>
+                );
+              })}
               <button
                 className="toggleSidebar"
                 ref={sidebarToggle}
@@ -1194,6 +1298,7 @@ function Workspace() {
             <Reminder {...props} />
             {page === "Expenses" && (
               <Expenses
+                key={turns("expense")}
                 {...props}
                 remove={remove}
                 guard={guard}
@@ -1276,8 +1381,12 @@ function Workspace() {
               />
             )}
             {page === "Focus" && <Focus {...props} remove={remove} />}
-            {page === "Food" && <Food {...props} guard={guard} />}
-            {page === "Workout" && <Workout {...props} guard={guard} />}
+            {page === "Food" && (
+              <Food key={turns("food")} {...props} guard={guard} />
+            )}
+            {page === "Workout" && (
+              <Workout key={turns("workout")} {...props} guard={guard} />
+            )}
             {page === "Insights" && (
               <Insights {...props} listChange={listChange} />
             )}

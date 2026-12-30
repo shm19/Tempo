@@ -47,3 +47,4 @@ Index: one line per decision. Open only the areas you are changing. To add one, 
 | [D41](decisions/calendar.md#d41) | 2026-12-29 | calendar | Time zone follows the Mac or a chosen IANA zone; stored wall times are never converted. | active |
 | [D42](decisions/tasks.md#d42) | 2026-12-29 | tasks | Unticking a repeating task removes its next copy only when that copy is untouched. | active |
 | [D43](decisions/platform.md#d43) | 2026-12-29 | platform | Tempo moves to a server only the owner controls, reached over a private network. | active |
+| [D44](decisions/tasks.md#d44) | 2026-12-30 | tasks | Undo and redo cover item changes in this window, never overwrite a newer edit, and leave settings and lists out. | active |

@@ -178,7 +178,9 @@ See BACKLOG.md for features under development.
 
 - Task drag · A gap opens before drop while targets stay fixed. Escape restores the original order.
 
-- Delete · Undo each deletion for 10 seconds. The server temporarily retains deleted records and attachments in memory and restores their IDs with a new version. Reload after restoring preserves the item.
+- Undo and redo · ⌘Z and ⇧⌘Z, or the buttons beside the Tempo name, for changes, additions and deletions in this window. Settings and lists are left out, and text fields keep their own undo.
+
+- Delete · The notice offers Undo for 10 seconds; ⌘Z works for an hour, until Tempo is reloaded. The server temporarily retains deleted records and attachments in memory and restores their IDs with a new version. Reload after restoring preserves the item.
 
 - Agent access · scripts/weekly.py compares seven completed days and suggests one change. External agents and scheduling are opt-in.
 

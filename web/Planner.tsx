@@ -768,7 +768,7 @@ export function Focus({
                         description:
                           "“" +
                           x.title +
-                          "” will be deleted. You can undo this for 10 seconds.",
+                          "” will be deleted. You can undo this for an hour, until Tempo is reloaded.",
                         action: "Delete",
                         accept: () => void remove(x).catch(() => {}),
                       })

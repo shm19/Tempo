@@ -451,7 +451,7 @@ export function TaskActions({
               description:
                 "“" +
                 t.title +
-                "” will be deleted. You can undo this for 10 seconds.",
+                "” will be deleted. You can undo this for an hour, until Tempo is reloaded.",
               action: "Delete",
               accept: () =>
                 ready(

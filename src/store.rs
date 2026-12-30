@@ -1062,7 +1062,7 @@ pub fn open(path: &Path) -> Result<Connection> {
     db.execute_batch("PRAGMA temp_store=MEMORY;
     CREATE TEMP TABLE deleted(id INTEGER PRIMARY KEY, version INTEGER, kind TEXT, date TEXT, title TEXT, data TEXT, expires INTEGER, parent INTEGER);
     CREATE TEMP TABLE deleted_media(owner INTEGER,id INTEGER,mime TEXT,content BLOB,PRIMARY KEY(owner,id));
-    CREATE TEMP TABLE staging(id INTEGER PRIMARY KEY, mime TEXT NOT NULL, content BLOB NOT NULL, created INTEGER DEFAULT(unixepoch()));")?;
+    CREATE TEMP TABLE staging(id INTEGER PRIMARY KEY, mime TEXT NOT NULL, content BLOB NOT NULL, created INTEGER DEFAULT(unixepoch()), retired INTEGER DEFAULT 0);")?;
     migrate(&db)?;
     db.execute_batch(
         "CREATE TABLE IF NOT EXISTS successors(task INTEGER PRIMARY KEY, child INTEGER NOT NULL);
@@ -1076,7 +1076,7 @@ pub fn open(path: &Path) -> Result<Connection> {
 pub fn stage(db: &Connection, mime: &str, content: &[u8]) -> Result<i64> {
     db.execute("DELETE FROM staging WHERE created<=unixepoch()-3600", [])?;
     let total: i64 = db.query_row(
-        "SELECT coalesce(sum(length(content)),0) FROM staging",
+        "SELECT coalesce(sum(length(content)),0) FROM staging WHERE NOT retired",
         [],
         |row| row.get(0),
     )?;
@@ -1195,6 +1195,14 @@ fn prune(db: &Connection, previous: &Value) -> Result<()> {
     Ok(())
 }
 
+fn retire(tx: &Connection, previous: &Value) -> Result<()> {
+    tx.execute("DELETE FROM staging WHERE created<=unixepoch()-3600", [])?;
+    for id in media_ids(previous) {
+        tx.execute("INSERT OR REPLACE INTO staging(id,mime,content,retired) SELECT id,mime,content,1 FROM media WHERE id=?1 AND NOT EXISTS(SELECT 1 FROM items i,json_each(i.data,'$.media') m WHERE m.value=?1)",[id])?;
+    }
+    prune(tx, previous)
+}
+
 fn previous(db: &Connection, id: i64) -> Result<Value> {
     let text: String = db
         .query_row("SELECT data FROM items WHERE id=?", [id], |r| r.get(0))
@@ -1203,10 +1211,12 @@ fn previous(db: &Connection, id: i64) -> Result<Value> {
     Ok(serde_json::from_str(&text)?)
 }
 
+pub const UNDO_SECONDS: i64 = 3600;
+
 pub fn remove(db: &mut Connection, id: i64, version: i64) -> Result<Value> {
     let tx = immediate(db)?;
     let data = previous(&tx, id)?;
-    tx.execute("INSERT INTO deleted SELECT id,version,kind,date,title,data,unixepoch()+15,(SELECT task FROM successors WHERE child=items.id) FROM items WHERE id=? AND version=?",[id,version])?;
+    tx.execute("INSERT INTO deleted SELECT id,version,kind,date,title,data,unixepoch()+?3,(SELECT task FROM successors WHERE child=items.id) FROM items WHERE id=?1 AND version=?2",[id,version,UNDO_SECONDS])?;
     for media in media_ids(&data) {
         tx.execute(
             "INSERT OR IGNORE INTO deleted_media SELECT ?,id,mime,content FROM media WHERE id=?",
@@ -1285,6 +1295,29 @@ pub fn restore(db: &mut Connection, id: i64, version: i64) -> Result<Value> {
 pub fn save(db: &Connection, id: Option<i64>, item: Item) -> Result<Item> {
     let tx = immediate(db)?;
     let item = save_in(&tx, id, item)?;
+    tx.commit()?;
+    Ok(item)
+}
+
+pub fn put_back(db: &Connection, id: i64, item: Item) -> Result<Item> {
+    let completed = item.data.get("completedOn").cloned();
+    let tx = immediate(db)?;
+    let mut item = save_in(&tx, Some(id), item)?;
+    if item.kind == "task" && item.data["done"] == true {
+        if let Some(date) = completed {
+            ensure!(
+                date.as_str().is_some_and(date_ok),
+                "Use YYYY-MM-DD for completion date"
+            );
+            item.data["completedOn"] = date;
+        } else if let Some(data) = item.data.as_object_mut() {
+            data.remove("completedOn");
+        }
+        tx.execute(
+            "UPDATE items SET data=? WHERE id=?",
+            params![item.data.to_string(), id],
+        )?;
+    }
     tx.commit()?;
     Ok(item)
 }
@@ -1426,9 +1459,9 @@ pub fn save_in(tx: &Connection, id: Option<i64>, mut item: Item) -> Result<Item>
             && item.data["done"] == false
             && item.data.get("repeat").is_some()
         {
-            remove_untouched_successor(tx, id)?;
+            remove_untouched_successor(tx, &item)?;
         }
-        prune(tx, &old)?
+        retire(tx, &old)?
     } else {
         tx.execute(
             "INSERT INTO items(kind,date,title,data) VALUES (?,?,?,?)",
@@ -1474,17 +1507,22 @@ pub fn done(db: &Connection, id: i64) -> Result<Value> {
     Ok(json!({"id":id,"done":true}))
 }
 
-fn remove_untouched_successor(tx: &Connection, id: i64) -> Result<()> {
-    let child: Option<i64> = tx
+fn remove_untouched_successor(tx: &Connection, item: &Item) -> Result<()> {
+    let child: Option<(i64, i64, String, String)> = tx
         .query_row(
-            "SELECT i.id FROM successors s JOIN items i ON i.id=s.child WHERE s.task=? AND i.version=1
+            "SELECT i.id,i.version,i.date,i.title FROM successors s JOIN items i ON i.id=s.child WHERE s.task=?
              AND NOT EXISTS(SELECT 1 FROM items f WHERE f.kind='focus' AND json_extract(f.data,'$.taskId')=i.id)",
-            [id],
-            |r| r.get(0),
+            [item.id],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
         )
         .optional()?;
-    if let Some(child) = child {
+    if let Some((child, version, date, title)) = child {
         let data = previous(tx, child)?;
+        let as_made = crate::recurring::next(item, shamsi_calendar(tx)?)
+            .is_ok_and(|made| made.date == date && made.title == title && made.data == data);
+        if version != 1 && !as_made {
+            return Ok(());
+        }
         tx.execute("DELETE FROM items WHERE id=?", [child])?;
         prune(tx, &data)?;
     }

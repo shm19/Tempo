@@ -2,6 +2,7 @@
 
 Built, dropped and retired rows, newest number first. Open rows are in [BACKLOG.md](../BACKLOG.md).
 
+- T258 BUILT · "There is no undo redo button which works on the app as well": undo and redo buttons beside the Tempo name and ⌘Z, decision 44. Reviewed; 11 findings fixed. Checked in the browser on throwaway data; not yet in the live app.
 - T257 BUILT · Checklist: one Backspace or Delete removes an empty item, the last one included, and items can be selected by dragging, Shift or ⌘A to tick, delete, copy or cut them. Checked in the browser on throwaway data; not yet in the live app.
 - T256 BUILT · "esitmation does not need to have a set button": the task pane's schedule popup saves as you choose and has no OK button. Checked in the browser on throwaway data; not yet in the live app.
 - T255 BUILT · Calendar grid from the owner's list: click a half hour, edges and moves pull to quarter hours, an edge stays grabbed until the time changes, the moving card keeps its list colour, and overlapping names wrap side by side. Edge grabbing was not checked in the Mac app window. Checked in the browser on throwaway data; not yet in the live app.

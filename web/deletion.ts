@@ -25,6 +25,13 @@ export function deletionMotion(id: number, returning = false) {
     ),
   );
 }
+export async function putBack(item: Item) {
+  await request("items/" + item.id + "/put-back", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(item),
+  });
+}
 export async function restoreItem(item: Item) {
   await request("items/" + item.id + "/restore?version=" + item.version, {
     method: "POST",

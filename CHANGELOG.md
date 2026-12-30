@@ -7,6 +7,7 @@
 - **Today** groups tasks by list, **Tasks** opens every open task, and the Due today smart list is gone.
 - **Calendar** marks the current time and shows tasks without an hour on top of their day.
 - **Lists** and smart lists have a right-click menu to rename, move and delete.
+- **Undo and redo** with ⌘Z, ⇧⌘Z or the buttons beside the Tempo name.
 - **Mac app** sends reminders as macOS notifications and remembers full screen.
 - **Time zone** can be chosen in Settings instead of following the Mac.
 - **Look:** olive main buttons, priority flags with a word, and light notices at the bottom right.
