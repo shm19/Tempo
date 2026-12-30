@@ -6,11 +6,12 @@ import {
   act,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ChangedElsewhere, reapply, useHistory } from "./history";
 import { App } from "./main";
-import { dayKey, type Item } from "./model";
+import { dayKey, shift, type Item } from "./model";
 
 const today = dayKey(new Date());
 const task = (id: number, title: string, date = today): Item => ({
@@ -56,6 +57,7 @@ function serve() {
     return Response.json(url.endsWith("items") ? stored : {});
   });
 }
+const row = (title: string) => screen.findByRole("button", { name: title });
 const find = (title: string) => stored.find((x) => x.title === title);
 const key = (k: string, more = {}) =>
   fireEvent.keyDown(document.body, { key: k, ...more });
@@ -95,6 +97,64 @@ it("leaves ⌘Z to a text field that has text", async () => {
   fireEvent.change(field, { target: { value: "Half" } });
   expect(fireEvent.keyDown(field, { key: "z", metaKey: true })).toBe(true);
 });
+it("moves a Shift range to tomorrow and brings it back in one step", async () => {
+  render(<App />);
+  fireEvent.click(await row("One"), { metaKey: true });
+  fireEvent.click(await row("Three"), { shiftKey: true });
+  expect(screen.getByText("3 tasks selected")).toBeTruthy();
+  fireEvent.click(
+    within(screen.getByRole("toolbar")).getByRole("button", {
+      name: "Tomorrow",
+    }),
+  );
+  const dates = () => stored.map((x) => x.date);
+  await waitFor(() =>
+    expect(dates()).toEqual([1, 2, 3].map(() => shift(today, 1))),
+  );
+  await waitFor(() => expect(screen.queryByText("One")).toBeNull());
+  key("z", { metaKey: true });
+  await waitFor(() => expect(dates()).toEqual([today, today, today]));
+  await screen.findByText("Undid 3 changes");
+});
+it("selects all with ⌘A, deletes after confirming and restores everything twice", async () => {
+  render(<App />);
+  await row("One");
+  key("a", { metaKey: true });
+  fireEvent.click(
+    within(screen.getByRole("toolbar")).getByRole("button", { name: "Delete" }),
+  );
+  const confirm = screen.getByRole("alertdialog", { hidden: true });
+  expect(confirm.textContent).toContain("Delete 3 tasks?");
+  fireEvent.click(
+    [...confirm.querySelectorAll("button")].find((b) =>
+      b.textContent!.includes("Delete"),
+    )!,
+  );
+  await waitFor(() => expect(stored).toHaveLength(0));
+  await screen.findByText("Deleted 3 tasks");
+  for (let round = 0; round < 2; round++) {
+    fireEvent.click(screen.getByLabelText("Undo last change"));
+    await waitFor(() => expect(stored).toHaveLength(3));
+    await row("One");
+    fireEvent.click(screen.getByLabelText("Redo last change"));
+    await waitFor(() => expect(stored).toHaveLength(0));
+    await waitFor(() => expect(screen.queryByText("One")).toBeNull());
+  }
+});
+it("extends with Shift and an arrow and clears with Escape", async () => {
+  render(<App />);
+  const one = await row("One");
+  one.focus();
+  const names = [...document.querySelectorAll(".taskName")];
+  const down = names.indexOf(one) < 2;
+  fireEvent.keyDown(one, {
+    key: down ? "ArrowDown" : "ArrowUp",
+    shiftKey: true,
+  });
+  expect(screen.getByText("2 tasks selected")).toBeTruthy();
+  key("Escape");
+  expect(screen.queryByText(/selected$/)).toBeNull();
+});
 it("puts back only what changed and refuses to overwrite a newer edit", () => {
   const before = task(1, "One");
   const after = { ...before, date: "2030-01-01" };
@@ -117,6 +177,15 @@ it("undoes a change after another field was edited elsewhere", async () => {
   );
   fireEvent.click(screen.getByLabelText("Undo last change"));
   await waitFor(() => expect(find("Second")?.data.done).toBe(false));
+});
+it("starts a new range after Escape instead of keeping the old selection", async () => {
+  render(<App />);
+  const one = await row("One");
+  key("a", { metaKey: true });
+  expect(screen.getByText("3 tasks selected")).toBeTruthy();
+  key("Escape");
+  fireEvent.click(one, { shiftKey: true });
+  expect(screen.queryByText("3 tasks selected")).toBeNull();
 });
 it("forgets one item without losing the rest of its batch", () => {
   const { result } = renderHook(() => useHistory(() => []));

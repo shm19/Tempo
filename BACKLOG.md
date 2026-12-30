@@ -13,12 +13,6 @@ Open rows only. When a row is done and checked in the real app, move it to the t
 - T245 WAITING ON OWNER · Code leftovers (found in review, not requested): unused CSS and old buy and order class names, outdated tests/release_mac.py, the unused prettier dependency, and no automatic check that the Swift files compile. Overlaps T96. Tier S · Done: `npm run ci` green.
 - T246 WAITING ON OWNER · The daily backups sit on the same Mac as the data (found in review, not requested). Owner decides whether and where a copy is kept elsewhere; the data must stay private (decision 21).
 
-## Calendar, checklist, undo and selection
-
-From the owner's task "update the calendar for tempo" and message, 2026-12-30.
-
-- T259 IN PROGRESS · "I can't also multi select task with shift maybe I want to select all tasks and move them to today or tomorrow or set a default" (read as: set a date): Shift, ⌘ and ⌘A select tasks, with one bar to change them together. Tier L · After T258. Done: tests, browser check, review.
-
 ## Always-on server
 
 Plan, costs and order: [cloud-server.md](docs/architecture/cloud-server.md), decision 43. The live data stays on the Mac until T253.

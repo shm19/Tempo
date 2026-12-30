@@ -2,6 +2,7 @@
 
 Built, dropped and retired rows, newest number first. Open rows are in [BACKLOG.md](../BACKLOG.md).
 
+- T259 BUILT · "multi select task with shift ... move them to today or tomorrow or set a default" (read as: set a date): Shift, ⌘ and ⌘A select tasks, with one bar to change them together, decision 45. Checked in the browser on throwaway data; not yet in the live app.
 - T258 BUILT · "There is no undo redo button which works on the app as well": undo and redo buttons beside the Tempo name and ⌘Z, decision 44. Reviewed; 11 findings fixed. Checked in the browser on throwaway data; not yet in the live app.
 - T257 BUILT · Checklist: one Backspace or Delete removes an empty item, the last one included, and items can be selected by dragging, Shift or ⌘A to tick, delete, copy or cut them. Checked in the browser on throwaway data; not yet in the live app.
 - T256 BUILT · "esitmation does not need to have a set button": the task pane's schedule popup saves as you choose and has no OK button. Checked in the browser on throwaway data; not yet in the live app.

@@ -20,7 +20,7 @@ import { levels, priorityNames, PriorityFlag } from "./Priority";
 import {
   afterEdit,
   clearTaskDate,
-  reschedule,
+  moveToDate,
   getLists,
   type Item,
   type Props,
@@ -259,18 +259,7 @@ export function TaskActions({
       <div className="actionStrip">
         <DateShortcuts
           today={today}
-          onPick={(date) =>
-            save(
-              reschedule({
-                ...t,
-                date,
-                data: {
-                  ...d,
-                  monthDay: date === t.date ? d.monthDay : undefined,
-                },
-              }),
-            )
-          }
+          onPick={(date) => save(moveToDate(t, date))}
         />
         <TaskSchedule
           value={t}

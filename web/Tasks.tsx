@@ -12,6 +12,7 @@ import { Alert } from "./Feedback";
 import { TaskActions, type Target, type Controls } from "./TaskActions";
 
 import { Dropdown } from "./Dropdown";
+import { SelectionBar, useTaskSelection, type Bulk } from "./TaskSelection";
 import { Priority, PriorityFlag, priorityNames } from "./Priority";
 import { useMemo, useRef, useEffect, useState, type Ref } from "react";
 import {
@@ -69,7 +70,8 @@ export type CaptureDraft = {
   picked: PickedDate | null;
 };
 type TaskProps = Props &
-  Controls & {
+  Controls &
+  Bulk & {
     draftCache?: Map<string, CaptureDraft>;
     listChange?: ListChange;
     taskDrag?: ReturnType<typeof useTaskDrag>;
@@ -399,7 +401,9 @@ function TaskGroup({
   openActions,
   tone,
   startClosed,
+  selection,
 }: {
+  selection: ReturnType<typeof useTaskSelection>;
   tone?: string;
   startClosed?: boolean;
   openActions: (target: Target) => void;
@@ -500,6 +504,7 @@ function TaskGroup({
                 }
               }}
               data-selected={options.activeId === t.id}
+              data-picked={selection.picked.has(t.id) || undefined}
               data-level={d.priority || 0}
             >
               <input
@@ -523,8 +528,40 @@ function TaskGroup({
               />
               <button
                 className="taskName"
-                aria-keyshortcuts="Shift+F10 Alt+ArrowUp Alt+ArrowDown"
+                aria-keyshortcuts="Shift+F10 Alt+ArrowUp Alt+ArrowDown Shift+ArrowUp Shift+ArrowDown"
+                aria-pressed={
+                  selection.picked.size ? selection.picked.has(t.id) : undefined
+                }
+                onMouseDown={(e) => {
+                  if (e.shiftKey) e.preventDefault();
+                }}
                 onKeyDown={(e) => {
+                  if (
+                    e.shiftKey &&
+                    !e.altKey &&
+                    ["ArrowUp", "ArrowDown"].includes(e.key)
+                  ) {
+                    e.preventDefault();
+                    const names = [
+                      ...document.querySelectorAll<HTMLElement>(
+                        ".taskRow .taskName",
+                      ),
+                    ];
+                    const next =
+                      names[
+                        names.indexOf(e.currentTarget) +
+                          (e.key === "ArrowDown" ? 1 : -1)
+                      ];
+                    if (!next) return;
+                    if (!selection.picked.size) selection.start(t.id);
+                    selection.extend(
+                      Number(
+                        next.closest<HTMLElement>(".taskRow")!.dataset.record,
+                      ),
+                    );
+                    next.focus();
+                    return;
+                  }
                   if (!e.altKey || !["ArrowUp", "ArrowDown"].includes(e.key))
                     return;
                   e.preventDefault();
@@ -559,6 +596,9 @@ function TaskGroup({
                     held.current = false;
                     return;
                   }
+                  if (e.shiftKey) return selection.extend(t.id);
+                  if (e.metaKey || e.ctrlKey) return selection.toggle(t.id);
+                  selection.start(t.id);
                   edit(t);
                 }}
               >
@@ -662,6 +702,7 @@ const smartEmptyTitle: Record<string, string> = {
 };
 function TasksView(props: TaskProps) {
   const [target, openActions] = useState<Target>();
+  const selection = useTaskSelection(props.activeId);
 
   const { items, today, page, list, query = "", smart } = props,
     lists = getLists(items);
@@ -758,6 +799,7 @@ function TasksView(props: TaskProps) {
           : filters.sort,
       ),
     );
+  const chosen = tasks.filter((x) => selection.picked.has(x.id));
   const done = tasks.filter((x) => x.data.done);
   const overdue = (x: Item) =>
     (!!x.date && x.date < today) || (!!x.data.due && x.data.due < today);
@@ -992,10 +1034,17 @@ function TasksView(props: TaskProps) {
           {...group}
           options={props}
           manual={() => setFilters({ ...filters, sort: "manual" })}
-          openActions={openActions}
+          openActions={(target) => {
+            selection.clear();
+            openActions(target);
+          }}
+          selection={selection}
           expandDone={!!query}
         />
       ))}
+      {chosen.length > 0 && (
+        <SelectionBar tasks={chosen} options={props} clear={selection.clear} />
+      )}
     </>
   );
 }

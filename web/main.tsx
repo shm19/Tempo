@@ -594,6 +594,44 @@ function Workspace() {
     return saved;
   }
   const stepping = useRef(false);
+  async function each<T>(
+    xs: T[],
+    run: (x: T) => Promise<Change>,
+    message: string,
+  ) {
+    if (stepping.current) return;
+    stepping.current = true;
+    const changes: Change[] = [];
+    let problem = "";
+    for (const x of xs)
+      try {
+        changes.push(await run(x));
+      } catch (e) {
+        problem = e instanceof Error ? e.message : String(e);
+      }
+    history.record(changes);
+    stepping.current = false;
+    if (problem || changes.some((c) => c.after?.data.repeat)) await refresh();
+    if (problem)
+      help(
+        xs.length -
+          changes.length +
+          " of " +
+          xs.length +
+          " tasks were not changed. " +
+          problem,
+        true,
+      );
+    else help(message);
+  }
+  async function erase(x: Item): Promise<Change> {
+    await request("items/" + x.id + "?version=" + x.version, {
+      method: "DELETE",
+    });
+    version.current++;
+    hold(rawNow.current.filter((t) => t.id !== x.id));
+    return { before: x };
+  }
   function stepHistory(back: boolean) {
     const open = editor && "id" in editor ? editor.id : undefined;
     leave(async () => {
@@ -1363,6 +1401,16 @@ function Workspace() {
                     list={selected}
                     activeId={activeId}
                     remove={remove}
+                    putMany={(xs, message) => each(xs, store, message)}
+                    removeMany={(xs) =>
+                      each(
+                        xs,
+                        erase,
+                        "Deleted " +
+                          xs.length +
+                          (xs.length === 1 ? " task" : " tasks"),
+                      )
+                    }
                     start={(id) => {
                       go("Focus");
                       choose(id);

@@ -283,6 +283,17 @@ export function reschedule<T extends Draft>(item: T): T {
   };
 }
 
+export function moveToDate(item: Item, date: string): Item {
+  return reschedule({
+    ...item,
+    date,
+    data: {
+      ...item.data,
+      monthDay: date === item.date ? item.data.monthDay : undefined,
+    },
+  });
+}
+
 export function onToday(t: Item, today: string) {
   return (
     t.kind === "task" &&

@@ -41,3 +41,7 @@ Unticking a repeating task (2026-12-29). The next copy it made is removed when i
 ## D44
 
 Undo and redo (2026-12-30). ⌘Z and ⇧⌘Z, or the two buttons beside the Tempo name, step through the last 100 changes, additions and deletions of tasks, journal entries, habits, expenses, food, workouts and focus records made in this window. Only the fields that changed go back, and an item edited somewhere else since then is left alone with a message. Typing within three seconds counts as one step. Text fields keep their own ⌘Z while they hold text. Settings, lists and smart lists are left out, and renaming or deleting a list clears the history except deletions. The server keeps deleted items in memory for an hour, so a restart or a reload ends that. A next copy of a repeating task that was changed and put back counts as untouched (D42).
+
+## D45
+
+Selecting tasks (2026-12-30). Shift-click selects a range, ⌘-click one more, Shift with an arrow extends and ⌘A takes every open task on the page. The bar sets the date, priority or list, completes or deletes, and each use is one undo step. "Set a default" in the request was read as "set a date".

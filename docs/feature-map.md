@@ -180,6 +180,8 @@ See BACKLOG.md for features under development.
 
 - Undo and redo · ⌘Z and ⇧⌘Z, or the buttons beside the Tempo name, for changes, additions and deletions in this window. Settings and lists are left out, and text fields keep their own undo.
 
+- Select tasks · Shift-click a range, ⌘-click one more, Shift with an arrow, or ⌘A for all open tasks on Tasks, Today and lists. A bar moves them to today, tomorrow or a date, sets priority or list, completes or deletes. Escape clears.
+
 - Delete · The notice offers Undo for 10 seconds; ⌘Z works for an hour, until Tempo is reloaded. The server temporarily retains deleted records and attachments in memory and restores their IDs with a new version. Reload after restoring preserves the item.
 
 - Agent access · scripts/weekly.py compares seven completed days and suggests one change. External agents and scheduling are opt-in.
