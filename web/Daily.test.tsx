@@ -109,7 +109,6 @@ it("saves checklist and dates with a task", async () => {
       .getByRole("dialog", { name: "Choose deadline" })
       .querySelector('button[data-day="2026-12-16"]')!,
   );
-  fireEvent.click(screen.getByText("OK"));
   fireEvent.click(screen.getByLabelText("Checklist"));
   fireEvent.change(screen.getByPlaceholderText("Add checklist item"), {
     target: { value: "Read notes" },
@@ -394,7 +393,6 @@ it("schedules more than one weekday and retains at least one day", async () => {
     screen.getByRole<HTMLButtonElement>("button", { name: "Mon" }).disabled,
   ).toBe(true);
   fireEvent.click(screen.getByText("Fri"));
-  fireEvent.click(screen.getByText("OK"));
   fireEvent.click(screen.getByLabelText("Close editor"));
   await waitFor(() =>
     expect(put).toHaveBeenCalledWith(

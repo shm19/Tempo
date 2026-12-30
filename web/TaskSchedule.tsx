@@ -397,9 +397,11 @@ export function TaskSchedule({
             >
               Clear
             </button>
-            <button type="button" className="primary" onClick={apply}>
-              OK
-            </button>
+            {!live && (
+              <button type="button" className="primary" onClick={apply}>
+                OK
+              </button>
+            )}
           </div>
         </div>
       )}

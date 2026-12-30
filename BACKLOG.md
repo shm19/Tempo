@@ -17,7 +17,6 @@ Open rows only. When a row is done and checked in the real app, move it to the t
 
 From the owner's task "update the calendar for tempo" and message, 2026-12-30.
 
-- T256 IN PROGRESS · "estimation does not need to have a set button": the task pane's schedule popup saves as you choose, so it has no OK button. Tier S · Done: test, browser check.
 - T257 IN PROGRESS · Checklist: "A single delete should be able to delete an empty check item (specially the last one) today is not possible"; "There is no way to select the checklist items". Tier M · Done: tests, browser check.
 - T258 IN PROGRESS · "There is no undo redo button which works on the app as well": undo and redo for changes, additions and deletions, as buttons and ⌘Z. Tier L · Done: tests, browser check, review.
 - T259 IN PROGRESS · "I can't also multi select task with shift maybe I want to select all tasks and move them to today or tomorrow or set a default" (read as: set a date): Shift, ⌘ and ⌘A select tasks, with one bar to change them together. Tier L · After T258. Done: tests, browser check, review.

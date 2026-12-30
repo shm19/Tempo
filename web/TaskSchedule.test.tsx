@@ -233,3 +233,19 @@ it("ignores a stored monthly day made under another calendar", () => {
     screen.getByRole("combobox", { name: "Repeat" }).textContent,
   ).toContain("Monthly on day 26");
 });
+
+it("saves each choice in the task pane without an OK button", () => {
+  const save = vi.fn();
+  render(
+    <TaskSchedule
+      live
+      value={taskDraft("Plan", "2028-01-31", "Work")}
+      onChange={save}
+    />,
+  );
+  click("Schedule task");
+  click("Duration");
+  expect(screen.queryByRole("button", { name: "OK" })).toBeNull();
+  click("30m");
+  expect(save.mock.calls[0][0].data.minutes).toBe(30);
+});
