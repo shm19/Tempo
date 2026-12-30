@@ -128,7 +128,7 @@
 .pl .pl-slot {
   position: relative;
 }
-.pl :is(.pl-slot, .calUntimed) > button:first-child {
+.pl .calAdd {
   position: absolute;
   inset: 0;
   border: 0;
@@ -139,7 +139,14 @@
   width: 100%;
   cursor: pointer;
 }
-.pl :is(.pl-slot, .calUntimed) > button:first-child:is(:hover, :focus-visible) {
+.pl .pl-slot > .calAdd {
+  bottom: 50%;
+}
+.pl .pl-slot > .calAdd + .calAdd {
+  top: 50%;
+  bottom: 0;
+}
+.pl .calAdd:is(:hover, :focus-visible) {
   background: var(--terra-soft);
   color: var(--mint);
 }
@@ -353,23 +360,23 @@ main:has(.calendarGrid) .top {
   background: var(--tint, transparent);
   color: var(--text);
 }
-.calEntry.tint0 {
+:is(.calEntry, .calPreview).tint0 {
   --tint: var(--slate-soft);
   --edge: var(--slate);
 }
-.calEntry.tint1 {
+:is(.calEntry, .calPreview).tint1 {
   --tint: var(--terra-soft);
   --edge: var(--terra);
 }
-.calEntry.tint2 {
+:is(.calEntry, .calPreview).tint2 {
   --tint: var(--olive-soft);
   --edge: var(--olive);
 }
-.calEntry.tint3 {
+:is(.calEntry, .calPreview).tint3 {
   --tint: var(--ochre-soft);
   --edge: var(--ochre);
 }
-.calEntry.tint4 {
+:is(.calEntry, .calPreview).tint4 {
   --tint: #1f1d1a0d;
   --edge: var(--text);
 }
@@ -658,21 +665,22 @@ main:has(.calendarGrid) .top {
   box-shadow: var(--shadow-floating);
   overflow: hidden;
   white-space: nowrap;
+  text-overflow: ellipsis;
   pointer-events: none;
   font-size: 12px;
   font-weight: 600;
   padding: 0 var(--space-8);
   line-height: 16px;
-  color: var(--panel);
-  background: #1f1d1ae6;
-  border: 1px solid var(--terra);
+  color: var(--text);
+  background: linear-gradient(var(--tint), var(--tint)), var(--panel);
+  border: 1px solid var(--edge);
   z-index: 5;
 }
 .pl-slot .calEntry .calEdge {
   position: absolute;
   left: 0;
   right: 0;
-  height: 5px;
+  height: min(12px, 35%);
   cursor: ns-resize;
   touch-action: none;
   background: transparent;
@@ -683,12 +691,24 @@ main:has(.calendarGrid) .top {
 .calEdge.start {
   top: 0;
 }
+.pl-slot .calEntry input {
+  position: relative;
+  z-index: 3;
+}
 .calEdge.end {
   bottom: 0;
 }
-.calEdge:is(:hover, :focus-visible)::before {
+.calEdge.start::before {
+  top: 0;
+}
+.calEdge.end::before {
+  bottom: 0;
+}
+.calEdge:is(:hover, :focus-visible, :active)::before {
   content: "";
-  display: block;
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
   height: 3px;
   width: min(40%, 36px);
   background: currentColor;
@@ -826,7 +846,7 @@ main:has(.calendarGrid) .top {
   white-space: normal;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: var(--lines);
   overflow-wrap: anywhere;
 }
 .calendarGrid .pl-slot .calEntry[data-short="true"] .pl-event {
@@ -837,18 +857,31 @@ main:has(.calendarGrid) .top {
 }
 .calendarGrid .pl-slot .calEntry[data-short="true"] .pl-event span {
   flex: 1;
-  display: block;
-  white-space: nowrap;
+  font-size: 11px;
+  line-height: 13px;
 }
 .calendarGrid .pl-slot .calEntry[data-short="true"] input {
   margin-top: 0;
   align-self: center;
 }
+.calendarGrid .pl-slot .calEntry[data-narrow="true"] .pl-event small,
+.calendarGrid .pl-slot .calEntry[data-tight="true"] input {
+  display: none;
+}
+.calendarGrid .pl-slot .calEntry[data-narrow="true"] input {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
 .calendarGrid
   .pl-slot
-  .calEntry[data-narrow="true"]
-  :is(input, .pl-event small) {
-  display: none;
+  .calEntry[data-narrow="true"]:not([data-tight="true"])
+  .pl-event
+  span:last-child {
+  text-indent: 18px;
+}
+.calendarGrid .pl-slot .calEntry[data-narrow="true"] .pl-event span {
+  overflow-wrap: break-word;
 }
 .calUntimed,
 .calUntimedLabel {

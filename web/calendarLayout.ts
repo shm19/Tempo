@@ -25,7 +25,33 @@ export function clockAt(totalMinutes: number) {
 }
 export const startOf = (item: Item) => minuteOf(item.data.time || "00:00");
 export const spanOf = (item: Item) => item.data.minutes ?? 30;
+export const step = 15;
+export function snapMinute(
+  from: number,
+  moved: number,
+  low: number,
+  high: number,
+) {
+  const target = from + moved;
+  const mark = Math.max(low, Math.min(high, step * Math.round(target / step)));
+  return Math.abs(moved) <= Math.abs(target - mark) ? from : mark;
+}
 export type Edge = "start" | "end";
+export function dragEdge(item: Item, edge: Edge, moved: number) {
+  const start = startOf(item),
+    end = start + spanOf(item);
+  const from = edge === "start" ? start : end;
+  const to =
+    edge === "start"
+      ? snapMinute(start, moved, 0, step * (Math.ceil(end / step) - 1))
+      : snapMinute(
+          end,
+          moved,
+          step * (Math.floor(start / step) + 1),
+          step * Math.floor((start + 1440) / step),
+        );
+  return to === from ? undefined : resizeTask(item, edge, to - from);
+}
 export function resizeTask(item: Item, edge: Edge, delta: number) {
   const start = startOf(item),
     end = start + spanOf(item);
@@ -58,10 +84,7 @@ export function packDay(items: Item[], minimum: number) {
     }
     let lane = lanes.findIndex((end) => end <= start);
     if (lane < 0) lane = lanes.length;
-    lanes[lane] = Math.max(
-      (Math.floor(start / 60) + 1) * 60,
-      start + Math.max(minimum, spanOf(item)),
-    );
+    lanes[lane] = start + Math.max(minimum, spanOf(item));
     group.push(item.id);
     result.set(item.id, { lane, columns: lanes.length });
     if (lane === lanes.length - 1)

@@ -12,6 +12,9 @@ import {
   minuteOf,
   packDay,
   resizeTask,
+  dragEdge,
+  snapMinute,
+  step,
   type Edge,
 } from "./calendarLayout";
 import { FocusTimer } from "./FocusTimer";
@@ -172,9 +175,9 @@ export function Calendar({
   };
   const [preview, showPreview] = useState<Item>();
   const grabbedY = useRef<number | undefined>(undefined);
-  const resizing = useRef<{ y: number; item: Item; edge: Edge } | undefined>(
-    undefined,
-  );
+  const resizing = useRef<
+    { y: number; item: Item; edge: Edge; moved: boolean } | undefined
+  >(undefined);
   function finishDrag() {
     setDrag(undefined);
     showPreview(undefined);
@@ -203,13 +206,11 @@ export function Calendar({
         grabbedY.current !== undefined && Number.isFinite(e.clientY);
       const origin = timed ? startOf(item) : minuteOf(time);
       const pixels = e.clientY - (timed ? grabbedY.current! : rect.top);
-      const delta =
+      const moved =
         rect.height && Number.isFinite(pixels)
-          ? 5 * Math.round((pixels * 12) / rect.height)
+          ? (pixels * 60) / rect.height
           : 0;
-      time = clockAt(
-        Math.max(first * 60, Math.min(last * 60 - 1, origin + delta)),
-      );
+      time = clockAt(snapMinute(origin, moved, first * 60, last * 60 - step));
     }
     return reschedule({
       ...item,
@@ -245,9 +246,11 @@ export function Calendar({
       function resized(y: number) {
         const active = resizing.current;
         if (!active) return;
-        const delta = 5 * Math.round(((y - active.y) * 12) / hourHeight);
-        if (!delta) return;
-        return resizeTask(active.item, active.edge, delta);
+        return dragEdge(
+          active.item,
+          active.edge,
+          ((y - active.y) * 60) / hourHeight,
+        );
       }
       return (
         <button
@@ -260,17 +263,23 @@ export function Calendar({
             if (e.button !== 0) return;
             e.preventDefault();
             e.currentTarget.setPointerCapture(e.pointerId);
-            resizing.current = { y: e.clientY, item: t, edge };
+            resizing.current = { y: e.clientY, item: t, edge, moved: false };
+            showPreview(t);
           }}
           onPointerMove={(e) => {
-            if (e.currentTarget.hasPointerCapture(e.pointerId))
-              showPreview(resized(e.clientY));
+            const active = resizing.current;
+            if (!active || !e.currentTarget.hasPointerCapture(e.pointerId))
+              return;
+            if (Math.abs(e.clientY - active.y) > 3) active.moved = true;
+            showPreview(resized(e.clientY) ?? active.item);
           }}
           onPointerUp={(e) => {
             if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
             const next = resized(e.clientY);
-            if (next) void commit(next);
-            else finishDrag();
+            const still = resizing.current && !resizing.current.moved;
+            if (next && !still) return void commit(next);
+            finishDrag();
+            if (still) edit(t);
           }}
           onPointerCancel={finishDrag}
           onKeyDown={(e) => {
@@ -295,17 +304,29 @@ export function Calendar({
         "max(18px, calc(" +
         (Math.min(spanOf(item), last * 60 - start) / 60) * 100 +
         "% - 2px))",
-      left: "calc(" + (100 * lane) / (columns + 1) + "% + 2px)",
-      width: "calc(" + 200 / (columns + 1) + "% - 4px)",
+      left: "calc(" + (100 * lane) / columns + "% + 2px)",
+      width: "calc(" + 100 / columns + "% - 4px)",
     };
   }
+  const tintOf = (t: Item) =>
+    t.kind === "task"
+      ? "tint" + ((slotOf.get(t.data.list || "Inbox") ?? 0) % 5)
+      : "";
   function block(t: Item, slot?: { hour: number }) {
     const {
       data: { time, done, minutes, list },
     } = t;
     const { columns } = positions.get(t.id) ?? { columns: 1 };
-    const chipWidth = ((width - 52) / dates.length) * (2 / (columns + 1)) - 4;
+    const chipWidth = (width - 52) / dates.length / columns - 4;
     const chipHeight = (Math.min(spanOf(t), 24 * 60) / 60) * hourHeight;
+    const short = chipHeight < 36,
+      narrow = chipWidth < 96;
+    const lines = Math.max(
+      1,
+      Math.floor(
+        short ? (chipHeight - 2) / 13 : (chipHeight - (narrow ? 4 : 18)) / 16,
+      ),
+    );
     const label = [
       t.kind === "focus" ? "Focus" : "",
       day ? "" : pretty(t.date),
@@ -320,18 +341,20 @@ export function Calendar({
     return (
       <div
         key={t.id}
-        style={slot ? rect(t, slot.hour) : undefined}
-        data-moving={preview?.id === t.id}
-        data-narrow={slot ? chipWidth < 96 : undefined}
-        data-short={slot ? chipHeight < 36 : undefined}
-        data-record={t.id}
-        className={
-          "calEntry " +
-          (done ? "calFinished " : "") +
-          (t.kind === "task"
-            ? "tint" + ((slotOf.get(list || "Inbox") ?? 0) % 5)
-            : "")
+        style={
+          slot
+            ? ({
+                ...rect(t, slot.hour),
+                "--lines": lines,
+              } as React.CSSProperties)
+            : undefined
         }
+        data-moving={preview?.id === t.id}
+        data-narrow={slot ? narrow : undefined}
+        data-tight={slot ? chipWidth < 64 : undefined}
+        data-short={slot ? short : undefined}
+        data-record={t.id}
+        className={"calEntry " + (done ? "calFinished " : "") + tintOf(t)}
       >
         {t.kind === "task" && (
           <input
@@ -498,7 +521,11 @@ export function Calendar({
                   aria-label={"No time, " + longDate(d)}
                   {...dropZone(d, undefined, true)}
                 >
-                  <button aria-label={"New task " + d} onClick={() => add(d)}>
+                  <button
+                    className="calAdd"
+                    aria-label={"New task " + d}
+                    onClick={() => add(d)}
+                  >
                     <Plus size={14} />
                   </button>
                   {anytime.filter((t) => t.date === d).map((t) => block(t))}
@@ -518,20 +545,23 @@ export function Calendar({
                     )}
                   </small>
                   {dates.map((d) => {
-                    const time = pad(h) + ":00";
                     return (
                       <div
                         className="pl-slot"
                         key={d}
                         style={{ "--past": past(d, h) } as React.CSSProperties}
-                        {...dropZone(d, time)}
+                        {...dropZone(d, pad(h) + ":00")}
                       >
-                        <button
-                          aria-label={"New task " + d + " " + time}
-                          onClick={() => add(d, time)}
-                        >
-                          <Plus size={14} />
-                        </button>
+                        {[pad(h) + ":00", pad(h) + ":30"].map((time) => (
+                          <button
+                            key={time}
+                            className="calAdd"
+                            aria-label={"New task " + d + " " + time}
+                            onClick={() => add(d, time)}
+                          >
+                            <Plus size={14} />
+                          </button>
+                        ))}
                         {scheduled
                           .filter(
                             (t) =>
@@ -548,7 +578,7 @@ export function Calendar({
                         {preview?.date === d &&
                           Math.floor(startOf(preview) / 60) === h && (
                             <div
-                              className="calPreview"
+                              className={"calPreview " + tintOf(preview)}
                               style={rect(preview, h, true)}
                             >
                               {preview.data.time}

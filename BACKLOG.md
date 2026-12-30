@@ -9,7 +9,7 @@ Open rows only. When a row is done and checked in the real app, move it to the t
 - T241 WAITING ON OWNER · Lists (found in review, not requested): New list accepts "work" beside "Work", and keyboard focus is lost after renaming a list. Tier S · Done: names compared ignoring case, focus returns to the renamed row, tests.
 - T242 WAITING ON OWNER · Tasks draws every completed task at once, which slows down as history grows (found in review, not requested). Tier M · Done: only recent completed tasks are drawn until more are asked for, tests.
 - T243 WAITING ON OWNER · Editing an expense of one item drops it from the price per item chart (found in review, not requested). Tier S · Done: the count survives an edit, test.
-- T244 WAITING ON OWNER · Layout and Calendar leftovers (found in review, not requested): a finished "No time" task disappears from Day and Week, overlapping Week entries clip their titles, Workout names wrap, and Sunday is cut off in Food. Tier M · Done: each checked in the browser.
+- T244 WAITING ON OWNER · Layout and Calendar leftovers (found in review, not requested): a finished "No time" task disappears from Day and Week, Workout names wrap, and Sunday is cut off in Food. Tier M · Done: each checked in the browser.
 - T245 WAITING ON OWNER · Code leftovers (found in review, not requested): unused CSS and old buy and order class names, outdated tests/release_mac.py, the unused prettier dependency, and no automatic check that the Swift files compile. Overlaps T96. Tier S · Done: `npm run ci` green.
 - T246 WAITING ON OWNER · The daily backups sit on the same Mac as the data (found in review, not requested). Owner decides whether and where a copy is kept elsewhere; the data must stay private (decision 21).
 
@@ -17,7 +17,6 @@ Open rows only. When a row is done and checked in the real app, move it to the t
 
 From the owner's task "update the calendar for tempo" and message, 2026-12-30.
 
-- T255 IN PROGRESS · Calendar grid: "you should be able to click on half hour block, not one hour"; "the color of the card when moving becomes black"; "if tasks name overlap there is no wrap"; "changing the task start or end time should attach to 15 minutes like magnet"; "its hard to change the estimation or duration of a task by grabbing its edges (when a task is grabbed keep it until the time is changed)". Tier M · Done: tests, each one checked in the browser.
 - T256 IN PROGRESS · "estimation does not need to have a set button": the task pane's schedule popup saves as you choose, so it has no OK button. Tier S · Done: test, browser check.
 - T257 IN PROGRESS · Checklist: "A single delete should be able to delete an empty check item (specially the last one) today is not possible"; "There is no way to select the checklist items". Tier M · Done: tests, browser check.
 - T258 IN PROGRESS · "There is no undo redo button which works on the app as well": undo and redo for changes, additions and deletions, as buttons and ⌘Z. Tier L · Done: tests, browser check, review.

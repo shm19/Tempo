@@ -316,6 +316,39 @@ it("adjusts either edge with the keyboard, keeping the other edge fixed", () => 
     data: { ...event.data, minutes: 85, reminder: today + "T09:45" },
   });
 });
+it("adds at half past and keeps the grabbed edge until the time changes", () => {
+  const p = props();
+  const event = { ...task, data: { time: "10:00", minutes: 60 } };
+  const { container } = render(<Calendar {...p} items={[event]} />);
+  click("New task 2026-12-15 08:30");
+  expect(p.edit).toHaveBeenCalledWith(
+    expect.objectContaining({
+      data: expect.objectContaining({ time: "08:30" }),
+    }),
+  );
+  const edge = screen.getByLabelText("Resize end of Rehearse");
+  edge.setPointerCapture = vi.fn();
+  edge.hasPointerCapture = () => true;
+  const pointer = (type: string, clientY: number) =>
+    fireEvent(
+      edge,
+      new MouseEvent(type, { bubbles: true, cancelable: true, clientY }),
+    );
+  const ghost = () => container.querySelector(".calPreview")?.textContent;
+  pointer("pointerdown", 100);
+  expect(ghost()).toContain("10:00–11:00");
+  pointer("pointermove", 105);
+  expect(ghost()).toContain("10:00–11:00");
+  pointer("pointermove", 200);
+  expect(ghost()).not.toContain("10:00–11:00");
+  pointer("pointerup", 200);
+  const saved = vi.mocked(p.put).mock.calls[0][0];
+  expect(saved.data.minutes! % 15).toBe(0);
+  expect(p.edit).toHaveBeenCalledTimes(1);
+  pointer("pointerdown", 100);
+  pointer("pointerup", 100);
+  expect(p.edit).toHaveBeenLastCalledWith(event);
+});
 it("keeps overlapping events across the hour boundary in distinct lanes", () => {
   const { container } = render(
     <Calendar
@@ -711,4 +744,20 @@ it("lists the latest 100 focus records and shows more on request", () => {
   click("Show more");
   expect(screen.getByText("Session 129")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
+});
+it("opens a task on a slight press of its edge without changing it", () => {
+  const p = props();
+  const event = { ...task, data: { time: "10:10", minutes: 60 } };
+  render(<Calendar {...p} items={[event]} />);
+  const edge = screen.getByLabelText("Resize start of Rehearse");
+  edge.setPointerCapture = vi.fn();
+  edge.hasPointerCapture = () => true;
+  for (const [type, clientY] of [
+    ["pointerdown", 100],
+    ["pointermove", 103],
+    ["pointerup", 103],
+  ] as const)
+    fireEvent(edge, new MouseEvent(type, { bubbles: true, clientY }));
+  expect(p.put).not.toHaveBeenCalled();
+  expect(p.edit).toHaveBeenCalledWith(event);
 });

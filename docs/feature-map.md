@@ -96,7 +96,7 @@ See BACKLOG.md for features under development.
 
 - Journal · Entry previews and full writing pane with mood, media and unsaved-change protection.
 
-- Calendar · One toolbar, lighter grid, two simultaneous entries side by side, larger groups expand.
+- Calendar · One toolbar, lighter grid, simultaneous entries side by side with their names wrapped, larger groups expand.
 
 - Habits · Choose an icon, daily or weekly schedule (old custom-interval habits count as daily), check-ins per scheduled day and optional in-app reminder. Partial progress persists.
 
@@ -104,7 +104,7 @@ See BACKLOG.md for features under development.
 
 - Feedback · Brief success notices and persistent error messages as light paper cards at the bottom right and shared Cancel, Discard and Delete dialogs. Quick Capture retains failed drafts.
 
-- Calendar · Drag timed blocks in Day or Week. Resize either edge in five-minute steps or enter exact minutes beside the start time.
+- Calendar · Drag timed blocks in Day or Week. Moving and resizing pull to quarter hours; the arrow keys on an edge move it five minutes. Click the upper or lower half of an hour to add a task there with the cursor in its title. Enter exact minutes beside the start time.
 
 - Tasks · Drag rows before or after a task, onto list headers or sidebar lists. Option/Alt + arrow up or down reorders a focused task. Manual order persists.
 
