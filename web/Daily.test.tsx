@@ -7,7 +7,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Editor } from "./Editor";
 import { Habits, Daily, Writing } from "./Personal";
 import { preference } from "./preference";
@@ -801,14 +801,102 @@ it.each(["Backspace", "Delete"])(
     expect(screen.queryByLabelText("Step 2")).toBeNull();
     const first = screen.getByLabelText("Step 1");
     expect(document.activeElement).toBe(first);
-    fireEvent.keyDown(screen.getByLabelText("Add checklist item"), { key });
-    expect(screen.getByLabelText("Step 1")).toBe(first);
+    expect(screen.queryByLabelText("Add checklist item")).toBeNull();
+    fireEvent.keyDown(first, { key: "Enter" });
+    const last = screen.getByLabelText("Add checklist item");
+    expect(document.activeElement).toBe(last);
+    fireEvent.keyDown(last, { key });
+    expect(screen.queryByLabelText("Add checklist item")).toBeNull();
+    expect(document.activeElement).toBe(first);
     fireEvent.change(first, { target: { value: "" } });
     fireEvent.keyDown(first, { key });
     expect(screen.queryByLabelText("Add checklist item")).toBeNull();
     expect(document.activeElement).toBe(description);
   },
 );
+describe("selecting checklist items", () => {
+  const names = () =>
+    screen
+      .queryAllByLabelText<HTMLInputElement>(/^Step \d/)
+      .map((field) => field.value);
+  const open = () => {
+    openTask({
+      list: "Work",
+      steps: ["One", "Two", "Three", "Four"].map((title) => ({
+        title,
+        done: false,
+      })),
+    });
+    screen.getByLabelText("Step 2").focus();
+  };
+  const press = (key: string, more = {}) =>
+    fireEvent.keyDown(document.activeElement!, { key, ...more });
+  it("extends with Shift and an arrow, copies and removes the range", () => {
+    open();
+    press("ArrowDown", { shiftKey: true });
+    expect(screen.getByText(/^2 items selected/)).toBeTruthy();
+    const setData = vi.fn();
+    fireEvent.copy(document.activeElement!, { clipboardData: { setData } });
+    expect(setData).toHaveBeenCalledWith("text/plain", "Two\nThree");
+    press("Delete");
+    expect(names()).toEqual(["One", "Four"]);
+    expect(document.activeElement?.tagName).toBe("ASIDE");
+  });
+  it("closes the checklist when the only item is removed", () => {
+    openTask({ list: "Work", steps: [{ title: "One", done: false }] });
+    fireEvent.keyDown(screen.getByLabelText("Add checklist item"), {
+      key: "Backspace",
+    });
+    fireEvent.click(screen.getByLabelText("Remove step 1"));
+    expect(screen.queryByRole("group", { name: "Checklist items" })).toBeNull();
+    fireEvent.click(screen.getByLabelText("Checklist"));
+    expect(screen.getByLabelText("Add checklist item")).toBeTruthy();
+  });
+  it("selects a range with Shift and a click and ticks it together", () => {
+    open();
+    fireEvent(
+      screen.getByLabelText("Step 4"),
+      new MouseEvent("pointerdown", { bubbles: true, shiftKey: true }),
+    );
+    fireEvent.click(screen.getByLabelText("Complete Three"));
+    expect(
+      ["One", "Two", "Three", "Four"].map(
+        (name) =>
+          screen.getByLabelText<HTMLInputElement>("Complete " + name).checked,
+      ),
+    ).toEqual([false, true, true, true]);
+  });
+  it("selects every item on the second ⌘A and Escape only clears it", () => {
+    open();
+    const field = document.activeElement as HTMLInputElement;
+    field.setSelectionRange(1, 1);
+    expect(press("a", { metaKey: true })).toBe(true);
+    field.select();
+    press("a", { metaKey: true });
+    expect(screen.getByText(/^4 items selected/)).toBeTruthy();
+    press("Escape");
+    expect(screen.queryByText(/selected/)).toBeNull();
+    expect(names()).toHaveLength(4);
+  });
+});
+it("puts the cursor in the title of a new task only", () => {
+  const editor = (value: Item | Draft) =>
+    render(
+      <Editor
+        lists={["Work"]}
+        put={vi.fn()}
+        value={value}
+        close={vi.fn()}
+        remove={vi.fn()}
+        start={vi.fn()}
+      />,
+    );
+  const fresh = editor(taskDraft("", today, "Work"));
+  expect(document.activeElement).toBe(screen.getByLabelText("Title"));
+  fresh.unmount();
+  editor({ ...taskDraft("Read", today, "Work"), id: 28 });
+  expect(document.activeElement).toBe(screen.getByLabelText("Task details"));
+});
 it("shows a note indicator only on tasks with description text", () => {
   const tasks = ["Text", "   "].map((body, id) => ({
     ...taskDraft("Task " + id, today, "Work"),
@@ -861,22 +949,4 @@ it("retries an open draft after reconnect and preserves both task versions on co
   } finally {
     connectivity.mockRestore();
   }
-});
-it("puts the cursor in the title of a new task only", () => {
-  const editor = (value: Item | Draft) =>
-    render(
-      <Editor
-        lists={["Work"]}
-        put={vi.fn()}
-        value={value}
-        close={vi.fn()}
-        remove={vi.fn()}
-        start={vi.fn()}
-      />,
-    );
-  const fresh = editor(taskDraft("", today, "Work"));
-  expect(document.activeElement).toBe(screen.getByLabelText("Title"));
-  fresh.unmount();
-  editor({ ...taskDraft("Read", today, "Work"), id: 28 });
-  expect(document.activeElement).toBe(screen.getByLabelText("Task details"));
 });

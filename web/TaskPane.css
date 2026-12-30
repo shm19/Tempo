@@ -123,6 +123,21 @@
 .stepRow:focus-within:after {
   background: #1f1d1a1a;
 }
+.stepRow[data-picked] {
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 var(--space-4) var(--accent-soft);
+  clip-path: inset(0 calc(-1 * var(--space-4)));
+}
+.stepRow[data-picked] ::selection {
+  background: transparent;
+}
+.stepHint {
+  color: var(--muted);
+  padding-top: var(--space-8);
+}
+.stepHint:empty {
+  display: none;
+}
 .taskPane .stepRow .stepText {
   outline: none;
   caret-color: var(--mint);

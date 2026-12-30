@@ -4,6 +4,7 @@ import { EmojiPicker, listOptions } from "./EmojiPicker";
 import { useAutosave, type SaveGuard } from "./Autosave";
 import { useConfirm } from "./Feedback";
 import { Alert } from "./Feedback";
+import { Checklist } from "./Checklist";
 import { DateTimePicker } from "./DateTimePicker";
 import { HabitFields } from "./HabitFields";
 import { JournalTags } from "./JournalTags";
@@ -55,6 +56,7 @@ export function Editor({
   const ref = useDialog();
   const paneRef = useRef<HTMLElement>(null);
   const [showSteps, show] = useState(!!value.data.steps?.length);
+  const [adding, add] = useState(true);
   const [more, actions] = useState(false);
   const actionBox = useRef<HTMLDivElement>(null);
   const [stepFocus, focusStep] = useState<number | null>(null);
@@ -71,6 +73,11 @@ export function Editor({
       : x.kind;
   const update = (v: Data) => set(reschedule({ ...x, data: { ...d, ...v } }));
   const busy = saving || recording;
+  function openSteps() {
+    show(true);
+    add(true);
+    focusStep(steps.length);
+  }
   useEffect(() => {
     const fresh = value.kind === "task" && !("id" in value);
     (
@@ -349,8 +356,8 @@ export function Editor({
               aria-label="Checklist"
               aria-expanded={showSteps}
               onClick={() => {
-                show(!showSteps);
-                if (!showSteps) focusStep(steps.length);
+                if (showSteps) show(false);
+                else openSteps();
               }}
             >
               <ListChecks />
@@ -461,83 +468,26 @@ export function Editor({
               if (!/(^|\n)$/.test(before) || !/^(\n|$)/.test(after)) return;
               e.preventDefault();
               update({ body: before.replace(/\n$/, "") + after });
-              show(true);
-              focusStep(steps.length);
+              openSteps();
             }}
           />
         )}
         {task && showSteps && (
-          <div className="stepList" role="group" aria-label="Checklist items">
-            {[...steps, { title: "", done: false }].map((s, i) => {
-              const draft = i === steps.length;
-              const removeStep = () =>
-                update({ steps: steps.filter((_, j) => j !== i) });
-              return (
-                <div key={i} className="stepRow">
-                  <input
-                    type="checkbox"
-                    disabled={!s.title.trim()}
-                    checked={s.done}
-                    aria-label={
-                      draft ? "New checklist item" : "Complete " + s.title
-                    }
-                    onChange={() =>
-                      update({
-                        steps: steps.map((a, j) =>
-                          j === i ? { ...a, done: !a.done } : a,
-                        ),
-                      })
-                    }
-                  />
-                  <input
-                    className={"stepText" + (s.done ? " completed" : "")}
-                    value={s.title}
-                    aria-label={
-                      draft ? "Add checklist item" : "Step " + (i + 1)
-                    }
-                    placeholder={draft ? "Add checklist item" : ""}
-                    onChange={(e) => {
-                      const next = [...steps];
-                      next[i] = { ...s, title: e.target.value };
-                      update({ steps: next });
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.nativeEvent.isComposing) return;
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        if (!s.title.trim()) return;
-                        if (i + 1 < steps.length) {
-                          const next = [...steps];
-                          next.splice(i + 1, 0, { title: "", done: false });
-                          update({ steps: next });
-                        }
-                        focusStep(i + 1);
-                      }
-                      if (
-                        (e.key === "Backspace" || e.key === "Delete") &&
-                        !s.title
-                      ) {
-                        e.preventDefault();
-                        if (!draft) removeStep();
-                        const left = steps.length - (draft ? 0 : 1);
-                        if (!left) show(false);
-                        focusStep(left ? Math.max(0, i - 1) : -1);
-                      }
-                    }}
-                  />
-                  {!draft && (
-                    <button
-                      type="button"
-                      aria-label={"Remove step " + (i + 1)}
-                      onClick={removeStep}
-                    >
-                      <X />
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          <Checklist
+            steps={steps}
+            adding={adding}
+            change={(steps) => update({ steps })}
+            focus={focusStep}
+            add={add}
+            close={() => {
+              show(false);
+              focusStep(-1);
+            }}
+            release={() => {
+              focusStep(null);
+              paneRef.current?.focus();
+            }}
+          />
         )}
         {task && attachments}
         {error && <Alert error>{error}</Alert>}
